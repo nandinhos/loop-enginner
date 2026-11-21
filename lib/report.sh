@@ -96,6 +96,22 @@ rep_mtime() {
   stat -c '%Y' "$1" 2>/dev/null || stat -f '%m' "$1" 2>/dev/null || printf '0'
 }
 
+rep_plain() {
+  LC_ALL=C sed -E $'s/\033\\][^\a]*(\a|\033\\\\)//g; s/\033\\[[0-?]*[ -/]*[@-~]//g; s/[\001-\010\013-\037\177]//g'
+}
+
+rep_md() {
+  local text="$1"
+  text="${text//\\/\\\\}"
+  text="${text//&/\&amp;}"
+  text="${text//</\&lt;}"
+  text="${text//>/\&gt;}"
+  text="${text//|/\\|}"
+  text="${text//\`/\\\`}"
+  text="${text//$'\n'/ }"
+  printf '%s' "$text"
+}
+
 rep_load_state() {
   local kind a b c d e
   while IFS=$'\t' read -r kind a b c d e; do
@@ -115,28 +131,27 @@ rep_load_state() {
         [ "${c:-}" = "done" ] && PH_TASK_DONE["$a"]=$(( ${PH_TASK_DONE["$a"]:-0} + 1 ))
         ;;
     esac
-  done < "$RUN_STATE"
+  done < <(rep_plain < "$RUN_STATE")
 
   if [ -f "$RECOVERY_STATE" ]; then
     while IFS=$'\t' read -r kind a b; do
       [ "$kind" = "META" ] || continue
       RECOVERY["$a"]="${b:-}"
-    done < "$RECOVERY_STATE"
+    done < <(rep_plain < "$RECOVERY_STATE")
   fi
 
   if [ -f "$SESSION_FILE" ]; then
     while IFS=$'\t' read -r a b; do
       [ -n "$a" ] || continue
       SESSION["$a"]="${b:-}"
-    done < "$SESSION_FILE"
+    done < <(rep_plain < "$SESSION_FILE")
   fi
 
   if [ -f "$HISTORY_FILE" ]; then
-    local ts ev ph det started_bound=0
-    if [[ "${META[started]:-0}" =~ ^[0-9]+$ ]] && [ "${META[started]:-0}" -gt 0 ]; then
-      started_bound=$(( META[started] - 2 ))
-    fi
-    while IFS=$'\t' read -r ts ev ph det; do
+    local ts ev ph det plan logical attempt
+    while IFS=$'\t' read -r ts ev ph det plan logical attempt; do
+      [ -n "${META[plan]:-}" ] && [ "$plan" = "${META[plan]}" ] &&
+        [ -n "${META[logical_run]:-}" ] && [ "$logical" = "${META[logical_run]}" ] || continue
       case "$ev" in
         phase_done|phase_already_done)
           [ -n "$ph" ] && PH_HIST_DONE["$ph"]="$ev"
@@ -145,6 +160,8 @@ rep_load_state() {
           local ch cs cp cd cc
           IFS='|' read -r ch cs cp cd cc <<< "${det:-}"
           [ -n "$ph" ] || continue
+          [ "${PH_STATUS[$ph]:-pending}" = done ] || continue
+          [[ "$ch" =~ ^[0-9a-f]{7,40}$ ]] || continue
           PH_COMMIT_HASH["$ph"]="$ch"
           PH_COMMIT_SUBJ["$ph"]="$cs"
           PH_COMMIT_PROV["$ph"]="$cp"
@@ -152,17 +169,13 @@ rep_load_state() {
           PH_COMMIT_CYCLES["$ph"]="$cc"
           ;;
         provider_fallback)
-          if [ "$started_bound" -eq 0 ] || { [[ "${ts:-0}" =~ ^[0-9]+$ ]] && [ "$ts" -ge "$started_bound" ]; }; then
-            FALLBACK_EVENTS+=("Fase ${ph:-?}: ${det:-}")
-          fi
+          FALLBACK_EVENTS+=("Fase ${ph:-?}: ${det:-}")
           ;;
         supervisor_retry)
-          if [ "$started_bound" -eq 0 ] || { [[ "${ts:-0}" =~ ^[0-9]+$ ]] && [ "$ts" -ge "$started_bound" ]; }; then
-            RETRY_EVENTS+=("${det:-}")
-          fi
+          RETRY_EVENTS+=("${det:-}")
           ;;
       esac
-    done < "$HISTORY_FILE"
+    done < <(rep_plain < "$HISTORY_FILE")
   fi
 }
 
@@ -174,23 +187,27 @@ TOK_CACHE_CREATE=0
 TOK_TOTAL=0
 TOK_COST="0"
 TOK_MODELS=""
+TOK_LOGS=0
+TOK_COVERED=0
 
 rep_parse_tokens() {
-  local started="${META[started]:-0}" f m
-  local -a logs=() all_logs=()
-  for f in "$LOG_DIR"/phase-*.log; do
+  local logical="${META[logical_run]:-}" f path
+  local -a logs=()
+  [ "${META[schema_version]:-}" = 2 ] || return 0
+  [[ "$logical" =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] || return 0
+  [ "${META[logs_root]:-}" = ".loop-enginner/logs/$logical" ] || return 0
+  path="$(realpath -m "$REPO/${META[logs_root]}")"
+  case "$path" in "$REPO/.loop-enginner/logs/"*) ;; *) return 0 ;; esac
+  [ -d "$path" ] || return 0
+  while IFS= read -r -d '' f; do
     [ -s "$f" ] || continue
-    all_logs+=("$f")
-    if [[ "$started" =~ ^[0-9]+$ ]] && [ "$started" -gt 0 ]; then
-      m="$(rep_mtime "$f")"
-      if [[ "$m" =~ ^[0-9]+$ ]] && [ "$m" -ge $((started - 2)) ]; then
-        logs+=("$f")
-      fi
+    case "$f" in *.test-*.log) continue ;; esac
+    logs+=("$f")
+    TOK_LOGS=$((TOK_LOGS+1))
+    if grep -qE '"(input_tokens|output_tokens|total_tokens)"[[:space:]]*:[[:space:]]*[0-9]|tokens used' "$f"; then
+      TOK_COVERED=$((TOK_COVERED+1))
     fi
-  done
-  if [ "${#logs[@]}" -eq 0 ] && [ "${#all_logs[@]}" -gt 0 ]; then
-    logs=("${all_logs[@]}")
-  fi
+  done < <(find "$path" -mindepth 2 -maxdepth 2 -type f -name 'phase-*.log' -print0)
   [ "${#logs[@]}" -gt 0 ] || return 0
 
   local parsed
@@ -221,6 +238,11 @@ rep_parse_tokens() {
       }
       return -1
     }
+    FNR == 1 {
+      begin_in=in_tok; begin_out=out_tok; begin_cr=cr_tok; begin_cc=cc_tok
+      begin_total=tot_tok; begin_cost=cost; begin_has=has_data
+      result_seen=0; expect_codex_val=0
+    }
     {
       if (expect_codex_val) {
         expect_codex_val = 0
@@ -233,10 +255,15 @@ rep_parse_tokens() {
       }
 
       if ($0 ~ /"type"[[:space:]]*:[[:space:]]*"result"/) {
-        v = extract_int($0, "input_tokens")
-        if (v >= 0) { in_tok += v; has_data = 1 }
-        v = extract_int($0, "output_tokens")
-        if (v >= 0) { out_tok += v; has_data = 1 }
+        in_tok=begin_in; out_tok=begin_out; cr_tok=begin_cr; cc_tok=begin_cc
+        tot_tok=begin_total; cost=begin_cost; has_data=begin_has; result_seen=1
+        vi = extract_int($0, "input_tokens")
+        if (vi >= 0) { in_tok += vi; has_data = 1 }
+        vo = extract_int($0, "output_tokens")
+        if (vo >= 0) { out_tok += vo; has_data = 1 }
+        vt = extract_int($0, "total_tokens")
+        if (vt >= 0) tot_tok += vt
+        else {if (vi >= 0) tot_tok += vi; if (vo >= 0) tot_tok += vo}
         v = extract_int($0, "cache_read_input_tokens")
         if (v >= 0) { cr_tok += v; has_data = 1 }
         v = extract_int($0, "cache_creation_input_tokens")
@@ -257,6 +284,8 @@ rep_parse_tokens() {
         next
       }
 
+      if (result_seen) next
+
       vi = extract_int($0, "input_tokens")
       vo = extract_int($0, "output_tokens")
       vt = extract_int($0, "total_tokens")
@@ -264,6 +293,7 @@ rep_parse_tokens() {
         if (vi >= 0) in_tok += vi
         if (vo >= 0) out_tok += vo
         if (vt >= 0) tot_tok += vt
+        else {if (vi >= 0) tot_tok += vi; if (vo >= 0) tot_tok += vo}
         has_data = 1
         next
       }
@@ -289,6 +319,7 @@ rep_parse_tokens() {
 
   if [ -n "$parsed" ]; then
     IFS=$'\t' read -r TOK_HAS_DATA TOK_IN TOK_OUT TOK_CACHE_READ TOK_CACHE_CREATE TOK_TOTAL TOK_COST TOK_MODELS <<< "$parsed"
+    TOK_MODELS="$(printf '%s' "$TOK_MODELS" | rep_plain)"
   fi
 }
 
@@ -301,7 +332,12 @@ rep_format_tokens() {
     if [ "$TOK_COST" != "0.0000" ] && [ "$TOK_COST" != "0" ]; then
       parts+=" · custo=\$${TOK_COST}"
     fi
+    if [ "$TOK_COVERED" -lt "$TOK_LOGS" ]; then
+      parts+=" · parcial ($TOK_COVERED/$TOK_LOGS logs com contagem)"
+    fi
     printf '%s' "$parts"
+  elif [ "${META[schema_version]:-}" != 2 ]; then
+    printf 'n/d (estado legado sem identidade verificavel dos logs)'
   else
     printf 'n/d (modo text — %s nao reporta contagem)' "$eff"
   fi
@@ -346,7 +382,6 @@ rep_write_markdown() {
   local retries="${RECOVERY[retries_used]:-0}/${RECOVERY[retries_limit]:-${LOOP_ENGINNER_MAX_RECOVERIES:-3}}"
   local eff_prov="${META[provider]:-${META[engine]:-—}}"
   local model_disp="${META[model]:-—}"
-  [ "$model_disp" = "—" ] && [ -n "$TOK_MODELS" ] && model_disp="$TOK_MODELS"
   local tok_str
   tok_str="$(rep_format_tokens)"
 
@@ -354,11 +389,11 @@ rep_write_markdown() {
   local tmp="$REPORT_MD.$$"
   {
     printf '# Relatorio Pos-Execucao — Loop Enginner\n\n'
-    printf -- '- **Projeto:** `%s`\n' "${META[project]:-$(basename "$REPO")}"
-    printf -- '- **Branch:** `%s`\n' "${META[branch]:-$(git -C "$REPO" branch --show-current 2>/dev/null || printf 'detached')}"
+    printf -- '- **Projeto:** %s\n' "$(rep_md "${META[project]:-$(basename "$REPO")}")"
+    printf -- '- **Branch:** %s\n' "$(rep_md "${META[branch]:-$(git -C "$REPO" branch --show-current 2>/dev/null || printf 'detached')}")"
     printf -- '- **Run ID:** `%s`\n' "${META[run]:-?}"
     printf -- '- **Status Final:** `%s` (supervisor: `%s`)\n' "$st" "$sup_st"
-    printf -- '- **Documento de Fases:** `%s`\n\n' "${META[input]:-?}"
+    printf -- '- **Documento de Fases:** %s\n\n' "$(rep_md "${META[input]:-?}")"
 
     printf '## Metricas de Tempo e Execucao\n\n'
     printf '| Metrica | Valor |\n|---|---|\n'
@@ -367,21 +402,22 @@ rep_write_markdown() {
     printf '| Duracao total | %s |\n' "$(rep_fmt_duration "$dur")"
     printf '| Fases | %s/%s concluidas (%s falharam, %s puladas) |\n' "$done_ph" "$total_ph" "$fail_ph" "$skip_ph"
     printf '| Tasks | %s/%s |\n' "$done_tk" "$total_tk"
-    printf '| Retomadas do supervisor | %s |\n\n' "$retries"
+    printf '| Retomadas do supervisor | %s |\n\n' "$(rep_md "$retries")"
 
     printf '## Modelo, Provider e Tokens\n\n'
     printf '| Campo | Valor |\n|---|---|\n'
-    printf '| Engine primaria | `%s` |\n' "${META[engine]:-—}"
-    printf '| Provider efetivo | `%s` |\n' "$eff_prov"
-    printf '| Cadeia de fallback | `%s` |\n' "${META[fallback_chain]:-—}"
-    printf '| Modelo | `%s` |\n' "$model_disp"
-    printf '| Esforco / Profile | `%s` / `%s` |\n' "${META[reasoning_effort]:-—}" "${META[profile]:-—}"
+    printf '| Engine primaria | %s |\n' "$(rep_md "${META[engine]:-—}")"
+    printf '| Provider efetivo | %s |\n' "$(rep_md "$eff_prov")"
+    printf '| Cadeia de fallback | %s |\n' "$(rep_md "${META[fallback_chain]:-—}")"
+    printf '| Modelo configurado | `%s` |\n' "$(rep_md "$model_disp")"
+    printf '| Modelos observados nos logs | `%s` |\n' "$(rep_md "${TOK_MODELS:-n/d}")"
+    printf '| Esforco / Profile | %s / %s |\n' "$(rep_md "${META[reasoning_effort]:-—}")" "$(rep_md "${META[profile]:-—}")"
     printf '| Tokens observados | %s |\n\n' "$tok_str"
 
     if [ "${#FALLBACK_EVENTS[@]}" -gt 0 ]; then
       printf '### Transicoes de Fallback\n\n'
       local fb
-      for fb in "${FALLBACK_EVENTS[@]}"; do printf -- '- %s\n' "$fb"; done
+      for fb in "${FALLBACK_EVENTS[@]}"; do printf -- '- %s\n' "$(rep_md "$fb")"; done
       printf '\n'
     fi
 
@@ -392,7 +428,6 @@ rep_write_markdown() {
     for num in "${PHASE_NUMS[@]}"; do
       pst="${PH_STATUS[$num]}"
       eff_st="$pst"
-      [ "$eff_st" = "skipped" ] && [ -n "${PH_HIST_DONE[$num]:-}" ] && eff_st="done (*)"
       ch="${PH_COMMIT_HASH[$num]:-—}"
       cs="${PH_COMMIT_SUBJ[$num]:-—}"
       diff_s="$(rep_phase_diffstat "${PH_COMMIT_HASH[$num]:-}")"
@@ -402,7 +437,7 @@ rep_write_markdown() {
       pprov="${PH_COMMIT_PROV[$num]:-$eff_prov}"
       pgates="$(rep_gate_marks "${PH_GATES[$num]:-}")"
       printf '| F%s | %s | %s | `%s` %s | %s | %s | %s | `%s` | `%s` |\n' \
-        "$num" "${PH_TITLE[$num]}" "$eff_st" "$ch" "${cs# }" "$diff_s" "$pdur" "$pcyc" "$pprov" "$pgates"
+        "$num" "$(rep_md "${PH_TITLE[$num]}")" "$eff_st" "$ch" "$(rep_md "${cs# }")" "$diff_s" "$pdur" "$pcyc" "$(rep_md "$pprov")" "$pgates"
     done
     printf '\n'
 
@@ -511,7 +546,6 @@ rep_render_terminal() {
   local branch="${META[branch]:-$(git -C "$REPO" branch --show-current 2>/dev/null || printf 'detached')}"
   local eff_prov="${META[provider]:-${META[engine]:-—}}"
   local model_disp="${META[model]:-—}"
-  [ "$model_disp" = "—" ] && [ -n "$TOK_MODELS" ] && model_disp="$TOK_MODELS"
 
   echo ""
   rep_box_open "$w" "RELATORIO POS-EXECUCAO · LOOP ENGINNER"
@@ -528,7 +562,8 @@ rep_render_terminal() {
 
   rep_box_open "$w" "MODELO, PROVIDER & TOKENS"
   rep_box_kv "$w" "Engine/Prov:" "${META[engine]:-—} -> efetivo: $eff_prov (cadeia: ${META[fallback_chain]:-—})" "$C_WHITE"
-  rep_box_kv "$w" "Modelo/Perfil:" "$model_disp · esforco: ${META[reasoning_effort]:-—} · perfil: ${META[profile]:-—}" "$C_WHITE"
+  rep_box_kv "$w" "Configurado:" "$model_disp · esforco: ${META[reasoning_effort]:-—} · perfil: ${META[profile]:-—}" "$C_WHITE"
+  rep_box_kv "$w" "Observado:" "${TOK_MODELS:-n/d nos logs}" "$C_MUTED"
   rep_box_kv "$w" "Tokens:" "$(rep_format_tokens)" "$C_WARNING"
   if [ "${#FALLBACK_EVENTS[@]}" -gt 0 ]; then
     local fb
@@ -543,7 +578,6 @@ rep_render_terminal() {
   for num in "${PHASE_NUMS[@]}"; do
     pst="${PH_STATUS[$num]}"
     eff_st="$pst"
-    [ "$eff_st" = "skipped" ] && [ -n "${PH_HIST_DONE[$num]:-}" ] && eff_st="done (*)"
     sym="·"; lc="$C_MUTED"
     case "$eff_st" in
       done|"done (*)") sym="✓"; lc="$C_SUCCESS" ;;
@@ -597,7 +631,6 @@ main() {
   for num in "${PHASE_NUMS[@]}"; do
     total_ph=$((total_ph + 1))
     pst="${PH_STATUS[$num]}"
-    [ "$pst" = "skipped" ] && [ -n "${PH_HIST_DONE[$num]:-}" ] && pst="done"
     case "$pst" in
       done) done_ph=$((done_ph + 1)) ;;
       skipped) skip_ph=$((skip_ph + 1)) ;;

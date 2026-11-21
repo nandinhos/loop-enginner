@@ -26,16 +26,7 @@ adapter_agy_models() {
       [ -n "$line" ] && models+=("$line")
     done < <("$bin" models 2>/dev/null | tr -d '\r' | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' | grep -v 'Fetching available models' | awk '{print $1}')
   fi
-  if [ "${#models[@]}" -eq 0 ]; then
-    models=(
-      "gemini-3.8-flash-high"
-      "gemini-3.8-flash-medium"
-      "gemini-3.8-flash-low"
-      "claude-sonnet-4-6"
-      "claude-opus-4-6-thinking"
-      "gpt-oss-120b-medium"
-    )
-  fi
+  [ "${#models[@]}" -gt 0 ] || return 1
   printf '%s\n' "${models[@]}"
 }
 

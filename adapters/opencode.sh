@@ -19,21 +19,10 @@ adapter_opencode_bin() {
 }
 
 adapter_opencode_models() {
-  local bin models=() line
+  local bin catalog
   bin="$(adapter_opencode_bin)"
-  if command -v "$bin" >/dev/null 2>&1; then
-    while IFS= read -r line; do
-      [ -n "$line" ] && models+=("$line")
-    done < <("$bin" models 2>/dev/null | tr -d '\r' | head -n 30)
-  fi
-  if [ "${#models[@]}" -eq 0 ]; then
-    models=(
-      "opencode/claude-sonnet-4-6"
-      "opencode/claude-opus-4-6"
-      "opencode/gemini-3-flash"
-    )
-  fi
-  printf '%s\n' "${models[@]}"
+  catalog="$(timeout 10s "$bin" models opencode-go 2>/dev/null)" || return 1
+  tr -d '\r' <<< "$catalog" | grep -E '^opencode-go/[A-Za-z0-9._/-]+$'
 }
 
 adapter_opencode_check() {

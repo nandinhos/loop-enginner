@@ -1,6 +1,21 @@
 # STATUS — Loop Enginner
 
+Guia para adoção em outros projetos: [checklist e contrato portátil](GUIA-USO-PORTATIL.md).
+Em desenvolvimento: descoberta de catalogos sem lista fixa e diagnóstico de
+autenticação de Codex/Claude e verificação opcional da combinação no menu ou
+com `config --check`.
+Seleção de esforço e variantes por provider em integração; níveis suportados
+dependem do modelo e não são inferidos a partir da presença da CLI.
+O catálogo interativo do OpenCode usa o OpenCode Go, com prova real registrada
+em [EXECUTION.md](EXECUTION.md).
+
 Atualizado em 2026-11-19 · Versão: **0.6.0** (`VERSION`) · Branches: `main` / `dev`
+
+Auditoria em 2026-11-21 sobre `67d21fb`: baseline local com exit 0,
+10 suítes passaram e 0 falharam; 18 achados abertos, incluindo 4 P0.
+Não houve correção de comportamento. Ver [relatório e limites](deep-analysis/README.md)
+e [prioridades](deep-analysis/roadmap.md). Os registros históricos abaixo não
+substituem essa avaliação dos caminhos de falha.
 
 ## Feito e provado (evidência: `bash tests/run-tests.sh` → 10/10)
 

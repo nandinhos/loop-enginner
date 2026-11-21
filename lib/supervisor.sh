@@ -6,12 +6,19 @@ set -euo pipefail
 HOME_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LIB_DIR="$HOME_DIR/lib"
 
+# shellcheck source=/dev/null
+source "$LIB_DIR/config.sh"
+loop_config_load "$PWD/.loop-enginner/config.env"
+
 STATE_DIR=".loop-enginner/state"
 RUN_STATE="$STATE_DIR/run.tsv"
 LIVE_STATE="$STATE_DIR/live.tsv"
 RECOVERY_STATE="$STATE_DIR/recovery.tsv"
 HISTORY_FILE="$STATE_DIR/history.tsv"
 LOG_DIR=".loop-enginner/logs"
+
+# shellcheck source=/dev/null
+source "$LIB_DIR/recovery.sh"
 
 MAX_RECOVERIES="${LOOP_ENGINNER_MAX_RECOVERIES:-3}"
 SUP_INTERVAL="${LOOP_ENGINNER_SUPERVISOR_INTERVAL:-15}"
@@ -67,7 +74,8 @@ sup_write_recovery() {
 sup_history_record() {
   local event="$1" phase="$2" detail="${3:-}"
   mkdir -p "$STATE_DIR"
-  printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$event" "$phase" "$detail" >> "$HISTORY_FILE"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "$event" "$phase" "$detail" \
+    "$(sup_meta_from_run plan)" "$(sup_meta_from_run logical_run)" "$(sup_meta_from_run run)" >> "$HISTORY_FILE"
 }
 
 sup_emit_hook() {
@@ -78,9 +86,12 @@ sup_emit_hook() {
     hook="$(pwd)/.loop-enginner/hook.sh"
   fi
   [ -n "$hook" ] || return 0
-  LOOP_ENGINNER_EVENT="$event" \
-  LOOP_ENGINNER_EVENT_DETAIL="$detail" \
-    timeout 10 "$hook" "$event" "$detail" >/dev/null 2>&1 || true
+  (
+    recovery_close_lock_fd
+    LOOP_ENGINNER_EVENT="$event" \
+    LOOP_ENGINNER_EVENT_DETAIL="$detail" \
+      timeout 10 "$hook" "$event" "$detail" >/dev/null 2>&1 || true
+  )
 }
 
 sup_kill_tree() {
@@ -100,13 +111,15 @@ sup_mtime() {
 }
 
 sup_latest_activity_mtime() {
-  local best=0 m f
-  for f in "$RUN_STATE" "$LIVE_STATE" "$LOG_DIR"/*.log; do
+  local best=0 m f activity_logs
+  activity_logs="$(sup_meta_from_run log_dir)"
+  [ -n "$activity_logs" ] || activity_logs="$LOG_DIR"
+  while IFS= read -r -d '' f; do
     [ -e "$f" ] || continue
     m="$(sup_mtime "$f")"
     [[ "$m" =~ ^[0-9]+$ ]] || m=0
     [ "$m" -gt "$best" ] && best="$m"
-  done
+  done < <(printf '%s\0' "$RUN_STATE" "$LIVE_STATE"; find "$activity_logs" -maxdepth 1 -type f -name '*.log' -print0 2>/dev/null)
   printf '%s' "$best"
 }
 
@@ -131,7 +144,7 @@ sup_build_resume_args() {
 
 sup_render_report() {
   if [ -x "$LIB_DIR/report.sh" ]; then
-    bash "$LIB_DIR/report.sh" --target "$(pwd)" || true
+    (recovery_close_lock_fd; bash "$LIB_DIR/report.sh" --target "$(pwd)") || true
   fi
 }
 
@@ -148,6 +161,8 @@ sup_on_signal() {
 trap sup_on_signal INT TERM
 
 main() {
+  recovery_lock_acquire || return 1
+  trap recovery_lock_release EXIT
   local -a RUN_ARGS=("$@")
   local retries_used=0
   local sup_start_epoch sup_start_head
@@ -237,6 +252,16 @@ main() {
     run_id_after="$(sup_meta_from_run run)"
     status_after="$(sup_meta_from_run status)"
     phase_cur="$(sup_meta_from_run phase_cur)"
+
+    local logical_run logical_started logical_head
+    logical_run="$(sup_meta_from_run logical_run)"
+    logical_started="$(sup_meta_from_run started)"
+    logical_head="$(sup_meta_from_run start_head)"
+    if [ -n "$logical_run" ]; then
+      export LOOP_ENGINNER_LOGICAL_RUN="$logical_run"
+      export LOOP_ENGINNER_RUN_START_EPOCH="$logical_started"
+      export LOOP_ENGINNER_RUN_START_HEAD="$logical_head"
+    fi
 
     if [ "$child_rc" -eq 0 ] && [ "$status_after" = "finished" ]; then
       sup_write_recovery finished "$retries_used" "$MAX_RECOVERIES" "execucao concluida com sucesso"

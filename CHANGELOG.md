@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## Em desenvolvimento
+
+- Catálogo interativo do OpenCode direcionado ao OpenCode Go.
+
+- Verificação opcional de provider, modelo e esforço antes de salvar a configuração.
+
+- Seleção de esforço para Claude e variantes OpenCode; modelo e esforço de
+  Codex/Claude são repassados à invocação de implementação.
+
+- O menu nao apresenta catalogos fixos como descoberta real; `doctor` distingue
+  presenca da CLI e autenticacao informada por Codex/Claude, sem alegar quota.
+- Guia portátil para humanos e agentes, com checklist de adoção, contrato de
+  fases e uso de planos existentes sem acoplá-los ao runtime do wrapper.
+
 ## v0.6.0 — 2026-11-19
 
 Fase C — Enquadramento responsivo do painel, barras de progresso nos gates, descoberta de modelos/esforço e menu de configuração prévia:

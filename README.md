@@ -29,6 +29,22 @@ cd loop-enginner
 loop-enginner doctor       # checa bash, git e engine no PATH
 ```
 
+O `doctor` informa a autenticacao declarada pelas CLIs Codex e Claude quando
+disponivel; presenca no PATH e catalogo de modelos nao comprovam acesso ou
+quota. A selecao interativa mostra apenas modelos retornados pela CLI e permite
+entrada manual quando nao ha catalogo. A validacao de um modelo exige chamada
+real autorizada e pode deixar de valer se quota ou disponibilidade mudarem.
+Na configuração, selecione provider, modelo e esforço. Os níveis mostrados
+para AGY, Codex e Claude são opções de configuração, não uma garantia de que o
+modelo os aceita. No OpenCode, informe a variante disponível para o modelo;
+quando não houver catálogo consultável, o identificador pode ser informado
+manualmente. O menu oferece uma chamada curta opcional antes de salvar.
+No OpenCode, o menu lista o catálogo do OpenCode Go (`opencode-go/…`).
+Também é possível usar `config --engine agy --model MODELO --effort high --check`.
+A chamada pode consumir quota. Se falhar ou não retornar a resposta esperada,
+a configuração anterior é preservada. A confirmação vale para a combinação
+selecionada no momento da chamada.
+
 Atualizar é `git pull` (o comando é um symlink, nada é copiado).
 Tirar da máquina: `./install-global.sh --uninstall`.
 
@@ -38,6 +54,10 @@ Pré-requisitos: `bash`, `git` e ao menos uma engine no PATH —
 Antigravity (`agy`) ou OpenCode (`opencode`) — já logada.
 
 ## Uso num projeto
+
+Para avaliar um projeto existente e preparar um plano utilizável com ou sem o
+wrapper, consulte o [guia portátil e checklist para agentes](docs/GUIA-USO-PORTATIL.md).
+Um plano já existente pode ser passado pelo caminho, sem copiá-lo para o runtime.
 
 ```bash
 cd meu-projeto

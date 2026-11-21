@@ -3,12 +3,16 @@
 Contrato validado no preflight:
 
 - pelo menos um heading `## Phase N: <titulo>`;
+- N positivo, unico, sem zeros a esquerda e com ate nove digitos; titulo sem `|` ou tab;
 - `### Phase N.M:` e sub-fase da fase N (nao vira sessao propria);
 - qualquer outro `## ` encerra a fase anterior;
 - com o gate 3 ligado (default), toda fase precisa de ao menos uma task
   `- [ ]` — sem checkbox a verificacao independente nao tem o que checar;
 - cada fase roda numa sessao NOVA da engine: o texto da fase precisa ser
-  auto-contido (contexto, criterio de aceite e como testar).
+  auto-contido (contexto, caminhos, limites, criterio de aceite e como testar);
+- o plano pertence ao projeto e tambem pode ser usado sem o wrapper; nao inclua
+  dependencias do loop no trabalho de dominio;
+- o nucleo faz o commit: a sessao nao deve criar commits nem trocar de branch.
 
 Troque o conteudo abaixo pelo seu plano e rode:
 

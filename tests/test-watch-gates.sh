@@ -185,6 +185,8 @@ assert_contains "$out_140" "Progresso: [" "barra de progresso dos gates ausente"
 assert_contains "$out_140" "G0 Engine" "G0 Engine ausente"
 assert_contains "$out_140" "└" "borda inferior do painel ausente"
 assert_max_width "$out_140" 140 "W=140"
+height_140="$(printf '%s\n' "$out_140" | awk 'END {print NR}')"
+[ "$height_140" -le 41 ] || fail "frame excedeu H=41: $height_140 linhas"
 
 # O painel nao pode gerar indicador de rolagem de tabela quando as 3 tasks cabem
 if printf '%s\n' "$out_140" | grep -q 'rolagem manual'; then
