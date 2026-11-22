@@ -60,6 +60,32 @@ watch_identity() (
   [ "$(printf '\033]0;hostile\007safe\033[2J\033[31mRED\033[0m\r\b' | watch_plain)" = safeRED ] || return 1
 )
 check watch_identity
+watch_two_repos() (
+  export LOOP_ENGINNER_LIB_ONLY=1
+  local other="$TMP/other-repo" pid stat count_a count_b
+  mkdir -p "$other"
+  (cd "$other" && exec sleep 30) &
+  pid=$!
+  trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+  # Espere o processo atingir o cwd correto antes de testar a fronteira.
+  for _ in {1..100}; do
+    [ "$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)" = "$other" ] && break
+    sleep 0.01
+  done
+  source "$ROOT/lib/loop-watch.sh" "$REPO"
+  read_state
+  stat="$(cat "/proc/$pid/stat")"
+  META[pid]="$pid"
+  META[pid_start]="$(awk '{print $20}' <<< "${stat##*) }")"
+  META[status]=running
+  RECOVERY[supervisor_state]=idle
+  count_b="$(watch_process_count)"
+  [ "$count_b" -eq 0 ] && [ "$(watch_health "$count_b")" = heartbeat_stale ] || return 1
+  REPO="$other"
+  count_a="$(watch_process_count)"
+  [ "$count_a" -gt 0 ] && [ "$(watch_health "$count_a")" = active ]
+)
+check watch_two_repos
 bash "$ROOT/lib/report.sh" --target "$REPO" --md > "$TMP/report.md"
 report_scope() {
   ! grep -q 'deadbeef\|done (\*)' "$TMP/report.md" || return 1

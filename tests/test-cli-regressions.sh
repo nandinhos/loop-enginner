@@ -98,9 +98,26 @@ case "${1:-all}" in
     REPO="$TMP/main"
     WT="$TMP/worktree com espaco"
     repo "$REPO"
+    printf '## Phase 1: Worktree\n- [ ] Criar resultado\n' > "$REPO/PHASES.md"
+    git -C "$REPO" add PHASES.md
+    git -C "$REPO" commit -qm plano
     git -C "$REPO" worktree add -qb other "$WT"
     bash "$CLI" install --target "$WT" >/dev/null
     [ -z "$(git -C "$WT" status --porcelain)" ] || fail 'worktree suja apos install'
+    mkdir -p "$TMP/worktree-bin"
+    cat > "$TMP/worktree-bin/codex" <<'MOCK'
+#!/usr/bin/env bash
+cat >/dev/null
+printf 'entrega\n' > resultado.txt
+printf 'LOOP-TASK 1 DONE\n'
+MOCK
+    chmod +x "$TMP/worktree-bin/codex"
+    PATH="$TMP/worktree-bin:/usr/bin:/bin" bash "$CLI" run --target "$WT" --no-supervise \
+      --engine codex --no-verify --test-cmd 'test -s resultado.txt' PHASES.md > "$TMP/worktree-run.log" 2>&1 \
+      || { cat "$TMP/worktree-run.log"; fail 'run em worktree falhou'; }
+    [ -z "$(git -C "$WT" status --porcelain)" ] || fail 'worktree suja apos run'
+    grep -q $'META\tstatus\tfinished' "$WT/.loop-enginner/state/run.tsv" || fail 'worktree sem status finished'
+    [ "$(git -C "$WT" log -1 --format=%s)" = 'feat(phase-1): Worktree' ] || fail 'worktree sem commit de fase'
     bash "$CLI" install --target "$REPO" >/dev/null
     bash "$CLI" uninstall --target "$WT" >/dev/null
     [ -z "$(git -C "$REPO" status --porcelain)" ] || fail 'uninstall removeu exclude compartilhado ainda usado'

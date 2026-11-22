@@ -68,7 +68,7 @@ cat > "$REPO/.loop-enginner/PHASES.md" <<'EOF'
 EOF
 
 export MOCK_LOG="$TMP/mock_agy.log"
-PATH="$BIN_MOCK:$PATH" bash "$CLI" run --target "$REPO" --no-supervise --no-verify > "$TMP/run.log" 2>&1 \
+PATH="$BIN_MOCK:/usr/bin:/bin" bash "$CLI" run --target "$REPO" --no-supervise --no-verify > "$TMP/run.log" 2>&1 \
   || { cat "$TMP/run.log"; fail 'run configurado falhou'; }
 
 assert test -f "$MOCK_LOG"
@@ -81,7 +81,7 @@ printf 'ok: run carrega config.env e repassa modelo/esforco ao provider\n'
 
 # 4. CLI flags tem precedencia sobre config.env
 rm -f "$MOCK_LOG"
-PATH="$BIN_MOCK:$PATH" bash "$CLI" run --target "$REPO" --no-supervise --no-verify \
+PATH="$BIN_MOCK:/usr/bin:/bin" bash "$CLI" run --target "$REPO" --no-supervise --no-verify \
   --from 1 --model "gemini-3.8-flash-low" --effort "low" > "$TMP/override.log" 2>&1 \
   || { cat "$TMP/override.log"; fail 'run com override falhou'; }
 
@@ -92,6 +92,15 @@ assert grep -q -- '--effort low' <<< "$mock_content"
 assert grep -q $'META\tstatus\tfinished' "$REPO/.loop-enginner/state/run.tsv"
 [ "$(git -C "$REPO" rev-list --count HEAD)" -eq 3 ] || fail 'override nao produziu segundo commit'
 printf 'ok: flags de CLI sobrepoem modelo e esforco do config.env\n'
+
+# Falha de teste nao pode produzir commit ou estado de sucesso.
+if PATH="$BIN_MOCK:/usr/bin:/bin" bash "$CLI" run --target "$REPO" --no-supervise --no-verify \
+  --from 1 --max-cycles 1 --test-cmd false > "$TMP/negative.log" 2>&1; then
+  fail 'run com teste vermelho retornou sucesso'
+fi
+assert_not grep -q $'META\tstatus\tfinished' "$REPO/.loop-enginner/state/run.tsv"
+[ "$(git -C "$REPO" rev-list --count HEAD)" -eq 3 ] || fail 'falha criou commit'
+printf 'ok: teste vermelho nao conclui nem cria commit\n'
 
 # 5. uninstall preserva config.env por padrao, --purge remove
 bash "$CLI" uninstall --target "$REPO" >/dev/null
