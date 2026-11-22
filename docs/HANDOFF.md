@@ -8,6 +8,13 @@ versões divergentes e incompatibilidade de Node: servidor 2.2.1 com Node 22
 anunciou só doctor, enquanto Node 24.22.3 provou indexação e busca sintéticas.
 A prova com OpenCode foi interrompida por rejeição de acesso à configuração;
 não contorne a decisão. Prossiga preservando configuração e hooks existentes.
+O responsável escolheu atualizar somente o Context Mode. A versão 2.2.1 foi
+carregada em projeto temporário no OpenCode 1.18.33, mas o runtime não atende
+seu requisito e há nomes duplicados com o hook legado; detalhes no plano.
+O usuário escolheu manter OpenCode 1.18.33 e instalar Context Mode 1.0.169 no
+cache específico. A sessão temporária provou shell, indexação, busca e uma fase
+do Loop com quatro gates; o MCP global continua pendente porque o acesso à
+configuração foi rejeitado. A lista candidata e o backup anterior estão no plano.
 
 Para o trabalho transversal em outros servidores, entregue aos agentes o
 [handoff de varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).

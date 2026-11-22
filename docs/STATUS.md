@@ -4,6 +4,13 @@ Investigação ativa da integração OpenCode/Context Mode em
 [PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md): inventário e diagnóstico em
 andamento; o servidor Context Mode 2.2.1 indexou e recuperou texto sintético
 com Node 24.22.3 em isolamento. Integração global e prova final ainda pendentes.
+O candidato 2.2.1 carregou na CLI 1.18.33 em projeto temporário, mas a sessão
+não comprovou uso das ferramentas e há nomes duplicados com o hook legado.
+O candidato 2.2.1 no OpenCode 1.18.33 executa sob Bun com Node 24.3.0, abaixo
+do mínimo 24.15.0 exigido pelo pacote. Por escolha do usuário, o cache específico
+foi atualizado para 1.0.169; shell, indexação e busca passaram em fixture.
+Uma fase real do Loop com os quatro gates também passou na fixture. O MCP
+global não foi alterado e continua sem prova de funcionamento.
 
 Handoff transversal disponível para [varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).
 Os servidores e projetos ainda não foram varridos por essa iniciativa.

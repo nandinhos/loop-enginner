@@ -2,6 +2,12 @@
 
 O acompanhamento da investigação atual de Context Mode está em
 [PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md).
+Em 22/11/2026 foi solicitada a atualização somente do Context Mode; o
+diagnóstico e a prova temporária estão registrados no plano. Nenhum cache ou
+configuração global foi alterado nessa tentativa.
+Testes posteriores identificaram incompatibilidade do runtime integrado da CLI
+com Context Mode 2.2.1. O responsável escolheu manter a CLI e o cache específico
+foi atualizado para 1.0.169; a prova temporária e os limites constam no plano.
 
 Handoff para agentes criado em [HANDOFF-VARREDURA-SEGREDOS.md](HANDOFF-VARREDURA-SEGREDOS.md).
 A criação do documento não executou varredura, rotação ou alteração em servidores.

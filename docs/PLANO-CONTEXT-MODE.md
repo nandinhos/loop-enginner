@@ -82,7 +82,7 @@ MCP compartilhado, conferir a forma suportada para o ambiente e testar a
 preservação dos demais campos em fixture sintética. O agente não deve acessar
 novamente o caminho cuja leitura foi rejeitada pelo controle de acesso.
 
-### Alteração candidata para revisão do operador
+### Alteração candidata para revisão do operador (versão 1.x)
 
 Para esta máquina, a substituição candidata da lista `command` da entrada MCP
 `context-mode` é a seguinte. É somente uma proposta: ainda não foi aplicada à
@@ -90,11 +90,8 @@ configuração compartilhada nem validada dentro do OpenCode.
 
 ```json
 [
-  "/home/nandodev/.nvm/versions/node/v24.22.3/bin/node",
-  "/home/nandodev/.nvm/versions/node/v22.22.1/lib/node_modules/context-mode/cli.mjs",
-  "server",
-  "--agent",
-  "opencode"
+  "/home/nandodev/.nvm/versions/node/v22.22.1/bin/node",
+  "/home/nandodev/.cache/opencode/packages/context-mode/node_modules/context-mode/server.bundle.mjs"
 ]
 ```
 
@@ -118,3 +115,72 @@ legado: ele também invoca o executável sem `server` e sem handshake.
 - Não concluir que a remoção de qualquer hook é segura até provar capacidades,
   segurança e plano de retorno. A versão oficial efetivamente carregada e as
   ferramentas realmente disponíveis precisam ser identificadas.
+
+## Tentativa de atualização isolada — 22/11/2026
+
+O responsável escolheu atualizar somente o Context Mode, mantendo a CLI
+OpenCode na linha atual. `npm view context-mode version` retornou `2.2.1`,
+que já é a versão do executável global; a CLI continua em `1.18.33`. Os caches
+1.0.168 e 1.0.89 permanecem sem alteração. A documentação oficial distingue os
+comandos de instalação/atualização das CLIs 1.x e 2.x.
+
+- O módulo 2.2.1 importado por Node 24.22.3 expôs `server`, hooks antes/depois,
+  `ctx_index` e `ctx_search`; um `printf` inofensivo não foi alterado. Exit 0.
+- Em `/tmp/contexto-prova-SqWmwq`, um wrapper de teste carregou o módulo 2.2.1
+  na CLI OpenCode 1.18.33, sem desativar plugins globais. A sessão real com
+  OpenCode Go retornou exit 0 e o marcador de inicialização do candidato.
+- A API local de ferramentas retornou HTTP 200 para o mesmo projeto e modelo;
+  os nomes exibiram duplicatas de `ctx_index`, `ctx_stats` e `ctx_doctor`
+  entre as ferramentas legadas e as do candidato. Uma solicitação real ao
+  modelo para indexar e buscar conteúdo sintético retornou exit 0, mas o
+  modelo informou ferramentas indisponíveis e o termo não apareceu no retorno.
+  Portanto, esse teste não comprova uso efetivo das ferramentas pelo modelo.
+- Consulta posterior à mesma API confirmou duas definições `ctx_index`: uma
+  com parâmetros `path`/`source` e outra com `path`/`content`/`url`/`source`,
+  compatíveis respectivamente com as interfaces do hook legado e do candidato.
+  Isso demonstra duplicação de schemas, não qual definição venceria no uso.
+- Uma segunda consulta à API local excedeu o tempo limite (exit 1). Uma prova
+  do shell terminou exit 0 com marcador textual, mas esse marcador isolado
+  não comprova que uma ferramenta shell foi invocada; não atribuir PASS a ela.
+
+**Próxima ação:** identificar a origem da duplicação e demonstrar indexação e
+busca pela sessão OpenCode com instrumentos que não leiam o caminho global
+cujo acesso foi rejeitado. Somente após prova, preparar a atualização do cache
+ou outro mecanismo oficial, sem remover hooks ou editar configuração protegida.
+Atualizar um pacote isoladamente não corrige o comando MCP nem o Node 22.
+
+### Diagnóstico de compatibilidade da CLI existente
+
+- O usuário confirmou que a atualização solicitada é somente do Context Mode;
+  não autorizou atualização da CLI OpenCode. `npm view context-mode version`
+  confirmou 2.2.1 como versão mais recente; `npm view context-mode@2.2.1 engines`
+  informou Node >= 24.15.0.
+- No candidato temporário, testes com aliases exclusivos para as ferramentas
+  evitaram a colisão de nomes sem alterar os plugins globais. O modelo chamou
+  `prova_ctx_index` e `prova_ctx_search`, mas ambas retornaram conteúdo com
+  indicação de Node incompatível e a busca não comprovou o termo sintético.
+- Uma variação com Node 24.22.3 no PATH somente do processo temporário não
+  corrigiu o resultado. A própria sessão informou runtime integrado Bun 1.3.14
+  com `process.versions.node=24.3.0`, abaixo do mínimo da versão 2.2.1. Isso
+  explica a falha do plugin carregado dentro da CLI, diferente do servidor
+  externo isolado executado diretamente por Node 24.22.3.
+- `npm view context-mode@1.0.169 engines` informou Node >= 22.5.0; é a versão
+  estável mais recente consultada da linha 1.x. O usuário escolheu manter a
+  CLI e usar a versão compatível. A versão 1.0.169 foi instalada no cache
+  `/home/nandodev/.cache/opencode/packages/context-mode`, substituindo 1.0.168
+  sem executar scripts de instalação; o cache separado 1.0.89 não foi alterado.
+- Backup da pasta anterior em `/tmp/backup-contexto-opencode-QsHueA/context-mode`;
+  o `package-lock.json` foi comparado ao original antes da atualização. O backup
+  é temporário e pode ser removido pelo sistema; nenhum rollback foi executado.
+- Uma sessão real OpenCode Go carregou explicitamente o plugin 1.0.169 do cache
+  em projeto descartável e executou a ferramenta bash com saída esperada; exit 0.
+  O servidor 1.0.169 configurado somente no projeto temporário recebeu chamadas
+  reais `ctx_index` e `ctx_search`, e a segunda retornou o conteúdo sintético.
+  O servidor instalado no cache também passou no mesmo ciclo MCP direto.
+- No mesmo projeto temporário, uma fase real do Loop Enginner com OpenCode Go,
+  candidato 1.0.169 carregado e Gate 3 ativo retornou exit 0: fase concluída,
+  gates 0–3 aprovados, `LOOP-ENGINNER-GATE2 exit=0`, commit `ca8adf6` e árvore
+  limpa. Foi usado MCP configurado na fixture, não o MCP global.
+- A configuração MCP global não foi alterada após a rejeição de acesso. O fato
+  de carregar explicitamente o pacote em fixture não prova que o OpenCode global
+  resolve automaticamente esse cache nem que o MCP global esteja operacional.
