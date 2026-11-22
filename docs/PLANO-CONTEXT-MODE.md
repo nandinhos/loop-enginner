@@ -184,3 +184,35 @@ Atualizar um pacote isoladamente não corrige o comando MCP nem o Node 22.
 - A configuração MCP global não foi alterada após a rejeição de acesso. O fato
   de carregar explicitamente o pacote em fixture não prova que o OpenCode global
   resolve automaticamente esse cache nem que o MCP global esteja operacional.
+
+### Validação após alteração privada pelo operador
+
+- O operador informou que salvou o comando MCP sugerido. Sem ler ou exibir a
+  configuração, `opencode mcp list` retornou exit 0 e indicou `context-mode`
+  conectado. A API local `GET /mcp` também retornou HTTP 200 e status
+  `connected` para esse servidor. Isso comprova a conexão, não o uso das tools.
+- Em `/tmp/contexto-global-dJXoDf`, sem configuração de projeto adicional, a
+  API de ferramentas apresentou os nomes `ctx`, `ctx_index`, `ctx_stats`,
+  `ctx_doctor` e `ctx_init` do hook legado, mas não nomes MCP de indexação e
+  busca do servidor `context-mode`. Duas sessões reais com OpenCode Go pediram
+  uso das ferramentas globais de indexação e busca; ambas saíram com exit 0,
+  mas relataram indisponibilidade e não comprovaram recuperação do texto.
+  A segunda chamou ferramentas legadas, não as ferramentas MCP solicitadas.
+- O usuário não pôde confirmar se há regra de `tools`/`permission` aplicável.
+  Hipóteses de filtragem por regra e falha de registro das ferramentas seguem
+  UNKNOWN; não há prova para alterar permissões nem autorização para contornar
+  a rejeição anterior de acesso à configuração global. Não usar aliases para
+  contornar eventual regra de segurança.
+- Em `/tmp/contexto-prefixo-hVkDdz`, uma configuração MCP de projeto com o
+  **mesmo nome** `context-mode` e o comando candidato 1.0.169 produziu chamadas
+  reais `context-mode_ctx_index` e `context-mode_ctx_search`; a busca encontrou
+  o texto sintético, exit 0 e sem rejeição de permissão. Renomeada somente essa
+  configuração de teste, no mesmo diretório, o modelo usou ferramentas legadas
+  e reportou as ferramentas MCP indisponíveis. Isso enfraquece a hipótese de
+  bloqueio geral pelo nome e mostra diferença associada à configuração de teste;
+  não identifica qual campo ou outra diferença na configuração global causa
+  o resultado. Não houve leitura do arquivo global nem alteração de permissões.
+- O servidor 1.0.169 executado diretamente e o MCP de projeto temporário foram
+  aprovados em provas anteriores de indexação e busca. Essas provas não validam
+  a exposição das ferramentas globais ao agente. A suíte local repetida após
+  o início desta investigação retornou exit 0: 20 passaram, 0 falharam.

@@ -13,8 +13,12 @@ carregada em projeto temporário no OpenCode 1.18.33, mas o runtime não atende
 seu requisito e há nomes duplicados com o hook legado; detalhes no plano.
 O usuário escolheu manter OpenCode 1.18.33 e instalar Context Mode 1.0.169 no
 cache específico. A sessão temporária provou shell, indexação, busca e uma fase
-do Loop com quatro gates; o MCP global continua pendente porque o acesso à
-configuração foi rejeitado. A lista candidata e o backup anterior estão no plano.
+do Loop com quatro gates. Após o operador salvar o comando sugerido, o MCP
+global aparece conectado, mas suas ferramentas ainda não foram demonstradas na
+sessão. Causa desconhecida; não modificar permissões nem contornar a rejeição de
+acesso à configuração. Um teste com o mesmo nome `context-mode` e configuração
+de projeto funcionou; sem essa configuração no mesmo diretório, não funcionou.
+Evidências e hipóteses estão no plano.
 
 Para o trabalho transversal em outros servidores, entregue aos agentes o
 [handoff de varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).

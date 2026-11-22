@@ -9,8 +9,11 @@ não comprovou uso das ferramentas e há nomes duplicados com o hook legado.
 O candidato 2.2.1 no OpenCode 1.18.33 executa sob Bun com Node 24.3.0, abaixo
 do mínimo 24.15.0 exigido pelo pacote. Por escolha do usuário, o cache específico
 foi atualizado para 1.0.169; shell, indexação e busca passaram em fixture.
-Uma fase real do Loop com os quatro gates também passou na fixture. O MCP
-global não foi alterado e continua sem prova de funcionamento.
+Uma fase real do Loop com os quatro gates também passou na fixture. Após o
+operador alterar o comando global, o MCP foi visto como conectado; uso das
+ferramentas globais de indexação e busca ainda não foi comprovado.
+Com configuração de projeto usando o mesmo nome, a busca sintética funcionou;
+sem ela no mesmo diretório, as ferramentas MCP permaneceram indisponíveis.
 
 Handoff transversal disponível para [varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).
 Os servidores e projetos ainda não foram varridos por essa iniciativa.
