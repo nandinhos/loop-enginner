@@ -1,5 +1,61 @@
 # Execução do plano de correções
 
+Handoff para agentes criado em [HANDOFF-VARREDURA-SEGREDOS.md](HANDOFF-VARREDURA-SEGREDOS.md).
+A criação do documento não executou varredura, rotação ou alteração em servidores.
+
+## Correção do shell e nova prova — 2026-11-22
+
+- O plugin global `~/.opencode/plugins/ctx-hook/index.mjs` lia `args` de
+  `input`, enquanto o contrato consultado fornece argumentos em `output.args`.
+  A função acessava `args.command` sem guarda. Sua reprodução isolada com
+  `args` ausente falhou antes da correção e passou depois; comandos comuns e
+  sujeitos ao índice também foram verificados. Backup: `index.mjs.pre-shell-fix`.
+- Uma chamada real `opencode run` executou `printf SHELL_OK` pela ferramenta
+  bash, retornou exit 0 e apresentou `SHELL_OK`.
+- No repo `/tmp/loop-go-repro.5QLQoHFJ`, branch `prova`, uma fase com duas
+  tarefas e teste `bash verificar.sh` usou `opencode-go/deepseek-v4.1-flash`,
+  um ciclo, Gate 3 ativo, sem supervisor ou fallback. O relatório registra
+  `finished`, 1/1 fases, 2/2 tarefas, gates 0–3 aprovados e commit `36297cd`;
+  o log do Gate 2 contém `LOOP-ENGINNER-GATE2 exit=0` e o verificador registrou
+  ambas as tarefas como DONE. A árvore Git ficou limpa; teste externo exit 0.
+- `bash tests/run-tests.sh`: exit 0, `RESULT: 17 passaram, 0 falharam`.
+  A evidência é limitada à combinação e ao cenário descritos. Os arquivos em
+  `/tmp` são temporários e a correção do plugin está fora deste repositório.
+
+## Consolidação para retomada
+
+- A correção do Gate 2 foi registrada no commit `e724799`, com teste e
+  documentação de comportamento. Documentos de acompanhamento e instruções de
+  retomada são registrados em commit separado.
+- Antes da consolidação, `bash tests/run-tests.sh` retornou exit 0 e 17 suítes
+  passaram. Uma varredura local com `gitleaks dir` retornou exit 0; ela não
+  cobre histórico Git, outros diretórios ou servidores.
+- Próximo passo: confrontar cada estado da tabela de execução com os achados,
+  o código, os testes e os critérios de aceite antes de avançar no plano.
+
+## Prova de fase com OpenCode Go — 2026-11-21
+
+Depuração posterior: `bash tests/test-gate2-evidence.sh` retornou 1 antes
+da correção com `FAIL: resultado silencioso sem evidencia` e 0 depois,
+cobrindo comandos silenciosos com exit 0 e 1. A causa observada foi o log
+conter apenas stdout/stderr, sem o resultado do processo. O loop agora
+acrescenta o exit code e explica o marcador ao verificador. O erro de shell
+do OpenCode também consta em `~/.config/opencode/AGENTS.md`; a origem exata
+foi posteriormente identificada no plugin global; nenhuma proteção foi desativada.
+
+- Baseline `bash tests/run-tests.sh`: exit 0, 16 suítes passaram.
+- Repo descartável `/tmp/loop-go-validacao.QRbsVUHd`, branch `teste-loop`,
+  commit-base `53d5a77`; arquivo `saudacao.txt` não rastreado preservado.
+- Run com OpenCode Go `opencode-go/deepseek-v4.1-flash`, uma fase, um ciclo,
+  sem supervisor e fallback, Gate 3 ativo: exit 1.
+- Gate 0 passou. Gate 2 executou `bash verificar.sh` e passou; o teste é
+  silencioso. Gate 3 marcou TASK 1 DONE e TASK 2 INCOMPLETE, pois interpretou
+  o log vazio como ausência de execução.
+- O shell interno do OpenCode falhou com `undefined is not an object
+  (evaluating 'args.command')`; a investigação posterior está registrada acima.
+- Verificação externa posterior de `bash verificar.sh`: exit 0. Nenhum commit
+  de fase foi criado. Investigar as duas fronteiras antes de repetir.
+
 ## Prova real da seleção de provider
 
 Em quatro repositórios Git descartáveis, `config --check` enviou uma
@@ -13,12 +69,15 @@ solicitação curta a cada CLI e exigiu a resposta esperada antes de salvar.
 | Claude | `sonnet` | `low` | 1 | `claude auth status` informou `loggedIn: false` e retornou 1 |
 
 AGY, Codex e OpenCode Go gravaram `config.env` nas fixtures. A prova cobre a
-resposta das combinações aprovadas nas respectivas chamadas. A execução de uma fase
-completa do plano continua pendente.
+resposta das combinações aprovadas nas respectivas chamadas. A prova posterior
+de uma fase completa está registrada acima.
 
 Objetivo autorizado: executar o plano completo da conversa, investigar erros com
 debug sistemático e retomar até cumprir seus critérios. Base inicial `67d21fb`,
-branch `dev`, com relatório da auditoria ainda não commitado, preservado.
+branch `dev`. O commit `49da058` preserva a auditoria e a implementação.
+A suíte sobre essa base retornou exit `0` e 16 suítes aprovadas.
+O [handoff](HANDOFF.md) aponta a próxima ação. Os estados da tabela abaixo
+registram o acompanhamento parcial e ainda precisam de reconciliação com os aceites.
 
 O pedido posterior de usar o próprio loop inclui uma tarefa real delimitada em
 cópia isolada, após os controles de integridade. Não inclui instalação global,

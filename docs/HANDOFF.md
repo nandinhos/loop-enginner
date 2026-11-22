@@ -1,4 +1,72 @@
-# HANDOFF — continuação via Antigravity (agy)
+# Handoff do Loop Enginner
+
+## Ponto de retomada atual
+
+Para o trabalho transversal em outros servidores, entregue aos agentes o
+[handoff de varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).
+O escopo e a autorização de cada servidor devem acompanhar o handoff.
+
+### Retomada após prova real — 22/11/2026
+
+A prova posterior concluiu uma fase com OpenCode Go no repositório descartável
+`/tmp/loop-go-repro.5QLQoHFJ`: relatório `finished`, gates 0–3 aprovados,
+2/2 tarefas e commit `36297cd`. A suíte local retornou exit 0, 17/17.
+O plugin global `~/.opencode/plugins/ctx-hook/index.mjs` foi corrigido para
+ler `output.args` e aceitar argumentos ausentes; cópia anterior em
+`index.mjs.pre-shell-fix`. O teste isolado reproduziu o erro antes da correção
+e passou depois; shell real e fase completa também passaram. A correção do
+plugin é externa ao repositório e precisa ser preservada em sua origem.
+
+**Próxima ação:** reconciliar os estados dos achados F01–F18 em
+[EXECUTION.md](EXECUTION.md) com o código, os testes e os critérios de aceite;
+em seguida, priorizar os itens ainda abertos. A prova cobre uma fase, não toda
+a auditoria ou todos os providers. Confira o estado Git antes de mudar arquivos.
+
+### Prova anterior — falhou no Gate 3 (histórico)
+
+O Gate 2 agora registra o exit code no log, com regressão vermelha e verde
+em `tests/test-gate2-evidence.sh`. O erro de shell foi investigado e corrigido
+posteriormente, conforme registrado acima.
+
+Em 2026-11-21 a fase descartável foi executada em
+`/tmp/loop-go-validacao.QRbsVUHd` com OpenCode Go e
+`opencode-go/deepseek-v4.1-flash`. O run terminou com exit 1. Gate 0 e
+Gate 2 passaram; Gate 3 reprovou a segunda tarefa. O engine criou
+`saudacao.txt`, ainda não rastreado, e não houve commit da fase. O commit-base
+da fixture é `53d5a77`.
+
+O shell interno do OpenCode apresentou `undefined is not an object (evaluating
+'args.command')`. O teste externo `bash verificar.sh` passou, mas não emitiu
+saída, e o verificador interpretou o log vazio como teste não executado.
+Essa falha motivou a investigação e a repetição descritas acima.
+Preserve a fixture; `/tmp` pode ser apagado em reinicializações futuras.
+
+A base de implementação é o commit `49da058` na branch `dev`. A árvore
+estava limpa antes desta atualização documental. A suíte
+`bash tests/run-tests.sh` terminou com exit `0` e 16 suítes aprovadas.
+
+**Plano histórico:** executar uma fase completa com OpenCode Go em um
+repositório Git descartável. O modelo `opencode-go/deepseek-v4.1-flash`
+já passou no `config --check` com esforço padrão.
+
+1. Confira branch, HEAD e árvore com `git status --short --branch` e
+   `git log -1 --oneline`. Leia [STATUS.md](STATUS.md) e [EXECUTION.md](EXECUTION.md).
+2. Prepare um repo descartável com commit inicial, uma fase no
+   [formato do template](../templates/PHASES.example.md) e um teste da entrega.
+3. Rode `run` com `--target`, o caminho explícito do plano e `--test-cmd`.
+   Use `--engine opencode --model opencode-go/deepseek-v4.1-flash --effort= --max-cycles 1 --no-supervise --fallback-chain=`.
+   Mantenha o Gate 3 ativo.
+4. Registre comando, exit code, gates, commit da fase e relatório no
+   [registro de execução](EXECUTION.md). Atualize o ponto de retomada.
+
+A prova foi repetida com sucesso conforme o ponto de retomada. Use `resume` se houver uma sessão
+recuperável no mesmo repo-alvo. O status do plano e as pendências ficam em
+[EXECUTION.md](EXECUTION.md).
+
+## Histórico da fase de adapters
+
+O conteúdo abaixo é um registro histórico da versão 0.6.0. Para continuar o
+trabalho, siga o ponto de retomada no início deste arquivo.
 
 Gerado em 2026-11-18, atualizado na Fase C (`v0.6.0`, 2026-11-19).
 Destinatário: próximo agente e o humano que o conduz.

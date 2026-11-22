@@ -5,8 +5,26 @@
 1. Leia [docs/HANDOFF.md](docs/HANDOFF.md) — estado atual, decisões fechadas
    e a próxima tarefa detalhada.
 2. Leia [docs/STATUS.md](docs/STATUS.md) — o que está feito e provado.
-3. Rode `bash tests/run-tests.sh` antes de mudar qualquer coisa: a linha de
-   base tem que estar verde (3 suítes). Se não estiver, pare e reporte.
+3. Consulte [docs/EXECUTION.md](docs/EXECUTION.md) e confira branch, HEAD e
+   árvore de trabalho atual.
+4. Rode `bash tests/run-tests.sh` antes de mudar qualquer coisa. Se a linha
+   de base falhar, pare e reporte.
+
+## Rotina de encerramento e retomada
+
+Antes de encerrar, pausar ou repassar trabalho que alterou o projeto ou
+produziu evidência relevante:
+
+1. Atualize `docs/HANDOFF.md` com última ação, branch, commit de referência,
+   mudanças ainda sem commit, próxima ação executável e bloqueios.
+2. Atualize `docs/STATUS.md` com o estado atual e as validações comprovadas.
+3. Registre em `docs/EXECUTION.md` os comandos, resultados, limites e
+   validações pendentes. Preserve as evidências anteriores.
+4. Confira se os três arquivos concordam com o Git e as saídas observadas.
+   Mantenha credenciais fora dos registros.
+
+Na próxima sessão, confronte o handoff com o estado real. Para retomar um
+run do wrapper, consulte também a sessão no repo-alvo.
 
 ## O que este projeto é
 

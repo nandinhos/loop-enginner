@@ -1,5 +1,17 @@
 # STATUS — Loop Enginner
 
+Handoff transversal disponível para [varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).
+Os servidores e projetos ainda não foram varridos por essa iniciativa.
+
+Prova real OpenCode Go em 22/11/2026: uma fase descartável concluída, gates
+0–3 aprovados e commit `36297cd`. O plugin global `ctx-hook`, responsável pelo
+erro de shell anterior, foi corrigido e testado. O Gate 2 agora registra seu
+exit code. Detalhes e limites em [EXECUTION.md](EXECUTION.md).
+
+A árvore de trabalho baseada em `49da058` passou em `bash tests/run-tests.sh`
+com exit 0 e 17 suítes aprovadas. Confira o Git para o estado atual e consulte
+os próximos passos no [ponto de retomada](HANDOFF.md).
+
 Guia para adoção em outros projetos: [checklist e contrato portátil](GUIA-USO-PORTATIL.md).
 Em desenvolvimento: descoberta de catalogos sem lista fixa e diagnóstico de
 autenticação de Codex/Claude e verificação opcional da combinação no menu ou
@@ -38,7 +50,7 @@ substituem essa avaliação dos caminhos de falha.
 
 ## Não provado / não feito
 
-- **Run com engine real** em `codex`/`claude`/`opencode` e validação em vivo do novo painel/supervisor v0.5.0: não executados automaticamente (decisão manual do humano em branch descartável).
+- **Run real completo** com `codex`/`claude` e validação em vivo do painel/supervisor v0.5.0: não comprovados pela prova descartável de OpenCode Go.
 - **Install global nesta máquina:** o symlink em `~/.local/bin` ainda não foi criado (`./install-global.sh` após revisão final).
 
 ## Decisões fechadas (não reabrir sem o humano)
