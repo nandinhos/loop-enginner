@@ -17,9 +17,10 @@ ler `output.args` e aceitar argumentos ausentes; cópia anterior em
 e passou depois; shell real e fase completa também passaram. A correção do
 plugin é externa ao repositório e precisa ser preservada em sua origem.
 
-**Próxima ação:** completar as provas dos itens parciais F08, F09 e F14–F18
+**Próxima ação:** completar as provas dos itens parciais F09 e F14–F18
 conforme a reconciliação em [EXECUTION.md](EXECUTION.md), corrigindo falhas
-reproduzidas. F12 teve regressão reproduzida e correção validada no teste alvo.
+reproduzidas. F12 e a divergência de metadados F08 foram corrigidos e cobertos
+por testes com mocks; F08 não prova compatibilidade de todas as CLIs reais.
 A prova real anterior cobre uma fase, não toda a auditoria ou todos os providers.
 Confira o estado Git antes de mudar arquivos.
 

@@ -8,6 +8,8 @@ Reconciliação inicial F01–F18 e limites de cobertura estão em
 não espera por texto de quota em resposta bem-sucedida; o erro estruturado do
 Claude continua detectado. Os itens marcados como parciais exigem evidência
 adicional antes de serem considerados concluídos.
+F08: a matriz de mocks cobre os quatro providers e o isolamento das opções no
+fallback; a divergência de metadado de esforço do Claude foi corrigida.
 
 Prova real OpenCode Go em 22/11/2026: uma fase descartável concluída, gates
 0–3 aprovados e commit `36297cd`. O plugin global `ctx-hook`, responsável pelo

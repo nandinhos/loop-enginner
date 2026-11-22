@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- Estado do Claude registra o esforço efetivamente configurado; testes cobrem
+  seleção dos quatro providers e isolamento das opções durante fallback.
 - Provider único não espera por quota citada em resposta bem-sucedida; erro
   estruturado do Claude continua sendo reconhecido mesmo com exit 0.
 - O log do Gate 2 registra o exit code para permitir verificar testes silenciosos.

@@ -48,7 +48,7 @@ abaixo são avaliação do alcance da evidência, não garantia universal.
 | F05 | Comprovado nos cenários testados | `test-cli-regressions.sh`: traversal, symlink e validação integral antes de remover. |
 | F06 | Comprovado nos cenários testados | `test-cli-regressions.sh`: aspas, dólar, backticks e newline; falha de configuração preserva arquivo anterior. |
 | F07 | Comprovado nos cenários testados | `test-cli-regressions.sh`: merge parcial, limpeza explícita e defaults de Codex. Outros providers requerem matriz. |
-| F08 | Parcial | Código repassa opções para quatro providers; testes existentes cobrem AGY e OpenCode. Faltam provas equivalentes de Codex/Claude e isolamento do fallback. |
+| F08 | Comprovado com mocks | `test-provider-arguments.sh`: modelo e esforço na invocação e no estado dos quatro providers; fallback Codex → AGY usa opções e estado próprios. Compatibilidade com CLIs reais não é provada pelos mocks. |
 | F09 | Parcial | `test-cli-regressions.sh` verifica install/uninstall em worktree e exclude compartilhado; falta run completo em worktree. |
 | F10 | Comprovado nos cenários testados | `test-core-safety.sh`: fase duplicada recusada. |
 | F11 | Comprovado nos cenários testados | `test-core-safety.sh`: fase esparsa com `--from` pelo ID. |
@@ -74,6 +74,14 @@ O pacote local `~/.opencode/plugins/ctx-hook` não apresenta raiz Git própria;
 a busca por sua função no diretório de projetos e plugins encontrou apenas a
 cópia instalada (busca com erros de acesso, exit 2). A origem versionada segue
 UNKNOWN; não há base para afirmar que a correção sobreviverá a reinstalações.
+
+F08: a matriz reproduziu divergência no Claude: o processo recebia `--effort`
+mas `run.tsv` não refletia o valor. A origem observada era o ramo de metadados
+em `fallback_provider_meta`, que retornava `—` para o Claude. Após a correção,
+`bash tests/test-provider-arguments.sh` retornou 0 para os quatro providers e
+para o fallback com configurações distintas. Os executáveis foram mocks.
+A suíte completa `bash tests/run-tests.sh` retornou exit 0, 18 suítes passaram
+e nenhuma falhou após adicionar a matriz.
 
 ## Prova de fase com OpenCode Go — 2026-11-21
 

@@ -95,6 +95,8 @@ fallback_provider_meta() {
     reasoning_effort)
       if [ "$provider" = "codex" ]; then
         printf '%s' "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-—}"
+      elif [ "$provider" = "claude" ]; then
+        printf '%s' "${LOOP_ENGINNER_CLAUDE_EFFORT:-—}"
       else
         printf '—'
       fi

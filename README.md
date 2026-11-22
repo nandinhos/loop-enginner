@@ -115,6 +115,9 @@ timeout **por provider** (`streaming` vs `batch`, configurável em
 [templates/config.env.example](templates/config.env.example)).
 Com provider único, a espera por quota também exige falha: no Claude, um
 resultado estruturado `is_error=true` conta como falha mesmo com exit 0.
+O estado registra o esforço configurado também para o Claude. Modelo e esforço
+informados na CLI aplicam-se ao provider primário; um fallback usa suas próprias
+configurações.
 
 Sem argumento de entrada, o loop resolve nesta ordem:
 `.loop-enginner/PHASES.md` → `PHASES.md` na raiz → layouts legados
