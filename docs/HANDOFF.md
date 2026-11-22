@@ -17,12 +17,16 @@ ler `output.args` e aceitar argumentos ausentes; cópia anterior em
 e passou depois; shell real e fase completa também passaram. A correção do
 plugin é externa ao repositório e precisa ser preservada em sua origem.
 
-**Próxima ação:** completar as provas dos itens parciais F09 e F14–F18
-conforme a reconciliação em [EXECUTION.md](EXECUTION.md), corrigindo falhas
-reproduzidas. F12 e a divergência de metadados F08 foram corrigidos e cobertos
-por testes com mocks; F08 não prova compatibilidade de todas as CLIs reais.
-A prova real anterior cobre uma fase, não toda a auditoria ou todos os providers.
-Confira o estado Git antes de mudar arquivos.
+**Próxima ação:** revisar o diff e os limites de evidência, concluir a entrega
+portátil e verificar o estado Git. A reconciliação em [EXECUTION.md](EXECUTION.md)
+registra os testes locais e as provas reais. A matriz F08 usa mocks; não prova
+compatibilidade de todas as CLIs reais. A origem versionada do plugin externo
+`ctx-hook` ainda é desconhecida.
+
+Uma prova posterior de duas fases identificou perda do modelo explícito no
+`resume`. A correção passou com mocks e em uma sessão real nova; veja a seção
+"Perda de modelo na retomada" em [EXECUTION.md](EXECUTION.md). Sessões antigas
+exigem informar novamente o modelo na retomada quando ele não estiver salvo.
 
 ### Prova anterior — falhou no Gate 3 (histórico)
 

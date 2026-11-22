@@ -140,7 +140,7 @@ recovery_session_write() {
   local tmp="$SESSION_FILE.$$" k v
   {
     for k in schema_version state phase_num phase_file phase_title base_head base_branch run_start_head logical_run logs_root run_started \
-             input_file input_stamp engine fallback_chain active_provider \
+             input_file input_stamp engine cli_model_set cli_model cli_effort_set cli_effort fallback_chain active_provider \
              test_cmd verify_mode max_cycles last_gate last_cause_file \
              last_diff_file lessons_file untracked_before_file untracked_format checkpoint backup_dir updated_at; do
       v="$(_rec_sanitize "${SESSION_META[$k]:-}")"

@@ -49,16 +49,16 @@ abaixo são avaliação do alcance da evidência, não garantia universal.
 | F06 | Comprovado nos cenários testados | `test-cli-regressions.sh`: aspas, dólar, backticks e newline; falha de configuração preserva arquivo anterior. |
 | F07 | Comprovado nos cenários testados | `test-cli-regressions.sh`: merge parcial, limpeza explícita e defaults de Codex. Outros providers requerem matriz. |
 | F08 | Comprovado com mocks | `test-provider-arguments.sh`: modelo e esforço na invocação e no estado dos quatro providers; fallback Codex → AGY usa opções e estado próprios. Compatibilidade com CLIs reais não é provada pelos mocks. |
-| F09 | Parcial | `test-cli-regressions.sh` verifica install/uninstall em worktree e exclude compartilhado; falta run completo em worktree. |
+| F09 | Comprovado nos cenários testados | `test-cli-regressions.sh` verifica install, run com commit, árvore limpa e uninstall em worktree, além do exclude compartilhado. |
 | F10 | Comprovado nos cenários testados | `test-core-safety.sh`: fase duplicada recusada. |
 | F11 | Comprovado nos cenários testados | `test-core-safety.sh`: fase esparsa com `--from` pelo ID. |
 | F12 | Corrigido nesta rodada | `test-fallback.sh`: provider único Codex com exit 0 e texto de quota; Claude com sucesso e erro estruturado `is_error=true`/exit 0. |
 | F13 | Comprovado nos cenários testados | `test-runtime-safety.sh`: segundo supervisor recusado preserva estado ativo. |
-| F14 | Parcial | `test-observability-safety.sh` cobre PID/start e estado de falha; falta cenário comportamental com dois repos em execução. |
-| F15 | Parcial | O mesmo teste cobre filtro de plano e histórico legado; falta executar planos distintos reutilizando IDs e retomada do mesmo plano. |
-| F16 | Parcial | O mesmo teste cobre logs de duas tentativas, totais parciais e legado com fixtures; falta provar criação e agregação em retomada real. |
-| F17 | Parcial | `test-config.sh` usa mocks, exige exit, status e commits; falta cenário de falha intencional isolado e PATH estritamente controlado. |
-| F18 | Parcial | Documentos de estado atuais existem, mas relatórios históricos e tabela de acompanhamento ainda podem induzir leitura incorreta. |
+| F14 | Comprovado nos cenários testados | `test-observability-safety.sh` verifica PID/start, falha e processo vivo em outro diretório, sem contaminar a saúde do repo observado. |
+| F15 | Comprovado nos cenários testados | `test-history-runs.sh` executa dois planos que reutilizam ID; confirma identidades e commits distintos, sem contaminar relatório. Retomada do mesmo plano é exercitada no supervisor. |
+| F16 | Comprovado nos cenários testados | `test-supervisor-report.sh` confirma logs das duas tentativas de uma retomada e total agregado; `test-history-runs.sh` confirma isolamento do consumo de outro run. |
+| F17 | Comprovado nos cenários testados | `test-config.sh` usa mocks e PATH controlado, exige exit, status e commits; teste vermelho não gera commit nem estado finished. |
+| F18 | Comprovado para os documentos revisados | Handoff, status, histórico, roadmap, changelog e template foram alinhados; a origem versionada do plugin externo permanece UNKNOWN. |
 
 F12: a hipótese de texto bem-sucedido ser ignorado pelo ramo de provider único
 foi refutada: teste com `LOOP_ENGINNER_MAX_LIMIT_WAITS=0` retornou 1 e mostrou
@@ -75,6 +75,36 @@ a busca por sua função no diretório de projetos e plugins encontrou apenas a
 cópia instalada (busca com erros de acesso, exit 2). A origem versionada segue
 UNKNOWN; não há base para afirmar que a correção sobreviverá a reinstalações.
 
+## Perda de modelo na retomada — prova real
+
+Em `/tmp/loop-portatil-WM2T8U`, OpenCode Go concluiu a primeira de duas fases
+com os quatro gates e commit `84c3f19`; uma falha controlada no Gate 2 da fase
+2 retornou exit 1 e preservou a primeira entrega. A retomada sem flags retornou
+exit 1 após três tentativas do supervisor: o log mostrou que a CLI usou o
+modelo padrão externo, que relatou erro de faturamento. O `session.tsv` não
+continha o modelo escolhido por `--model` no run original. Isso confirma perda
+da seleção, não indisponibilidade comprovada do OpenCode Go.
+
+O teste `bash tests/test-resume-provider.sh` reproduziu a ausência de `--model`
+na retomada antes da correção. A sessão agora registra seleção explícita de
+modelo/esforço do provider primário; uma retomada para o mesmo provider a
+restaura e flags novas podem substituí-la. O teste retornou exit 0 nos dois
+casos com mock. Sessões anteriores à mudança não contêm esses campos e precisam
+de flags explícitas na primeira retomada quando a seleção for necessária.
+
+Na sessão antiga, `resume --no-supervise --model opencode-go/deepseek-v4.1-flash
+--effort=` retornou 0 e concluiu a segunda fase com commit `69c9300`; a primeira
+fase e a árvore limpa foram preservadas. Em nova fixture
+`/tmp/loop-retomada-dHxx0V`, o run retornou 1 por falha controlada de teste;
+`resume --no-supervise`, sem flags de modelo/esforço, retornou 0 com modelo
+OpenCode Go, gates 0–3 aprovados, commit `8fb145d` e árvore limpa. Os logs
+isolados registram Gate 2 exit 1 na tentativa inicial e exit 0 na retomada.
+
+Uma prova manual adicional de install/uninstall foi bloqueada pelo gate CEH
+antes da execução por sintaxe não homologada. Não houve alteração nessa fixture;
+as provas automatizadas de `test-install.sh` e `test-cli-regressions.sh` cobrem
+instalação, preservação e worktree, sem substituir uma nova prova manual.
+
 F08: a matriz reproduziu divergência no Claude: o processo recebia `--effort`
 mas `run.tsv` não refletia o valor. A origem observada era o ramo de metadados
 em `fallback_provider_meta`, que retornava `—` para o Claude. Após a correção,
@@ -82,6 +112,13 @@ em `fallback_provider_meta`, que retornava `—` para o Claude. Após a correç�
 para o fallback com configurações distintas. Os executáveis foram mocks.
 A suíte completa `bash tests/run-tests.sh` retornou exit 0, 18 suítes passaram
 e nenhuma falhou após adicionar a matriz.
+
+Após a matriz, `bash tests/test-cli-regressions.sh worktree`,
+`bash tests/test-observability-safety.sh`, `bash tests/test-history-runs.sh`,
+`bash tests/test-supervisor-report.sh` e `bash tests/test-config.sh` retornaram
+exit 0. Essas provas usam fixtures e mocks; o painel também foi exercitado em PTY.
+A suíte completa após esses testes e o alinhamento documental retornou exit 0:
+`RESULT: 19 passaram, 0 falharam`.
 
 ## Prova de fase com OpenCode Go — 2026-11-21
 
@@ -137,17 +174,9 @@ push ou promoção de branches.
 
 | Etapa | Escopo | Estado |
 |---|---|---|
-| 1 | F03/F04: commit e verificador | Em implementação; reprodução vermelha registrada |
-| 2 | F02/F13: exclusão mútua e supervisor | Em implementação |
-| 3 | F01: checkpoint e backup restaurável | Em implementação |
-| 4 | F05/F09: instalação, manifest e worktrees | Em implementação |
-| 5 | F06/F07/F17: configuração e teste hermético | Em implementação |
-| 6 | F08/F12: providers e quota | Pendente |
-| 7 | F10/F11: planos, --from e autoria Git | Em implementação |
-| 8 | F15/F16: identidade de histórico e logs | Pendente |
-| 9 | F14: saúde por repo e TUI/PTY | Pendente |
-| 10 | F18: docs, compatibilidade e entrega | Pendente |
-| Integração real | Próprio loop em cópia isolada | Pendente; nunca no workspace principal |
+| 1–9 | F01–F17: integridade, providers e observabilidade | Consulte a reconciliação individual acima; testes locais com limites explícitos |
+| 10 | F18: docs, compatibilidade e entrega | Em andamento |
+| Integração real | Próprio loop em cópia isolada | Uma fase de prova concluída; cenários adicionais ainda pendentes |
 
 ## Contratos adotados do plano
 

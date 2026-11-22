@@ -82,7 +82,7 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `lib/recovery.sh` | Lock de concorrência (`run.lock`), snapshot/retomada segura e Debug Sistemático |
 | `lib/supervisor.sh` | Monitor/supervisor padrão ativo (até 3 retomadas e detecção de trava silenciosa) |
 | `lib/report.sh` | Relatório pós-execução (`.loop-enginner/state/report.md` e visual estilizado) |
-| `lib/loop-watch.sh` | Painel de terminal (leitor puro do estado TSV, rodapé `LOGS RECENTES` \| `GATES`, tecla `p`) |
+| `lib/loop-watch.sh` | Painel de terminal (lê estado TSV; tecla `p` altera pedido de pausa; rodapé `LOGS RECENTES` \| `GATES`) |
 | `install-global.sh` | Symlink em `~/.local/bin` (máquina), com `--uninstall` |
 | `templates/` | `PHASES`, `config.env` e `hook` de exemplo copiados no install |
 | `tests/run-tests.sh` | Suíte completa (sintaxe, install, run com mock) |

@@ -10,14 +10,17 @@ Claude continua detectado. Os itens marcados como parciais exigem evidência
 adicional antes de serem considerados concluídos.
 F08: a matriz de mocks cobre os quatro providers e o isolamento das opções no
 fallback; a divergência de metadado de esforço do Claude foi corrigida.
+Testes adicionais passaram para worktree, isolamento entre repositórios e
+planos, logs em retomada e configuração com teste vermelho. A retomada também
+foi comprovada com OpenCode Go real após corrigir a persistência de modelo.
 
 Prova real OpenCode Go em 22/11/2026: uma fase descartável concluída, gates
 0–3 aprovados e commit `36297cd`. O plugin global `ctx-hook`, responsável pelo
 erro de shell anterior, foi corrigido e testado. O Gate 2 agora registra seu
 exit code. Detalhes e limites em [EXECUTION.md](EXECUTION.md).
 
-A árvore de trabalho baseada em `49da058` passou em `bash tests/run-tests.sh`
-com exit 0 e 17 suítes aprovadas. Confira o Git para o estado atual e consulte
+A árvore após as correções passou em `bash tests/run-tests.sh`
+com exit 0 e 20 suítes aprovadas. Confira o Git para o estado atual e consulte
 os próximos passos no [ponto de retomada](HANDOFF.md).
 
 Guia para adoção em outros projetos: [checklist e contrato portátil](GUIA-USO-PORTATIL.md).
@@ -29,15 +32,14 @@ dependem do modelo e não são inferidos a partir da presença da CLI.
 O catálogo interativo do OpenCode usa o OpenCode Go, com prova real registrada
 em [EXECUTION.md](EXECUTION.md).
 
-Atualizado em 2026-11-19 · Versão: **0.6.0** (`VERSION`) · Branches: `main` / `dev`
+Atualizado em 2026-11-22 · Versão: **0.6.0** (`VERSION`) · Branch de trabalho: `dev`
 
 Auditoria em 2026-11-21 sobre `67d21fb`: baseline local com exit 0,
-10 suítes passaram e 0 falharam; 18 achados abertos, incluindo 4 P0.
-Não houve correção de comportamento. Ver [relatório e limites](deep-analysis/README.md)
-e [prioridades](deep-analysis/roadmap.md). Os registros históricos abaixo não
-substituem essa avaliação dos caminhos de falha.
+10 suítes passaram e 0 falharam; foram identificados 18 achados, incluindo 4 P0.
+A auditoria é histórica; a situação posterior está na reconciliação em
+[EXECUTION.md](EXECUTION.md). Ver [relatório original](deep-analysis/README.md).
 
-## Feito e provado (evidência: `bash tests/run-tests.sh` → 10/10)
+## Histórico de capacidades e provas anteriores
 
 | Área | Estado | Prova |
 |---|---|---|
@@ -52,7 +54,7 @@ substituem essa avaliação dos caminhos de falha.
 | CLI install/uninstall reversível | ✅ | `tests/test-install.sh`: árvore limpa antes/depois |
 | CLI completa (`install`/`uninstall`/`config`/`new`/`run`/`resume`/`pause`/`supervise`/`report`/`watch`/`status`/`doctor`) | ✅ | `doctor`, `status`, `version`, `config` e `run --help` executados |
 | Sintaxe + shellcheck + desacoplamento | ✅ | `tests/test-syntax.sh` (grep anti-resíduo em `lib/` e `adapters/`) |
-| Fork reproduzível | ✅ | `tools/fork-from-upstream.py` regerou a lib com hashes idênticos |
+| Fork original | Histórico | O script de sincronização existe; hashes idênticos da lib atual não foram revalidados e o script pode sobrescrever extensões posteriores |
 | Install global (symlink) | ✅ provado em prefixo descartável | `PREFIX=/tmp/le-prefix ./install-global.sh` + doctor + `--uninstall` |
 | Repositório remoto (GitHub) | ✅ | `https://github.com/nandinhos/loop-enginner` (público, `main` e `dev`) |
 

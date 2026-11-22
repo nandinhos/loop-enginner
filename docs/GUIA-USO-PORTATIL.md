@@ -5,6 +5,12 @@ suas regras e sua validação pertencem ao projeto e continuam utilizáveis por
 um humano ou outro agente sem o wrapper. Não altere o formato do plano existente
 sem verificar as instruções e a autorização do projeto.
 
+O ambiente exercitado pela suíte e pelo CI é Linux, com `/proc`, `flock`,
+`realpath`, `sha256sum` e utilitários GNU. Python 3 é necessário para a suíte;
+ShellCheck é usado quando disponível. Outros sistemas e versões mínimas ainda
+não têm matriz de compatibilidade comprovada. O plugin `ctx-hook` mencionado no
+histórico de depuração é externo e não faz parte da distribuição do wrapper.
+
 ## Checklist antes de escolher o loop
 
 - [ ] Ler as instruções do repositório, como `AGENTS.md`, e respeitar suas

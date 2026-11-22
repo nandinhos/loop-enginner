@@ -1,6 +1,8 @@
 # Auditoria do Loop Enginner — 2026-11-21
 
 Base analisada: `67d21fb`, versão 0.6.0, branch local `dev`.
+Este é um retrato histórico: para o estado posterior dos achados e evidências,
+consulte [EXECUTION.md](../EXECUTION.md).
 
 - [Resumo executivo](00-executive-summary.md): conclusão, prioridades e pontos fortes.
 - [Metodologia e limites](01-methodology.md): alcance, revisão e critérios de evidência.

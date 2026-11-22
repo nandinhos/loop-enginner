@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- Retomada preserva modelo e esforço explícitos da sessão para o mesmo provider;
+  flags na retomada podem substituir esses valores.
 - Estado do Claude registra o esforço efetivamente configurado; testes cobrem
   seleção dos quatro providers e isolamento das opções durante fallback.
 - Provider único não espera por quota citada em resposta bem-sucedida; erro
@@ -42,6 +44,8 @@ Fase C — Enquadramento responsivo do painel, barras de progresso nos gates, de
 - `tests/test-config.sh`: nova suíte cobrindo criação não-interativa de `config.env`, status, repasse de modelo/esforço no `run`, sobrescrita via flags de CLI e preservação no uninstall.
 - `tests/test-watch-gates.sh`: cenário adicional validando enquadramento vertical exato em $W=140, H=41$ sem estouro de linhas e com barra de progresso.
 
+
+## v0.5.0 — 2026-11-19
 
 Fase B — Visibilidade de gates, debug sistemático, retomada segura, pausa graciosa, supervisor e relatório pós-conclusão:
 

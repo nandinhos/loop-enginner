@@ -1,6 +1,8 @@
 # Roadmap de correções
 
-A suíte verde comprova caminhos já cobertos. Os P0 impedem recomendar autonomia irrestrita: aceitação de fase precisa ser factual e recuperação precisa preservar trabalho antes de descartá-lo. Este documento propõe correções; nada aqui foi implementado.
+A análise abaixo é histórica e descreve a base `67d21fb`. O estado posterior,
+incluindo correções e limites das provas, está em [EXECUTION.md](../EXECUTION.md).
+Na base auditada, os P0 impediam recomendar autonomia irrestrita.
 
 Esforço relativo: S = localizado; M = alguns caminhos e testes; L = mudança de contrato persistido; XL = transversal. Estimativas são INFERRED, não compromisso de prazo. Nenhuma correção requer novo framework.
 

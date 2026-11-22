@@ -192,6 +192,8 @@ CLI_SET_INPUT=0
 CLI_SET_TEST_CMD=0
 CLI_SET_VERIFY=0
 CLI_SET_MAX_CYCLES=0
+CLI_SET_MODEL=0
+CLI_SET_EFFORT=0
 CLI_MODEL=""
 CLI_EFFORT=""
 
@@ -206,10 +208,10 @@ while [[ $# -gt 0 ]]; do
     --engine=*)         ENGINE="${1#*=}"; CLI_SET_ENGINE=1; shift ;;
     --fallback-chain)   FALLBACK_CHAIN_SPEC="$2"; CLI_SET_FALLBACK=1; shift 2 ;;
     --fallback-chain=*) FALLBACK_CHAIN_SPEC="${1#*=}"; CLI_SET_FALLBACK=1; shift ;;
-    --model)            CLI_MODEL="$2"; shift 2 ;;
-    --model=*)          CLI_MODEL="${1#*=}"; shift ;;
-    --effort)           CLI_EFFORT="$2"; shift 2 ;;
-    --effort=*)         CLI_EFFORT="${1#*=}"; shift ;;
+    --model)            CLI_MODEL="$2"; CLI_SET_MODEL=1; shift 2 ;;
+    --model=*)          CLI_MODEL="${1#*=}"; CLI_SET_MODEL=1; shift ;;
+    --effort)           CLI_EFFORT="$2"; CLI_SET_EFFORT=1; shift 2 ;;
+    --effort=*)         CLI_EFFORT="${1#*=}"; CLI_SET_EFFORT=1; shift ;;
     --from)             FROM_PHASE="$2"; shift 2 ;;
     --from=*)           FROM_PHASE="${1#*=}"; shift ;;
     --max-cycles)       MAX_CYCLES="$2"; CLI_SET_MAX_CYCLES=1; shift 2 ;;
@@ -228,7 +230,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [ -n "$CLI_MODEL" ]; then
+apply_cli_provider_selection() {
+if [ "$CLI_SET_MODEL" -eq 1 ]; then
   case "$ENGINE" in
     agy) LOOP_ENGINNER_AGY_MODEL="$CLI_MODEL"; export LOOP_ENGINNER_AGY_MODEL ;;
     opencode) LOOP_ENGINNER_OPENCODE_MODEL="$CLI_MODEL"; export LOOP_ENGINNER_OPENCODE_MODEL ;;
@@ -236,7 +239,7 @@ if [ -n "$CLI_MODEL" ]; then
     claude) CLAUDE_MODEL="$CLI_MODEL"; export CLAUDE_MODEL ;;
   esac
 fi
-if [ -n "$CLI_EFFORT" ]; then
+if [ "$CLI_SET_EFFORT" -eq 1 ]; then
   case "$ENGINE" in
     agy) LOOP_ENGINNER_AGY_EFFORT="$CLI_EFFORT"; export LOOP_ENGINNER_AGY_EFFORT ;;
     opencode) LOOP_ENGINNER_OPENCODE_VARIANT="$CLI_EFFORT"; export LOOP_ENGINNER_OPENCODE_VARIANT ;;
@@ -244,6 +247,7 @@ if [ -n "$CLI_EFFORT" ]; then
     claude) LOOP_ENGINNER_CLAUDE_EFFORT="$CLI_EFFORT"; export LOOP_ENGINNER_CLAUDE_EFFORT ;;
   esac
 fi
+}
 
 PHASES_DIR=".loop-enginner/run"
 LOG_DIR=".loop-enginner/logs"
@@ -572,6 +576,16 @@ restore_session_defaults() {
   if [ "$CLI_SET_ENGINE" -eq 0 ] && [ -n "${SESSION_META[engine]:-}" ]; then
     ENGINE="${SESSION_META[engine]}"
   fi
+  if [ "$ENGINE" = "${SESSION_META[engine]:-}" ]; then
+    if [ "$CLI_SET_MODEL" -eq 0 ] && [ "${SESSION_META[cli_model_set]:-0}" = 1 ]; then
+      CLI_MODEL="${SESSION_META[cli_model]:-}"
+      CLI_SET_MODEL=1
+    fi
+    if [ "$CLI_SET_EFFORT" -eq 0 ] && [ "${SESSION_META[cli_effort_set]:-0}" = 1 ]; then
+      CLI_EFFORT="${SESSION_META[cli_effort]:-}"
+      CLI_SET_EFFORT=1
+    fi
+  fi
   if [ "$CLI_SET_FALLBACK" -eq 0 ] && [ -z "${LOOP_ENGINNER_FALLBACK_CHAIN+x}" ] && [ -n "${SESSION_META[fallback_chain]:-}" ]; then
     FALLBACK_CHAIN_SPEC="${SESSION_META[fallback_chain]}"
   fi
@@ -596,6 +610,7 @@ preflight_checks() {
   fi
 
   restore_session_defaults
+  apply_cli_provider_selection
 
   if [[ "$ENGINE" != "codex" && "$ENGINE" != "claude" ]] && ! is_adapter_engine "$ENGINE"; then
     fail "Engine invalida: $ENGINE. Use 'codex', 'claude', 'agy' ou 'opencode'."
@@ -2050,6 +2065,10 @@ run_phase() {
     [input_file]="$INPUT_FILE"
     [input_stamp]="$(sed -n '1s/^# stamp: //p' "$MANIFEST" 2>/dev/null || true)"
     [engine]="$ENGINE"
+    [cli_model_set]="$CLI_SET_MODEL"
+    [cli_model]="$CLI_MODEL"
+    [cli_effort_set]="$CLI_SET_EFFORT"
+    [cli_effort]="$CLI_EFFORT"
     [fallback_chain]="$FALLBACK_CHAIN_SPEC"
     [active_provider]="${ACTIVE_PROVIDER:-$ENGINE}"
     [test_cmd]="$TEST_CMD"

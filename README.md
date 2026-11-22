@@ -52,6 +52,10 @@ Pré-requisitos: `bash`, `git` e ao menos uma engine no PATH —
 [Codex](https://github.com/openai/codex),
 [Claude Code](https://claude.com/product/claude-code),
 Antigravity (`agy`) ou OpenCode (`opencode`) — já logada.
+O ambiente exercitado pela suíte e pelo CI é Linux, com `/proc`, `flock`,
+`realpath`, `sha256sum` e utilitários GNU disponíveis; a suíte usa também
+Python 3 e ShellCheck quando instalado. Compatibilidade com macOS, Windows e
+outras versões mínimas de ferramentas ainda não foi comprovada.
 
 ## Uso num projeto
 
@@ -118,6 +122,10 @@ resultado estruturado `is_error=true` conta como falha mesmo com exit 0.
 O estado registra o esforço configurado também para o Claude. Modelo e esforço
 informados na CLI aplicam-se ao provider primário; um fallback usa suas próprias
 configurações.
+Ao retomar uma sessão criada após essa correção, a seleção explícita de modelo
+e esforço do provider primário é preservada. Novas flags `--model` e `--effort`
+em `resume` substituem as escolhas anteriores. Sessões antigas podem não ter
+esses campos: informe as opções novamente quando necessário.
 
 Sem argumento de entrada, o loop resolve nesta ordem:
 `.loop-enginner/PHASES.md` → `PHASES.md` na raiz → layouts legados
@@ -192,10 +200,11 @@ escuro (exceto com `--purge` explícito), e só remove a linha do
 ## Painel e hook
 
 `loop-enginner watch` desenha o painel “Loop Engineer” a partir de
-`.loop-enginner/state/` (leitor puro — pode rodar em outro terminal ou
-embutido via `run --dashboard`), com rodapé dividido entre **LOGS RECENTES** e
+`.loop-enginner/state/` (pode rodar em outro terminal ou embutido via
+`run --dashboard`), com rodapé dividido entre **LOGS RECENTES** e
 visor detalhado dos **GATES (G0..G3)** e atalho **`p`** para pausa graciosa. O
 estado é publicado em todo run, com ou sem painel.
+A tecla `p` grava ou remove o pedido de pausa em `.loop-enginner/state/`.
 
 Ao concluir, pausar ou esgotar retomadas, `lib/report.sh` salva
 `.loop-enginner/state/report.md` e apresenta relatório estilizado no terminal

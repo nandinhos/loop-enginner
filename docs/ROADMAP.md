@@ -11,7 +11,7 @@
   4 gates mecânicos e 1 commit por fase, como no loop original.
 - Hook de eventos, estado observável em TSV e dashboard ao vivo.
 
-## Concluído após a v0.1.0 (v0.2.0 – v0.4.0)
+## Concluído após a v0.1.0 (v0.2.0 – v0.5.0)
 
 Pacote de adapters de provider e cadeia de fallback configurável:
 
@@ -29,3 +29,9 @@ Pacote de adapters de provider e cadeia de fallback configurável:
   (ativo por padrão, 3 tentativas, trava silenciosa) e `lib/report.sh`
   (`.loop-enginner/state/report.md` e visualização estilizada com métricas
   de tempo, modelo e tokens observados).
+
+## v0.6.0 e trabalho posterior
+
+A v0.6.0 acrescentou enquadramento do painel, barras dos gates e configuração
+prévia de provider. O trabalho posterior e os critérios ainda em validação estão
+em [EXECUTION.md](EXECUTION.md); o histórico detalhado está no changelog.
