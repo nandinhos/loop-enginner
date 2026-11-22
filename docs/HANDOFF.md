@@ -24,6 +24,11 @@ a matriz F08 usa mocks e não prova compatibilidade de todas as CLIs reais.
 Confira o estado Git antes de continuar. O gate CEH bloqueou a tentativa de
 prova manual adicional de install/uninstall; as provas automatizadas passaram.
 
+O clone do Context Mode está em `/home/nandodev/projects/context-mode`: o plugin
+oficial já usa `output.args`. A cópia global `ctx-hook` que falhou é uma
+implementação distinta da integração; sua origem versionada exata ainda não
+foi localizada. Evidências e referência histórica em [EXECUTION.md](EXECUTION.md).
+
 Uma prova posterior de duas fases identificou perda do modelo explícito no
 `resume`. A correção passou com mocks e em uma sessão real nova; veja a seção
 "Perda de modelo na retomada" em [EXECUTION.md](EXECUTION.md). Sessões antigas

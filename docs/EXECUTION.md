@@ -80,6 +80,24 @@ foi acrescentado `if (!args) return false;`; no hook `tool.execute.before`,
 anterior local está em `index.mjs.pre-shell-fix`; a correção deve ser integrada
 à origem do plugin quando ela for identificada, com teste e sem desativar hooks.
 
+### Origem do Context Mode verificada
+
+Após a indicação do responsável, foi localizado o clone
+`/home/nandodev/projects/context-mode`, remoto
+`https://github.com/mksglu/context-mode.git`, HEAD `a9796d8`. Seu plugin
+versionado em `src/adapters/opencode/plugin.ts` já lê `output.args ?? {}` no
+hook `tool.execute.before`. A implementação global `ctx-hook` é uma integração
+com Context Mode, mas seu código e a função `shouldRouteToIndex` não foram
+encontrados nesse clone nem no histórico local pesquisado de `src` e `configs`.
+O repositório `eventos-control` contém documentação histórica dessa integração
+global; o documento descreve versões anteriores e não comprova que contenha
+o código-fonte atual. A origem versionada exata da cópia global continua
+desconhecida. Não foi alterado nenhum dos outros repositórios nem o plugin
+oficial, que já usa a fronteira correta de argumentos.
+
+Baseline após essa verificação: `bash tests/run-tests.sh`, exit 0,
+`RESULT: 20 passaram, 0 falharam`.
+
 ## Perda de modelo na retomada — prova real
 
 Em `/tmp/loop-portatil-WM2T8U`, OpenCode Go concluiu a primeira de duas fases

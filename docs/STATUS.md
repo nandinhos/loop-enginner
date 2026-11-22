@@ -13,6 +13,9 @@ fallback; a divergência de metadado de esforço do Claude foi corrigida.
 Testes adicionais passaram para worktree, isolamento entre repositórios e
 planos, logs em retomada e configuração com teste vermelho. A retomada também
 foi comprovada com OpenCode Go real após corrigir a persistência de modelo.
+O clone local do Context Mode foi identificado; seu plugin oficial já lê os
+argumentos no parâmetro correto. A fonte versionada da implementação global
+distinta `ctx-hook` segue não identificada; detalhes em [EXECUTION.md](EXECUTION.md).
 
 Prova real OpenCode Go em 22/11/2026: uma fase descartável concluída, gates
 0–3 aprovados e commit `36297cd`. O plugin global `ctx-hook`, responsável pelo
