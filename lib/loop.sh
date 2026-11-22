@@ -1505,6 +1505,8 @@ Execucao (headless — leia com atencao):
   minutos e nao cabe neste gate. Para tasks cujo criterio e "suite verde",
   verifique pela EXISTENCIA e pelo CONTEUDO dos testes exigidos e pelo log de
   teste da propria fase, e emita o veredito com base nisso.
+- No log de testes, `LOOP-ENGINNER-GATE2 exit=0` registra que o comando
+  executado pelo loop terminou com sucesso, inclusive quando nao imprimiu saida.
 - Emitir as linhas TASK e a ULTIMA coisa que voce faz e e OBRIGATORIO. Terminar o
   turno sem elas reprova a fase, mesmo que o codigo esteja correto. Se ficou sem
   evidencia suficiente para alguma task, emita INCOMPLETE para ela — nunca
@@ -1861,6 +1863,10 @@ gate2_tests_pass() {
   # < /dev/null: sail test (docker compose exec) anexa stdin e consumiria o
   # stream de quem chamou, alem de poder travar esperando input.
   (recovery_close_lock_fd; exec bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
+  printf '\nLOOP-ENGINNER-GATE2 exit=%s\n' "$rc" >> "$test_log" || {
+    GATE_CAUSE="Nao foi possivel registrar o resultado do Gate 2 em $test_log."
+    return 1
+  }
 
   if [ "$rc" -ne 0 ]; then
     GATE_CAUSE="O comando de teste do projeto ('$TEST_CMD') falhou com codigo $rc. Saida:"$'\n'"$(tail -n 200 "$test_log")"

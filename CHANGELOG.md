@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- O log do Gate 2 registra o exit code para permitir verificar testes silenciosos.
+
 - Catálogo interativo do OpenCode direcionado ao OpenCode Go.
 
 - Verificação opcional de provider, modelo e esforço antes de salvar a configuração.

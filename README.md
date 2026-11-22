@@ -156,6 +156,7 @@ O gate 2 detecta o comando pelo manifest (Sail, composer, artisan,
 package.json, pytest, go, cargo) ou usa `--test-cmd` /
 `LOOP_ENGINNER_TEST_CMD`. Referência completa de variáveis em
 [templates/config.env.example](templates/config.env.example).
+O log do Gate 2 registra o exit code mesmo quando o comando não produz saída.
 
 ## O que vive no seu projeto (e como sai)
 
