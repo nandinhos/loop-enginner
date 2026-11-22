@@ -1767,12 +1767,8 @@ run_engine() {
     fi
 
     local reset_epoch
-    if is_adapter_engine "$cur_provider"; then
-      if [ "$rc" -ne 0 ] && reset_epoch=$(detect_usage_limit "$log_file"); then
-        wait_for_reset "$reset_epoch"
-        continue
-      fi
-    elif reset_epoch=$(detect_usage_limit "$log_file"); then
+    if fallback_result_failed "$cur_provider" "$rc" "$log_file" &&
+       reset_epoch=$(detect_usage_limit "$log_file"); then
       wait_for_reset "$reset_epoch"
       continue
     fi

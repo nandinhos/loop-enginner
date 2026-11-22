@@ -113,6 +113,8 @@ autenticação, indisponibilidade ou travamento sem progresso), nunca por texto
 que apenas ecoe no log de uma sessão bem-sucedida. O vigia de inatividade usa
 timeout **por provider** (`streaming` vs `batch`, configurável em
 [templates/config.env.example](templates/config.env.example)).
+Com provider único, a espera por quota também exige falha: no Claude, um
+resultado estruturado `is_error=true` conta como falha mesmo com exit 0.
 
 Sem argumento de entrada, o loop resolve nesta ordem:
 `.loop-enginner/PHASES.md` → `PHASES.md` na raiz → layouts legados

@@ -225,6 +225,21 @@ AGY_CALLED_NEG="$TMP/agy-called-neg"
 grep -q $'META\tprovider\tcodex' "$REPO2/.loop-enginner/state/run.tsv" || fail "cenario 2: provider nao permaneceu codex"
 printf 'ok: teste negativo (texto de gatilho com exit 0 nao dispara fallback)\n'
 
+# Sem fallback, texto de quota numa resposta bem-sucedida tambem nao e erro.
+REPO_SINGLE="$TMP/repo-single"
+init_repo "$REPO_SINGLE" "Criar neg-feature.txt com provider unico"
+(
+  cd "$REPO_SINGLE"
+  MOCK_CODEX_MODE="success_with_quota_text" \
+  LOOP_ENGINNER_FALLBACK_CHAIN="" \
+  LOOP_ENGINNER_MAX_LIMIT_WAITS=0 \
+  PATH="$BIN:/usr/bin:/bin" \
+    bash "$CLI" run --engine codex --no-supervise --no-verify --test-cmd "test -f neg-feature.txt" PHASES.md \
+    > "$TMP/run-single.log" 2>&1
+) || { cat "$TMP/run-single.log"; fail "provider unico reagiu a quota em saida bem-sucedida"; }
+grep -q $'META\tstatus\tfinished' "$REPO_SINGLE/.loop-enginner/state/run.tsv" || fail "provider unico nao concluiu"
+printf 'ok: provider unico ignora texto de quota quando exit 0\n'
+
 # 3. Travamento sem progresso com timeout por provider (batch agy sobrevive ao limite do codex)
 REPO3="$TMP/repo-3"
 init_repo "$REPO3" "Criar stall-feature.txt apos timeout do codex"
@@ -317,3 +332,30 @@ fi
 [ ! -e "$AGY_CALLED_5B" ] || fail "cenario 5b: erro comum sem gatilho disparou fallback para agy"
 grep -q $'META\tprovider\tcodex' "$REPO5B/.loop-enginner/state/run.tsv" || fail "cenario 5b: provider mudou sem gatilho"
 printf 'ok: cadeia esgotada aborta sem commit e erro comum nao dispara fallback\n'
+
+cat > "$BIN/claude" <<'MOCK'
+#!/usr/bin/env bash
+if [ "${MOCK_CLAUDE_ERROR:-0}" = 1 ]; then
+  printf '%s\n' '{"type":"result","is_error":true,"api_error_status":429,"result":"usage limit reached"}'
+else
+  printf 'criado\n' > claude-feature.txt
+  printf '%s\n' '{"type":"result","is_error":false,"result":"usage limit reached foi mencionado"}'
+fi
+MOCK
+chmod +x "$BIN/claude"
+REPO_CLAUDE="$TMP/repo-claude"
+init_repo "$REPO_CLAUDE" "Criar claude-feature.txt"
+(
+  cd "$REPO_CLAUDE"
+  LOOP_ENGINNER_FALLBACK_CHAIN="" LOOP_ENGINNER_MAX_LIMIT_WAITS=0 PATH="$BIN:/usr/bin:/bin" \
+    bash "$CLI" run --engine claude --no-supervise --no-verify --test-cmd 'test -f claude-feature.txt' PHASES.md > "$TMP/claude-ok.log" 2>&1
+) || { cat "$TMP/claude-ok.log"; fail 'Claude tratou resultado de sucesso como quota'; }
+REPO_CLAUDE_FAIL="$TMP/repo-claude-fail"
+init_repo "$REPO_CLAUDE_FAIL" "Detectar limite real"
+if (
+  cd "$REPO_CLAUDE_FAIL"
+  MOCK_CLAUDE_ERROR=1 LOOP_ENGINNER_FALLBACK_CHAIN="" LOOP_ENGINNER_MAX_LIMIT_WAITS=0 PATH="$BIN:/usr/bin:/bin" \
+    bash "$CLI" run --engine claude --no-supervise --no-verify --test-cmd true PHASES.md > "$TMP/claude-fail.log" 2>&1
+); then fail 'Claude aceitou resultado de erro com quota'; fi
+grep -q 'Limite de uso atingido' "$TMP/claude-fail.log" || fail 'erro estruturado de quota nao detectado'
+printf 'ok: Claude distingue sucesso de erro estruturado de quota com exit 0\n'

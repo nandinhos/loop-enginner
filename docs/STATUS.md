@@ -3,6 +3,12 @@
 Handoff transversal disponível para [varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).
 Os servidores e projetos ainda não foram varridos por essa iniciativa.
 
+Reconciliação inicial F01–F18 e limites de cobertura estão em
+[EXECUTION.md](EXECUTION.md). F12 foi reproduzido e corrigido: provider único
+não espera por texto de quota em resposta bem-sucedida; o erro estruturado do
+Claude continua detectado. Os itens marcados como parciais exigem evidência
+adicional antes de serem considerados concluídos.
+
 Prova real OpenCode Go em 22/11/2026: uma fase descartável concluída, gates
 0–3 aprovados e commit `36297cd`. O plugin global `ctx-hook`, responsável pelo
 erro de shell anterior, foi corrigido e testado. O Gate 2 agora registra seu

@@ -33,6 +33,48 @@ A criação do documento não executou varredura, rotação ou alteração em se
 - Próximo passo: confrontar cada estado da tabela de execução com os achados,
   o código, os testes e os critérios de aceite antes de avançar no plano.
 
+## Reconciliação inicial dos achados — 2026-11-22
+
+Base `14a48fc`, branch `dev`, árvore inicialmente limpa. A suíte de base
+`bash tests/run-tests.sh` retornou exit 0: 17 suítes, 0 falhas. Os estados
+abaixo são avaliação do alcance da evidência, não garantia universal.
+
+| ID | Estado | Evidência atual e lacuna |
+|---|---|---|
+| F01 | Comprovado nos cenários testados | `test-runtime-safety.sh`: round-trip integral, binário, links, index, nomes especiais, modificação posterior e falha de backup. |
+| F02 | Comprovado nos cenários testados | `test-runtime-safety.sh`: oito concorrentes, único dono e preservação do lock. |
+| F03 | Comprovado nos cenários testados | `test-core-safety.sh`: commit rejeitado não conclui fase. |
+| F04 | Comprovado nos cenários testados | `test-core-safety.sh`: saída de erro, IDs duplicados, faltantes, fora da faixa, sufixos e INCOMPLETE. |
+| F05 | Comprovado nos cenários testados | `test-cli-regressions.sh`: traversal, symlink e validação integral antes de remover. |
+| F06 | Comprovado nos cenários testados | `test-cli-regressions.sh`: aspas, dólar, backticks e newline; falha de configuração preserva arquivo anterior. |
+| F07 | Comprovado nos cenários testados | `test-cli-regressions.sh`: merge parcial, limpeza explícita e defaults de Codex. Outros providers requerem matriz. |
+| F08 | Parcial | Código repassa opções para quatro providers; testes existentes cobrem AGY e OpenCode. Faltam provas equivalentes de Codex/Claude e isolamento do fallback. |
+| F09 | Parcial | `test-cli-regressions.sh` verifica install/uninstall em worktree e exclude compartilhado; falta run completo em worktree. |
+| F10 | Comprovado nos cenários testados | `test-core-safety.sh`: fase duplicada recusada. |
+| F11 | Comprovado nos cenários testados | `test-core-safety.sh`: fase esparsa com `--from` pelo ID. |
+| F12 | Corrigido nesta rodada | `test-fallback.sh`: provider único Codex com exit 0 e texto de quota; Claude com sucesso e erro estruturado `is_error=true`/exit 0. |
+| F13 | Comprovado nos cenários testados | `test-runtime-safety.sh`: segundo supervisor recusado preserva estado ativo. |
+| F14 | Parcial | `test-observability-safety.sh` cobre PID/start e estado de falha; falta cenário comportamental com dois repos em execução. |
+| F15 | Parcial | O mesmo teste cobre filtro de plano e histórico legado; falta executar planos distintos reutilizando IDs e retomada do mesmo plano. |
+| F16 | Parcial | O mesmo teste cobre logs de duas tentativas, totais parciais e legado com fixtures; falta provar criação e agregação em retomada real. |
+| F17 | Parcial | `test-config.sh` usa mocks, exige exit, status e commits; falta cenário de falha intencional isolado e PATH estritamente controlado. |
+| F18 | Parcial | Documentos de estado atuais existem, mas relatórios históricos e tabela de acompanhamento ainda podem induzir leitura incorreta. |
+
+F12: a hipótese de texto bem-sucedido ser ignorado pelo ramo de provider único
+foi refutada: teste com `LOOP_ENGINNER_MAX_LIMIT_WAITS=0` retornou 1 e mostrou
+aborto por limite. A hipótese causal, ausência de guarda de falha nesse ramo,
+foi confirmada por leitura. A guarda agora compartilha a identificação de
+falha usada pelo fallback, incluindo resultado estruturado do Claude. O mesmo
+teste `bash tests/test-fallback.sh` retornou 0 após a correção.
+A regressão completa `bash tests/run-tests.sh` retornou exit 0: 17 suítes,
+0 falhas. `git diff --check` e `gitleaks dir` retornaram exit 0; a varredura
+está limitada à árvore local, sem incluir histórico ou outros diretórios.
+
+O pacote local `~/.opencode/plugins/ctx-hook` não apresenta raiz Git própria;
+a busca por sua função no diretório de projetos e plugins encontrou apenas a
+cópia instalada (busca com erros de acesso, exit 2). A origem versionada segue
+UNKNOWN; não há base para afirmar que a correção sobreviverá a reinstalações.
+
 ## Prova de fase com OpenCode Go — 2026-11-21
 
 Depuração posterior: `bash tests/test-gate2-evidence.sh` retornou 1 antes

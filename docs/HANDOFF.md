@@ -17,10 +17,11 @@ ler `output.args` e aceitar argumentos ausentes; cópia anterior em
 e passou depois; shell real e fase completa também passaram. A correção do
 plugin é externa ao repositório e precisa ser preservada em sua origem.
 
-**Próxima ação:** reconciliar os estados dos achados F01–F18 em
-[EXECUTION.md](EXECUTION.md) com o código, os testes e os critérios de aceite;
-em seguida, priorizar os itens ainda abertos. A prova cobre uma fase, não toda
-a auditoria ou todos os providers. Confira o estado Git antes de mudar arquivos.
+**Próxima ação:** completar as provas dos itens parciais F08, F09 e F14–F18
+conforme a reconciliação em [EXECUTION.md](EXECUTION.md), corrigindo falhas
+reproduzidas. F12 teve regressão reproduzida e correção validada no teste alvo.
+A prova real anterior cobre uma fase, não toda a auditoria ou todos os providers.
+Confira o estado Git antes de mudar arquivos.
 
 ### Prova anterior — falhou no Gate 3 (histórico)
 

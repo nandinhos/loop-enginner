@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- Provider único não espera por quota citada em resposta bem-sucedida; erro
+  estruturado do Claude continua sendo reconhecido mesmo com exit 0.
 - O log do Gate 2 registra o exit code para permitir verificar testes silenciosos.
 
 - Catálogo interativo do OpenCode direcionado ao OpenCode Go.
