@@ -2,6 +2,13 @@
 
 ## Ponto de retomada atual
 
+Plano ativo para investigar e corrigir a integração com Context Mode:
+[PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md). O inventário identificou
+versões divergentes e incompatibilidade de Node: servidor 2.2.1 com Node 22
+anunciou só doctor, enquanto Node 24.22.3 provou indexação e busca sintéticas.
+A prova com OpenCode foi interrompida por rejeição de acesso à configuração;
+não contorne a decisão. Prossiga preservando configuração e hooks existentes.
+
 Para o trabalho transversal em outros servidores, entregue aos agentes o
 [handoff de varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).
 O escopo e a autorização de cada servidor devem acompanhar o handoff.

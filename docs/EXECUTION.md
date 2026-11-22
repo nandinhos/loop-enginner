@@ -1,5 +1,8 @@
 # Execução do plano de correções
 
+O acompanhamento da investigação atual de Context Mode está em
+[PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md).
+
 Handoff para agentes criado em [HANDOFF-VARREDURA-SEGREDOS.md](HANDOFF-VARREDURA-SEGREDOS.md).
 A criação do documento não executou varredura, rotação ou alteração em servidores.
 

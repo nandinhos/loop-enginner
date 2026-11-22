@@ -1,5 +1,10 @@
 # STATUS — Loop Enginner
 
+Investigação ativa da integração OpenCode/Context Mode em
+[PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md): inventário e diagnóstico em
+andamento; o servidor Context Mode 2.2.1 indexou e recuperou texto sintético
+com Node 24.22.3 em isolamento. Integração global e prova final ainda pendentes.
+
 Handoff transversal disponível para [varredura e correção de segredos](HANDOFF-VARREDURA-SEGREDOS.md).
 Os servidores e projetos ainda não foram varridos por essa iniciativa.
 
