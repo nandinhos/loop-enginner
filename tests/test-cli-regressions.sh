@@ -50,6 +50,13 @@ case "${1:-all}" in
     bash "$CLI" config --target "$OTHER" --engine codex >/dev/null
     actual="$(bash -c 'source "$1"; printf "%s" "${LOOP_ENGINNER_CODEX_MODEL-}"' _ "$OTHER/.loop-enginner/config.env")"
     [ -z "$actual" ] || fail 'default de modelo pertence a outro provider'
+    for provider in claude opencode; do
+      OTHER="$TMP/defaults-$provider"
+      repo "$OTHER"
+      bash "$CLI" config --target "$OTHER" --engine "$provider" >/dev/null
+      actual="$(bash -c 'source "$1"; printf "%s|%s|%s" "${LOOP_ENGINNER_AGY_MODEL-}" "${LOOP_ENGINNER_CODEX_MODEL-}" "${LOOP_ENGINNER_OPENCODE_MODEL-}"' _ "$OTHER/.loop-enginner/config.env")"
+      [ "$actual" = '||' ] || fail "default de $provider herdou modelo de outro provider"
+    done
     printf 'ok: configuracao literal, merge parcial, defaults e argumentos\n'
     ;;
 esac

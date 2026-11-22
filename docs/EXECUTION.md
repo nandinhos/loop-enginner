@@ -47,7 +47,7 @@ abaixo são avaliação do alcance da evidência, não garantia universal.
 | F04 | Comprovado nos cenários testados | `test-core-safety.sh`: saída de erro, IDs duplicados, faltantes, fora da faixa, sufixos e INCOMPLETE. |
 | F05 | Comprovado nos cenários testados | `test-cli-regressions.sh`: traversal, symlink e validação integral antes de remover. |
 | F06 | Comprovado nos cenários testados | `test-cli-regressions.sh`: aspas, dólar, backticks e newline; falha de configuração preserva arquivo anterior. |
-| F07 | Comprovado nos cenários testados | `test-cli-regressions.sh`: merge parcial, limpeza explícita e defaults de Codex. Outros providers requerem matriz. |
+| F07 | Comprovado nos cenários testados | `test-cli-regressions.sh`: merge parcial, limpeza explícita e ausência de modelo de outro provider nos defaults de Codex, Claude e OpenCode. |
 | F08 | Comprovado com mocks | `test-provider-arguments.sh`: modelo e esforço na invocação e no estado dos quatro providers; fallback Codex → AGY usa opções e estado próprios. Compatibilidade com CLIs reais não é provada pelos mocks. |
 | F09 | Comprovado nos cenários testados | `test-cli-regressions.sh` verifica install, run com commit, árvore limpa e uninstall em worktree, além do exclude compartilhado. |
 | F10 | Comprovado nos cenários testados | `test-core-safety.sh`: fase duplicada recusada. |
@@ -74,6 +74,11 @@ O pacote local `~/.opencode/plugins/ctx-hook` não apresenta raiz Git própria;
 a busca por sua função no diretório de projetos e plugins encontrou apenas a
 cópia instalada (busca com erros de acesso, exit 2). A origem versionada segue
 UNKNOWN; não há base para afirmar que a correção sobreviverá a reinstalações.
+Para reconstituir a correção, na função `shouldRouteToIndex(toolName, args)`
+foi acrescentado `if (!args) return false;`; no hook `tool.execute.before`,
+`toolName` vem de `input.tool` e `args` de `output?.args ?? input.args`. A cópia
+anterior local está em `index.mjs.pre-shell-fix`; a correção deve ser integrada
+à origem do plugin quando ela for identificada, com teste e sem desativar hooks.
 
 ## Perda de modelo na retomada — prova real
 
