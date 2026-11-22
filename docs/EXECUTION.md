@@ -1,5 +1,10 @@
 # Execução do plano de correções
 
+Encerramento de 22/11/2026: responsável pediu pausa e retomada posterior,
+deixando OpenCode/Context Mode para análise futura. `bash tests/run-tests.sh`
+retornou exit 0, `RESULT: 20 passaram, 0 falharam`. O próximo trabalho e os
+limites de autorização estão no início de [HANDOFF.md](HANDOFF.md).
+
 O acompanhamento da investigação atual de Context Mode está em
 [PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md).
 Em 22/11/2026 foi solicitada a atualização somente do Context Mode; o

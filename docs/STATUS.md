@@ -1,6 +1,11 @@
 # STATUS — Loop Enginner
 
-Investigação ativa da integração OpenCode/Context Mode em
+Sessão encerrada por solicitação do responsável. A próxima frente é a revisão
+do contrato portátil e a preparação de adoção acompanhada em projeto autorizado;
+detalhes e sequência no [HANDOFF.md](HANDOFF.md). A investigação do OpenCode /
+Context Mode foi adiada e não deve ser retomada automaticamente.
+
+Investigação adiada da integração OpenCode/Context Mode em
 [PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md): inventário e diagnóstico em
 andamento; o servidor Context Mode 2.2.1 indexou e recuperou texto sintético
 com Node 24.22.3 em isolamento. Integração global e prova final ainda pendentes.

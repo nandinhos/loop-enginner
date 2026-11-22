@@ -2,7 +2,47 @@
 
 ## Ponto de retomada atual
 
-Plano ativo para investigar e corrigir a integração com Context Mode:
+### Encerramento e próxima sessão — 22/11/2026
+
+O responsável decidiu encerrar esta sessão e analisar o adapter OpenCode e a
+integração Context Mode mais tarde. **Não retomar essa investigação por padrão.**
+O trabalho de varredura de credenciais segue em uma frente separada conduzida
+pelo responsável; não presumir conclusão, rotação ou autorização de acesso.
+
+Estado observado antes deste registro: branch `dev`, base `8770ea6`, árvore
+limpa e 12 commits locais à frente de `origin/dev`. Este handoff é registrado
+em commit posterior: sempre confira `git status --short --branch` e
+`git log -1 --oneline` na retomada. Não houve push nem promoção de branch.
+Baseline de encerramento: `bash tests/run-tests.sh` → exit 0, 20 passaram,
+0 falharam. Testes automatizados usam mocks; os detalhes e limites das provas
+reais estão em [EXECUTION.md](EXECUTION.md).
+
+**Primeira tarefa ao retomar:** revisar detalhadamente o guia e o contrato de
+portabilidade, preparando uma adoção acompanhada em outro projeto autorizado
+que já tenha fases compatíveis. Antes de executar qualquer engine real, definir
+o repo e a branch descartáveis, os critérios e os efeitos permitidos; respeitar
+as instruções do projeto-alvo. Não escolher ou alterar um projeto real sem
+escopo e autorização suficientes. Consultar [GUIA-USO-PORTATIL.md](GUIA-USO-PORTATIL.md)
+e a reconciliação F01–F18 em [EXECUTION.md](EXECUTION.md).
+
+**Demais pendências fora do OpenCode:**
+
+1. Revisar e provar a matriz de providers reais e seus modos de verificação;
+   mocks não comprovam isolamento nem compatibilidade das CLIs reais.
+2. Definir e validar sistemas e versões mínimas suportados, incluindo CI;
+   Linux é o ambiente exercitado, sem promessa de suporte a outros sistemas.
+3. Revisar o conjunto de correções, os limites dos testes e o estado documental;
+   os achados F01–F18 têm evidências para cenários específicos, não prova
+   universal de ausência de falhas. Atualizar tabelas históricas se necessário.
+4. Avaliar prova manual de install/uninstall, além das automatizadas. Uma
+   tentativa anterior foi rejeitada pelo gate; não repetir por outro mecanismo
+   para contornar a decisão.
+5. Quando o responsável decidir, revisar os commits locais antes de push,
+   promoção para `main` ou instalação global. Nenhuma dessas ações foi feita.
+
+### OpenCode / Context Mode — adiado pelo responsável
+
+Plano preservado para investigar e corrigir a integração com Context Mode:
 [PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md). O inventário identificou
 versões divergentes e incompatibilidade de Node: servidor 2.2.1 com Node 22
 anunciou só doctor, enquanto Node 24.22.3 provou indexação e busca sintéticas.
@@ -35,7 +75,7 @@ ler `output.args` e aceitar argumentos ausentes; cópia anterior em
 e passou depois; shell real e fase completa também passaram. A correção do
 plugin é externa ao repositório e precisa ser preservada em sua origem.
 
-**Próxima ação:** identificar com o responsável a origem versionada do plugin
+**Ação futura, quando solicitada:** identificar com o responsável a origem versionada do plugin
 externo `ctx-hook` e integrar nela a correção registrada em
 [EXECUTION.md](EXECUTION.md). A reconciliação registra testes e provas reais;
 a matriz F08 usa mocks e não prova compatibilidade de todas as CLIs reais.
