@@ -31,8 +31,10 @@ set -euo pipefail
 die() { printf 'JUIZ: erro: %s\n' "$*" >&2; exit 2; }
 
 # A fase vem do loop; capturada ANTES de o juiz ficar hermetico.
+# DOGFOOD_* (ambiente do hook auditor) tambem sai: vazando para as suites do
+# J4, faria o hook delas gravar na auditoria real e o gate 2 ficar vermelho.
 PHASE="${LOOP_ENGINNER_PHASE_NUM:-}"
-while IFS= read -r v; do unset "$v"; done < <(compgen -v LOOP_ENGINNER_ || true)
+while IFS= read -r v; do unset "$v"; done < <(compgen -v LOOP_ENGINNER_ || true; compgen -v DOGFOOD_ || true)
 
 BASE="" OLD_TREE="" TIMEOUT=600 DEFAULT_PROTECT=1 AUTH_FILE="" LEDGER=""
 declare -a PROTECT=()
