@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## v0.7.0 — (em desenvolvimento)
+## v0.7.0 — 2026-11-26
 
 Fase D — Dogfooding com juiz (metodologia PonyTail):
 

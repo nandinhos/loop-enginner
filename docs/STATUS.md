@@ -1,6 +1,6 @@
 # STATUS — Loop Enginner
 
-Atualizado em 2026-11-26 · Versão: **0.6.0** (+ Fase D em andamento) (`VERSION`) · Branches: `main` / `dev`
+Atualizado em 2026-11-26 · Versão: **0.7.0** (`VERSION`) · Branches: `main` / `dev`
 
 ## Feito e provado (evidência: `bash tests/run-tests.sh` → 15/15)
 
