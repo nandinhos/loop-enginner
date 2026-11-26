@@ -2,10 +2,11 @@
 
 Atualizado em 2026-11-26 · Versão: **0.6.0** (+ Fase D em andamento) (`VERSION`) · Branches: `main` / `dev`
 
-## Feito e provado (evidência: `bash tests/run-tests.sh` → 12/12)
+## Feito e provado (evidência: `bash tests/run-tests.sh` → 13/13)
 
 | Área | Estado | Prova |
 |---|---|---|
+| Suíte de testes hermética (`tests/hermetic.sh`, `tests/run-tests.sh`) | ✅ | `tests/test-hermetic.sh`: isolamento de `LOOP_ENGINNER_*` herdadas do shell, `tests/run-tests.sh` hermético e reprodução hostil com 13/13 verdes |
 | Núcleo `lib/loop.sh` (fork agnóstico) | ✅ | `tests/test-loop-mock.sh`: run mock gera commit por fase |
 | Adapter Antigravity (`agy`) | ✅ | `tests/test-adapter-agy.sh` + run real validado pelo usuário em `/tmp/loop-enginner-demo` (2 fases, commits `b21898d`, `fb48416`, `606c78e`, `ea12835`); verificador com allow-list de sessão (`--settings`) provado com o agy real em sandbox (2026-11-26) |
 | Adapter OpenCode (`opencode`) | ✅ | `tests/test-adapter-opencode.sh` (impl + verify read-only + batch + doctor/status) |

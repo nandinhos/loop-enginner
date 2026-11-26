@@ -3,6 +3,9 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+. "$ROOT/tests/hermetic.sh"
+hermetic_reset
+
 pass=0
 fail=0
 

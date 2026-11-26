@@ -4,6 +4,7 @@
 
 Fase D — Dogfooding com juiz (metodologia PonyTail):
 
+- `tests/hermetic.sh` e `tests/run-tests.sh`: isolamento hermético da suíte de testes desfazendo variáveis `LOOP_ENGINNER_*` herdadas via função `hermetic_reset` (`compgen -v LOOP_ENGINNER_`) antes do laço de suítes em `tests/run-tests.sh`; nova suíte `tests/test-hermetic.sh` comprovando que o runner resiste a ambientes hostis (13/13 verdes).
 - `adapters/agy.sh`: o verificador (gate 3) recebe uma allow-list de comandos só da sessão (`--settings`, nunca gravada no `settings.json` do usuário: leitura do git, `ls`/`cat`/`head`/`tail`/`wc`/`grep`/`find` e `bash`). No 1º run real ele foi negado em headless ao rodar `bash tests/…`, saiu sem nenhuma linha `TASK n:` e o gate 3 reprovaria toda fase. A escrita continua barrada pelo `--sandbox` (árvore do repo `Read-only file system`, verificado com o agy real).
 - Protocolo: auditoria só-acréscimo (`chattr +a` nos `.tsv`, `chattr +i` no selo) depois que a engine truncou o ledger no 1º run real; regra nas fases proibindo tocar fora do worktree.
 
