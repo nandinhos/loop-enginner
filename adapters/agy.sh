@@ -101,16 +101,15 @@ adapter_agy_meta() {
 # Permissoes da sessao verify (--settings, nunca gravadas no settings.json do
 # usuario). Em headless a agy nega automaticamente todo comando fora da
 # allow-list e uma unica negacao derruba o turno inteiro: o verificador sai
-# sem nenhuma linha 'TASK n:' e o gate 3 reprova sempre. A regra casa por
-# palavra inteira (`command(bash tests/)` nao cobre `bash tests/x.sh`), entao
-# a lista libera os binarios de leitura e o `bash` para rodar a suite. A
-# barreira de escrita e o --sandbox: arvore do repo vira read-only
-# ("Read-only file system", verificado), /tmp continua gravavel (mktemp).
+# sem nenhuma linha 'TASK n:' e o gate 3 reprova. Lista por comando e fragil
+# (cada projeto tem seus executaveis: o dogfood v0.7.0 foi negado em
+# `bin/loop-enginner version`), entao a sessao libera terminal com
+# `command(*)`. A barreira de escrita e o --sandbox: a arvore do repo vira
+# read-only ("Read-only file system", verificado com o agy real) e /tmp
+# continua gravavel para as suites (mktemp). Ferramentas de escrita de
+# arquivo seguem fora da allow-list (modo plan).
 adapter_agy_verify_settings() {
-  local rules=("git diff" "git show" "git log" "git status" "ls" "cat" "head"
-               "tail" "wc" "grep" "find" "bash") out="" r
-  for r in "${rules[@]}"; do out+="${out:+,}\"command($r)\""; done
-  printf '{"permissions":{"allow":[%s]}}' "$out"
+  printf '%s' '{"permissions":{"allow":["command(*)"]}}'
 }
 
 adapter_agy_run() {

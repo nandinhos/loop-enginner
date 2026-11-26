@@ -15,8 +15,8 @@ Fork agnóstico (MIT) do ralph-loop do bc-harness + painel de terminal
 > `claude --dangerously-skip-permissions` /
 > `agy --dangerously-skip-permissions` /
 > `opencode run --auto`). Exceção: o verificador do gate 3 com `agy` roda em
-> `--mode plan --sandbox` (árvore do repo somente leitura) com uma allow-list
-> de comandos só da sessão (`--settings`), para não ser negado em headless.
+> `--mode plan --sandbox` (árvore do repo somente leitura) com permissão de
+> terminal só da sessão (`--settings`, `command(*)`), para não ser negado em headless.
 > Rode em repo confiável, numa
 > **branch descartável**, com a árvore limpa. Um commit por fase significa
 > que `git revert`/`git reset` sempre volta atrás.

@@ -135,11 +135,13 @@ if grep -qxF -- "--dangerously-skip-permissions" "$VERIFY_ARGS"; then
   fail "verify recebeu --dangerously-skip-permissions"
 fi
 # headless nega comando fora da allow-list e derruba o turno: sem isto o
-# verificador nao emite 'TASK n:' e o gate 3 reprova sempre (1o run real)
+# verificador nao emite 'TASK n:' e o gate 3 reprova (runs reais do dogfood:
+# `bash tests/...` e depois `bin/loop-enginner version` negados). So terminal;
+# a escrita no repo e barrada pelo --sandbox (arvore read-only)
 settings="$(grep -xF -A1 -- "--settings" "$VERIFY_ARGS" | tail -n 1 || true)"
 [ -n "$settings" ] && [ "$settings" != "--settings" ] || fail "verify sem --settings de permissoes"
 case "$settings" in
-  '{"permissions":{"allow":['*'"command(git diff)"'*'"command(bash)"'*']}}') ;;
+  '{"permissions":{"allow":["command(*)"]}}') ;;
   *) fail "verify --settings sem allow-list valida: $settings" ;;
 esac
 grep -qxF -- "--settings" "$IMPL_ARGS" && fail "impl nao deveria receber --settings (ja usa skip-permissions)"

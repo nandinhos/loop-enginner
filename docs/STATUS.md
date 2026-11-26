@@ -10,7 +10,7 @@ Atualizado em 2026-11-26 · Versão: **0.7.0** (`VERSION`) · Branches: `main` /
 | Suporte a `git worktree` no exclude (`bin/loop-enginner`, `lib/loop.sh`) | ✅ | `tests/test-install-worktree.sh`: resolução via `git rev-parse --git-path info/exclude`, preservação multi-worktree e árvore limpa sem `.gitignore` |
 | Suíte de testes hermética (`tests/hermetic.sh`, `tests/run-tests.sh`) | ✅ | `tests/test-hermetic.sh`: isolamento de `LOOP_ENGINNER_*` herdadas do shell, `tests/run-tests.sh` hermético e reprodução hostil com 13/13 verdes |
 | Núcleo `lib/loop.sh` (fork agnóstico) | ✅ | `tests/test-loop-mock.sh`: run mock gera commit por fase |
-| Adapter Antigravity (`agy`) | ✅ | `tests/test-adapter-agy.sh` + run real validado pelo usuário em `/tmp/loop-enginner-demo` (2 fases, commits `b21898d`, `fb48416`, `606c78e`, `ea12835`); verificador com allow-list de sessão (`--settings`) provado com o agy real em sandbox (2026-11-26) |
+| Adapter Antigravity (`agy`) | ✅ | `tests/test-adapter-agy.sh` + run real validado pelo usuário em `/tmp/loop-enginner-demo` (2 fases, commits `b21898d`, `fb48416`, `606c78e`, `ea12835`); verificador com permissão de terminal de sessão (`--settings`, `command(*)`) sob `--sandbox` read-only, provado com o agy real e no dogfood v0.7.0 (2026-11-26) |
 | Adapter OpenCode (`opencode`) | ✅ | `tests/test-adapter-opencode.sh` (impl + verify read-only + batch + doctor/status) |
 | Cadeia de fallback configurável (`lib/fallback.sh`) | ✅ | `tests/test-fallback.sh` (troca por quota, guarda `exit 0`, vigia por provider, `auto` e fail-closed) |
 | Painel dividido, enquadramento responsivo e barras nos gates | ✅ | `tests/test-watch-gates.sh`: W=120, W=100, W=96, W=80, W=140x41 e `--once` |
