@@ -12,14 +12,14 @@ bash tests/run-tests.sh        # baseline: 15 passaram, 0 falharam
 
 ## Estado real do repositório
 
-- `main`, `origin/main` e `origin/dev` apontam para o mesmo commit (`v0.6.0`
-  publicada). **Não existe branch `dev` local**; o fluxo antigo de "revisar
+- `origin/main` e `origin/dev` estão em `v0.6.0`. A `main` local está à frente
+  com a `v0.7.0` (dogfooding), **ainda não publicada** (push e tag só com o ok
+  do humano). **Não existe branch `dev` local**; o fluxo antigo de "revisar
   `origin/dev..dev` e promover" não se aplica mais.
 - Fases A (`v0.2.0`–`v0.4.0`), B (`v0.5.0`) e C (`v0.6.0`) concluídas —
   detalhes em `CHANGELOG.md` e `docs/STATUS.md`.
-- `shellcheck` ausente nesta máquina: `tests/test-syntax.sh` imprime
-  `skip: shellcheck ausente`, logo "`shellcheck -S error` limpo" **não está
-  provado** até instalar (`sudo apt install -y shellcheck`) e rodar a suíte.
+- `shellcheck` 0.9.0 instalado: a suíte imprime `ok: shellcheck -S error`
+  (`tests/test-syntax.sh` e `tests/test-dogfood-judge.sh`).
 - Install global (`./install-global.sh`) ainda não executado nesta máquina.
 
 ## Fase D — validação e auto-aperfeiçoamento (dogfooding)
