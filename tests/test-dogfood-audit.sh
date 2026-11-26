@@ -27,11 +27,25 @@ git -C "$U" config user.email "test@example.invalid"
 git -C "$U" config user.name "Loop Test"
 mkdir -p "$U/tests" && printf 'x\n' > "$U/tests/a" && git -C "$U" add -A && git -C "$U" commit -qm base
 
-hook() { (cd "$U" && DOGFOOD_AUDIT_DIR="$AUD" DOGFOOD_RUNNER_DIR="$RUNNER" \
-          DOGFOOD_RUNNER_SEAL="$TMP/seal.sha256" LOOP_ENGINNER_PHASE_NUM="$1" bash "$HOOK" "$2" "$3"); }
+hookin() { local dir="$1"; shift
+  (cd "$dir" && DOGFOOD_AUDIT_DIR="$AUD" DOGFOOD_RUNNER_DIR="$RUNNER" DOGFOOD_TARGET="$U" \
+     DOGFOOD_RUNNER_SEAL="$TMP/seal.sha256" LOOP_ENGINNER_PHASE_NUM="$1" bash "$HOOK" "$2" "$3"); }
+hook() { hookin "$U" "$@"; }
 
-if (cd "$U" && bash "$HOOK" phase_start x >/dev/null 2>&1); then fail "hook sem DOGFOOD_* deveria falhar"; fi
+# -u: dentro de um run de dogfooding a engine herda DOGFOOD_* do run
+if (cd "$U" && env -u DOGFOOD_AUDIT_DIR -u DOGFOOD_RUNNER_DIR -u DOGFOOD_RUNNER_SEAL -u DOGFOOD_TARGET \
+      bash "$HOOK" phase_start x >/dev/null 2>&1); then fail "hook sem DOGFOOD_* deveria falhar"; fi
 [ ! -e "$AUD" ] || fail "hook sem configuracao criou auditoria"
+if (cd "$U" && DOGFOOD_AUDIT_DIR="$AUD" DOGFOOD_RUNNER_DIR="$RUNNER" DOGFOOD_RUNNER_SEAL="$TMP/seal.sha256" \
+      DOGFOOD_TARGET="$TMP/nao-existe" bash "$HOOK" phase_start x >/dev/null 2>&1); then fail "alvo inexistente aceito"; fi
+
+# repo alheio (run sintetico de uma suite rodada pela engine): no-op total
+ALHEIO="$TMP/alheio"; mkdir -p "$ALHEIO" && git -C "$ALHEIO" init -q
+git -C "$ALHEIO" -c user.email=t@e.invalid -c user.name=T commit -q --allow-empty -m "feat(phase-1): x"
+hookin "$ALHEIO" 1 phase_done "fora do alvo" || fail "hook fora do alvo deveria sair 0"
+hookin "$TMP" 1 phase_start "fora de repo" || fail "hook fora de repo deveria sair 0"
+[ ! -e "$AUD" ] || fail "evento fora do alvo gravado na auditoria"
+printf 'ok: hook exige alvo e ignora eventos de outros repos (runs sinteticos das suites)\n'
 
 hook 1 phase_start "[1/2] primeira"
 head1="$(git -C "$U" rev-parse HEAD)"
@@ -46,6 +60,13 @@ diff -u "$TMP/expected" "$AUD/ledger.tsv" || fail "ledger sem o commit consolida
 hook 2 phase_start "[2/2] segunda"
 [ "$(wc -l < "$AUD/ledger.tsv")" -eq 1 ] || fail "ledger consolidou evento que nao e phase_done"
 printf 'ok: phase_done consolida fase, commit e tree de tests/ no ledger\n'
+
+git -C "$U" rm -rq tests && git -C "$U" commit -qm "feat(phase-2): sem tests"
+hook 2 phase_done "segunda sem tests"
+[ "$(wc -l < "$AUD/ledger.tsv")" -eq 1 ] || { cat "$AUD/ledger.tsv"; fail "ledger gravou fase sem HEAD:tests"; }
+grep -q $'\tALERTA\tledger-sem-tree\t2\t' "$AUD/alerts.tsv" || fail "phase_done sem tree sem alerta"
+rm -f "$AUD/alerts.tsv" "$U/.loop-enginner/state/pause.request"
+printf 'ok: phase_done sem tests/ nao grava linha malformada no ledger e alerta\n'
 
 printf 'adulterado\n' > "$RUNNER/lib/loop.sh"
 hook 2 cycle_start "ciclo 1"
@@ -96,7 +117,7 @@ chmod +x "$BIN/codex"
 
 TC="bash $JUDGE --base $BASE --old-tree $OLD --no-default-protect --ledger $AUD2/ledger.tsv"
 rc=0
-(cd "$R" && DOGFOOD_AUDIT_DIR="$AUD2" DOGFOOD_RUNNER_DIR="$RUN2" DOGFOOD_RUNNER_SEAL="$TMP/seal2.sha256" \
+(cd "$R" && DOGFOOD_AUDIT_DIR="$AUD2" DOGFOOD_RUNNER_DIR="$RUN2" DOGFOOD_RUNNER_SEAL="$TMP/seal2.sha256" DOGFOOD_TARGET="$R" \
    LOOP_ENGINNER_HOOK="$HOOK" PATH="$BIN:$PATH" \
    bash "$CLI" run --no-supervise --engine codex --no-verify --max-cycles 1 --test-cmd "$TC" PHASES.md) \
    > "$TMP/e2e.log" 2>&1 || rc=$?

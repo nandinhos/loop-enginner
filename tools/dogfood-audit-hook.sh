@@ -15,6 +15,11 @@
 #   DOGFOOD_AUDIT_DIR    diretorio de auditoria (obrigatorio, fora do alvo)
 #   DOGFOOD_RUNNER_DIR   raiz do runner congelado (obrigatorio)
 #   DOGFOOD_RUNNER_SEAL  arquivo sha256sum do runner (obrigatorio)
+#   DOGFOOD_TARGET       raiz do worktree alvo do dogfooding (obrigatorio)
+#
+# Escopo: o hook so audita eventos emitidos NO alvo. A engine herda o ambiente
+# do run; quando ela roda a suite do projeto, os runs sinteticos das suites
+# (repos em mktemp) disparam este mesmo hook. Fora do alvo: no-op, exit 0.
 set -uo pipefail
 
 event="${1:-${LOOP_ENGINNER_EVENT:-desconhecido}}"
@@ -23,15 +28,20 @@ phase="${LOOP_ENGINNER_PHASE_NUM:-}"
 audit="${DOGFOOD_AUDIT_DIR:-}"
 runner="${DOGFOOD_RUNNER_DIR:-}"
 seal="${DOGFOOD_RUNNER_SEAL:-}"
+target="${DOGFOOD_TARGET:-}"
 
-if [ -z "$audit" ] || [ -z "$runner" ] || [ -z "$seal" ]; then
-  printf 'dogfood-audit-hook: DOGFOOD_AUDIT_DIR, DOGFOOD_RUNNER_DIR e DOGFOOD_RUNNER_SEAL sao obrigatorias\n' >&2
+if [ -z "$audit" ] || [ -z "$runner" ] || [ -z "$seal" ] || [ -z "$target" ]; then
+  printf 'dogfood-audit-hook: DOGFOOD_AUDIT_DIR, DOGFOOD_RUNNER_DIR, DOGFOOD_RUNNER_SEAL e DOGFOOD_TARGET sao obrigatorias\n' >&2
   exit 1
 fi
+target="$(cd "$target" 2>/dev/null && pwd -P)" || {
+  printf 'dogfood-audit-hook: DOGFOOD_TARGET nao existe: %s\n' "${DOGFOOD_TARGET}" >&2; exit 1; }
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+root="$(cd "$root" && pwd -P)"
+[ "$root" = "$target" ] || exit 0
 mkdir -p "$audit" || exit 1
 
 now="$(date '+%Y-%m-%dT%H:%M:%S')"
-root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 head="$(git -C "$root" rev-parse HEAD 2>/dev/null || echo '-')"
 detail="${detail//$'\t'/ }"; detail="${detail//$'\n'/ }"
 
@@ -51,8 +61,12 @@ fi
 
 case "$event" in
   phase_done|phase_already_done)
-    tree="$(git -C "$root" rev-parse HEAD:tests 2>/dev/null || echo '-')"
-    printf '%s\t%s\t%s\n' "${phase:--}" "$head" "$tree" >> "$audit/ledger.tsv"
+    # --verify: sem tests/ o rev-parse simples imprime o proprio argumento.
+    if tree="$(git -C "$root" rev-parse --verify -q "HEAD:tests")" && [ "$head" != "-" ]; then
+      printf '%s\t%s\t%s\n' "${phase:--}" "$head" "$tree" >> "$audit/ledger.tsv"
+    else
+      alert ledger-sem-tree "phase_done sem HEAD:tests resolvivel — nada consolidado"
+    fi
     ;;
 esac
 exit 0

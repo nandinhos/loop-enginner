@@ -103,6 +103,9 @@ meio do caminho) fica adiada até existir um caso real (ver `docs/ROADMAP.md`).
   anotada fora da máquina (na conversa), porque `$AUD` continua gravável.
 - **Fases e autorizações saem do runner lacrado**, não do worktree: a engine
   pode editar o worktree, e um `resume` relê o arquivo de fases.
+- **O hook só audita o alvo (`DOGFOOD_TARGET`):** a engine herda o ambiente
+  do run e, ao rodar a suíte, os runs sintéticos das suítes disparam o mesmo
+  hook. Fora do alvo ele não grava nada (o 1º run real poluiu o ledger assim).
 - **O worktree continua livre:** nenhuma restrição de permissão no alvo,
   então o fluxo não é bloqueado.
 - **Limite honesto:** com o mesmo usuário, as camadas tornam adulteração
@@ -120,7 +123,7 @@ PHASES="$RUNNER/docs/dogfood/PHASES-v0.7.0.md"
 JUDGE="bash $RUNNER/tools/dogfood-judge.sh --base $BASE --old-tree $RUNNER \
   --authorizations $RUNNER/docs/dogfood/AUTHORIZATIONS-v0.7.0.tsv --ledger $AUD/ledger.tsv"
 AUDIT_ENV=(DOGFOOD_AUDIT_DIR="$AUD" DOGFOOD_RUNNER_DIR="$RUNNER"
-           DOGFOOD_RUNNER_SEAL="$AUD/runner.sha256"
+           DOGFOOD_RUNNER_SEAL="$AUD/runner.sha256" DOGFOOD_TARGET="$WT"
            LOOP_ENGINNER_HOOK="$RUNNER/tools/dogfood-audit-hook.sh")
 ```
 
