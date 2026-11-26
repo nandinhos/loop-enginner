@@ -143,7 +143,7 @@ package.json, pytest, go, cargo) ou usa `--test-cmd` /
 ## O que vive no seu projeto (e como sai)
 
 Tudo fica em `.loop-enginner/`, ignorado via `.git/info/exclude`
-(**nunca** no seu `.gitignore`):
+(ou exclude comum em `git worktree`, **nunca** no seu `.gitignore`):
 
 ```text
 .loop-enginner/
@@ -163,8 +163,8 @@ loop-enginner uninstall --purge    # remove .loop-enginner/ inteiro
 
 O uninstall é fail-closed: sem `install.manifest` ele não apaga nada no
 escuro (exceto com `--purge` explícito), e só remove a linha do
-`.git/info/exclude` se foi ele quem a adicionou. Depois de desinstalar,
-`git status` volta exatamente ao que era antes do install.
+exclude comum se nenhum outro worktree ainda contiver `.loop-enginner/`. Depois de
+desinstalar, `git status` volta exatamente ao que era antes do install.
 
 ## Painel e hook
 

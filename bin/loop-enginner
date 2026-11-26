@@ -120,6 +120,24 @@ MANIFEST_NAME="install.manifest"
 EXCLUDE_LINE='/.loop-enginner/'
 CREATED_FILES=()
 
+has_other_worktree_with_loop_enginner() {
+  local target_root="$1" wt line wt_list target_real wt_real
+  target_real="$(cd "$target_root" 2>/dev/null && pwd -P || printf '%s' "$target_root")"
+  wt_list="$(git -C "$target_root" worktree list --porcelain 2>/dev/null || true)"
+  while IFS= read -r line; do
+    case "$line" in
+      worktree\ *)
+        wt="${line#worktree }"
+        wt_real="$(cd "$wt" 2>/dev/null && pwd -P || printf '%s' "$wt")"
+        if [ "$wt_real" != "$target_real" ] && [ -d "$wt/.loop-enginner" ]; then
+          return 0
+        fi
+        ;;
+    esac
+  done <<< "$wt_list"
+  return 1
+}
+
 install_copy_if_absent() {
   # $1 = template, $2 = destino. Nunca sobrescreve arquivo existente.
   local src="$1" dst="$2"
@@ -152,7 +170,7 @@ cmd_install() {
   install_copy_if_absent "$TEMPLATES_DIR/hook.example.sh" "$dir/hook.example.sh"
 
   local exclude_file exclude_added=0
-  exclude_file="$(git -C "$ROOT" rev-parse --git-dir)/info/exclude"
+  exclude_file="$(git -C "$ROOT" rev-parse --git-path info/exclude)"
   case "$exclude_file" in
     /*) ;;
     *) exclude_file="$ROOT/$exclude_file" ;;
@@ -163,6 +181,8 @@ cmd_install() {
     printf '%s\n' "$EXCLUDE_LINE" >> "$exclude_file"
     exclude_added=1
     info "registrado $EXCLUDE_LINE em .git/info/exclude"
+  elif has_other_worktree_with_loop_enginner "$ROOT"; then
+    exclude_added=1
   fi
 
   {
@@ -272,12 +292,18 @@ EOF
 
 remove_exclude_line() {
   local exclude_file
-  exclude_file="$(git -C "$ROOT" rev-parse --git-dir 2>/dev/null)/info/exclude" || return 0
+  exclude_file="$(git -C "$ROOT" rev-parse --git-path info/exclude 2>/dev/null)" || return 0
   case "$exclude_file" in
     /*) ;;
     *) exclude_file="$ROOT/$exclude_file" ;;
   esac
   [ -f "$exclude_file" ] || return 0
+
+  if has_other_worktree_with_loop_enginner "$ROOT"; then
+    info "linha $EXCLUDE_LINE preservada (outro worktree ainda contem .loop-enginner/)"
+    return 0
+  fi
+
   local tmp
   tmp="$(mktemp)"
   grep -vxF "$EXCLUDE_LINE" "$exclude_file" > "$tmp" || true

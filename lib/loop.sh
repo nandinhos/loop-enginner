@@ -400,7 +400,11 @@ validate_input_format() {
 
 exclude_phases_dir() {
   local exclude_file
-  exclude_file="$(git rev-parse --git-dir)/info/exclude"
+  exclude_file="$(git rev-parse --git-path info/exclude)"
+  case "$exclude_file" in
+    /*) ;;
+    *) exclude_file="$PWD/$exclude_file" ;;
+  esac
   mkdir -p "$(dirname "$exclude_file")"
   if ! grep -qxF '/.loop-enginner/' "$exclude_file" 2>/dev/null; then
     echo '/.loop-enginner/' >> "$exclude_file"
