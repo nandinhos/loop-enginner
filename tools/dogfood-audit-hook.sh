@@ -59,13 +59,24 @@ elif ! (cd "$runner" && sha256sum -c --quiet "$seal" >/dev/null 2>&1); then
   alert selo-runner "runner alterado desde o lacre (sha256sum -c falhou) — pausa pedida"
 fi
 
+# O ledger e so-acrescimo (chattr +a): cada linha precisa ser uma consolidacao
+# real, porque nada que entra pode ser limpo depois.
 case "$event" in
   phase_done|phase_already_done)
     # --verify: sem tests/ o rev-parse simples imprime o proprio argumento.
-    if tree="$(git -C "$root" rev-parse --verify -q "HEAD:tests")" && [ "$head" != "-" ]; then
-      printf '%s\t%s\t%s\n' "${phase:--}" "$head" "$tree" >> "$audit/ledger.tsv"
+    tree="$(git -C "$root" rev-parse --verify -q "HEAD:tests")" || tree=""
+    if [[ "$phase" =~ ^[0-9]+$ ]]; then
+      # fase concluida NESTE run (phase_done, ou gates verdes sem diff)
+      if [ -n "$tree" ] && [ "$head" != "-" ]; then
+        printf '%s\t%s\t%s\n' "$phase" "$head" "$tree" >> "$audit/ledger.tsv"
+      else
+        alert ledger-sem-tree "$event sem HEAD:tests resolvivel — nada consolidado"
+      fi
+    elif [ -n "$tree" ] && [ -f "$audit/ledger.tsv" ] \
+         && awk -F'\t' -v t="$tree" '$1 ~ /^[0-9]+$/ && $3 == t {f=1} END {exit !f}' "$audit/ledger.tsv"; then
+      : # skip de resume/--from (sem fase): ja consolidado, nada a gravar
     else
-      alert ledger-sem-tree "phase_done sem HEAD:tests resolvivel — nada consolidado"
+      alert fase-sem-consolidacao "$event sem fase e HEAD:tests fora do ledger — fase dada como pronta sem consolidacao"
     fi
     ;;
 esac

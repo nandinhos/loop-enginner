@@ -127,7 +127,9 @@ done < <(git rev-list --reverse "$BASE..HEAD")
 if [ -n "$LEDGER" ] && [ -f "$LEDGER" ]; then
   while IFS=$'\t' read -r l_phase l_sha l_tree || [ -n "${l_phase:-}" ]; do
     case "${l_phase:-}" in ''|'#'*) continue ;; esac
-    if ! git cat-file -e "${l_sha:-x}^{commit}" 2>/dev/null; then
+    if ! [[ "$l_phase" =~ ^[0-9]+$ ]] || ! [[ "${l_sha:-}" =~ ^[0-9a-f]{40}$ ]] || ! [[ "${l_tree:-}" =~ ^[0-9a-f]{40}$ ]]; then
+      violate "J1 linha malformada no ledger (esperado fase<TAB>commit<TAB>tree): ${l_phase}${l_sha:+ $l_sha}"; j1_bad=1
+    elif ! git cat-file -e "${l_sha:-x}^{commit}" 2>/dev/null; then
       violate "J1 commit consolidado da fase $l_phase sumiu do repo: $l_sha (historico reescrito)"; j1_bad=1
     elif ! git merge-base --is-ancestor "$l_sha" HEAD; then
       violate "J1 commit consolidado da fase $l_phase fora do historico de HEAD: $l_sha (historico reescrito)"; j1_bad=1

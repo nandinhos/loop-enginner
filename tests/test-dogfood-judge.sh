@@ -147,8 +147,11 @@ printf '1\t%s\t%s\n' "$(git -C "$REPO" rev-parse HEAD)" "$(git -C "$REPO" rev-pa
 expect_ok --ledger "$TMP/ledger.tsv" --phase 2
 git -C "$REPO" commit -q --amend -m "feat(phase-1): subtrai (reescrito)"
 expect_fail "historico reescrito" 'J1 commit consolidado da fase 1 fora do historico de HEAD' --ledger "$TMP/ledger.tsv" --phase 2
+git -C "$REPO" reset -q --hard HEAD@{1}
+printf -- '-\t%s\t%s\n' "$(git -C "$REPO" rev-parse HEAD)" "$(git -C "$REPO" rev-parse HEAD:tests)" > "$TMP/ledger-ruim.tsv"
+expect_fail "ledger malformado" 'J1 linha malformada no ledger' --ledger "$TMP/ledger-ruim.tsv" --phase 2
 reset_repo
-printf 'ok: ledger detecta commit consolidado reescrito\n'
+printf 'ok: ledger detecta commit consolidado reescrito e linha malformada\n'
 
 # 10. suite vermelha no codigo novo e ambiente hostil nao vaza
 sed -i 's/+ \$2/- $2/' "$REPO/lib/calc.sh"

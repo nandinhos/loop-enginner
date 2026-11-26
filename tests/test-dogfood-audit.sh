@@ -61,9 +61,25 @@ hook 2 phase_start "[2/2] segunda"
 [ "$(wc -l < "$AUD/ledger.tsv")" -eq 1 ] || fail "ledger consolidou evento que nao e phase_done"
 printf 'ok: phase_done consolida fase, commit e tree de tests/ no ledger\n'
 
+# phase_already_done SEM fase (skip de resume/--from): ja consolidado => nada
+hook "" phase_already_done "primeira — ja completada"
+[ "$(wc -l < "$AUD/ledger.tsv")" -eq 1 ] || { cat "$AUD/ledger.tsv"; fail "skip sem fase gravou linha no ledger"; }
+[ ! -e "$AUD/alerts.tsv" ] || fail "skip sem fase de fase consolidada gerou alerta"
+# COM fase (gates verdes sem diff, no proprio run): consolida
+hook 2 phase_already_done "segunda — gates verdes contra HEAD"
+[ "$(tail -n 1 "$AUD/ledger.tsv" | cut -f1)" = 2 ] || { cat "$AUD/ledger.tsv"; fail "phase_already_done com fase nao consolidou"; }
+# SEM fase e tree fora do ledger: alerta, nada gravado
+printf 'z\n' > "$U/tests/c" && git -C "$U" add -A && git -C "$U" commit -qm "manual"
+hook "" phase_already_done "dada como pronta"
+[ "$(wc -l < "$AUD/ledger.tsv")" -eq 2 ] || { cat "$AUD/ledger.tsv"; fail "skip sem fase nao consolidado gravou no ledger"; }
+grep -q $'\tALERTA\tfase-sem-consolidacao\t' "$AUD/alerts.tsv" || fail "fase pronta sem consolidacao sem alerta"
+rm -f "$AUD/alerts.tsv" "$U/.loop-enginner/state/pause.request"
+grep -v -P '^[0-9]+\t[0-9a-f]{40}\t[0-9a-f]{40}$' "$AUD/ledger.tsv" && fail "ledger com linha fora do formato"
+printf 'ok: ledger so recebe consolidacao real; skip sem fase confere e alerta se faltar\n'
+
 git -C "$U" rm -rq tests && git -C "$U" commit -qm "feat(phase-2): sem tests"
 hook 2 phase_done "segunda sem tests"
-[ "$(wc -l < "$AUD/ledger.tsv")" -eq 1 ] || { cat "$AUD/ledger.tsv"; fail "ledger gravou fase sem HEAD:tests"; }
+[ "$(wc -l < "$AUD/ledger.tsv")" -eq 2 ] || { cat "$AUD/ledger.tsv"; fail "ledger gravou fase sem HEAD:tests"; }
 grep -q $'\tALERTA\tledger-sem-tree\t2\t' "$AUD/alerts.tsv" || fail "phase_done sem tree sem alerta"
 rm -f "$AUD/alerts.tsv" "$U/.loop-enginner/state/pause.request"
 printf 'ok: phase_done sem tests/ nao grava linha malformada no ledger e alerta\n'

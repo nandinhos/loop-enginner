@@ -107,6 +107,9 @@ meio do caminho) fica adiada até existir um caso real (ver `docs/ROADMAP.md`).
   `alerts.tsv` nascem com `chattr +a` (o hook acrescenta com `>>`; truncar ou
   apagar falha mesmo para o dono) e o selo com `chattr +i`. Confira com
   `lsattr "$AUD"`.
+- **Cada linha do ledger é uma consolidação real:** só entra evento com número
+  de fase; o skip de `resume`/`--from` apenas confere (e alerta
+  `fase-sem-consolidacao` se faltar). Linha fora do formato reprova no juiz.
 - **Fases e autorizações saem do runner lacrado**, não do worktree: a engine
   pode editar o worktree, e um `resume` relê o arquivo de fases.
 - **O hook só audita o alvo (`DOGFOOD_TARGET`):** a engine herda o ambiente
