@@ -2,10 +2,11 @@
 
 Atualizado em 2026-11-26 · Versão: **0.6.0** (+ Fase D em andamento) (`VERSION`) · Branches: `main` / `dev`
 
-## Feito e provado (evidência: `bash tests/run-tests.sh` → 14/14)
+## Feito e provado (evidência: `bash tests/run-tests.sh` → 15/15)
 
 | Área | Estado | Prova |
 |---|---|---|
+| CLI fail-closed em opções e ajuda (`bin/loop-enginner`) | ✅ | `tests/test-cli-args.sh`: ajuda em `config` sem criar arquivos (exit 0), rejeição de opções desconhecidas, validação de argumentos obrigatórios em `config` e `run` sem `unbound variable` |
 | Suporte a `git worktree` no exclude (`bin/loop-enginner`, `lib/loop.sh`) | ✅ | `tests/test-install-worktree.sh`: resolução via `git rev-parse --git-path info/exclude`, preservação multi-worktree e árvore limpa sem `.gitignore` |
 | Suíte de testes hermética (`tests/hermetic.sh`, `tests/run-tests.sh`) | ✅ | `tests/test-hermetic.sh`: isolamento de `LOOP_ENGINNER_*` herdadas do shell, `tests/run-tests.sh` hermético e reprodução hostil com 13/13 verdes |
 | Núcleo `lib/loop.sh` (fork agnóstico) | ✅ | `tests/test-loop-mock.sh`: run mock gera commit por fase |

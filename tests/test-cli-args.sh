@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Testes de parsing fail-closed de opcoes e ajuda na CLI (loop-enginner config/run).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CLI="$ROOT/bin/loop-enginner"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+REPO="$TMP/repo"
+
+fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+assert() { "$@" >/dev/null 2>&1 || fail "assert falhou: $*"; }
+assert_not() { ! "$@" >/dev/null 2>&1 || fail "assert_not falhou: $*"; }
+
+mkdir -p "$REPO"
+git -C "$REPO" init -q
+git -C "$REPO" config user.email "test@example.invalid"
+git -C "$REPO" config user.name "Loop Test"
+printf 'base\n' > "$REPO/base.txt"
+git -C "$REPO" add base.txt
+git -C "$REPO" commit -qm "base"
+
+# 1. config --help e -h: exit 0, exibe uso e exemplos, sem criar arquivos no repo
+out_help=""
+if ! out_help="$(cd "$REPO" && bash "$CLI" config --help 2>&1)"; then
+  fail "config --help retornou exit code diferente de zero: $out_help"
+fi
+assert grep -q "Uso:" <<< "$out_help"
+assert grep -q "Exemplo:" <<< "$out_help"
+assert grep -q -- "--engine" <<< "$out_help"
+
+out_h=""
+if ! out_h="$(cd "$REPO" && bash "$CLI" config -h 2>&1)"; then
+  fail "config -h retornou exit code diferente de zero: $out_h"
+fi
+assert grep -q "Uso:" <<< "$out_h"
+
+# Nenhum arquivo ou diretorio .loop-enginner deve ter sido criado
+assert_not test -e "$REPO/.loop-enginner"
+assert test -z "$(git -C "$REPO" status --porcelain)"
+printf 'ok: config --help e -h retornam 0 e nao criam arquivos no repositorio\n'
+
+# 2. config --opcao-inexistente: exit != 0, cita a opcao e sugere loop-enginner config --help
+err_unknown=""
+set +e
+err_unknown="$(cd "$REPO" && bash "$CLI" config --opcao-inexistente 2>&1)"
+rc_unknown="$?"
+set -e
+[ "$rc_unknown" -ne 0 ] || fail "config --opcao-inexistente deveria ter falhado com exit != 0"
+assert grep -q "opcao desconhecida: --opcao-inexistente" <<< "$err_unknown"
+assert grep -q "loop-enginner config --help" <<< "$err_unknown"
+
+set +e
+err_short="$(cd "$REPO" && bash "$CLI" config -z 2>&1)"
+rc_short="$?"
+set -e
+[ "$rc_short" -ne 0 ] || fail "config -z deveria ter falhado com exit != 0"
+assert grep -q "opcao desconhecida: -z" <<< "$err_short"
+assert grep -q "loop-enginner config --help" <<< "$err_short"
+printf 'ok: config rejeita opcao desconhecida com die citando opcao e sugerindo help\n'
+
+# 3. config com opcoes que exigem valor: falha com die "<opcao> exige um valor"
+for opt in --engine --model --effort --fallback-chain --test-cmd --target; do
+  set +e
+  err_val="$(cd "$REPO" && bash "$CLI" config "$opt" 2>&1)"
+  rc_val="$?"
+  set -e
+  [ "$rc_val" -ne 0 ] || fail "config $opt sem valor deveria ter falhado"
+  assert grep -q -- "$opt exige um valor" <<< "$err_val"
+  assert_not grep -q "unbound variable" <<< "$err_val"
+
+  # Quando o proximo argumento comeca com --
+  set +e
+  err_next="$(cd "$REPO" && bash "$CLI" config "$opt" --outra-flag 2>&1)"
+  rc_next="$?"
+  set -e
+  [ "$rc_next" -ne 0 ] || fail "config $opt seguido de --outra-flag deveria ter falhado"
+  assert grep -q -- "$opt exige um valor" <<< "$err_next"
+  assert_not grep -q "unbound variable" <<< "$err_next"
+done
+printf 'ok: config exige valor para opcoes obrigatorias sem quebrar com unbound variable\n'
+
+# 4. run --target sem valor: exit != 0, mensagem "exige um valor", sem unbound variable
+set +e
+err_run_target="$(cd "$REPO" && bash "$CLI" run --target 2>&1)"
+rc_run_target="$?"
+set -e
+[ "$rc_run_target" -ne 0 ] || fail "run --target sem valor deveria ter falhado"
+assert grep -q -- "--target exige um valor" <<< "$err_run_target"
+assert_not grep -q "unbound variable" <<< "$err_run_target"
+
+# Quando o proximo argumento comeca com --
+set +e
+err_run_next="$(cd "$REPO" && bash "$CLI" run --target --no-supervise 2>&1)"
+rc_run_next="$?"
+set -e
+[ "$rc_run_next" -ne 0 ] || fail "run --target seguido de --no-supervise deveria ter falhado"
+assert grep -q -- "--target exige um valor" <<< "$err_run_next"
+assert_not grep -q "unbound variable" <<< "$err_run_next"
+printf 'ok: run --target exige valor e nao quebra com unbound variable\n'

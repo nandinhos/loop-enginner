@@ -106,10 +106,12 @@ parse_target() {
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --target)
-        [ "$#" -ge 2 ] || die "--target exige um diretorio"
+        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
         TARGET_ARG="$2"; shift 2 ;;
       --target=*)
-        TARGET_ARG="${1#*=}"; shift ;;
+        TARGET_ARG="${1#*=}"
+        [ -n "$TARGET_ARG" ] || die "${1%%=*} exige um valor"
+        shift ;;
       *)
         REST_ARGS+=("$1"); shift ;;
     esac
@@ -338,6 +340,25 @@ config_read_input() {
   printf '%s' "$res"
 }
 
+config_usage() {
+  cat <<'EOF'
+Uso:
+  loop-enginner config [--target DIR] [opcoes]
+
+Opcoes:
+  --target DIR          diretorio do projeto Git (padrao: '.')
+  --engine NOME         engine principal (agy, opencode, codex, claude)
+  --model NOME          identificador do modelo
+  --effort NIVEL        esforco de raciocinio (high, medium, low, xhigh, max)
+  --fallback-chain LISTA cadeia de fallback (ex: 'auto', 'agy opencode')
+  --test-cmd CMD        comando customizado de teste (Gate 2)
+  -h, --help            esta ajuda
+
+Exemplo:
+  loop-enginner config --engine agy --model gemini-3.8-flash-high --effort high
+EOF
+}
+
 cmd_config() {
   local target_dir=""
   local cfg_engine="" cfg_model="" cfg_effort="" cfg_chain="" cfg_test_cmd=""
@@ -345,19 +366,57 @@ cmd_config() {
 
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      --target)    target_dir="$2"; shift 2 ;;
-      --target=*)  target_dir="${1#*=}"; shift ;;
-      --engine)    cfg_engine="$2"; non_interactive=1; shift 2 ;;
-      --engine=*)  cfg_engine="${1#*=}"; non_interactive=1; shift ;;
-      --model)     cfg_model="$2"; non_interactive=1; shift 2 ;;
-      --model=*)   cfg_model="${1#*=}"; non_interactive=1; shift ;;
-      --effort)    cfg_effort="$2"; non_interactive=1; shift 2 ;;
-      --effort=*)  cfg_effort="${1#*=}"; non_interactive=1; shift ;;
-      --fallback-chain)   cfg_chain="$2"; non_interactive=1; shift 2 ;;
-      --fallback-chain=*) cfg_chain="${1#*=}"; non_interactive=1; shift ;;
-      --test-cmd)  cfg_test_cmd="$2"; non_interactive=1; shift 2 ;;
-      --test-cmd=*) cfg_test_cmd="${1#*=}"; non_interactive=1; shift ;;
-      *)           target_dir="$1"; shift ;;
+      -h|--help)
+        config_usage
+        return 0
+        ;;
+      --target)
+        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
+        target_dir="$2"; shift 2 ;;
+      --target=*)
+        target_dir="${1#*=}"
+        [ -n "$target_dir" ] || die "${1%%=*} exige um valor"
+        shift ;;
+      --engine)
+        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
+        cfg_engine="$2"; non_interactive=1; shift 2 ;;
+      --engine=*)
+        cfg_engine="${1#*=}"
+        [ -n "$cfg_engine" ] || die "${1%%=*} exige um valor"
+        non_interactive=1; shift ;;
+      --model)
+        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
+        cfg_model="$2"; non_interactive=1; shift 2 ;;
+      --model=*)
+        cfg_model="${1#*=}"
+        [ -n "$cfg_model" ] || die "${1%%=*} exige um valor"
+        non_interactive=1; shift ;;
+      --effort)
+        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
+        cfg_effort="$2"; non_interactive=1; shift 2 ;;
+      --effort=*)
+        cfg_effort="${1#*=}"
+        [ -n "$cfg_effort" ] || die "${1%%=*} exige um valor"
+        non_interactive=1; shift ;;
+      --fallback-chain)
+        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
+        cfg_chain="$2"; non_interactive=1; shift 2 ;;
+      --fallback-chain=*)
+        cfg_chain="${1#*=}"
+        [ -n "$cfg_chain" ] || die "${1%%=*} exige um valor"
+        non_interactive=1; shift ;;
+      --test-cmd)
+        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
+        cfg_test_cmd="$2"; non_interactive=1; shift 2 ;;
+      --test-cmd=*)
+        cfg_test_cmd="${1#*=}"
+        [ -n "$cfg_test_cmd" ] || die "${1%%=*} exige um valor"
+        non_interactive=1; shift ;;
+      -*)
+        die "opcao desconhecida: $1 (veja: loop-enginner config --help)"
+        ;;
+      *)
+        target_dir="$1"; shift ;;
     esac
   done
 
@@ -576,8 +635,13 @@ cmd_run() {
   esac
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      --target)    target_dir="$2"; shift 2 ;;
-      --target=*)  target_dir="${1#*=}"; shift ;;
+      --target)
+        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
+        target_dir="$2"; shift 2 ;;
+      --target=*)
+        target_dir="${1#*=}"
+        [ -n "$target_dir" ] || die "${1%%=*} exige um valor"
+        shift ;;
       --menu|-i|--config) want_menu=1; shift ;;
       --no-supervise)     supervise=0; shift ;;
       -h|--help)          want_help=1; filtered+=("$1"); shift ;;

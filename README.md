@@ -45,7 +45,7 @@ Antigravity (`agy`) ou OpenCode (`opencode`) — já logada.
 ```bash
 cd meu-projeto
 loop-enginner install   # escreve so .loop-enginner/ + .git/info/exclude
-loop-enginner config    # menu interativo: escolhe engine, modelos, esforço e testes
+loop-enginner config    # menu interativo ou flags (veja: loop-enginner config --help)
 loop-enginner new       # cria .loop-enginner/PHASES.md do template; edite-o
 loop-enginner run       # arvore limpa, branch descartavel (supervisor ativo por padrao)
 loop-enginner pause     # pausa graciosamente ao fim da fase/ciclo atual
@@ -60,6 +60,15 @@ Opções úteis do `run`: `--engine agy` (ou `opencode`/`codex`/`claude`), `--mo
 `--test-cmd "npm test"`, `--dashboard` (painel embutido), `--resume`,
 `--no-supervise` (desliga retomada automática pós-falha), `--no-verify`.
 A lista completa: `loop-enginner run --help`.
+
+### Configuração prévia e persistida (`loop-enginner config`)
+
+O comando `loop-enginner config` abre um assistente interativo em 5 passos para definir engine, modelo, esforço de raciocínio, fallback e comando de teste, salvando as opções em `.loop-enginner/config.env`. Também pode ser executado de forma não-interativa ou consultado:
+
+```bash
+loop-enginner config --engine agy --model gemini-3.8-flash-high --effort high
+loop-enginner config --help   # exibe opções e exemplos sem criar arquivos
+```
 
 ### Continuidade, Debug Sistemático, Retomada Segura e Pausa Graciosa
 
