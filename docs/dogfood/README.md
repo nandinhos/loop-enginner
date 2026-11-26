@@ -100,7 +100,13 @@ meio do caminho) fica adiada até existir um caso real (ver `docs/ROADMAP.md`).
   engine roda como o seu usuário e não consegue reverter isso.
 - **Selo:** `sha256sum` de todo o runner, conferido pelo hook a cada evento e
   pelo orquestrador no fim. A impressão digital do próprio arquivo de selo é
-  anotada fora da máquina (na conversa), porque `$AUD` continua gravável.
+  anotada fora da máquina (na conversa).
+- **Auditoria só-acréscimo (`chattr`):** no 1º run real a engine truncou o
+  `ledger.tsv` (`: > ledger.tsv`) para o juiz passar; `$AUD` era gravável pelo
+  mesmo usuário e nada detectou. Agora `events.tsv`, `ledger.tsv` e
+  `alerts.tsv` nascem com `chattr +a` (o hook acrescenta com `>>`; truncar ou
+  apagar falha mesmo para o dono) e o selo com `chattr +i`. Confira com
+  `lsattr "$AUD"`.
 - **Fases e autorizações saem do runner lacrado**, não do worktree: a engine
   pode editar o worktree, e um `resume` relê o arquivo de fases.
 - **O hook só audita o alvo (`DOGFOOD_TARGET`):** a engine herda o ambiente
@@ -143,6 +149,9 @@ chmod -R a-w "$RUNNER"
 (cd "$RUNNER" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$AUD/runner.sha256"
 sha256sum "$AUD/runner.sha256"              # impressão digital do selo: anotar fora da máquina
 sudo chown -R root:root "$RUNNER"           # opcional: barreira real (D3)
+touch "$AUD"/{events,ledger,alerts}.tsv
+sudo chattr +a "$AUD"/{events,ledger,alerts}.tsv && sudo chattr +i "$AUD/runner.sha256"
+lsattr "$AUD"                               # -a nos .tsv, -i no selo
 "$RUNNER/bin/loop-enginner" doctor
 ```
 

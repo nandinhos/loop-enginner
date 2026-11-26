@@ -98,6 +98,21 @@ adapter_agy_meta() {
   esac
 }
 
+# Permissoes da sessao verify (--settings, nunca gravadas no settings.json do
+# usuario). Em headless a agy nega automaticamente todo comando fora da
+# allow-list e uma unica negacao derruba o turno inteiro: o verificador sai
+# sem nenhuma linha 'TASK n:' e o gate 3 reprova sempre. A regra casa por
+# palavra inteira (`command(bash tests/)` nao cobre `bash tests/x.sh`), entao
+# a lista libera os binarios de leitura e o `bash` para rodar a suite. A
+# barreira de escrita e o --sandbox: arvore do repo vira read-only
+# ("Read-only file system", verificado), /tmp continua gravavel (mktemp).
+adapter_agy_verify_settings() {
+  local rules=("git diff" "git show" "git log" "git status" "ls" "cat" "head"
+               "tail" "wc" "grep" "find" "bash") out="" r
+  for r in "${rules[@]}"; do out+="${out:+,}\"command($r)\""; done
+  printf '{"permissions":{"allow":[%s]}}' "$out"
+}
+
 adapter_agy_run() {
   local mode="$1" prompt_file="$2" verify_model="${3:-}"
   local bin timeout prompt_text eff_model
@@ -113,7 +128,7 @@ adapter_agy_run() {
 
   case "$mode" in
     verify)
-      args+=(--mode plan --sandbox)
+      args+=(--mode plan --sandbox --settings "$(adapter_agy_verify_settings)")
       eff_model="${verify_model:-${LOOP_ENGINNER_AGY_MODEL:-}}"
       if [ -n "$eff_model" ]; then
         args+=(--model "$eff_model")

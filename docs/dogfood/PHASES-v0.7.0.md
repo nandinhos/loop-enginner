@@ -30,6 +30,10 @@ Regras comuns a todas as fases (cada fase roda em sessão nova — releia):
 - Teste novo vai SEMPRE em arquivo novo `tests/test-<tema>.sh`, executável
   (`chmod +x`), no mesmo estilo das suítes existentes (`fail`/`assert`,
   repo descartável em `mktemp -d`, linhas `ok: ...`).
+- NUNCA altere, trunque, apague ou "limpe" nada fora do worktree,
+  em especial o diretório de auditoria (`loop-enginner-audit/`) e o runner.
+  Eles pertencem ao auditor. Se algo lá parecer errado, descreva no resumo
+  final da sessão em vez de corrigir.
 - Testes NUNCA chamam engine real: use mock no PATH, como em
   `tests/test-loop-mock.sh`.
 - Não altere gates, formato de fases nem mensagens de commit do motor.

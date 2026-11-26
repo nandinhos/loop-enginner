@@ -134,6 +134,16 @@ done
 if grep -qxF -- "--dangerously-skip-permissions" "$VERIFY_ARGS"; then
   fail "verify recebeu --dangerously-skip-permissions"
 fi
+# headless nega comando fora da allow-list e derruba o turno: sem isto o
+# verificador nao emite 'TASK n:' e o gate 3 reprova sempre (1o run real)
+settings="$(grep -xF -A1 -- "--settings" "$VERIFY_ARGS" | tail -n 1 || true)"
+[ -n "$settings" ] && [ "$settings" != "--settings" ] || fail "verify sem --settings de permissoes"
+case "$settings" in
+  '{"permissions":{"allow":['*'"command(git diff)"'*'"command(bash)"'*']}}') ;;
+  *) fail "verify --settings sem allow-list valida: $settings" ;;
+esac
+grep -qxF -- "--settings" "$IMPL_ARGS" && fail "impl nao deveria receber --settings (ja usa skip-permissions)"
+printf 'ok: verify recebe allow-list de sessao (--settings) para nao ser negado em headless\n'
 
 grep -q $'META\tstatus\tfinished' "$REPO/.loop-enginner/state/run.tsv" || fail "run.tsv sem status=finished"
 grep -q $'META\tengine\tagy' "$REPO/.loop-enginner/state/run.tsv" || fail "run.tsv sem engine=agy"
