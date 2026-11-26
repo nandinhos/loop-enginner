@@ -1,8 +1,8 @@
 # STATUS — Loop Enginner
 
-Atualizado em 2026-11-19 · Versão: **0.6.0** (`VERSION`) · Branches: `main` / `dev`
+Atualizado em 2026-11-26 · Versão: **0.6.0** (+ Fase D em andamento) (`VERSION`) · Branches: `main` / `dev`
 
-## Feito e provado (evidência: `bash tests/run-tests.sh` → 10/10)
+## Feito e provado (evidência: `bash tests/run-tests.sh` → 12/12)
 
 | Área | Estado | Prova |
 |---|---|---|
@@ -14,6 +14,8 @@ Atualizado em 2026-11-19 · Versão: **0.6.0** (`VERSION`) · Branches: `main` /
 | Debug Sistemático, `resume`, lock e `pause` (`lib/recovery.sh`) | ✅ | `tests/test-recovery-pause.sh`: limpeza segura restrita à fase incompleta, fail-closed externo, `run.lock`, pausa graciosa e `SIGTERM` |
 | Supervisor ativo + Relatório pós-conclusão (`lib/supervisor.sh`, `lib/report.sh`) | ✅ | `tests/test-supervisor-report.sh`: até 3 retomadas, trava silenciosa, `recovery_required`, respeito a pausa e relatório `.md`/terminal com tokens factuais |
 | Configuração prévia, modelos/esforço e `config.env` (`bin/loop-enginner config`) | ✅ | `tests/test-config.sh`: geração de config.env, status, run com flags de modelo/esforço e preservação no uninstall |
+| Juiz do dogfooding (`tools/dogfood-judge.sh`) | ✅ | `tests/test-dogfood-judge.sh` (12 cenários): consolidado imutável inclusive entre fases, autorização por feature só na fase declarada, commit fora do motor, ledger contra reescrita, teste novo inútil, gate alterado, regressão, env herdado |
+| Hook auditor (`tools/dogfood-audit-hook.sh`) | ✅ | `tests/test-dogfood-audit.sh`: eventos, ledger após o commit, selo quebrado → ALERTA + pausa; e2e com o motor real. Ensaio do protocolo completo com mock em 2026-11-26: juiz APROVADO no gate 2, gate 3 barrou, 0 commits, selo intacto |
 | CLI install/uninstall reversível | ✅ | `tests/test-install.sh`: árvore limpa antes/depois |
 | CLI completa (`install`/`uninstall`/`config`/`new`/`run`/`resume`/`pause`/`supervise`/`report`/`watch`/`status`/`doctor`) | ✅ | `doctor`, `status`, `version`, `config` e `run --help` executados |
 | Sintaxe + shellcheck + desacoplamento | ✅ | `tests/test-syntax.sh` (grep anti-resíduo em `lib/` e `adapters/`) |

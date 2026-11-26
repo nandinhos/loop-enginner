@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v0.7.0 — (em desenvolvimento)
+
+Fase D — Dogfooding com juiz (metodologia PonyTail):
+
+- `tools/dogfood-judge.sh`: juiz mecânico (auditor) usado como gate 2 (`--test-cmd`) quando o alvo é o próprio Loop Enginner. Roda de um runner lacrado e bloqueia: J1 alteração de qualquer teste **consolidado** (presente no último commit de fase, inclusive os criados no mesmo run; confere árvore × `HEAD`, cada commit desde o base e o ledger do auditor contra reescrita de histórico), salvo **autorização por feature** (`--authorizations`, `fase<TAB>caminho<TAB>motivo`, válida só na fase lida de `LOOP_ENGINNER_PHASE_NUM` e marcada `JUIZ REVISAR`); J2 alteração das funções de gate; J3 teste novo que já passa no código base; J4 suíte vermelha ou com menos suítes que as consolidadas. É hermético em relação a `LOOP_ENGINNER_*`.
+- `tools/dogfood-audit-hook.sh`: hook auditor (`LOOP_ENGINNER_HOOK`) que registra cada evento em `events.tsv`, confere o selo `sha256` do runner (selo quebrado = `ALERTA` + pedido de pausa graciosa) e consolida cada `phase_done` no `ledger.tsv` (fase, commit, tree de `tests/`).
+- `tests/test-dogfood-judge.sh` (12 cenários, incluindo refatoração protegida por caracterização homologada no base) e `tests/test-dogfood-audit.sh` (unidade + ponta a ponta com o motor real: fase que afrouxa teste da fase anterior é reprovada e não é consolidada); validados contra 7 mutantes, todos barrados.
+- `docs/dogfood/`: protocolo (papéis auditor × adversarial, runner lacrado, permissões verificadas, juiz de review R1–R5, bootstrap), `PHASES-v0.7.0.md` e `AUTHORIZATIONS-v0.7.0.tsv`.
+
 ## v0.6.0 — 2026-11-19
 
 Fase C — Enquadramento responsivo do painel, barras de progresso nos gates, descoberta de modelos/esforço e menu de configuração prévia:
@@ -22,6 +31,7 @@ Fase C — Enquadramento responsivo do painel, barras de progresso nos gates, de
 - `tests/test-config.sh`: nova suíte cobrindo criação não-interativa de `config.env`, status, repasse de modelo/esforço no `run`, sobrescrita via flags de CLI e preservação no uninstall.
 - `tests/test-watch-gates.sh`: cenário adicional validando enquadramento vertical exato em $W=140, H=41$ sem estouro de linhas e com barra de progresso.
 
+## v0.5.0 — 2026-11-19
 
 Fase B — Visibilidade de gates, debug sistemático, retomada segura, pausa graciosa, supervisor e relatório pós-conclusão:
 

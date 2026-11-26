@@ -6,7 +6,7 @@
    e a próxima tarefa detalhada.
 2. Leia [docs/STATUS.md](docs/STATUS.md) — o que está feito e provado.
 3. Rode `bash tests/run-tests.sh` antes de mudar qualquer coisa: a linha de
-   base tem que estar verde (3 suítes). Se não estiver, pare e reporte.
+   base tem que estar verde (todas as suítes). Se não estiver, pare e reporte.
 
 ## O que este projeto é
 
@@ -67,6 +67,9 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `lib/loop-watch.sh` | Painel de terminal (leitor puro do estado TSV, rodapé `LOGS RECENTES` \| `GATES`, tecla `p`) |
 | `install-global.sh` | Symlink em `~/.local/bin` (máquina), com `--uninstall` |
 | `templates/` | `PHASES`, `config.env` e `hook` de exemplo copiados no install |
-| `tests/run-tests.sh` | Suíte completa (sintaxe, install, run com mock) |
+| `tests/run-tests.sh` | Suíte completa (sintaxe, install, run com mock, juiz) |
+| `tools/dogfood-judge.sh` | Juiz mecânico (gate 2) do dogfooding: testes consolidados imutáveis, autorização por feature, gates protegidos, teste novo precisa provar o defeito |
+| `tools/dogfood-audit-hook.sh` | Hook auditor do dogfooding: eventos, selo do runner (alerta + pausa) e ledger do consolidado |
+| `docs/dogfood/` | Protocolo e fases do auto-aperfeiçoamento (o loop rodando sobre este repo) |
 | `tools/fork-from-upstream.py` | Re-sincroniza a lib com as fontes originais |
 | `docs/ROADMAP.md` | Direção futura (adapters Antigravity/OpenCode) |

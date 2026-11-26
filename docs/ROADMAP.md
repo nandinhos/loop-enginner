@@ -11,7 +11,7 @@
   4 gates mecânicos e 1 commit por fase, como no loop original.
 - Hook de eventos, estado observável em TSV e dashboard ao vivo.
 
-## Concluído após a v0.1.0 (v0.2.0 – v0.4.0)
+## Concluído após a v0.1.0 (v0.2.0 – v0.6.0)
 
 Pacote de adapters de provider e cadeia de fallback configurável:
 
@@ -29,3 +29,20 @@ Pacote de adapters de provider e cadeia de fallback configurável:
   (ativo por padrão, 3 tentativas, trava silenciosa) e `lib/report.sh`
   (`.loop-enginner/state/report.md` e visualização estilizada com métricas
   de tempo, modelo e tokens observados).
+- **v0.6.0 — Painel responsivo e configuração prévia:** enquadramento vertical
+  dinâmico e barras de progresso nos gates (`lib/loop-watch.sh`), descoberta de
+  modelos/esforço nos adapters `agy`/`opencode`, `loop-enginner config`
+  (`.loop-enginner/config.env`) e flags `--model`/`--effort` no run.
+
+## Próximo (Fase D) — validação e auto-aperfeiçoamento
+
+- Arrumação: shellcheck obrigatório na suíte, docs e tags de versão em dia.
+- **Dogfooding:** o próprio Loop Enginner executa um `PHASES.md` de correção e
+  aperfeiçoamento sobre este repositório, a partir de um runner congelado
+  (cópia da última tag) apontando para uma worktree descartável — o runner
+  nunca executa o código que a fase está editando.
+- Testes de caracterização: hoje entram homologados no commit base. Adiado
+  até existir um caso real: uma autorização `caracterizacao` dentro do run,
+  com `sha256` homologado por pausa e revisão humana entre fases.
+- Validação ao vivo por engine (`agy`, `opencode`, `codex`, `claude`),
+  fallback real, pausa/retomada, supervisor e relatório.

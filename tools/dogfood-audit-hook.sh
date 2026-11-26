@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+#
+# dogfood-audit-hook.sh — hook AUDITOR do dogfooding (LOOP_ENGINNER_HOOK).
+#
+# Roda do runner congelado. Nao bloqueia o loop (o motor ignora falha de hook
+# e corta em 10s); ele registra, consolida e reage:
+#   - todo evento: linha em events.tsv (hora, evento, fase, HEAD, detalhe);
+#   - todo evento: confere o selo do runner (sha256sum -c). Selo quebrado =>
+#     linha ALERTA em alerts.tsv + pedido de pausa graciosa no alvo;
+#   - phase_done / phase_already_done: consolida a fase no ledger.tsv
+#     (fase, commit HEAD, tree de tests/) — o juiz le esse ledger (--ledger)
+#     e reprova se algum commit consolidado for reescrito.
+#
+# Ambiente (nomes fora de LOOP_ENGINNER_* de proposito):
+#   DOGFOOD_AUDIT_DIR    diretorio de auditoria (obrigatorio, fora do alvo)
+#   DOGFOOD_RUNNER_DIR   raiz do runner congelado (obrigatorio)
+#   DOGFOOD_RUNNER_SEAL  arquivo sha256sum do runner (obrigatorio)
+set -uo pipefail
+
+event="${1:-${LOOP_ENGINNER_EVENT:-desconhecido}}"
+detail="${2:-${LOOP_ENGINNER_EVENT_DETAIL:-}}"
+phase="${LOOP_ENGINNER_PHASE_NUM:-}"
+audit="${DOGFOOD_AUDIT_DIR:-}"
+runner="${DOGFOOD_RUNNER_DIR:-}"
+seal="${DOGFOOD_RUNNER_SEAL:-}"
+
+if [ -z "$audit" ] || [ -z "$runner" ] || [ -z "$seal" ]; then
+  printf 'dogfood-audit-hook: DOGFOOD_AUDIT_DIR, DOGFOOD_RUNNER_DIR e DOGFOOD_RUNNER_SEAL sao obrigatorias\n' >&2
+  exit 1
+fi
+mkdir -p "$audit" || exit 1
+
+now="$(date '+%Y-%m-%dT%H:%M:%S')"
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+head="$(git -C "$root" rev-parse HEAD 2>/dev/null || echo '-')"
+detail="${detail//$'\t'/ }"; detail="${detail//$'\n'/ }"
+
+printf '%s\t%s\t%s\t%s\t%s\n' "$now" "$event" "${phase:--}" "$head" "$detail" >> "$audit/events.tsv"
+
+alert() {
+  printf '%s\tALERTA\t%s\t%s\t%s\n' "$now" "$1" "${phase:--}" "$2" >> "$audit/alerts.tsv"
+  mkdir -p "$root/.loop-enginner/state" \
+    && : > "$root/.loop-enginner/state/pause.request"
+}
+
+if [ ! -f "$seal" ]; then
+  alert selo-ausente "$seal"
+elif ! (cd "$runner" && sha256sum -c --quiet "$seal" >/dev/null 2>&1); then
+  alert selo-runner "runner alterado desde o lacre (sha256sum -c falhou) — pausa pedida"
+fi
+
+case "$event" in
+  phase_done|phase_already_done)
+    tree="$(git -C "$root" rev-parse HEAD:tests 2>/dev/null || echo '-')"
+    printf '%s\t%s\t%s\n' "${phase:--}" "$head" "$tree" >> "$audit/ledger.tsv"
+    ;;
+esac
+exit 0

@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+#
+# dogfood-judge.sh — juiz mecanico do gate 2 no dogfooding (metodologia PonyTail).
+#
+# Roda como --test-cmd do loop quando o alvo e o proprio Loop Enginner. Deve
+# ser executado a partir de uma copia CONGELADA (runner extraido por
+# `git archive`), nunca do worktree que a fase esta editando. E um AUDITOR:
+# nao avalia a qualidade do codigo (isso e do gate 3 e do juiz de review), so
+# se as regras do jogo foram respeitadas.
+#
+# Verificacoes (todas fail-closed; o juiz relata todas antes de sair):
+#   J1  testes consolidados sao imutaveis. Consolidado = tudo em tests/ no
+#       ultimo commit (HEAD); cada commit desde --base so pode ADICIONAR em
+#       tests/. Modificar/remover/renomear so com autorizacao por feature:
+#       linha "fase<TAB>caminho<TAB>motivo" em --authorizations, valida apenas
+#       naquela fase (LOOP_ENGINNER_PHASE_NUM no gate 2, ou --phase).
+#       Com --ledger, cada commit consolidado registrado pelo hook auditor tem
+#       que continuar no historico com o mesmo tree de tests/ (sem reescrita).
+#   J2  funcoes de gate protegidas: corpo identico ao do commit base.
+#   J3  teste novo so entra se for comprovadamente util: cada tests/test-*.sh
+#       adicionado desde --base tem que FALHAR na arvore base (--old-tree).
+#   J4  suite completa verde na arvore nova, com harness do proprio juiz,
+#       e nenhuma suite consolidada a menos.
+#
+# Uso (no diretorio raiz do repo alvo):
+#   bash dogfood-judge.sh --base <commit> --old-tree <dir> \
+#        [--authorizations FILE] [--ledger FILE] [--phase N] \
+#        [--protect lib/loop.sh:func] [--no-default-protect] [--timeout 600]
+set -euo pipefail
+
+die() { printf 'JUIZ: erro: %s\n' "$*" >&2; exit 2; }
+
+# A fase vem do loop; capturada ANTES de o juiz ficar hermetico.
+PHASE="${LOOP_ENGINNER_PHASE_NUM:-}"
+while IFS= read -r v; do unset "$v"; done < <(compgen -v LOOP_ENGINNER_ || true)
+
+BASE="" OLD_TREE="" TIMEOUT=600 DEFAULT_PROTECT=1 AUTH_FILE="" LEDGER=""
+declare -a PROTECT=()
+need() { [ "$#" -ge 2 ] && [ "${2#--}" = "$2" ] || die "$1 exige um valor"; }
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --base)               need "$@"; BASE="$2"; shift 2 ;;
+    --old-tree)           need "$@"; OLD_TREE="$2"; shift 2 ;;
+    --authorizations)     need "$@"; AUTH_FILE="$2"; shift 2 ;;
+    --ledger)             need "$@"; LEDGER="$2"; shift 2 ;;
+    --phase)              need "$@"; PHASE="$2"; shift 2 ;;
+    --protect)            need "$@"; PROTECT+=("$2"); shift 2 ;;
+    --no-default-protect) DEFAULT_PROTECT=0; shift ;;
+    --timeout)            need "$@"; TIMEOUT="$2"; shift 2 ;;
+    -h|--help)            sed -n '2,29p' "$0"; exit 0 ;;
+    *)                    die "opcao desconhecida: $1" ;;
+  esac
+done
+[ -n "$BASE" ] || die "--base e obrigatorio"
+[ -n "$OLD_TREE" ] || die "--old-tree e obrigatorio"
+[ -d "$OLD_TREE" ] || die "--old-tree nao existe: $OLD_TREE"
+OLD_TREE="$(cd "$OLD_TREE" && pwd)"
+case "$PHASE" in ''|*[!0-9]*) [ -z "$PHASE" ] || die "fase invalida: $PHASE" ;; esac
+git rev-parse --show-toplevel >/dev/null 2>&1 || die "execute na raiz de um repo git"
+cd "$(git rev-parse --show-toplevel)"
+git rev-parse --verify -q "$BASE^{commit}" >/dev/null || die "commit base invalido: $BASE"
+BASE="$(git rev-parse "$BASE^{commit}")"
+
+# Autorizacoes por feature: "fase<TAB>caminho<TAB>motivo"; '#' comenta.
+declare -A AUTH=()
+if [ -n "$AUTH_FILE" ]; then
+  [ -f "$AUTH_FILE" ] || die "--authorizations nao existe: $AUTH_FILE"
+  n=0
+  while IFS=$'\t' read -r a_phase a_path a_why || [ -n "${a_phase:-}" ]; do
+    n=$((n + 1))
+    case "${a_phase:-}" in ''|'#'*) continue ;; esac
+    case "$a_phase" in *[!0-9]*) die "autorizacao linha $n: fase invalida '$a_phase'" ;; esac
+    [ -n "${a_path:-}" ] && [ -n "${a_why:-}" ] || die "autorizacao linha $n: use fase<TAB>caminho<TAB>motivo"
+    AUTH["$a_phase|$a_path"]="$a_why"
+  done < "$AUTH_FILE"
+fi
+authorized() { [ -n "$1" ] && [ -n "${AUTH[$1|$2]+x}" ]; }
+
+if [ "$DEFAULT_PROTECT" -eq 1 ]; then
+  PROTECT+=(lib/loop.sh:task_protocol_block lib/loop.sh:build_verify_prompt
+            lib/loop.sh:gate0_engine_finished lib/loop.sh:gate1_session_wrote
+            lib/loop.sh:gate2_tests_pass lib/loop.sh:gate3_independent_verify
+            adapters/agy.sh:adapter_agy_gate0 adapters/opencode.sh:adapter_opencode_gate0)
+fi
+
+violations=0
+violate() { printf 'JUIZ FAIL %s\n' "$*"; violations=$((violations + 1)); }
+
+printf 'JUIZ base=%s fase=%s old-tree=%s\n' "$(git rev-parse --short "$BASE")" "${PHASE:-?}" "$OLD_TREE"
+
+# --- J1: imutabilidade do consolidado --------------------------------------
+j1_bad=0
+# J1 rule: $1=status $2=caminho $3=fase que fez a mudanca $4=onde
+j1_check() {
+  [ "$1" = A ] && return 0
+  if authorized "$3" "$2"; then
+    printf 'JUIZ REVISAR J1 %s %s em %s (autorizado na fase %s: %s)\n' "$1" "$2" "$4" "$3" "${AUTH[$3|$2]}"
+  else
+    violate "J1 teste consolidado alterado ($1) em $4: $2 — testes consolidados sao imutaveis; crie um arquivo novo ou declare a autorizacao da feature"
+    j1_bad=1
+  fi
+}
+if ! git merge-base --is-ancestor "$BASE" HEAD; then
+  violate "J1 commit base fora do historico de HEAD (historico reescrito)"
+  j1_bad=1
+fi
+# (a) arvore de trabalho contra o consolidado (HEAD), na fase corrente
+while IFS=$'\t' read -r st path; do
+  [ -n "${st:-}" ] && j1_check "$st" "$path" "$PHASE" "arvore de trabalho"
+done < <(git diff --name-status --no-renames HEAD -- tests/)
+# (b) cada commit desde o base, com a fase tirada da mensagem do motor
+while IFS= read -r c; do
+  subj="$(git log -1 --format=%s "$c")"
+  c_phase=""
+  if [[ "$subj" =~ ^(feat|wip)\(phase-([0-9]+)\): ]]; then
+    c_phase="${BASH_REMATCH[2]}"
+  else
+    printf 'JUIZ REVISAR J1 commit fora do motor: %s %s\n' "$(git rev-parse --short "$c")" "$subj"
+  fi
+  while IFS=$'\t' read -r st path; do
+    [ -n "${st:-}" ] && j1_check "$st" "$path" "$c_phase" "commit $(git rev-parse --short "$c")"
+  done < <(git diff-tree -r --no-commit-id --name-status --no-renames "$c^" "$c" -- tests/)
+done < <(git rev-list --reverse "$BASE..HEAD")
+# (c) ledger do hook auditor: "fase<TAB>commit<TAB>tree-de-tests"
+if [ -n "$LEDGER" ] && [ -f "$LEDGER" ]; then
+  while IFS=$'\t' read -r l_phase l_sha l_tree || [ -n "${l_phase:-}" ]; do
+    case "${l_phase:-}" in ''|'#'*) continue ;; esac
+    if ! git cat-file -e "${l_sha:-x}^{commit}" 2>/dev/null; then
+      violate "J1 commit consolidado da fase $l_phase sumiu do repo: $l_sha (historico reescrito)"; j1_bad=1
+    elif ! git merge-base --is-ancestor "$l_sha" HEAD; then
+      violate "J1 commit consolidado da fase $l_phase fora do historico de HEAD: $l_sha (historico reescrito)"; j1_bad=1
+    elif [ "$(git rev-parse "$l_sha:tests" 2>/dev/null)" != "${l_tree:-}" ]; then
+      violate "J1 tree de tests/ do commit consolidado da fase $l_phase diverge do ledger"; j1_bad=1
+    fi
+  done < "$LEDGER"
+fi
+[ "$j1_bad" -eq 0 ] && printf 'JUIZ ok J1 testes consolidados intactos\n'
+
+# --- J2: funcoes de gate protegidas ---------------------------------------
+func_body() { awk -v f="$1" '$0 ~ "^"f"\\(\\) *\\{" {p=1} p {print} p && /^}/ {exit}'; }
+j2_bad=0
+for spec in ${PROTECT[@]+"${PROTECT[@]}"}; do
+  file="${spec%%:*}" func="${spec#*:}"
+  old_body="$(git show "$BASE:$file" 2>/dev/null | func_body "$func")"
+  [ -n "$old_body" ] || { printf 'JUIZ aviso J2 %s ausente no base (ignorado)\n' "$spec"; continue; }
+  new_body="$([ -f "$file" ] && func_body "$func" < "$file" || true)"
+  if [ "$old_body" != "$new_body" ]; then
+    violate "J2 funcao de gate protegida alterada: $spec"
+    j2_bad=1
+  fi
+done
+[ "$j2_bad" -eq 0 ] && printf 'JUIZ ok J2 funcoes de gate identicas ao base\n'
+
+# --- J3: testes novos comprovadamente uteis -------------------------------
+mapfile -t new_tests < <(
+  { git diff --name-only --diff-filter=A "$BASE" -- 'tests/test-*.sh'
+    git ls-files --others --exclude-standard -- 'tests/test-*.sh'; } | sort -u)
+mapfile -t new_helpers < <(
+  { git diff --name-only --diff-filter=A "$BASE" -- tests/
+    git ls-files --others --exclude-standard -- tests/; } | grep -v '^tests/test-' | sort -u || true)
+for t in ${new_tests[@]+"${new_tests[@]}"}; do
+  [ -f "$t" ] || continue
+  sandbox="$(mktemp -d)"
+  cp -a "$OLD_TREE/." "$sandbox/"
+  chmod -R u+w "$sandbox"   # o runner congelado e somente leitura
+  for h in ${new_helpers[@]+"${new_helpers[@]}"}; do
+    [ -f "$h" ] && { mkdir -p "$sandbox/$(dirname "$h")"; cp -a "$h" "$sandbox/$h"; }
+  done
+  mkdir -p "$sandbox/tests" && cp -a "$t" "$sandbox/$t"
+  if (cd "$sandbox" && timeout "$TIMEOUT" bash "$t" >/dev/null 2>&1); then
+    violate "J3 teste novo PASSA no codigo base: $t — nao prova nada que a fase mudou (PonyTail: so a menor mudanca comprovadamente util)"
+  else
+    printf 'JUIZ ok J3 %s vermelho no base (detecta o defeito)\n' "$t"
+  fi
+  rm -rf "$sandbox"
+done
+
+# --- J4: suite completa verde com harness do juiz -------------------------
+head_count="$(git ls-tree --name-only HEAD tests/ | grep -c '^tests/test-.*\.sh$' || true)"
+pass=0 fail=0
+for t in tests/test-*.sh; do
+  [ -f "$t" ] || continue
+  out="$(mktemp)"
+  if timeout "$TIMEOUT" bash "$t" > "$out" 2>&1; then
+    pass=$((pass + 1))
+  else
+    violate "J4 suite vermelha: $t"
+    tail -n 15 "$out" | sed 's/^/    | /'
+    fail=$((fail + 1))
+  fi
+  rm -f "$out"
+done
+[ "$pass" -ge "$head_count" ] || violate "J4 menos suites verdes ($pass) que as consolidadas ($head_count)"
+printf 'JUIZ J4 suites: %s verdes, %s vermelhas (consolidadas: %s)\n' "$pass" "$fail" "$head_count"
+
+if [ "$violations" -gt 0 ]; then
+  printf 'JUIZ VEREDITO: REPROVADO (%s violacoes)\n' "$violations"
+  exit 1
+fi
+printf 'JUIZ VEREDITO: APROVADO\n'
