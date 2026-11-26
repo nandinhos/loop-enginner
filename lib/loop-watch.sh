@@ -550,7 +550,7 @@ run_status_label() {
   case "${META[status]:-running}" in
     running)
       if [ -f "$PAUSE_FILE" ]; then
-        printf '%s⏸ Pausando após fase atual%s' "$C_WARNING" "$C_RESET"
+        printf '%s⏸ Pausando após o ciclo atual%s' "$C_WARNING" "$C_RESET"
       else
         printf '%s▶ Em execução%s' "$C_RUNNING" "$C_RESET"
       fi
@@ -567,7 +567,7 @@ run_status_plain() {
   case "${META[status]:-running}" in
     running)
       if [ -f "$PAUSE_FILE" ]; then
-        printf '⏸ Pausando após fase atual'
+        printf '⏸ Pausando após o ciclo atual'
       else
         printf '▶ Em execução'
       fi

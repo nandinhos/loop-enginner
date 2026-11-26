@@ -194,3 +194,10 @@ if printf '%s\n' "$out_140" | grep -q 'acima ·'; then
   fail "tabela sofreu paginacao/corte vertical desnecessario em W=140 H=41"
 fi
 printf 'ok: enquadramento W=140 H=41 sem corte vertical e com barra de progresso dos gates\n'
+
+# Rotulo de pausa pendente: o loop atende o pause.request ao fim do CICLO
+# atual (falha de gate ou fim da fase), nao so ao fim da fase.
+mkdir -p "$TMP/pausa/.loop-enginner/state" && : > "$TMP/pausa/.loop-enginner/state/pause.request"
+label="$(cd "$TMP/pausa" && LOOP_ENGINNER_LIB_ONLY=1 bash -c '. "$1"; META[status]=running; PAUSE_FILE="$PWD/.loop-enginner/state/pause.request"; run_status_plain' _ "$WATCH")"
+assert_contains "$label" "Pausando após o ciclo atual" "rotulo de pausa pendente"
+printf 'ok: rotulo de pausa pendente diz que a pausa vale ao fim do ciclo atual\n'
