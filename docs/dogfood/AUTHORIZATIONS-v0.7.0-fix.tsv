@@ -1,0 +1,2 @@
+# fase	caminho	motivo
+1	tests/hermetic.sh	Phase 1 (fix): helper carregado com . nao altera opcoes do shell chamador (remove set -euo pipefail)
