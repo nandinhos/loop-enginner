@@ -1,0 +1,8 @@
+# ID: P6.3 | passo: 6 | 2026-11-27T22:30:08Z
+# criterio: test-hermetic-options VERDE no HEAD (exit 0, saida ~ VERDE-NO-HEAD)
+# comando: cd '$SCRATCH/p6/head' && bash tests/test-hermetic-options.sh 2>&1 | tail -4; [ ${PIPESTATUS[0]} -eq 0 ] && echo VERDE-NO-HEAD
+# ---
+ok: tests/hermetic.sh preserva $- e pipefail em todas as combinacoes de set +/-e, +/-u e pipefail
+ok: hermetic_reset limpa LOOP_ENGINNER_X=1 sem alterar opcoes do shell chamador
+VERDE-NO-HEAD
+# --- exit=0

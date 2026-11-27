@@ -1,0 +1,6 @@
+# ID: R5.2 | passo: 5 | 2026-11-27T22:17:57Z
+# criterio: agy com a nova conta responde a chamada curta (sem 429) (exit 0, saida ~ PONG-AGY)
+# comando: cd /tmp && timeout 120 agy --print-timeout 2m --output-format text --print="Responda apenas com a palavra PONG-AGY" 2>&1 | tail -5
+# ---
+PONG-AGY
+# --- exit=0

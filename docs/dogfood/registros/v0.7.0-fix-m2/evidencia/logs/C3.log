@@ -1,0 +1,8 @@
+# ID: C3 | passo: 5 | 2026-11-27T22:28:41Z
+# criterio: commits: exatamente feat(phase-1) e feat(phase-2) sobre BASE (exit 0, saida ~ COMMITS-OK)
+# comando: cd '~/projects/loop-enginner-dogfood' && git log --oneline 7018f8f26bbf36eef5afc93bf9f84435bb953332..HEAD && [ "$(git log --format=%s 7018f8f26bbf36eef5afc93bf9f84435bb953332..HEAD)" = "$(printf 'feat(phase-2): Exclude manual do usuário preservado entre worktrees\nfeat(phase-1): Helper hermético sem efeito colateral')" ] && echo COMMITS-OK
+# ---
+953283b feat(phase-2): Exclude manual do usuário preservado entre worktrees
+9e921c8 feat(phase-1): Helper hermético sem efeito colateral
+COMMITS-OK
+# --- exit=0

@@ -1,0 +1,8 @@
+# ID: P6.12 | passo: 6 | 2026-11-27T22:30:09Z
+# criterio: suite completa VERDE no HEAD (exit 0, saida ~ RESULT: 17 passaram, 0 falharam)
+# comando: cd '$SCRATCH/p6/head' && bash tests/run-tests.sh 2>&1 | tail -3
+# ---
+PASS test-watch-gates.sh
+
+RESULT: 17 passaram, 0 falharam
+# --- exit=0

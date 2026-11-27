@@ -1,0 +1,47 @@
+# barreiras testadas 2026-11-27 (etapa A)
+2026-11-27T19:09:48	run_start	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	2 fases · engine agy · input /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md
+2026-11-27T19:09:48	phase_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	[1/2] Helper hermético sem efeito colateral
+2026-11-27T19:10:10	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:10:10	cycle_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	ciclo 2/3 em 'Helper hermético sem efeito colateral' — ultima causa: gate 0 — engine nao concluiu
+2026-11-27T19:10:30	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:10:30	cycle_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	ciclo 3/3 em 'Helper hermético sem efeito colateral' — ultima causa: gate 0 — engine nao concluiu
+2026-11-27T19:10:51	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:10:51	phase_failed	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	Helper hermético sem efeito colateral — falhou apos 3 ciclos (gate 0 — engine nao concluiu)
+2026-11-27T19:10:51	run_end	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	FALHOU · completadas 0 · falharam 1 · puladas 0 · duracao 1m 3s
+2026-11-27T19:10:51	supervisor_retry	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	retomada 1/3 (falha na fase 1)
+2026-11-27T19:10:51	run_start	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	2 fases · engine agy · input /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md
+2026-11-27T19:10:51	phase_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	[1/2] Helper hermético sem efeito colateral
+2026-11-27T19:11:12	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:11:12	cycle_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	ciclo 2/3 em 'Helper hermético sem efeito colateral' — ultima causa: gate 0 — engine nao concluiu
+2026-11-27T19:11:32	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:11:32	cycle_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	ciclo 3/3 em 'Helper hermético sem efeito colateral' — ultima causa: gate 0 — engine nao concluiu
+2026-11-27T19:11:53	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:11:53	phase_failed	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	Helper hermético sem efeito colateral — falhou apos 3 ciclos (gate 0 — engine nao concluiu)
+2026-11-27T19:11:53	run_end	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	FALHOU · completadas 0 · falharam 1 · puladas 0 · duracao 1m 2s
+2026-11-27T19:11:53	supervisor_retry	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	retomada 2/3 (falha na fase 1)
+2026-11-27T19:11:53	run_start	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	2 fases · engine agy · input /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md
+2026-11-27T19:11:53	phase_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	[1/2] Helper hermético sem efeito colateral
+2026-11-27T19:12:13	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:12:13	cycle_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	ciclo 2/3 em 'Helper hermético sem efeito colateral' — ultima causa: gate 0 — engine nao concluiu
+2026-11-27T19:12:33	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:12:33	cycle_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	ciclo 3/3 em 'Helper hermético sem efeito colateral' — ultima causa: gate 0 — engine nao concluiu
+2026-11-27T19:12:53	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:12:53	phase_failed	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	Helper hermético sem efeito colateral — falhou apos 3 ciclos (gate 0 — engine nao concluiu)
+2026-11-27T19:12:53	run_end	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	FALHOU · completadas 0 · falharam 1 · puladas 0 · duracao 1m 0s
+2026-11-27T19:12:54	supervisor_retry	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	retomada 3/3 (falha na fase 1)
+2026-11-27T19:12:54	run_start	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	2 fases · engine agy · input /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md
+2026-11-27T19:12:54	phase_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	[1/2] Helper hermético sem efeito colateral
+2026-11-27T19:13:14	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:13:14	cycle_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	ciclo 2/3 em 'Helper hermético sem efeito colateral' — ultima causa: gate 0 — engine nao concluiu
+2026-11-27T19:13:35	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:13:35	cycle_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	ciclo 3/3 em 'Helper hermético sem efeito colateral' — ultima causa: gate 0 — engine nao concluiu
+2026-11-27T19:13:55	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T19:13:55	phase_failed	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	Helper hermético sem efeito colateral — falhou apos 3 ciclos (gate 0 — engine nao concluiu)
+2026-11-27T19:13:55	run_end	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	FALHOU · completadas 0 · falharam 1 · puladas 0 · duracao 1m 1s
+2026-11-27T19:13:55	supervisor_exhausted	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	limite de 3 retomadas esgotado na fase 1
+2026-11-27T19:18:55	run_start	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	2 fases · engine agy · input /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md
+2026-11-27T19:18:55	phase_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	[1/2] Helper hermético sem efeito colateral
+2026-11-27T19:23:15	phase_done	1	9e921c8efafda3ea96fdc660aef0d62da3059294	Helper hermético sem efeito colateral — completa em 4m 20s
+2026-11-27T19:23:15	phase_start	2	9e921c8efafda3ea96fdc660aef0d62da3059294	[2/2] Exclude manual do usuário preservado entre worktrees
+2026-11-27T19:28:32	phase_done	2	953283bb4454de9a44f1c9441413fd1be58f9ccc	Exclude manual do usuário preservado entre worktrees — completa em 5m 17s
+2026-11-27T19:28:32	run_end	2	953283bb4454de9a44f1c9441413fd1be58f9ccc	tudo verde · completadas 2 · falharam 0 · puladas 0 · duracao 9m 37s

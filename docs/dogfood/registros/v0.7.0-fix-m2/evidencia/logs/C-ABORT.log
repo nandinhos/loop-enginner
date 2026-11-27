@@ -1,0 +1,18 @@
+# ID: C-ABORT | passo: 5 | 2026-11-27T22:14:11Z
+# criterio: run real abortado por cota do agy (429, reset ~140h): 4 runs, 12 ciclos gate 0, supervisor_exhausted; sem commit, worktree limpo em BASE, alerts vazio, ledger sem linhas, selo integro (exit 0, saida ~ selo-integro)
+# comando: grep -c RESOURCE_EXHAUSTED ~/projects/loop-enginner-dogfood/.loop-enginner/logs/phase-01.cycle-*.log; cut -f2 ~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv | sort | uniq -c; cd ~/projects/loop-enginner-dogfood && git rev-parse HEAD | grep -qx 7018f8f26bbf36eef5afc93bf9f84435bb953332 && [ -z "$(git log --oneline 7018f8f..)" ] && [ -z "$(git status --porcelain)" ] && [ "$(wc -c < ~/projects/loop-enginner-audit/v0.7.0-fix-m2/alerts.tsv)" -eq 0 ] && [ "$(grep -vc ^# ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv)" -eq 0 ] && cd /tmp/le-runner-7018f8f && sha256sum -c --quiet ~/projects/loop-enginner-audit/v0.7.0-fix-m2/runner.sha256 && echo selo-integro
+# ---
+~/projects/loop-enginner-dogfood/.loop-enginner/logs/phase-01.cycle-1.log:1
+~/projects/loop-enginner-dogfood/.loop-enginner/logs/phase-01.cycle-2.log:1
+~/projects/loop-enginner-dogfood/.loop-enginner/logs/phase-01.cycle-3.log:1
+      1 # barreiras testadas 2026-11-27 (etapa A)
+      8 cycle_start
+     12 gate_fail
+      4 phase_failed
+      4 phase_start
+      4 run_end
+      4 run_start
+      1 supervisor_exhausted
+      3 supervisor_retry
+selo-integro
+# --- exit=0

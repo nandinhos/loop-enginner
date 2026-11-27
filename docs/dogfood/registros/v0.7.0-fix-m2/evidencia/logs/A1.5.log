@@ -1,0 +1,6 @@
+# ID: A1.5 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: worktree limpo em BASE no branch dogfood/v0.7.0-fix (exit 0, saida ~ limpo)
+# comando: cd '~/projects/loop-enginner-dogfood' && git rev-parse HEAD | grep -qx 7018f8f26bbf36eef5afc93bf9f84435bb953332 && [ "$(git branch --show-current)" = dogfood/v0.7.0-fix ] && [ -z "$(git status --porcelain)" ] && echo limpo
+# ---
+limpo
+# --- exit=0

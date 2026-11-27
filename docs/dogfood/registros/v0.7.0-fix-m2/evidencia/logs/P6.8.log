@@ -1,0 +1,10 @@
+# ID: P6.8 | passo: 6 | 2026-11-27T22:30:09Z
+# criterio: mutante M8 (set -euo de volta) pego por test-hermetic-options (exit 0, saida ~ MUTANTE-PEGO)
+# comando: grep -n 'set -euo' '$SCRATCH/p6/m8/tests/hermetic.sh' && cd '$SCRATCH/p6/m8' && bash tests/test-hermetic-options.sh > /tmp/p6-m8-test-hermetic-options.sh.out 2>&1; rc=$?; tail -4 /tmp/p6-m8-test-hermetic-options.sh.out; echo rc=$rc; [ $rc -ne 0 ] && echo MUTANTE-PEGO
+# ---
+4:set -euo pipefail
+FAIL (+e +u +o pipefail): ehuBc mudou de hBc para ehuBc
+FAIL: combinacao (+e +u +o pipefail) falhou
+rc=1
+MUTANTE-PEGO
+# --- exit=0

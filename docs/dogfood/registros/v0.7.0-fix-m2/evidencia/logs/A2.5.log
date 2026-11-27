@@ -1,0 +1,6 @@
+# ID: A2.5 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: chmod no runner falha (exit 1, saida ~ Operation not permitted)
+# comando: [ "$(stat -c %U "/tmp/le-runner-7018f8f/bin/loop-enginner")" = root ] || { echo GUARDA-SEM-PROTECAO; exit 99; }; chmod u+w '/tmp/le-runner-7018f8f/bin/loop-enginner'
+# ---
+chmod: changing permissions of '/tmp/le-runner-7018f8f/bin/loop-enginner': Operation not permitted
+# --- exit=1

@@ -1,0 +1,10 @@
+# ID: A2.6 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: acrescentar linha # ao ledger e events funciona (exit 0, saida ~ barreiras testadas)
+# comando: lsattr "~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv" | grep -q '^-----a' || { echo GUARDA-SEM-PROTECAO; exit 99; }; lsattr "~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv" | grep -q '^-----a' || { echo GUARDA-SEM-PROTECAO; exit 99; }; printf '# barreiras testadas %s (etapa A)\n' "$(date -u +%F)" | tee -a '~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv' >> '~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv' && tail -n1 '~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv' '~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv'
+# ---
+==> ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv <==
+# barreiras testadas 2026-11-27 (etapa A)
+
+==> ~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv <==
+# barreiras testadas 2026-11-27 (etapa A)
+# --- exit=0

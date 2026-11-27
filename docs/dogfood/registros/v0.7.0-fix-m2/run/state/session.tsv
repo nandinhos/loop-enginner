@@ -1,0 +1,20 @@
+state	finished
+phase_num	
+phase_file	
+phase_title	
+base_head	953283bb4454de9a44f1c9441413fd1be58f9ccc
+run_start_head	7018f8f26bbf36eef5afc93bf9f84435bb953332
+input_file	/tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md
+input_stamp	PHASES-v0.7.0-fix.md@sha256:66f26285295d
+engine	agy
+fallback_chain	
+active_provider	agy
+test_cmd	bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv
+verify_mode	always
+max_cycles	3
+last_gate	
+last_cause_file	
+last_diff_file	
+lessons_file	.loop-enginner/state/recovery/phase-02-lessons.md
+untracked_before_file	.loop-enginner/state/recovery/phase-02-untracked-before.txt
+updated_at	1795818512

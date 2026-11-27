@@ -1,0 +1,12 @@
+# ID: P6.7 | passo: 6 | 2026-11-27T22:30:09Z
+# criterio: cenario 2b (linha do install) removida nas duas ordens no HEAD (exit 0, saida ~ 2B-OK)
+# comando: for o in pw wp; do bash '$SCRATCH/p6/cenario-posse.sh' '$SCRATCH/p6/head' '$SCRATCH/p6/w2b-'$o $o; done | tee /tmp/p6-2b.out; ! grep -q SOBROU /tmp/p6-2b.out && [ $(grep -c 'removida (ok)' /tmp/p6-2b.out) -eq 2 ] && echo 2B-OK
+# ---
+msg_wt: (sem linha de exclude)
+ordem pw: linha do install removida (ok)
+status p=[] wt=[]
+msg_wt: (sem linha de exclude)
+ordem wp: linha do install removida (ok)
+status p=[] wt=[]
+2B-OK
+# --- exit=0

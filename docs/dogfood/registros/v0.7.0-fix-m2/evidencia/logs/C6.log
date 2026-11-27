@@ -1,0 +1,13 @@
+# ID: C6 | passo: 5 | 2026-11-27T22:28:41Z
+# criterio: juiz final na fase 2: APROVADO (sem autorização pendente) (exit 0, saida ~ VEREDITO: APROVADO)
+# comando: cd '~/projects/loop-enginner-dogfood' && bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv --phase 2
+# ---
+JUIZ base=7018f8f fase=2 old-tree=/tmp/le-runner-7018f8f
+JUIZ REVISAR J1 M tests/hermetic.sh em commit 9e921c8 (autorizado na fase 1: Phase 1 (fix): helper carregado com . nao altera opcoes do shell chamador (remove set -euo pipefail))
+JUIZ ok J1 testes consolidados intactos
+JUIZ ok J2 funcoes de gate identicas ao base
+JUIZ ok J3 tests/test-hermetic-options.sh vermelho no base (detecta o defeito)
+JUIZ ok J3 tests/test-install-exclude-manual.sh vermelho no base (detecta o defeito)
+JUIZ J4 suites: 17 verdes, 0 vermelhas (consolidadas: 17)
+JUIZ VEREDITO: APROVADO
+# --- exit=0

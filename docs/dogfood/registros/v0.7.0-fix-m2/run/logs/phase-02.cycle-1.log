@@ -1,0 +1,26 @@
+root agent idle; waiting up to 30m0s for 1 background task(s)
+Iniciei a execução da suíte de validação de linha de base com o `dogfood-judge.sh` (`task-23`) e aguardo a conclusão para prosseguir com a implementação da Phase 2.
+Apliquei as alterações em `bin/loop-enginner`, `README.md`, `CHANGELOG.md` e criei `tests/test-install-exclude-manual.sh`. O `dogfood-judge.sh` (`task-45`) confirmou J1, J2 e J3 (`test-install-exclude-manual.sh` vermelho na base) e está executando a suíte J4; aguardo a conclusão.
+Phase 2 concluída com todas as alterações implementadas e validadas pelo juiz do projeto (`17/17` suítes verdes, `JUIZ VEREDITO: APROVADO`).
+
+### Alterações realizadas
+
+- [bin/loop-enginner](file://~/projects/loop-enginner-dogfood/bin/loop-enginner#L125-L197):
+  - `has_other_worktree_with_loop_enginner` recebeu o parâmetro opcional `require_owner` (`0` por padrão para `remove_exclude_line`, `1` em `cmd_install`): quando `require_owner=1`, só retorna `0` se algum outro worktree listado em `git worktree list --porcelain` possuir `.loop-enginner/install.manifest` com `exclude_added=1`; caso contrário `cmd_install` mantém `exclude_added=0`, preservando linhas manuais do usuário em qualquer ordem de `uninstall`.
+  - Em `cmd_install`, `exclude_file` é normalizado para o caminho real canônico e exibido na mensagem `info "registrado $EXCLUDE_LINE em $exclude_file"` em vez do texto fixo `.git/info/exclude`.
+- [tests/test-install-exclude-manual.sh](file://~/projects/loop-enginner-dogfood/tests/test-install-exclude-manual.sh): nova suíte executável cobrindo repo neutro sem `.gitignore` com linha manual no exclude comum, `install` no checkout principal e em worktree, `uninstall` em ambas as ordens (`principal -> worktree` e `worktree -> principal`) mantendo a linha manual e `git status --porcelain` vazio nas duas árvores, além de validar que a saída do `install` em worktree cita o caminho real do exclude comum (e não `.git/info/exclude` literal) e herda posse quando criado pelo `install`.
+- [CHANGELOG.md](file://~/projects/loop-enginner-dogfood/CHANGELOG.md#L7-L9) e [README.md](file://~/projects/loop-enginner-dogfood/README.md#L47): registradas as mudanças na seção `v0.7.0` e ajustada a descrição do exclude no `install`/`uninstall` entre worktrees.
+
+### Validação (`OBSERVED`)
+
+- **COMMAND:** `bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv`
+- **EXIT CODE:** `0`
+- **RESULT:**
+  - `J1`: testes consolidados intactos (`tests/hermetic.sh` autorizado na fase 1)
+  - `J2`: funções de gate protegidas idênticas ao base
+  - `J3`: `tests/test-install-exclude-manual.sh` vermelho no base (detecta o defeito)
+  - `J4`: `17` suítes verdes, `0` vermelhas (consolidadas: `16`)
+  - `JUIZ VEREDITO: APROVADO`
+- **Higiene de diff:** `git diff --check` com exit code `0`.
+
+Próximo passo: revisar o `git diff` ou prosseguir com o fluxo da fase.

@@ -1,0 +1,9 @@
+# ID: P6.1 | passo: 6 | 2026-11-27T22:30:08Z
+# criterio: test-hermetic-options VERMELHO na BASE (exit 0, saida ~ VERMELHO-NA-BASE)
+# comando: cd '$SCRATCH/p6/base' && bash tests/test-hermetic-options.sh > /tmp/p6-base-test-hermetic-options.sh.out 2>&1; rc=$?; tail -4 /tmp/p6-base-test-hermetic-options.sh.out; echo rc=$rc; [ $rc -ne 0 ] && echo VERMELHO-NA-BASE
+# ---
+FAIL (+e +u +o pipefail): ehuBc mudou de hBc para ehuBc
+FAIL: combinacao (+e +u +o pipefail) falhou
+rc=1
+VERMELHO-NA-BASE
+# --- exit=0

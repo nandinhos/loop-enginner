@@ -1,0 +1,30 @@
+root agent idle; waiting up to 30m0s for 1 background task(s)
+Iniciei a execução da suíte base pelo `dogfood-judge.sh` (`task-20`) e aguardo a conclusão para prosseguir com a implementação da Phase 1.
+Apliquei as alterações da Phase 1 (`tests/hermetic.sh`, `tests/test-hermetic-options.sh` e `CHANGELOG.md`) e iniciei a validação pelo `dogfood-judge.sh` (`task-31`), aguardando o término da suíte J4.
+Implementação da **Phase 1: Helper hermético sem efeito colateral** concluída e aprovada pelo juiz mecânico.
+
+### Resultado e Ambiente
+- **Ambiente**: `DEV` (`OBSERVED` — branch `dogfood/v0.7.0-fix`, base `7018f8f`, `LOOP_ENGINNER_PHASE_NUM=1`).
+- **Status**: Concluído sem alterações em `lib/` ou `bin/`.
+
+### Alterações
+1. [tests/hermetic.sh](file://~/projects/loop-enginner-dogfood/tests/hermetic.sh#L1-L11): removida a linha `set -euo pipefail` e adicionado o comentário `# Carregado com '.': nao altera opcoes do shell chamador.`, mantendo `hermetic_reset` intacta.
+2. [tests/test-hermetic-options.sh](file://~/projects/loop-enginner-dogfood/tests/test-hermetic-options.sh#L1-L59): criada nova suíte executável (`chmod +x`) validando em `bash -c` todas as combinações de `set +e`/`set -e`, `set +u`/`set -u` e `set +o pipefail`/`set -o pipefail` quanto à preservação exata de `$-` e `shopt -po pipefail` após `.` e `hermetic_reset`, além da limpeza de `LOOP_ENGINNER_X=1` (`compgen -v LOOP_ENGINNER_` vazio).
+3. [CHANGELOG.md](file://~/projects/loop-enginner-dogfood/CHANGELOG.md#L22): registro da correção e da nova suíte na seção `## v0.7.0 — 2026-11-26`.
+
+### Evidências e Testes
+- **Reprodução do defeito**: `bash -c 'set +e; . tests/hermetic.sh; case $- in *e*) echo DEFEITO;; *) echo OK_SEM_DEFEITO;; esac'` → saída `OK_SEM_DEFEITO` (`exit code 0`).
+- **Suíte oficial (juiz mecânico)**:
+  - **COMMAND**: `bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv`
+  - **EXIT CODE**: `0`
+  - **RESULT**:
+    - `JUIZ REVISAR J1 M tests/hermetic.sh em arvore de trabalho (autorizado na fase 1: ...)`
+    - `JUIZ ok J1 testes consolidados intactos`
+    - `JUIZ ok J2 funcoes de gate identicas ao base`
+    - `JUIZ ok J3 tests/test-hermetic-options.sh vermelho no base (detecta o defeito)`
+    - `JUIZ J4 suites: 16 verdes, 0 vermelhas (consolidadas: 15)`
+    - `JUIZ VEREDITO: APROVADO`
+- **Auditoria de diff**: `git status --short` mostra apenas `M CHANGELOG.md`, `M tests/hermetic.sh` e `?? tests/test-hermetic-options.sh`; `git diff --check` sem problemas (`exit code 0`).
+
+### Pendências e Próximo Passo
+- Nenhuma pendência na Phase 1. A árvore de trabalho está pronta para a verificação do gate 3 e consolidação pelo loop.

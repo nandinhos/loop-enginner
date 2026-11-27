@@ -1,0 +1,8 @@
+# ID: C7 | passo: 5 | 2026-11-27T22:29:16Z
+# criterio: gate 2 da fase 1 (log do motor): REVISAR para tests/hermetic.sh e APROVADO (exit 0, saida ~ VEREDITO: APROVADO)
+# comando: cd '~/projects/loop-enginner-dogfood' && f=$(ls -1 .loop-enginner/logs/phase-01.test-*.log | tail -n1) && echo "log: $f" && grep -E 'REVISAR|VEREDITO' "$f" && grep -q 'REVISAR.*tests/hermetic.sh' "$f"
+# ---
+log: .loop-enginner/logs/phase-01.test-1.log
+JUIZ REVISAR J1 M tests/hermetic.sh em arvore de trabalho (autorizado na fase 1: Phase 1 (fix): helper carregado com . nao altera opcoes do shell chamador (remove set -euo pipefail))
+JUIZ VEREDITO: APROVADO
+# --- exit=0

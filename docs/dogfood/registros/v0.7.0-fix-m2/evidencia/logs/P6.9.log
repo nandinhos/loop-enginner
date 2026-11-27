@@ -1,0 +1,9 @@
+# ID: P6.9 | passo: 6 | 2026-11-27T22:30:09Z
+# criterio: mutante M9 (posse sem exigir manifest do dono) pego por test-install-exclude-manual (exit 0, saida ~ MUTANTE-PEGO)
+# comando: grep -n 'elif has_other_worktree_with_loop_enginner "\$ROOT"; then' '$SCRATCH/p6/m9/bin/loop-enginner' && cd '$SCRATCH/p6/m9' && bash tests/test-install-exclude-manual.sh > /tmp/p6-m9-test-install-exclude-manual.sh.out 2>&1; rc=$?; tail -4 /tmp/p6-m9-test-install-exclude-manual.sh.out; echo rc=$rc; [ $rc -ne 0 ] && echo MUTANTE-PEGO
+# ---
+193:  elif has_other_worktree_with_loop_enginner "$ROOT"; then
+FAIL: assert falhou: grep -qxF exclude_added=0 /tmp/tmp.ltjK389Mw7/wt1/.loop-enginner/install.manifest
+rc=1
+MUTANTE-PEGO
+# --- exit=0

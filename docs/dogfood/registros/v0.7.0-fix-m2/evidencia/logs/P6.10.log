@@ -1,0 +1,10 @@
+# ID: P6.10 | passo: 6 | 2026-11-27T22:30:09Z
+# criterio: mutante M10 (sem heranca de posse, variante da dev) pego por test-install-exclude-manual (exit 0, saida ~ MUTANTE-PEGO)
+# comando: ! grep -q 'has_other_worktree_with_loop_enginner "\$ROOT" 1' '$SCRATCH/p6/m10/bin/loop-enginner' && cd '$SCRATCH/p6/m10' && bash tests/test-install-exclude-manual.sh > /tmp/p6-m10-test-install-exclude-manual.sh.out 2>&1; rc=$?; tail -4 /tmp/p6-m10-test-install-exclude-manual.sh.out; echo rc=$rc; [ $rc -ne 0 ] && echo MUTANTE-PEGO
+# ---
+ok: exclude manual preservado apos uninstall principal -> worktree
+ok: exclude manual preservado apos uninstall worktree -> principal
+FAIL: assert falhou: grep -qxF exclude_added=1 /tmp/tmp.bkUgT0lCrA/repo3/.loop-enginner/install.manifest
+rc=1
+MUTANTE-PEGO
+# --- exit=0

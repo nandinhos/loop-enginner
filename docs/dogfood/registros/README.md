@@ -9,8 +9,11 @@ histórico. Protocolo em [../README.md](../README.md); retomada em
 |---|---|
 | `v0.7.0/auditoria/` | `events`/`ledger`/`alerts.tsv` e selo do run v0.7.0 (BASE `41933bf`), concluído e aprovado |
 | `v0.7.0/run1/` | 1º run real abortado do v0.7.0: logs, estado e patch da Phase 1 produzido pela agy |
-| `v0.7.0-fix/auditoria/` | auditoria do run de correção (BASE `7018f8f`), lacrada mas **ainda sem run real** (só linhas `#` dos testes de barreira) |
+| `v0.7.0-fix/auditoria/` | auditoria do run de correção (BASE `7018f8f`) na máquina 1, lacrada e sem run real (só linhas `#` dos testes de barreira) |
 | `v0.7.0-fix/evidencia/` | registrador (`registrar.sh`), índice `evidencias.tsv`, confirmações humanas `humano.tsv`, logs e mutantes das etapas A e B |
+| `v0.7.0-fix-m2/auditoria/` | auditoria da máquina 2 (WSL): 1º run abortado por cota do `agy` (`C-ABORT`) e 2º run `tudo verde`, com 2 fases, 2 linhas no ledger e 0 alertas |
+| `v0.7.0-fix-m2/evidencia/` | registros H1, A, C0–C7, R5, P6 (vermelho na BASE, verde no HEAD, mutantes M8–M11, review R1–R5) e P7.1 (bootstrap), mais os roteiros `p6.sh`/`cenario*.sh` |
+| `v0.7.0-fix-m2/run/` | logs e estado do motor do 2º run (`report.md`, lições do Debug Sistemático) |
 
 ## Normalização feita na cópia
 

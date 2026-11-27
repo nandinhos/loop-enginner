@@ -1,0 +1,7 @@
+# ID: C0 | passo: 5 | 2026-11-27T21:48:53Z
+# criterio: criterios do run real: phase_done 1 e 2; 2 linhas no ledger; commits feat(phase-1) e feat(phase-2) sobre a BASE; alerts vazio; selo cf0f822d; juiz fase 1 REVISAR so tests/hermetic.sh e APROVADO; fase 2 APROVADO (exit 0, saida ~ -)
+# comando: date -u; git -C ~/projects/loop-enginner-dogfood rev-parse HEAD
+# ---
+Fri Nov 27 21:48:53 UTC 2026
+7018f8f26bbf36eef5afc93bf9f84435bb953332
+# --- exit=0

@@ -1,0 +1,6 @@
+# ID: A2.1 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: truncar ledger.tsv falha (exit 1, saida ~ Operation not permitted)
+# comando: lsattr "~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv" | grep -q '^-----a' || { echo GUARDA-SEM-PROTECAO; exit 99; }; : > '~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv'
+# ---
+bash: line 1: ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv: Operation not permitted
+# --- exit=1

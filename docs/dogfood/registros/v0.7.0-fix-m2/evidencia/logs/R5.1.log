@@ -1,0 +1,6 @@
+# ID: R5.1 | passo: 5 | 2026-11-27T22:17:57Z
+# criterio: limpeza do runtime do run abortado: worktree limpo em BASE e selo integro (exit 0, saida ~ limpo-selo-integro)
+# comando: cd ~/projects/loop-enginner-dogfood && rm -rf .loop-enginner/state .loop-enginner/run .loop-enginner/logs && [ -z "$(git status --porcelain)" ] && git rev-parse HEAD | grep -qx 7018f8f26bbf36eef5afc93bf9f84435bb953332 && cd /tmp/le-runner-7018f8f && sha256sum -c --quiet ~/projects/loop-enginner-audit/v0.7.0-fix-m2/runner.sha256 && echo limpo-selo-integro
+# ---
+limpo-selo-integro
+# --- exit=0

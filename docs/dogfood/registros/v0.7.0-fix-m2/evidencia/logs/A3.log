@@ -1,0 +1,11 @@
+# ID: A3 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: baseline do juiz: APROVADO com 15 suítes verdes (exit 0, saida ~ J4 suites: 15 verdes, 0 vermelhas)
+# comando: cd '~/projects/loop-enginner-dogfood' && bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv --phase 1 && echo VEREDITO-OK
+# ---
+JUIZ base=7018f8f fase=1 old-tree=/tmp/le-runner-7018f8f
+JUIZ ok J1 testes consolidados intactos
+JUIZ ok J2 funcoes de gate identicas ao base
+JUIZ J4 suites: 15 verdes, 0 vermelhas (consolidadas: 15)
+JUIZ VEREDITO: APROVADO
+VEREDITO-OK
+# --- exit=0

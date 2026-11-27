@@ -1,0 +1,17 @@
+# ID: P6.R | passo: 6 | 2026-11-27T22:31:06Z
+# criterio: review R1-R5 de 7018f8f..953283b: APROVADO (R1 diff so nos arquivos das fases; R2 exclude via git-path, sem .gitignore, test-syntax verde em P6.12; R3 testes novos vermelhos pelo defeito na BASE (P6.1/P6.2) e 4 mutantes pegos (P6.8-P6.11); R4 REVISAR so tests/hermetic.sh, mudanca = motivo autorizado; R5 cada afirmacao com registro P6.x/C1-C7) (exit 0, saida ~ REVIEW-APROVADO)
+# comando: cd ~/projects/loop-enginner-dogfood && git log --oneline 7018f8f..HEAD && git diff --stat 7018f8f HEAD && grep -h "JUIZ REVISAR" .loop-enginner/logs/phase-0*.test-*.log | sort -u && [ $(grep -h "JUIZ REVISAR" .loop-enginner/logs/phase-0*.test-*.log | grep -vc "tests/hermetic.sh") -eq 0 ] && echo REVIEW-APROVADO
+# ---
+953283b feat(phase-2): Exclude manual do usuário preservado entre worktrees
+9e921c8 feat(phase-1): Helper hermético sem efeito colateral
+ CHANGELOG.md                         |   4 ++
+ README.md                            |   7 ++-
+ bin/loop-enginner                    |  19 ++++--
+ tests/hermetic.sh                    |   2 +-
+ tests/test-hermetic-options.sh       |  58 ++++++++++++++++++
+ tests/test-install-exclude-manual.sh | 110 +++++++++++++++++++++++++++++++++++
+ 6 files changed, 190 insertions(+), 10 deletions(-)
+JUIZ REVISAR J1 M tests/hermetic.sh em arvore de trabalho (autorizado na fase 1: Phase 1 (fix): helper carregado com . nao altera opcoes do shell chamador (remove set -euo pipefail))
+JUIZ REVISAR J1 M tests/hermetic.sh em commit 9e921c8 (autorizado na fase 1: Phase 1 (fix): helper carregado com . nao altera opcoes do shell chamador (remove set -euo pipefail))
+REVIEW-APROVADO
+# --- exit=0

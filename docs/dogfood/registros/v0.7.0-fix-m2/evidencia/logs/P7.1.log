@@ -1,0 +1,8 @@
+# ID: P7.1 | passo: 7 | 2026-11-27T22:32:05Z
+# criterio: bootstrap: runner v0.7.0 em repo neutro; install em worktree deixa status vazio e cita o exclude comum; uninstall dos dois em ordem principal->wt preserva linha manual (exit 0, saida ~ BOOTSTRAP-OK)
+# comando: set -e; R7=$(mktemp -d)/runner; mkdir -p $R7; git -C ~/projects/loop-enginner archive v0.7.0 | tar -x -C $R7; N=$(mktemp -d); git -C $N init -q; git -C $N -c user.email=t@t -c user.name=t commit -q --allow-empty -m base; git -C $N worktree add -q --detach $N-wt HEAD; out=$($R7/bin/loop-enginner install --target $N-wt); echo "$out" | grep exclude; [ -z "$(git -C $N-wt status --short)" ]; echo "$out" | grep -qF "$(cd $N/.git && pwd -P)/info/exclude"; echo WT-LIMPO-E-CAMINHO-REAL; N2=$(mktemp -d); git -C $N2 init -q; git -C $N2 -c user.email=t@t -c user.name=t commit -q --allow-empty -m base; echo /.loop-enginner/ >> $N2/.git/info/exclude; git -C $N2 worktree add -q --detach $N2-wt HEAD; $R7/bin/loop-enginner install --target $N2 >/dev/null; $R7/bin/loop-enginner install --target $N2-wt >/dev/null; $R7/bin/loop-enginner uninstall --target $N2 >/dev/null; $R7/bin/loop-enginner uninstall --target $N2-wt >/dev/null; grep -qxF /.loop-enginner/ $N2/.git/info/exclude; echo BOOTSTRAP-OK
+# ---
+loop-enginner: registrado /.loop-enginner/ em /tmp/tmp.9DEMm88Lsm/.git/info/exclude
+WT-LIMPO-E-CAMINHO-REAL
+BOOTSTRAP-OK
+# --- exit=0

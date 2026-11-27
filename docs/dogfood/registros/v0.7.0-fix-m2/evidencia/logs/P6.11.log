@@ -1,0 +1,11 @@
+# ID: P6.11 | passo: 6 | 2026-11-27T22:30:09Z
+# criterio: mutante M11 (mensagem com texto fixo) pego por test-install-exclude-manual (exit 0, saida ~ MUTANTE-PEGO)
+# comando: grep -n 'em .git/info/exclude"' '$SCRATCH/p6/m11/bin/loop-enginner' && cd '$SCRATCH/p6/m11' && bash tests/test-install-exclude-manual.sh > /tmp/p6-m11-test-install-exclude-manual.sh.out 2>&1; rc=$?; tail -4 /tmp/p6-m11-test-install-exclude-manual.sh.out; echo rc=$rc; [ $rc -ne 0 ] && echo MUTANTE-PEGO
+# ---
+192:    info "registrado $EXCLUDE_LINE em .git/info/exclude"
+ok: exclude manual preservado apos uninstall principal -> worktree
+ok: exclude manual preservado apos uninstall worktree -> principal
+FAIL: assert falhou: grep -qF /tmp/tmp.1qJdm9bQQS/repo3/.git/info/exclude
+rc=1
+MUTANTE-PEGO
+# --- exit=0

@@ -1,0 +1,6 @@
+# ID: A1.4 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: registrador com sha256 288f87343e93a6bcbed76be5affb553b629c8ded505e8854c93e34776ebe0081 (exit 0, saida ~ 288f87343e93a6bcbed76be5affb553b629c8ded505e8854c93e34776ebe0081)
+# comando: sha256sum '~/projects/loop-enginner-audit/v0.7.0-fix-m2/evidencia/registrar.sh'
+# ---
+288f87343e93a6bcbed76be5affb553b629c8ded505e8854c93e34776ebe0081  ~/projects/loop-enginner-audit/v0.7.0-fix-m2/evidencia/registrar.sh
+# --- exit=0

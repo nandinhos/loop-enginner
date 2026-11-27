@@ -1,0 +1,6 @@
+# ID: C4 | passo: 5 | 2026-11-27T22:28:41Z
+# criterio: alerts.tsv sem nenhum alerta (exit 0, saida ~ ALERTAS-0)
+# comando: cat '~/projects/loop-enginner-audit/v0.7.0-fix-m2/alerts.tsv'; [ -z "$(grep -v '^#' '~/projects/loop-enginner-audit/v0.7.0-fix-m2/alerts.tsv')" ] && echo ALERTAS-0
+# ---
+ALERTAS-0
+# --- exit=0

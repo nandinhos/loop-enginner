@@ -1,0 +1,7 @@
+JUIZ base=7018f8f fase=1 old-tree=/tmp/le-runner-7018f8f
+JUIZ REVISAR J1 M tests/hermetic.sh em arvore de trabalho (autorizado na fase 1: Phase 1 (fix): helper carregado com . nao altera opcoes do shell chamador (remove set -euo pipefail))
+JUIZ ok J1 testes consolidados intactos
+JUIZ ok J2 funcoes de gate identicas ao base
+JUIZ ok J3 tests/test-hermetic-options.sh vermelho no base (detecta o defeito)
+JUIZ J4 suites: 16 verdes, 0 vermelhas (consolidadas: 15)
+JUIZ VEREDITO: APROVADO

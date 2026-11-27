@@ -1,0 +1,6 @@
+# ID: A1.2 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: runner: 0 arquivos fora de root e 0 graváveis (exit 0, saida ~ -)
+# comando: a=$(find '/tmp/le-runner-7018f8f' ! -user root | wc -l); b=$(find '/tmp/le-runner-7018f8f' -perm /222 | wc -l); echo nao-root=$a gravaveis=$b; [ $a -eq 0 ] && [ $b -eq 0 ]
+# ---
+nao-root=0 gravaveis=0
+# --- exit=0

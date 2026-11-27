@@ -1,0 +1,9 @@
+# ID: P6.4 | passo: 6 | 2026-11-27T22:30:08Z
+# criterio: test-install-exclude-manual VERDE no HEAD (exit 0, saida ~ VERDE-NO-HEAD)
+# comando: cd '$SCRATCH/p6/head' && bash tests/test-install-exclude-manual.sh 2>&1 | tail -4; [ ${PIPESTATUS[0]} -eq 0 ] && echo VERDE-NO-HEAD
+# ---
+ok: exclude manual preservado apos uninstall principal -> worktree
+ok: exclude manual preservado apos uninstall worktree -> principal
+ok: saida do install em worktree cita exclude comum e herda posse do install
+VERDE-NO-HEAD
+# --- exit=0

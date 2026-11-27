@@ -1,0 +1,23 @@
+== m8
+diff -r $SCRATCH/p6/head/tests/hermetic.sh $SCRATCH/p6/m8/tests/hermetic.sh
+4c4
+< # Carregado com '.': nao altera opcoes do shell chamador.
+---
+> set -euo pipefail
+== m9
+diff -r $SCRATCH/p6/head/bin/loop-enginner $SCRATCH/p6/m9/bin/loop-enginner
+193c193
+<   elif has_other_worktree_with_loop_enginner "$ROOT" 1; then
+---
+>   elif has_other_worktree_with_loop_enginner "$ROOT"; then
+== m10
+diff -r $SCRATCH/p6/head/bin/loop-enginner $SCRATCH/p6/m10/bin/loop-enginner
+193,194d192
+<   elif has_other_worktree_with_loop_enginner "$ROOT" 1; then
+<     exclude_added=1
+== m11
+diff -r $SCRATCH/p6/head/bin/loop-enginner $SCRATCH/p6/m11/bin/loop-enginner
+192c192
+<     info "registrado $EXCLUDE_LINE em $exclude_file"
+---
+>     info "registrado $EXCLUDE_LINE em .git/info/exclude"

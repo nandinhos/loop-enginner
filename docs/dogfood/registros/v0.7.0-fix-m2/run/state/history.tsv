@@ -1,0 +1,4 @@
+1795818195	phase_commit	1	9e921c8|feat(phase-1): Helper hermético sem efeito colateral|agy|260|1
+1795818195	phase_done	1	completa em 4m 20s
+1795818512	phase_commit	2	953283b|feat(phase-2): Exclude manual do usuário preservado entre worktrees|agy|317|1
+1795818512	phase_done	2	completa em 5m 17s

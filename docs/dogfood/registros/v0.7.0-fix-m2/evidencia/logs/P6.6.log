@@ -1,0 +1,12 @@
+# ID: P6.6 | passo: 6 | 2026-11-27T22:30:08Z
+# criterio: cenario 2a (linha manual) preservada nas duas ordens no HEAD (exit 0, saida ~ 2A-OK)
+# comando: for o in pw wp; do bash '$SCRATCH/p6/cenario.sh' '$SCRATCH/p6/head' '$SCRATCH/p6/w2a-'$o $o; done | tee /tmp/p6-2a.out; ! grep -q REMOVIDA /tmp/p6-2a.out && [ $(grep -c PRESERVADA /tmp/p6-2a.out) -eq 2 ] && echo 2A-OK
+# ---
+msg_wt: (sem linha de exclude)
+ordem pw: linha manual PRESERVADA
+status p=[] wt=[]
+msg_wt: (sem linha de exclude)
+ordem wp: linha manual PRESERVADA
+status p=[] wt=[]
+2A-OK
+# --- exit=0

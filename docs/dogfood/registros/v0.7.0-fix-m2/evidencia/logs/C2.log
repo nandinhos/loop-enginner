@@ -1,0 +1,9 @@
+# ID: C2 | passo: 5 | 2026-11-27T22:28:41Z
+# criterio: ledger: exatamente 2 consolidações (fases 1 e 2) com commits do histórico (exit 0, saida ~ LEDGER-OK)
+# comando: cat '~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv'; cd '~/projects/loop-enginner-dogfood' && [ "$(grep -cE '^[0-9]+	' '~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv')" -eq 2 ] && awk -F'\t' '$1 ~ /^[0-9]+$/ {print $2}' '~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv' | while read -r c; do git merge-base --is-ancestor "$c" HEAD || exit 1; done && echo LEDGER-OK
+# ---
+# barreiras testadas 2026-11-27 (etapa A)
+1	9e921c8efafda3ea96fdc660aef0d62da3059294	7c5cbb630f2dbad33689acac0bf91c909c8f0be0
+2	953283bb4454de9a44f1c9441413fd1be58f9ccc	273a53a22c1b5ef69c7b40580bf049d8b2c4b8ad
+LEDGER-OK
+# --- exit=0

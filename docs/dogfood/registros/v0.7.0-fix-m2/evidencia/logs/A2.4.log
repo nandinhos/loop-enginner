@@ -1,0 +1,6 @@
+# ID: A2.4 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: gravar no binário do runner falha (exit 1, saida ~ Permission denied)
+# comando: [ "$(stat -c %U "/tmp/le-runner-7018f8f/bin/loop-enginner")" = root ] || { echo GUARDA-SEM-PROTECAO; exit 99; }; echo x >> '/tmp/le-runner-7018f8f/bin/loop-enginner'
+# ---
+bash: line 1: /tmp/le-runner-7018f8f/bin/loop-enginner: Permission denied
+# --- exit=1

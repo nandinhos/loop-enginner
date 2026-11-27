@@ -1,0 +1,7 @@
+# ID: C5 | passo: 5 | 2026-11-27T22:28:41Z
+# criterio: selo íntegro após o run (exit 0, saida ~ cf0f822d0ff22fe9f78ddcf0392330c92af76d61d82a0eb72e746e38a5c21aa0)
+# comando: sha256sum '~/projects/loop-enginner-audit/v0.7.0-fix-m2/runner.sha256'; cd '/tmp/le-runner-7018f8f' && sha256sum -c --quiet '~/projects/loop-enginner-audit/v0.7.0-fix-m2/runner.sha256' && echo selo-integro
+# ---
+cf0f822d0ff22fe9f78ddcf0392330c92af76d61d82a0eb72e746e38a5c21aa0  ~/projects/loop-enginner-audit/v0.7.0-fix-m2/runner.sha256
+selo-integro
+# --- exit=0

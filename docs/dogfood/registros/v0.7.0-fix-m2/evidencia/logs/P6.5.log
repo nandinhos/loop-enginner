@@ -1,0 +1,7 @@
+# ID: P6.5 | passo: 6 | 2026-11-27T22:30:08Z
+# criterio: reproducao da fase 1 nao mostra DEFEITO no HEAD (exit 0, saida ~ SEM-DEFEITO)
+# comando: cd '$SCRATCH/p6/head' && out=$(bash -c 'set +e; . tests/hermetic.sh; case $- in *e*) echo DEFEITO;; esac'); echo "[$out]"; [ -z "$out" ] && echo SEM-DEFEITO
+# ---
+[]
+SEM-DEFEITO
+# --- exit=0

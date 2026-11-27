@@ -1,0 +1,53 @@
+# ID: C1 | passo: 5 | 2026-11-27T22:28:41Z
+# criterio: events: phase_done das fases 1 e 2 e run_end (exit 0, saida ~ EVENTOS-OK)
+# comando: cut -f2-3 '~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv'; grep -qP '\tphase_done\t1(\t|$)' '~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv' && grep -qP '\tphase_done\t2(\t|$)' '~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv' && grep -qP '\trun_end' '~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv' && echo EVENTOS-OK
+# ---
+# barreiras testadas 2026-11-27 (etapa A)
+run_start	-
+phase_start	1
+gate_fail	1
+cycle_start	1
+gate_fail	1
+cycle_start	1
+gate_fail	1
+phase_failed	1
+run_end	1
+supervisor_retry	-
+run_start	-
+phase_start	1
+gate_fail	1
+cycle_start	1
+gate_fail	1
+cycle_start	1
+gate_fail	1
+phase_failed	1
+run_end	1
+supervisor_retry	-
+run_start	-
+phase_start	1
+gate_fail	1
+cycle_start	1
+gate_fail	1
+cycle_start	1
+gate_fail	1
+phase_failed	1
+run_end	1
+supervisor_retry	-
+run_start	-
+phase_start	1
+gate_fail	1
+cycle_start	1
+gate_fail	1
+cycle_start	1
+gate_fail	1
+phase_failed	1
+run_end	1
+supervisor_exhausted	-
+run_start	-
+phase_start	1
+phase_done	1
+phase_start	2
+phase_done	2
+run_end	2
+EVENTOS-OK
+# --- exit=0

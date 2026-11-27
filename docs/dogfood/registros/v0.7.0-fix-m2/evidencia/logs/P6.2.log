@@ -1,0 +1,8 @@
+# ID: P6.2 | passo: 6 | 2026-11-27T22:30:08Z
+# criterio: test-install-exclude-manual VERMELHO na BASE (exit 0, saida ~ VERMELHO-NA-BASE)
+# comando: cd '$SCRATCH/p6/base' && bash tests/test-install-exclude-manual.sh > /tmp/p6-base-test-install-exclude-manual.sh.out 2>&1; rc=$?; tail -4 /tmp/p6-base-test-install-exclude-manual.sh.out; echo rc=$rc; [ $rc -ne 0 ] && echo VERMELHO-NA-BASE
+# ---
+FAIL: assert falhou: grep -qxF exclude_added=0 /tmp/tmp.1WxHYDEsnR/wt1/.loop-enginner/install.manifest
+rc=1
+VERMELHO-NA-BASE
+# --- exit=0

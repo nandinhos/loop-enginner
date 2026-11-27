@@ -1,0 +1,10 @@
+# ID: A1.1 | passo: 4 | 2026-11-27T21:47:28Z
+# criterio: lsattr: a nos 3 tsv, i no selo (exit 0, saida ~ -)
+# comando: lsattr '~/projects/loop-enginner-audit/v0.7.0-fix-m2'; [ $(lsattr '~/projects/loop-enginner-audit/v0.7.0-fix-m2'/ledger.tsv '~/projects/loop-enginner-audit/v0.7.0-fix-m2'/events.tsv '~/projects/loop-enginner-audit/v0.7.0-fix-m2'/alerts.tsv | grep -c '^-----a') -eq 3 ] && lsattr '~/projects/loop-enginner-audit/v0.7.0-fix-m2/runner.sha256' | grep -q '^----i'
+# ---
+--------------e------- ~/projects/loop-enginner-audit/v0.7.0-fix-m2/evidencia
+----i---------e------- ~/projects/loop-enginner-audit/v0.7.0-fix-m2/runner.sha256
+-----a--------e------- ~/projects/loop-enginner-audit/v0.7.0-fix-m2/alerts.tsv
+-----a--------e------- ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv
+-----a--------e------- ~/projects/loop-enginner-audit/v0.7.0-fix-m2/events.tsv
+# --- exit=0

@@ -1,0 +1,34 @@
+META	fallback_chain	—
+META	project	loop-enginner-dogfood
+META	phase_total	2
+META	provider	agy
+META	activity	
+META	cycle	1
+META	pid	1346833
+META	verify_model	—
+META	engine	agy
+META	test_cmd	bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger ~/projects/loop-enginner-audit/v0.7.0-fix-m2/ledger.tsv
+META	phase_cur	2
+META	note	
+META	profile	—
+META	branch	dogfood/v0.7.0-fix
+META	run	run-1127-191855-1346833
+META	ended	1795818512
+META	started	1795817935
+META	last_error	
+META	start_head	7018f8f26bbf36eef5afc93bf9f84435bb953332
+META	reasoning_effort	—
+META	model	—
+META	gate	
+META	cycle_max	3
+META	status	finished
+META	input	/tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md
+PHASE	1	done	1	pass pass pass pass	Helper hermético sem efeito colateral
+TASK	1	1	done	Em tests/hermetic.sh, remover a linha set -euo pipefail (e só ela), mantendo hermetic_reset com o mesmo comportamento e um comentário de uma linha explicando que o arquivo é carregado com . e não muda opções do chamador
+TASK	1	2	done	Criar tests/test-hermetic-options.sh que, para cada combinação de set +e/set -e e set +u/set -u no chamador, carrega tests/hermetic.sh num bash -c e exige que $- e set -o pipefail fiquem exatamente como estavam antes do .; e que, com LOOP_ENGINNER_X=1 exportada, hermetic_reset continua deixando compgen -v LOOP_ENGINNER_ vazio
+TASK	1	3	done	Registrar em CHANGELOG.md (seção v0.7.0)
+PHASE	2	done	1	pass pass pass pass	Exclude manual do usuário preservado entre worktrees
+TASK	2	1	done	Em cmd_install, quando a linha já existe e outro worktree contém .loop-enginner/, herdar a posse do install desse outro worktree: exclude_added=1 somente se o install.manifest de algum outro worktree listado em git worktree list --porcelain tiver exclude_added=1; caso contrário exclude_added=0 (linha do usuário, nunca removida)
+TASK	2	2	done	Na mensagem do install, mostrar o caminho real do arquivo de exclude gravado em vez do texto fixo .git/info/exclude
+TASK	2	3	done	Criar tests/test-install-exclude-manual.sh (repo neutro SEM .gitignore): com a linha manual no exclude comum, install no principal e num worktree, depois uninstall dos dois em qualquer ordem, a linha manual continua no exclude e as duas árvores ficam com git status --porcelain vazio; e, num worktree, a saída do install cita o caminho do exclude comum (e não .git/info/exclude literal)
+TASK	2	4	done	Registrar em CHANGELOG.md (seção v0.7.0) e, se o README.md descrever o exclude no install, ajustar o trecho
