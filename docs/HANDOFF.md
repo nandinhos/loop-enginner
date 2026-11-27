@@ -32,8 +32,14 @@ Destinatário: o próximo agente e o humano que o conduz.
   providers) está em `git show dev:docs/HANDOFF.md`. As pendências dele
   continuam valendo.
 
+- Evidência: `dogfood-evidence.sh --verificar` na auditoria original passou
+  com 41 logs, exit 0. O bootstrap P7.1 rodou com a tag ainda em `9d57c71`, e o
+  código de `bin`, `lib`, `adapters` e `templates` é idêntico em `4cb07e0`.
+
 O roteiro abaixo (R0–R3 e passos 6–8) é o da retomada do dogfood. Ele fica
-como referência para o próximo ciclo.
+como referência para o próximo ciclo. Com um runner v0.8.x, os logs ficam em
+`logs/<run>/<tentativa>/`: ajuste o glob das checagens A4 e C7 antes de reusar
+os scripts.
 
 ## Regras que não mudam
 

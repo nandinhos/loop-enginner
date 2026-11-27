@@ -1,5 +1,32 @@
 # Execução do plano de correções
 
+## Integração v0.8.0 — 2026-11-27
+
+Merge da `dev` (13 commits, F01–F18) sobre a `main` v0.7.0, no branch
+`integra/v0.8.0` (`666c221`).
+
+- **Conflitos (7):**
+  - exclude: mantida a posse herdada pelo manifest da v0.7.0, sobre o
+    `exclude_path` da `dev`; `exclude_in_other_worktree` ficou sem uso e foi
+    removida;
+  - `config`: `--help` e a recusa de valor vazio (v0.7.0) junto com `--check`
+    e o rastreio de campos (`dev`);
+  - `run --target` e `exclude_phases_dir`: ficou a versão da v0.7.0;
+  - documentos: combinados.
+- **Falha achada e corrigida:** a primeira suíte deu 27/28. O e2e de
+  `test-dogfood-audit.sh` procurava `logs/phase-02.test-*.log`, mas a F15 grava
+  em `logs/<run>/<tentativa>/`. O glob do teste foi corrigido e o protocolo do
+  dogfood atualizado.
+- **Provas:**
+  - `bash tests/run-tests.sh` → exit 0, `RESULT: 28 passaram, 0 falharam`;
+  - os cenários 2a (linha manual) e 2b (linha do install), nas ordens pw e wp,
+    deram os 4 casos corretos;
+  - `shellcheck -S error` passou limpo.
+- **Limites:** nenhum run com engine real sobre a árvore integrada. Os
+  roteiros `etapa-a.sh` (A4) e `etapa-c-pos-run.sh` (C7) leem o layout plano de
+  logs, que vale para o runner `7018f8f`. Com um runner v0.8.x, eles precisam do
+  glob novo.
+
 Encerramento de 22/11/2026: responsável pediu pausa e retomada posterior,
 deixando OpenCode/Context Mode para análise futura. `bash tests/run-tests.sh`
 retornou exit 0, `RESULT: 20 passaram, 0 falharam`. O próximo trabalho e os
