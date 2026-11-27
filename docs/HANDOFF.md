@@ -6,6 +6,32 @@ não rodou**. Este documento é para retomar exatamente desse ponto em outra
 máquina.
 Destinatário: o próximo agente e o humano que o conduz.
 
+## Máquina 2 (WSL) — estado em 2026-11-27 19:14
+
+- R0, R1 e R2 feitos: suíte 15/15; selo `cf0f822d…`; registrador `288f8734…`;
+  lacre confirmado (H1 e H1.CORRIGE); etapa A 16/16 OK; critérios C0 gravados.
+- **Passo 5 abortado por cota do `agy`**: `RESOURCE_EXHAUSTED (429) … Resets in
+  140h28m` (a partir de 19:10, ou seja, por volta de 03/12). 4 runs (o original
+  e 3 retomadas do supervisor), 12 `gate_fail` no gate 0 e `supervisor_exhausted`.
+  Sem commit, worktree limpo na BASE, `alerts` vazio, ledger sem linhas e selo
+  íntegro (evidência `C-ABORT`). A auditoria `v0.7.0-fix-m2`, o runner lacrado e
+  o worktree continuam montados.
+- **Retomar:** depois do reset, apagar o runtime do WT
+  (`.loop-enginner/{state,run,logs}`, como no A5), conferir o selo e repetir o
+  comando do R3. Para trocar de engine, é preciso decisão do humano,
+  `C0.CORRIGE` e uma nova etapa A.
+- **Achado para o review (passo 6):** com provider único, um 429 que a resposta
+  marca `retryable` queima 3 ciclos × 4 runs em cerca de 4 min. O prompt de
+  Debug Sistemático pede ainda que a sessão "corrija" a cota.
+- **Pendente fora do dogfood:** o branch local `dev` tem 13 commits que não
+  foram enviados (F01–F18, de 21 e 22/11), em conflito com a `main` em 7
+  arquivos. Eles entram como v0.8.0 depois do passo 7. Na integração, o
+  `bin/loop-enginner` precisa manter a posse da linha herdada da Fase 2: a
+  versão da `dev` deixa sobrar a linha do próprio install (uninstall do
+  principal antes do worktree), e isso contradiz o F09 dela. O branch remoto
+  `claude/sleepy-archimedes-nw9crf` (`77cd142`) entra por cherry-pick depois do
+  passo 7, com a mensagem reescrita sem rodapé de atribuição.
+
 ## Regras que não mudam
 
 - Run real consome quota: **só com o ok explícito do humano**.
