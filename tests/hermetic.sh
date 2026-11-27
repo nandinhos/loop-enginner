@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # hermetic.sh — isolamento de ambiente da suite de testes.
 # Desfaz quaisquer variaveis LOOP_ENGINNER_* herdadas do shell chamador.
-set -euo pipefail
+# Carregado com '.': nao altera opcoes do shell chamador.
 
 hermetic_reset() {
   local v

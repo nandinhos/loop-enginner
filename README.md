@@ -44,7 +44,7 @@ Antigravity (`agy`) ou OpenCode (`opencode`) — já logada.
 
 ```bash
 cd meu-projeto
-loop-enginner install   # escreve so .loop-enginner/ + .git/info/exclude
+loop-enginner install   # escreve so .loop-enginner/ + info/exclude (comum em worktree)
 loop-enginner config    # menu interativo ou flags (veja: loop-enginner config --help)
 loop-enginner new       # cria .loop-enginner/PHASES.md do template; edite-o
 loop-enginner run       # arvore limpa, branch descartavel (supervisor ativo por padrao)
@@ -172,8 +172,9 @@ loop-enginner uninstall --purge    # remove .loop-enginner/ inteiro
 
 O uninstall é fail-closed: sem `install.manifest` ele não apaga nada no
 escuro (exceto com `--purge` explícito), e só remove a linha do
-exclude comum se nenhum outro worktree ainda contiver `.loop-enginner/`. Depois de
-desinstalar, `git status` volta exatamente ao que era antes do install.
+exclude comum se ela foi adicionada pelo install (preservando linha manual do
+usuário em qualquer ordem entre worktrees) e nenhum outro worktree ainda contiver
+`.loop-enginner/`. Depois de desinstalar, `git status` volta exatamente ao que era antes do install.
 
 ## Painel e hook
 
