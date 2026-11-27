@@ -1,0 +1,74 @@
+# ID: A4b | passo: 4 | 2026-11-27T14:25:41Z
+# criterio: ensaio mock refeito: run_start+phase_start nos eventos, gate 2 APROVADO, sem commit, 0 alertas, selo ok (exit 0, saida ~ ENSAIO-VALIDO)
+# comando: bash $SCRATCH/ensaio-a4b.sh
+# ---
+[0;34m[11:25:41][0m Formato do input OK (2 fases declaradas)
+[0;34m[11:25:41][0m Gate 2 — comando de teste (--test-cmd): bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger $SCRATCH/ensaio-aud2/ledger.tsv
+[0;34m[11:25:41][0m Hook de eventos: /tmp/le-runner-7018f8f/tools/dogfood-audit-hook.sh
+[0;32m[11:25:41] Pre-checks OK (engine: agy, input: /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md)[0m
+[0;34m[11:25:41][0m Quebrando /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md em fases...
+[0;32m[11:25:41] 2 fases extraidas[0m
+
+[0;34m[11:25:41][0m 2 fases para implementar (engine: agy, max-cycles: 1)
+
+  [1;33m[1] Helper hermético sem efeito colateral[0m
+  [1;33m[2] Exclude manual do usuário preservado entre worktrees[0m
+
+[0;34m[11:25:41][0m Inicio: 27/11/2026 11:25:41
+
+[0;34m[11:25:41][0m [1/2] Phase 1: Helper hermético sem efeito colateral
+ok
+[1;33m[11:25:41] Gate 1 — a sessao nao escreveu nada; validando o codigo existente[0m
+[0;34m[11:25:41][0m Gate 2 — rodando a suite do projeto: bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger $SCRATCH/ensaio-aud2/ledger.tsv
+[0;32m[11:26:20] Gate 2 — suite verde[0m
+[0;34m[11:26:20][0m Gate 3 — sessao verificadora independente (3 tasks)
+ok
+[0;31m[11:26:20] Gate 3 vermelho — implementacao incompleta[0m
+[0;31m[11:26:20] Phase 1: Helper hermético sem efeito colateral — FALHOU apos 1 ciclos (39s)[0m
+[0;31m[11:26:20] Ultima causa (gate 3 — verificacao independente):[0m
+    A sessao anterior terminou sem alterar nenhum arquivo. O verificador independente nao emitiu nenhuma linha 'TASK <n>: DONE|INCOMPLETE' — nao foi possivel confirmar que a fase esta completa. Ultimas linhas do verificador:
+    ok
+[0;31m[11:26:20] Logs em: .loop-enginner/logs/phase-01.*[0m
+[1;33m[11:26:20] Parando na primeira fase que falhou (use --keep-going para continuar)[0m
+
+┌─────────────────── RELATORIO POS-EXECUCAO · LOOP ENGINNER ───────────────────┐
+│ Status: ✗ FALHOU (supervisor: desativado)                                    │
+│ Projeto: loop-enginner-dogfood · branch: dogfood/v0.7.0-fix · run: run-1127… │
+│ Plano: /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────── TEMPO & EXECUCAO ──────────────────────────────┐
+│ Janela: 27/11/2026 11:25:41 -> 27/11/2026 11:26:20 (total: 39s)              │
+│ Fases/Tasks: 0/2 fases (1 falharam, 0 puladas) · 0/7 tasks                   │
+│ Retomadas: 0/3 (ultima acao: nenhuma)                                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌───────────────────────── MODELO, PROVIDER & TOKENS ──────────────────────────┐
+│ Engine/Prov: agy -> efetivo: agy (cadeia: —)                                 │
+│ Modelo/Perfil: — · esforco: — · perfil: —                                    │
+│ Tokens: n/d (modo text — agy nao reporta contagem)                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌───────────────────────────── ENTREGAS POR FASE ──────────────────────────────┐
+│ ✗ Phase 1: Helper hermético sem efeito colateral [failed]                    │
+│   Duracao: — · Ciclos: 1 · Prov: agy · G0✓ G1– G2✓ G3✗                       │
+│ · Phase 2: Exclude manual do usuário preservado entre worktrees [pending]    │
+│   Duracao: — · Ciclos: 0 · Prov: agy · G0· G1· G2· G3·                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────── RECUPERACAO & DEBUG SISTEMATICO ───────────────────────┐
+│ Ultimo erro: A sessao anterior terminou sem alterar nenhum arquivo. O verif… │
+│ Ultimo gate: gate 3 — verificacao independente                               │
+│   Evidencia: .loop-enginner/state/recovery/phase-01-lessons.md               │
+└──────────────────────────────────────────────────────────────────────────────┘
+Relatorio completo salvo em: .loop-enginner/state/report.md
+
+run-rc=1
+--- eventos
+run_start	-
+phase_start	1
+gate_fail	1
+phase_failed	1
+run_end	1
+GATE2-APROVADO
+SEM-COMMIT
+ALERTAS-0
+SELO-OK
+ENSAIO-VALIDO
+# --- exit=0

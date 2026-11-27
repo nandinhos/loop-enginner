@@ -1,0 +1,8 @@
+# ID: B3.sonda5.CORRIGE | passo: B | 2026-11-27T14:31:27Z
+# criterio: corrige criterio de B3.sonda5 (erro do auditor: essa sonda testou exec direto, nao sandbox): transcrito tem run_command de bin/loop-enginner version, saida TASK 1 e 2 DONE, hash igual ao de B3.sonda5 (exit 0, saida ~ HASH-IGUAL)
+# comando: grep -c '"CommandLine":"bin/loop-enginner version' ~/.gemini/antigravity-cli/brain/325abda1-5bc6-4991-b1f6-180b3b5cd6ab/.system_generated/logs/transcript_full.jsonl; grep -o 'TASK 1: DONE.nTASK 2: DONE' ~/.gemini/antigravity-cli/brain/325abda1-5bc6-4991-b1f6-180b3b5cd6ab/.system_generated/logs/transcript_full.jsonl | head -1; grep -q 'TASK 1: DONE' $SCRATCH/sonda5.out || exit 1; a=$(sha256sum ~/.gemini/antigravity-cli/brain/325abda1-5bc6-4991-b1f6-180b3b5cd6ab/.system_generated/logs/transcript_full.jsonl | cut -d' ' -f1); grep -q "$a" ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/logs/B3.sonda5.log && echo HASH-IGUAL
+# ---
+1
+TASK 1: DONE\nTASK 2: DONE
+HASH-IGUAL
+# --- exit=0

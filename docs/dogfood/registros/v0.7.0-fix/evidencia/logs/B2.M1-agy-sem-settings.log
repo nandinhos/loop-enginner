@@ -1,0 +1,20 @@
+# ID: B2.M1-agy-sem-settings | passo: B | 2026-11-27T14:30:50Z
+# criterio: mutante M1-agy-sem-settings deixa test-adapter-agy vermelha por asserção (FAIL:) (exit 0, saida ~ ^FAIL: )
+# comando: cd $SCRATCH/b2-mut && git checkout -q -- . && sha256sum ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M1-agy-sem-settings.patch && cat ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M1-agy-sem-settings.patch && git apply ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M1-agy-sem-settings.patch && ! bash tests/test-adapter-agy.sh; rc=$?; git checkout -q -- .; exit $rc
+# ---
+1ab66e89e6a7cb2ddd485289d5865c142349d80a8a4a9c966850b1e571ddb782  ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M1-agy-sem-settings.patch
+diff --git a/adapters/agy.sh b/adapters/agy.sh
+index 3007e71..170ab23 100644
+--- a/adapters/agy.sh
++++ b/adapters/agy.sh
+@@ -127,7 +127,7 @@ adapter_agy_run() {
+ 
+   case "$mode" in
+     verify)
+-      args+=(--mode plan --sandbox --settings "$(adapter_agy_verify_settings)")
++      args+=(--mode plan --sandbox)
+       eff_model="${verify_model:-${LOOP_ENGINNER_AGY_MODEL:-}}"
+       if [ -n "$eff_model" ]; then
+         args+=(--model "$eff_model")
+FAIL: verify sem --settings de permissoes
+# --- exit=0

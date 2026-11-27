@@ -1,0 +1,17 @@
+# ID: B2.0.test-dogfood-judge | passo: B | 2026-11-27T14:30:47Z
+# criterio: controle: test-dogfood-judge verde sem mutante (7018f8f) (exit 0, saida ~ -)
+# comando: cd $SCRATCH/b2-mut && git checkout -q -- . && bash tests/test-dogfood-judge.sh
+# ---
+ok: juiz aprova arvore identica ao base
+ok: juiz aprova teste novo que falha no base e passa no novo
+ok: juiz reprova teste consolidado modificado, removido ou renomeado
+ok: teste criado numa fase vira consolidado e fica imutavel nas seguintes
+ok: commit fora do motor e marcado e nao herda autorizacao
+ok: juiz reprova teste novo que nao detecta defeito
+ok: juiz reprova alteracao em funcao de gate protegida
+ok: autorizacao por feature vale so na fase declarada (fase lida do loop) e fica marcada
+ok: ledger detecta commit consolidado reescrito e linha malformada
+ok: juiz reprova regressao e ignora LOOP_ENGINNER_* e DOGFOOD_* herdadas
+ok: juiz fail-closed em argumentos e autorizacoes malformadas
+ok: refatoracao protegida por caracterizacao homologada no base (sem excecao no J3)
+# --- exit=0

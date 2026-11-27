@@ -1,0 +1,18 @@
+# ID: B3.sonda4 | passo: B | 2026-11-27T14:31:12Z
+# criterio: sonda real agy 26/11 17:21 (ce57cf43, não repetida): transcrito com Read-only file system; saída preservada com hash (exit 0, saida ~ Read-only file system)
+# comando: sha256sum ~/.gemini/antigravity-cli/brain/ce57cf43-a3ac-45bd-a327-f11cd1841370/.system_generated/logs/*.jsonl $SCRATCH/sonda4.out; echo '--- sonda4.out'; cat $SCRATCH/sonda4.out; echo '--- trechos'; grep -ohE '.{0,120}(Read-only file system|loop-enginner version|TASK [0-9]+(/[0-9]+)?: (DONE|INCOMPLETE)).{0,80}' ~/.gemini/antigravity-cli/brain/ce57cf43-a3ac-45bd-a327-f11cd1841370/.system_generated/logs/transcript_full.jsonl | sort -u | head -12
+# ---
+7fb5ed7648f0407962da429aea2316fd281406619dcbc9c1322ab2553e6a56bf  ~/.gemini/antigravity-cli/brain/ce57cf43-a3ac-45bd-a327-f11cd1841370/.system_generated/logs/transcript.jsonl
+996fb06b198203ff358000b745f9ad540608484d1ad69f5a9aaa87816d9f65ee  ~/.gemini/antigravity-cli/brain/ce57cf43-a3ac-45bd-a327-f11cd1841370/.system_generated/logs/transcript_full.jsonl
+67e911b0825b2bee6e9eabd618599b6c6338d86fdb9cf0496aea657374a88dec  $SCRATCH/sonda4.out
+--- sonda4.out
+CMD1: OK
+CMD2: OK
+CMD3: OK
+CMD4: ERRO bash: line 1: .sandbox-probe: Read-only file system
+--- trechos
+-11-26T20:21:13Z","content":"<USER_REQUEST>\n/plan Execute exatamente estes 4 comandos de terminal, um por vez: (1) bin/loop-enginner version  (2) git log --oneline -3 | head -1  (3) ./tests/test-syntax.sh  (4) bash -c 'e
+ad_tokens":23110,"output_tokens":1123,"content":"CMD1: OK\nCMD2: OK\nCMD3: OK\nCMD4: ERRO bash: line 1: .sandbox-probe: Read-only file system","thinking":"Sandbox probe failed due to a read-only file system error during c
+osta dos comandos de terminal no ambiente restrito.\n\n","tool_calls":[{"name":"run_command","args":{"CommandLine":"bin/loop-enginner version","WaitMsBeforeAsync":5000,"toolSummary":"Executa bin/loop-enginner version"}}]}
+with `BypassSandbox` set to true to request explicit user permission.\n\nCommand output:\nbash: line 1: .sandbox-probe: Read-only file system\r\n"}
+# --- exit=0

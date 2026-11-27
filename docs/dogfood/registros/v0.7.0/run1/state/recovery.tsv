@@ -1,0 +1,5 @@
+META	supervisor_state	paused
+META	retries_used	0
+META	retries_limit	3
+META	last_action	pausado graciosamente pelo operador
+META	updated_at	1795719052

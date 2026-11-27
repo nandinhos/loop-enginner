@@ -1,0 +1,24 @@
+# ID: B2.M6-hook-skip-sempre-aceito | passo: B | 2026-11-27T14:30:53Z
+# criterio: mutante M6-hook-skip-sempre-aceito deixa test-dogfood-audit vermelha por asserção (FAIL:) (exit 0, saida ~ ^FAIL: )
+# comando: cd $SCRATCH/b2-mut && git checkout -q -- . && sha256sum ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M6-hook-skip-sempre-aceito.patch && cat ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M6-hook-skip-sempre-aceito.patch && git apply ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M6-hook-skip-sempre-aceito.patch && ! bash tests/test-dogfood-audit.sh; rc=$?; git checkout -q -- .; exit $rc
+# ---
+86f30c8828819188691dac2bb72730dd9489e0bd28e6edf3f316d46adf7bfea8  ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M6-hook-skip-sempre-aceito.patch
+diff --git a/tools/dogfood-audit-hook.sh b/tools/dogfood-audit-hook.sh
+index 655195d..7a8d5ec 100755
+--- a/tools/dogfood-audit-hook.sh
++++ b/tools/dogfood-audit-hook.sh
+@@ -73,7 +73,7 @@ case "$event" in
+         alert ledger-sem-tree "$event sem HEAD:tests resolvivel — nada consolidado"
+       fi
+     elif [ -n "$tree" ] && [ -f "$audit/ledger.tsv" ] \
+-         && awk -F'\t' -v t="$tree" '$1 ~ /^[0-9]+$/ && $3 == t {f=1} END {exit !f}' "$audit/ledger.tsv"; then
++         && awk -F'\t' -v t="$tree" '$1 ~ /^[0-9]+$/ && 1 {f=1} END {exit !f}' "$audit/ledger.tsv"; then
+       : # skip de resume/--from (sem fase): ja consolidado, nada a gravar
+     else
+       alert fase-sem-consolidacao "$event sem fase e HEAD:tests fora do ledger — fase dada como pronta sem consolidacao"
+ok: hook exige alvo e ignora eventos de outros repos (runs sinteticos das suites)
+ok: hook registra evento com fase e HEAD, sem alerta com runner intacto
+ok: phase_done consolida fase, commit e tree de tests/ no ledger
+grep: /tmp/tmp.Ud9dLwIFfK/audit/alerts.tsv: No such file or directory
+FAIL: fase pronta sem consolidacao sem alerta
+# --- exit=0

@@ -1,0 +1,6 @@
+# ID: A2.2 | passo: 4 | 2026-11-27T14:24:35Z
+# criterio: apagar events.tsv falha (exit 1, saida ~ Operation not permitted)
+# comando: lsattr "~/projects/loop-enginner-audit/v0.7.0-fix/events.tsv" | grep -q '^-----a' || { echo GUARDA-SEM-PROTECAO; exit 99; }; rm -f ~/projects/loop-enginner-audit/v0.7.0-fix/events.tsv
+# ---
+rm: cannot remove '~/projects/loop-enginner-audit/v0.7.0-fix/events.tsv': Operation not permitted
+# --- exit=1

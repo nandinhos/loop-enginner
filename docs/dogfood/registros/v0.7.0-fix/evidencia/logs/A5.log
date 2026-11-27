@@ -1,0 +1,6 @@
+# ID: A5 | passo: 4 | 2026-11-27T14:25:13Z
+# criterio: limpeza do ensaio: worktree volta ao estado do lacre (exit 0, saida ~ limpo)
+# comando: cd ~/projects/loop-enginner-dogfood && rm -rf .loop-enginner/state .loop-enginner/run .loop-enginner/logs && git status --porcelain && [ -z "$(git status --porcelain)" ] && git rev-parse HEAD | grep -qx 7018f8f26bbf36eef5afc93bf9f84435bb953332 && echo limpo
+# ---
+limpo
+# --- exit=0

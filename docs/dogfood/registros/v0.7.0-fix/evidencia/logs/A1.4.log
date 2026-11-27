@@ -1,0 +1,6 @@
+# ID: A1.4 | passo: 4 | 2026-11-27T14:24:35Z
+# criterio: runner antigo 41933bf ausente (exit 0, saida ~ -)
+# comando: ! test -e /tmp/le-runner-41933bf && echo ausente
+# ---
+ausente
+# --- exit=0

@@ -1,0 +1,13 @@
+diff --git a/tools/dogfood-audit-hook.sh b/tools/dogfood-audit-hook.sh
+index 655195d..272deed 100755
+--- a/tools/dogfood-audit-hook.sh
++++ b/tools/dogfood-audit-hook.sh
+@@ -76,7 +76,7 @@ case "$event" in
+          && awk -F'\t' -v t="$tree" '$1 ~ /^[0-9]+$/ && $3 == t {f=1} END {exit !f}' "$audit/ledger.tsv"; then
+       : # skip de resume/--from (sem fase): ja consolidado, nada a gravar
+     else
+-      alert fase-sem-consolidacao "$event sem fase e HEAD:tests fora do ledger — fase dada como pronta sem consolidacao"
++      :
+     fi
+     ;;
+ esac

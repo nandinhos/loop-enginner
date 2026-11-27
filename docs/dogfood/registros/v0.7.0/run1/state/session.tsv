@@ -1,0 +1,20 @@
+state	paused
+phase_num	1
+phase_file	phase-01.md
+phase_title	Suíte de testes hermética
+base_head	7dce539f01ace45bf652335b0d9c7f8d1084fcc7
+run_start_head	7dce539f01ace45bf652335b0d9c7f8d1084fcc7
+input_file	/tmp/le-runner-7dce539/docs/dogfood/PHASES-v0.7.0.md
+input_stamp	PHASES-v0.7.0.md@sha256:4851482f0296
+engine	agy
+fallback_chain	
+active_provider	agy
+test_cmd	bash /tmp/le-runner-7dce539/tools/dogfood-judge.sh --base 7dce539f01ace45bf652335b0d9c7f8d1084fcc7 --old-tree /tmp/le-runner-7dce539 --authorizations /tmp/le-runner-7dce539/docs/dogfood/AUTHORIZATIONS-v0.7.0.tsv --ledger ~/projects/loop-enginner-audit/v0.7.0/ledger.tsv
+verify_mode	always
+max_cycles	3
+last_gate	gate 3 — verificacao independente
+last_cause_file	.loop-enginner/state/recovery/phase-01-last-cause.txt
+last_diff_file	
+lessons_file	.loop-enginner/state/recovery/phase-01-lessons.md
+untracked_before_file	.loop-enginner/state/recovery/phase-01-untracked-before.txt
+updated_at	1795719052

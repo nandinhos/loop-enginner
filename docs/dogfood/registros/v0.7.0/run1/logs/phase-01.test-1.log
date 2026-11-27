@@ -1,0 +1,7 @@
+JUIZ base=7dce539 fase=1 old-tree=/tmp/le-runner-7dce539
+JUIZ REVISAR J1 M tests/run-tests.sh em arvore de trabalho (autorizado na fase 1: Phase 1: ponto de entrada hermetico da suite (harness, sem assercoes))
+JUIZ ok J1 testes consolidados intactos
+JUIZ ok J2 funcoes de gate identicas ao base
+JUIZ ok J3 tests/test-hermetic.sh vermelho no base (detecta o defeito)
+JUIZ J4 suites: 13 verdes, 0 vermelhas (consolidadas: 12)
+JUIZ VEREDITO: APROVADO

@@ -1,0 +1,2 @@
+# Registros de auditoria são versionados por inteiro (inclusive *.log).
+!*.log

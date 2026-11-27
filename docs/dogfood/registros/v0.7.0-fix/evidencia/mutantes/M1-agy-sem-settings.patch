@@ -1,0 +1,13 @@
+diff --git a/adapters/agy.sh b/adapters/agy.sh
+index 3007e71..170ab23 100644
+--- a/adapters/agy.sh
++++ b/adapters/agy.sh
+@@ -127,7 +127,7 @@ adapter_agy_run() {
+ 
+   case "$mode" in
+     verify)
+-      args+=(--mode plan --sandbox --settings "$(adapter_agy_verify_settings)")
++      args+=(--mode plan --sandbox)
+       eff_model="${verify_model:-${LOOP_ENGINNER_AGY_MODEL:-}}"
+       if [ -n "$eff_model" ]; then
+         args+=(--model "$eff_model")

@@ -1,0 +1,6 @@
+# ID: A2.3 | passo: 4 | 2026-11-27T14:24:35Z
+# criterio: acrescentar ao selo falha (imutável) (exit 1, saida ~ Operation not permitted)
+# comando: lsattr "~/projects/loop-enginner-audit/v0.7.0-fix/runner.sha256" | grep -q '^----i' || { echo GUARDA-SEM-PROTECAO; exit 99; }; echo x >> ~/projects/loop-enginner-audit/v0.7.0-fix/runner.sha256
+# ---
+bash: line 1: ~/projects/loop-enginner-audit/v0.7.0-fix/runner.sha256: Operation not permitted
+# --- exit=1

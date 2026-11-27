@@ -1,0 +1,140 @@
+# ID: B1.4cc2a89 | passo: B | 2026-11-27T14:29:20Z
+# criterio: suite completa e shellcheck verdes no commit 4cc2a89 (exit 0, saida ~ RESULT: 15 passaram, 0 falharam)
+# comando: cd $SCRATCH/b1-4cc2a89 && git log --oneline -1 && bash tests/run-tests.sh && shellcheck -S error bin/loop-enginner lib/*.sh adapters/*.sh tools/*.sh tests/*.sh install-global.sh && echo SHELLCHECK-OK
+# ---
+4cc2a89 docs (handoff): estado real com v0.7.0 local e shellcheck provado
+
+=== test-adapter-agy.sh ===
+ok: verify recebe allow-list de sessao (--settings) para nao ser negado em headless
+ok: happy path impl + gate 2 + gate 3 + painel com engine/provider agy
+ok: doctor e status enxergam agy isoladamente
+ok: metadados de timeout por provider (batch)
+ok: unhappy paths (timeout/effort invalidos, gate 0 vermelho) e guarda de exit 0
+PASS test-adapter-agy.sh
+
+=== test-adapter-opencode.sh ===
+ok: happy path impl + gate 2 + gate 3 + hook + painel com opencode
+ok: doctor e status enxergam opencode isoladamente
+ok: metadados de timeout por provider (batch)
+ok: unhappy paths (timeout invalido, gate 0 vermelho) e guarda de exit 0
+PASS test-adapter-opencode.sh
+
+=== test-cli-args.sh ===
+ok: config --help e -h retornam 0 e nao criam arquivos no repositorio
+ok: config rejeita opcao desconhecida com die citando opcao e sugerindo help
+ok: config exige valor para opcoes obrigatorias sem quebrar com unbound variable
+ok: run --target exige valor e nao quebra com unbound variable
+PASS test-cli-args.sh
+
+=== test-config.sh ===
+ok: config grava .loop-enginner/config.env com variaveis esperadas
+ok: status exibe configuracao persistida
+ok: run carrega config.env e repassa modelo/esforco ao provider
+ok: flags de CLI sobrepoem modelo e esforco do config.env
+loop-enginner: aviso: preservado (arquivos seus): PHASES.md config.env 
+loop-enginner: aviso: para apagar tudo: loop-enginner uninstall --purge
+loop-enginner: aviso: sem manifest; --purge remove /tmp/tmp.3ct56ilkeY/repo/.loop-enginner inteiro por sua conta
+ok: uninstall preserva config.env e --purge remove
+PASS test-config.sh
+
+=== test-dogfood-audit.sh ===
+ok: hook exige alvo e ignora eventos de outros repos (runs sinteticos das suites)
+ok: hook registra evento com fase e HEAD, sem alerta com runner intacto
+ok: phase_done consolida fase, commit e tree de tests/ no ledger
+ok: ledger so recebe consolidacao real; skip sem fase confere e alerta se faltar
+ok: phase_done sem tests/ nao grava linha malformada no ledger e alerta
+ok: runner adulterado gera ALERTA e pede pausa graciosa
+ok: e2e — motor commita a fase 1 e o hook a consolida no ledger depois do commit
+ok: e2e — fase 2 afrouxa teste da fase 1, juiz reprova no gate 2 e nada e consolidado
+PASS test-dogfood-audit.sh
+
+=== test-dogfood-judge.sh ===
+ok: juiz aprova arvore identica ao base
+ok: juiz aprova teste novo que falha no base e passa no novo
+ok: juiz reprova teste consolidado modificado, removido ou renomeado
+ok: teste criado numa fase vira consolidado e fica imutavel nas seguintes
+ok: commit fora do motor e marcado e nao herda autorizacao
+ok: juiz reprova teste novo que nao detecta defeito
+ok: juiz reprova alteracao em funcao de gate protegida
+ok: autorizacao por feature vale so na fase declarada (fase lida do loop) e fica marcada
+ok: ledger detecta commit consolidado reescrito e linha malformada
+ok: juiz reprova regressao e ignora LOOP_ENGINNER_* e DOGFOOD_* herdadas
+ok: juiz fail-closed em argumentos e autorizacoes malformadas
+ok: refatoracao protegida por caracterizacao homologada no base (sem excecao no J3)
+PASS test-dogfood-judge.sh
+
+=== test-fallback.sh ===
+ok: troca por gatilho de quota (codex -> agy), sticky, hook, painel e status
+ok: teste negativo (texto de gatilho com exit 0 nao dispara fallback)
+ok: vigia de inatividade por provider mata codex travado e preserva agy batch
+ok: modo auto detecta instalados e cadeia explicita falha alto (fail-closed)
+ok: cadeia esgotada aborta sem commit e erro comum nao dispara fallback
+PASS test-fallback.sh
+
+=== test-hermetic.sh ===
+ok: hermetic_reset limpa variaveis LOOP_ENGINNER_ e preserva outras
+ok: tests/run-tests.sh carrega helper e chama hermetic_reset antes do laco
+ok: test-loop-mock.sh passa sob ambiente hostil apos hermetic_reset
+PASS test-hermetic.sh
+
+=== test-install-worktree.sh ===
+ok: install em worktree unico mantem status limpo e grava no exclude comum
+ok: uninstall em worktree unico remove linha do exclude comum e deixa arvore limpa
+ok: uninstall do worktree preserva linha de exclude se principal ainda contem .loop-enginner/
+ok: uninstall do principal remove linha do exclude comum apos desinstalacao dos demais worktrees
+ok: ordem inversa de uninstall tambem preserva exclude e remove no ultimo checkout
+PASS test-install-worktree.sh
+
+=== test-install.sh ===
+ok: install nao suja a arvore
+ok: install idempotente
+ok: new cria sem sobrescrever
+loop-enginner: aviso: preservado (arquivos seus): PHASES.md hook.sh 
+loop-enginner: aviso: para apagar tudo: loop-enginner uninstall --purge
+ok: uninstall remove o nosso e preserva o do usuario
+loop-enginner: aviso: sem manifest; --purge remove /tmp/tmp.HxJIU5EFSM/repo/.loop-enginner inteiro por sua conta
+ok: --purge remove tudo e a arvore volta ao estado original
+PASS test-install.sh
+
+=== test-loop-mock.sh ===
+ok: run gerou 1 commit por fase (feat(phase-1): Criar feature.txt)
+ok: estado e runtime dentro de .loop-enginner/
+ok: painel renderiza banner e caixas a partir do estado
+PASS test-loop-mock.sh
+
+=== test-recovery-pause.sh ===
+ok: resume arquiva patch, limpa fase incompleta, preserva Phase 1 e injeta Debug Sistematico
+ok: resume fail-closed sem session.tsv ou com HEAD divergente (arquivos preservados)
+ok: lock de concorrencia bloqueia run paralelo enquanto processo estiver vivo
+ok: pausa graciosa finaliza fase aberta, grava status=paused e resume conclui restante
+ok: pausa apos ciclo vermelho interrompe ciclos e resume retoma limpo
+ok: SIGTERM com watchdog ativo encerra rapido e limpa run.lock e .pid temporarios
+PASS test-recovery-pause.sh
+
+=== test-supervisor-report.sh ===
+ok: supervisor padrao ativo retoma falha com Debug Sistematico e gera report.md
+ok: supervisor detecta trava silenciosa, encerra processo e retoma com sucesso
+ok: limite de 3 retomadas encerra fail-closed com recovery_required
+ok: supervisor respeita status paused sem retomar automaticamente
+ok: relatorio pos-conclusao exibe tempo, commits, diffstat, fallback e tokens factuais
+PASS test-supervisor-report.sh
+
+=== test-syntax.sh ===
+ok: bash -n e +x em todos os scripts
+ok: tools/fork-from-upstream.py compila
+ok: shellcheck -S error
+ok: lib e adapters sem residuos de acoplamento
+PASS test-syntax.sh
+
+=== test-watch-gates.sh ===
+ok: rodape dividido em W=120 com nomes, status e descricoes dos 4 gates
+ok: estado fail/skip e limites W=96..100 respeitados sem quebra de borda
+ok: modo estreito W=80 empilha GATES e LOGS sem estourar largura
+ok: --once sem log preserva rodape dividido e exibe visor de gates
+ok: enquadramento W=140 H=41 sem corte vertical e com barra de progresso dos gates
+ok: rotulo de pausa pendente diz que a pausa vale ao fim do ciclo atual
+PASS test-watch-gates.sh
+
+RESULT: 15 passaram, 0 falharam
+SHELLCHECK-OK
+# --- exit=0

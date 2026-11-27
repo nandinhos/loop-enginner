@@ -1,0 +1,38 @@
+2026-11-26T15:37:53	run_start	-	7dce539f01ace45bf652335b0d9c7f8d1084fcc7	4 fases · engine agy · input /tmp/le-runner-7dce539/docs/dogfood/PHASES-v0.7.0.md
+2026-11-26T15:37:53	phase_start	1	7dce539f01ace45bf652335b0d9c7f8d1084fcc7	[1/4] Suíte de testes hermética
+2026-11-26T15:39:41	run_start	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	1 fases · engine agy · input .loop-enginner/PHASES.md
+2026-11-26T15:39:41	phase_start	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	[1/1] Test Phase Config
+2026-11-26T15:39:41	gate_fail	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	gate 2 (suite do projeto) em 'Test Phase Config'
+2026-11-26T15:39:41	phase_failed	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	Test Phase Config — falhou apos 1 ciclos (gate 2 — suite de testes do projeto)
+2026-11-26T15:39:41	run_end	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	FALHOU · completadas 0 · falharam 1 · puladas 0 · duracao 0s
+2026-11-26T15:39:41	run_start	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	1 fases · engine agy · input .loop-enginner/PHASES.md
+2026-11-26T15:39:41	phase_start	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	[1/1] Test Phase Config
+2026-11-26T15:39:41	gate_fail	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	gate 2 (suite do projeto) em 'Test Phase Config'
+2026-11-26T15:39:41	phase_failed	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	Test Phase Config — falhou apos 1 ciclos (gate 2 — suite de testes do projeto)
+2026-11-26T15:39:41	run_end	1	0ac23f7fbd389e9f9102c61831bb0c3e607fabc8	FALHOU · completadas 0 · falharam 1 · puladas 0 · duracao 0s
+2026-11-26T15:39:42	phase_start	1	ae92e6ac5e33f0da77e04a368dbb4e5e9a6dd131	x
+2026-11-26T15:39:43	run_start	1	a64292173d24dcb7f9f027506c7b9c8234722a1b	1 fases · engine codex · input PHASES.md
+2026-11-26T15:39:43	phase_start	1	a64292173d24dcb7f9f027506c7b9c8234722a1b	[1/1] Entrega com resiliencia
+2026-11-26T15:39:43	phase_done	1	37eb2fb51091606abb03f3ec562776ed4f60d206	Entrega com resiliencia — completa em 0s
+2026-11-26T15:39:44	run_end	1	37eb2fb51091606abb03f3ec562776ed4f60d206	tudo verde · completadas 1 · falharam 0 · puladas 0 · duracao 1s
+2026-11-26T15:39:44	run_start	1	919075175f799e4465a073bb2da3e9d22caf8d9d	1 fases · engine codex · input PHASES.md
+2026-11-26T15:39:44	phase_start	1	919075175f799e4465a073bb2da3e9d22caf8d9d	[1/1] Entrega com resiliencia
+2026-11-26T15:39:46	provider_fallback	1	919075175f799e4465a073bb2da3e9d22caf8d9d	codex -> agy (travamento-sem-progresso)
+2026-11-26T15:39:49	phase_done	1	394a492a0204a8ce5760b8bb2e4ea3b6f9935836	Entrega com resiliencia — completa em 5s
+2026-11-26T15:39:49	run_end	1	394a492a0204a8ce5760b8bb2e4ea3b6f9935836	tudo verde · completadas 1 · falharam 0 · puladas 0 · duracao 5s
+2026-11-26T15:39:49	run_start	1	21f79df4470780d78a5dc9d3c0f5b46af74e947b	1 fases · engine codex · input PHASES.md
+2026-11-26T15:39:49	phase_start	1	21f79df4470780d78a5dc9d3c0f5b46af74e947b	[1/1] Entrega com resiliencia
+2026-11-26T15:39:50	provider_fallback	1	21f79df4470780d78a5dc9d3c0f5b46af74e947b	codex -> opencode (indisponivel-ou-limite)
+2026-11-26T15:39:50	phase_done	1	b7e18582d0f284600ccc5b15ec64dc65146cfcf3	Entrega com resiliencia — completa em 1s
+2026-11-26T15:39:50	run_end	1	b7e18582d0f284600ccc5b15ec64dc65146cfcf3	tudo verde · completadas 1 · falharam 0 · puladas 0 · duracao 1s
+2026-11-26T15:39:50	run_start	1	10022bb4406a3b1d949e7b7875201307337113d0	1 fases · engine codex · input PHASES.md
+2026-11-26T15:39:50	phase_start	1	10022bb4406a3b1d949e7b7875201307337113d0	[1/1] Entrega com resiliencia
+2026-11-26T15:39:50	provider_fallback	1	10022bb4406a3b1d949e7b7875201307337113d0	codex -> agy (indisponivel-ou-limite)
+2026-11-26T15:39:50	gate_fail	1	10022bb4406a3b1d949e7b7875201307337113d0	gate 0 (engine nao concluiu) em 'Entrega com resiliencia'
+2026-11-26T15:39:50	phase_failed	1	10022bb4406a3b1d949e7b7875201307337113d0	Entrega com resiliencia — falhou apos 1 ciclos (gate 0 — engine nao concluiu)
+2026-11-26T15:39:50	run_end	1	10022bb4406a3b1d949e7b7875201307337113d0	FALHOU · completadas 0 · falharam 1 · puladas 0 · duracao 0s
+2026-11-26T15:39:50	run_start	1	24ea89a58e8709fa77d23702c3925adfd03c98d6	1 fases · engine codex · input PHASES.md
+2026-11-26T15:39:50	phase_start	1	24ea89a58e8709fa77d23702c3925adfd03c98d6	[1/1] Entrega com resiliencia
+2026-11-26T15:39:51	gate_fail	1	24ea89a58e8709fa77d23702c3925adfd03c98d6	gate 0 (engine nao concluiu) em 'Entrega com resiliencia'
+2026-11-26T15:39:51	phase_failed	1	24ea89a58e8709fa77d23702c3925adfd03c98d6	Entrega com resiliencia — falhou apos 1 ciclos (gate 0 — engine nao concluiu)
+2026-11-26T15:39:51	run_end	1	24ea89a58e8709fa77d23702c3925adfd03c98d6	FALHOU · completadas 0 · falharam 1 · puladas 0 · duracao 1s

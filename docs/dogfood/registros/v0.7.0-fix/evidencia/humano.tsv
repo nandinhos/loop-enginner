@@ -1,0 +1,3 @@
+H1	2026-11-27T14:23:59Z	sudo do passo 4: runner antigo removido, chown root do runner 7018f8f, chattr +a tsv, +i selo	lsattr: runner.sha256 ----i ; ledger/alerts/events.tsv -----a ; PROTECOES-OK
+H2	2026-11-27T14:23:59Z	aprovado o plano de adequacao de evidencias; registrador fora do repo durante o run, documentar no repo depois	Aprovo o plano aguardo o ok para o comando (traga o comando atualizado) e o registrador deixamos fora do repo conforme o proposto
+H3	2026-11-27T14:23:59Z	sudo da evidencia: chattr +a evidencias/humano.tsv e logs/, +i registrar.sh	lsattr: logs -----a ; evidencias.tsv -----a ; humano.tsv -----a ; registrar.sh ----i ; sha256 288f87343e93a6bcbed76be5affb553b629c8ded505e8854c93e34776ebe0081 ; EVIDENCIA-OK

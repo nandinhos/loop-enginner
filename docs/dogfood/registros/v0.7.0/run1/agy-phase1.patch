@@ -1,0 +1,119 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 179ab75..51e8536 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -4,6 +4,7 @@
+ 
+ Fase D — Dogfooding com juiz (metodologia PonyTail):
+ 
++- Suíte de testes hermética (`tests/hermetic.sh`, `tests/run-tests.sh` e `tests/test-hermetic.sh`): função `hermetic_reset` limpa variáveis `LOOP_ENGINNER_*` herdadas do ambiente chamador via `compgen -v LOOP_ENGINNER_`, garantindo isolamento da suíte sob ambiente hostil e eliminando falsos vermelhos no gate 2.
+ - `tools/dogfood-judge.sh`: juiz mecânico (auditor) usado como gate 2 (`--test-cmd`) quando o alvo é o próprio Loop Enginner. Roda de um runner lacrado e bloqueia: J1 alteração de qualquer teste **consolidado** (presente no último commit de fase, inclusive os criados no mesmo run; confere árvore × `HEAD`, cada commit desde o base e o ledger do auditor contra reescrita de histórico), salvo **autorização por feature** (`--authorizations`, `fase<TAB>caminho<TAB>motivo`, válida só na fase lida de `LOOP_ENGINNER_PHASE_NUM` e marcada `JUIZ REVISAR`); J2 alteração das funções de gate; J3 teste novo que já passa no código base; J4 suíte vermelha ou com menos suítes que as consolidadas. É hermético em relação a `LOOP_ENGINNER_*` e `DOGFOOD_*` (sem isolar `DOGFOOD_*`, o ensaio com mock mostrou o hook das suítes do J4 gravando na auditoria real e o gate 2 vermelho falso).
+ - `tools/dogfood-audit-hook.sh`: hook auditor (`LOOP_ENGINNER_HOOK`) que registra cada evento em `events.tsv`, confere o selo `sha256` do runner (selo quebrado = `ALERTA` + pedido de pausa graciosa) e consolida cada `phase_done` no `ledger.tsv` (fase, commit, tree de `tests/`).
+ - `tests/test-dogfood-judge.sh` (12 cenários, incluindo refatoração protegida por caracterização homologada no base) e `tests/test-dogfood-audit.sh` (unidade + ponta a ponta com o motor real: fase que afrouxa teste da fase anterior é reprovada e não é consolidada); validados contra 8 mutantes, todos barrados.
+diff --git a/docs/STATUS.md b/docs/STATUS.md
+index 0338ac9..9dfc8b1 100644
+--- a/docs/STATUS.md
++++ b/docs/STATUS.md
+@@ -2,10 +2,11 @@
+ 
+ Atualizado em 2026-11-26 · Versão: **0.6.0** (+ Fase D em andamento) (`VERSION`) · Branches: `main` / `dev`
+ 
+-## Feito e provado (evidência: `bash tests/run-tests.sh` → 12/12)
++## Feito e provado (evidência: `bash tests/run-tests.sh` → 13/13)
+ 
+ | Área | Estado | Prova |
+ |---|---|---|
++| Suíte de testes hermética (`tests/hermetic.sh`, `tests/run-tests.sh`) | ✅ | `tests/test-hermetic.sh`: limpeza de `LOOP_ENGINNER_*` herdadas, chamada pré-laço no harness e reprodução com ambiente hostil terminando com 0 falhas |
+ | Núcleo `lib/loop.sh` (fork agnóstico) | ✅ | `tests/test-loop-mock.sh`: run mock gera commit por fase |
+ | Adapter Antigravity (`agy`) | ✅ | `tests/test-adapter-agy.sh` + run real validado pelo usuário em `/tmp/loop-enginner-demo` (2 fases, commits `b21898d`, `fb48416`, `606c78e`, `ea12835`) |
+ | Adapter OpenCode (`opencode`) | ✅ | `tests/test-adapter-opencode.sh` (impl + verify read-only + batch + doctor/status) |
+diff --git a/tests/hermetic.sh b/tests/hermetic.sh
+new file mode 100755
+index 0000000..5a0d8ee
+--- /dev/null
++++ b/tests/hermetic.sh
+@@ -0,0 +1,10 @@
++#!/usr/bin/env bash
++# Helper para isolar a execucao de testes de variaveis de ambiente LOOP_ENGINNER_*.
++set -euo pipefail
++
++hermetic_reset() {
++  local v
++  while IFS= read -r v || [ -n "$v" ]; do
++    [ -n "$v" ] && unset -v "$v"
++  done < <(compgen -v LOOP_ENGINNER_ || true)
++}
+diff --git a/tests/run-tests.sh b/tests/run-tests.sh
+index 45a0cb3..9121832 100755
+--- a/tests/run-tests.sh
++++ b/tests/run-tests.sh
+@@ -3,6 +3,9 @@
+ set -uo pipefail
+ 
+ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++source "$ROOT/tests/hermetic.sh"
++hermetic_reset
++
+ pass=0
+ fail=0
+ 
+diff --git a/tests/test-hermetic.sh b/tests/test-hermetic.sh
+new file mode 100755
+index 0000000..649d6e4
+--- /dev/null
++++ b/tests/test-hermetic.sh
+@@ -0,0 +1,54 @@
++#!/usr/bin/env bash
++# Valida helper hermetico (tests/hermetic.sh) e protecao em tests/run-tests.sh.
++set -euo pipefail
++
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++
++fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
++
++# (a) Com ambiente hostil exportado, carrega helper, reseta e exige compgen vazio
++(
++  export LOOP_ENGINNER_FALLBACK_CHAIN="nao-existe"
++  export LOOP_ENGINNER_TEST_CMD="false"
++  export LOOP_ENGINNER_VERIFY="off"
++  export LOOP_ENGINNER_MAX_CYCLES="1"
++  export OUTRO_AMBIENTE="preservado"
++
++  # shellcheck source=tests/hermetic.sh
++  source "$ROOT/tests/hermetic.sh"
++  hermetic_reset
++
++  vars="$(compgen -v LOOP_ENGINNER_ || true)"
++  [ -z "$vars" ] || fail "(a) variaveis LOOP_ENGINNER_ restantes: $vars"
++  [ "${OUTRO_AMBIENTE:-}" = "preservado" ] || fail "(a) variavel nao-LOOP_ENGINNER_ foi alterada"
++)
++printf 'ok: hermetic_reset remove variaveis LOOP_ENGINNER_* e preserva as demais\n'
++
++# (b) Exige que tests/run-tests.sh carregue o helper e chame hermetic_reset antes do laco
++line_helper="$(grep -n 'hermetic\.sh' "$ROOT/tests/run-tests.sh" | cut -d: -f1 | head -n 1 || true)"
++line_reset="$(grep -n 'hermetic_reset' "$ROOT/tests/run-tests.sh" | cut -d: -f1 | head -n 1 || true)"
++line_loop="$(grep -nE 'for .* in .*\.sh' "$ROOT/tests/run-tests.sh" | cut -d: -f1 | head -n 1 || true)"
++
++[ -n "$line_helper" ] || fail "(b) tests/run-tests.sh nao carrega tests/hermetic.sh"
++[ -n "$line_reset" ] || fail "(b) tests/run-tests.sh nao chama hermetic_reset"
++[ -n "$line_loop" ] || fail "(b) tests/run-tests.sh nao possui laco de execucao dos testes"
++
++[ "$line_helper" -lt "$line_loop" ] || fail "(b) tests/hermetic.sh deve ser carregado antes do laco"
++[ "$line_reset" -lt "$line_loop" ] || fail "(b) hermetic_reset deve ser chamado antes do laco"
++[ "$line_helper" -le "$line_reset" ] || fail "(b) tests/hermetic.sh deve ser carregado antes de chamar hermetic_reset"
++printf 'ok: tests/run-tests.sh carrega helper e reseta ambiente antes do laco\n'
++
++# (c) Com ambiente hostil exportado, roda tests/test-loop-mock.sh depois de hermetic_reset e exige exit 0
++(
++  export LOOP_ENGINNER_FALLBACK_CHAIN="nao-existe"
++  export LOOP_ENGINNER_TEST_CMD="false"
++  export LOOP_ENGINNER_VERIFY="off"
++  export LOOP_ENGINNER_MAX_CYCLES="1"
++
++  # shellcheck source=tests/hermetic.sh
++  source "$ROOT/tests/hermetic.sh"
++  hermetic_reset
++
++  bash "$ROOT/tests/test-loop-mock.sh" >/dev/null 2>&1 || exit 1
++) || fail "(c) test-loop-mock.sh falhou apos hermetic_reset sob ambiente hostil"
++printf 'ok: test-loop-mock.sh passa sob ambiente hostil apos hermetic_reset\n'

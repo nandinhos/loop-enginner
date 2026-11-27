@@ -1,0 +1,11 @@
+# ID: B2.0.test-watch-gates | passo: B | 2026-11-27T14:30:50Z
+# criterio: controle: test-watch-gates verde sem mutante (7018f8f) (exit 0, saida ~ -)
+# comando: cd $SCRATCH/b2-mut && git checkout -q -- . && bash tests/test-watch-gates.sh
+# ---
+ok: rodape dividido em W=120 com nomes, status e descricoes dos 4 gates
+ok: estado fail/skip e limites W=96..100 respeitados sem quebra de borda
+ok: modo estreito W=80 empilha GATES e LOGS sem estourar largura
+ok: --once sem log preserva rodape dividido e exibe visor de gates
+ok: enquadramento W=140 H=41 sem corte vertical e com barra de progresso dos gates
+ok: rotulo de pausa pendente diz que a pausa vale ao fim do ciclo atual
+# --- exit=0

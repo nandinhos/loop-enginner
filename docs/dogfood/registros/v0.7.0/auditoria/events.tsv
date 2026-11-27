@@ -1,0 +1,20 @@
+# auditoria v0.7.0 iniciada 2026-11-26T16:31:00 · base 41933bf · selo 67f81703
+2026-11-26T16:32:13	run_start	-	41933bf9daacb60468b9494074dba21d82c9f22b	4 fases · engine agy · input /tmp/le-runner-41933bf/docs/dogfood/PHASES-v0.7.0.md
+2026-11-26T16:32:13	phase_start	1	41933bf9daacb60468b9494074dba21d82c9f22b	[1/4] Suíte de testes hermética
+2026-11-26T16:39:38	phase_done	1	910a3859454845c7db12c4237317047b5628f32a	Suíte de testes hermética — completa em 7m 25s
+2026-11-26T16:39:38	phase_start	2	910a3859454845c7db12c4237317047b5628f32a	[2/4] Exclude correto em git worktree
+2026-11-26T16:48:29	phase_done	2	20e256cb2b97dad3e6afeccb6119a0d58194ef59	Exclude correto em git worktree — completa em 8m 51s
+2026-11-26T16:48:29	phase_start	3	20e256cb2b97dad3e6afeccb6119a0d58194ef59	[3/4] CLI fail-closed em opções e ajuda
+2026-11-26T16:58:58	phase_done	3	c515b48849f5de7d60c8c7954598793413eed1bd	CLI fail-closed em opções e ajuda — completa em 10m 29s
+2026-11-26T16:58:58	phase_start	4	c515b48849f5de7d60c8c7954598793413eed1bd	[4/4] Consolidação da v0.7.0
+2026-11-26T17:05:17	gate_fail	4	c515b48849f5de7d60c8c7954598793413eed1bd	gate 3 (verificacao independente) em 'Consolidação da v0.7.0'
+2026-11-26T17:05:17	cycle_start	4	c515b48849f5de7d60c8c7954598793413eed1bd	ciclo 2/3 em 'Consolidação da v0.7.0' — ultima causa: gate 3 — verificacao independente
+2026-11-26T17:08:24	gate_fail	4	c515b48849f5de7d60c8c7954598793413eed1bd	gate 3 (verificacao independente) em 'Consolidação da v0.7.0'
+2026-11-26T17:08:24	run_paused	4	c515b48849f5de7d60c8c7954598793413eed1bd	run pausado graciosamente; retome com: loop-enginner resume
+2026-11-26T17:11:30	run_start	-	c515b48849f5de7d60c8c7954598793413eed1bd	4 fases · engine agy · input /tmp/le-runner-41933bf/docs/dogfood/PHASES-v0.7.0.md
+2026-11-26T17:11:30	phase_already_done	-	c515b48849f5de7d60c8c7954598793413eed1bd	Suíte de testes hermética — ja completada
+2026-11-26T17:11:30	phase_already_done	-	c515b48849f5de7d60c8c7954598793413eed1bd	Exclude correto em git worktree — ja completada
+2026-11-26T17:11:30	phase_already_done	-	c515b48849f5de7d60c8c7954598793413eed1bd	CLI fail-closed em opções e ajuda — ja completada
+2026-11-26T17:11:30	phase_start	4	c515b48849f5de7d60c8c7954598793413eed1bd	[4/4] Consolidação da v0.7.0
+2026-11-26T17:15:46	phase_done	4	6bb0306826273511ffae19080d23ad2bd42adf2e	Consolidação da v0.7.0 — completa em 4m 16s
+2026-11-26T17:15:46	run_end	4	6bb0306826273511ffae19080d23ad2bd42adf2e	tudo verde · completadas 4 · falharam 0 · puladas 0 · duracao 4m 16s

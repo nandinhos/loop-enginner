@@ -1,0 +1,13 @@
+# ID: B2.0.test-dogfood-audit | passo: B | 2026-11-27T14:30:49Z
+# criterio: controle: test-dogfood-audit verde sem mutante (7018f8f) (exit 0, saida ~ -)
+# comando: cd $SCRATCH/b2-mut && git checkout -q -- . && bash tests/test-dogfood-audit.sh
+# ---
+ok: hook exige alvo e ignora eventos de outros repos (runs sinteticos das suites)
+ok: hook registra evento com fase e HEAD, sem alerta com runner intacto
+ok: phase_done consolida fase, commit e tree de tests/ no ledger
+ok: ledger so recebe consolidacao real; skip sem fase confere e alerta se faltar
+ok: phase_done sem tests/ nao grava linha malformada no ledger e alerta
+ok: runner adulterado gera ALERTA e pede pausa graciosa
+ok: e2e — motor commita a fase 1 e o hook a consolida no ledger depois do commit
+ok: e2e — fase 2 afrouxa teste da fase 1, juiz reprova no gate 2 e nada e consolidado
+# --- exit=0

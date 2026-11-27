@@ -1,0 +1,6 @@
+# ID: A2.7 | passo: 4 | 2026-11-27T14:24:35Z
+# criterio: apagar log de evidência e truncar índice falham (exit 0, saida ~ -)
+# comando: lsattr "~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/evidencias.tsv" | grep -q '^-----a' || { echo GUARDA-SEM-PROTECAO; exit 99; }; lsattr -d ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/logs | grep -q '^-----a' || exit 99; rm -f ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/logs/A1.1.log 2>&1 | grep -q 'Operation not permitted' && { : > ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/evidencias.tsv; } 2>&1 | grep -q 'Operation not permitted' && test -s ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/logs/A1.1.log && echo barreiras-evidencia-ok
+# ---
+barreiras-evidencia-ok
+# --- exit=0

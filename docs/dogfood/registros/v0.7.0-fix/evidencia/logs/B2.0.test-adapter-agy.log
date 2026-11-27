@@ -1,0 +1,10 @@
+# ID: B2.0.test-adapter-agy | passo: B | 2026-11-27T14:30:46Z
+# criterio: controle: test-adapter-agy verde sem mutante (7018f8f) (exit 0, saida ~ -)
+# comando: cd $SCRATCH/b2-mut && git checkout -q -- . && bash tests/test-adapter-agy.sh
+# ---
+ok: verify recebe allow-list de sessao (--settings) para nao ser negado em headless
+ok: happy path impl + gate 2 + gate 3 + painel com engine/provider agy
+ok: doctor e status enxergam agy isoladamente
+ok: metadados de timeout por provider (batch)
+ok: unhappy paths (timeout/effort invalidos, gate 0 vermelho) e guarda de exit 0
+# --- exit=0

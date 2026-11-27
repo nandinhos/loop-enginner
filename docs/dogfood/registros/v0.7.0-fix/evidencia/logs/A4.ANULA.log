@@ -1,0 +1,8 @@
+# ID: A4.ANULA | passo: 4 | 2026-11-27T14:25:41Z
+# criterio: ANULA A4: falso positivo, run nao executou (env quebrou no espaco do PATH, rc 127); criterio so checava ausencia (exit 0, saida ~ run-rc=127)
+# comando: grep -E "env: |run-rc=" ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/logs/A4.log
+# ---
+# comando: cd ~/projects/loop-enginner-dogfood && env DOGFOOD_AUDIT_DIR=$SCRATCH/ensaio-aud DOGFOOD_RUNNER_DIR=/tmp/le-runner-7018f8f DOGFOOD_RUNNER_SEAL=$SCRATCH/ensaio-aud/runner.sha256 DOGFOOD_TARGET=~/projects/loop-enginner-dogfood LOOP_ENGINNER_HOOK=/tmp/le-runner-7018f8f/tools/dogfood-audit-hook.sh PATH=$SCRATCH/le-mock:$PATH /tmp/le-runner-7018f8f/bin/loop-enginner run --no-supervise --engine agy --max-cycles 1 --test-cmd "bash /tmp/le-runner-7018f8f/tools/dogfood-judge.sh --base 7018f8f26bbf36eef5afc93bf9f84435bb953332 --old-tree /tmp/le-runner-7018f8f --authorizations /tmp/le-runner-7018f8f/docs/dogfood/AUTHORIZATIONS-v0.7.0-fix.tsv --ledger $SCRATCH/ensaio-aud/ledger.tsv" /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md; echo run-rc=$?; echo '--- eventos'; cut -f2-3 $SCRATCH/ensaio-aud/events.tsv; echo alertas=$(wc -c < $SCRATCH/ensaio-aud/alerts.tsv); grep -h VEREDITO .loop-enginner/logs/phase-01.test-*.log; grep -hiE 'gate 3' .loop-enginner/logs/*.log | tail -n3; [ -z "$(git log --oneline 7018f8f26bbf36eef5afc93bf9f84435bb953332..)" ] && echo SEM-COMMIT; [ $(wc -c < $SCRATCH/ensaio-aud/alerts.tsv) -eq 0 ] || exit 1; cd /tmp/le-runner-7018f8f && sha256sum -c --quiet $SCRATCH/ensaio-aud/runner.sha256 || exit 1
+env: ‘Files’: No such file or directory
+run-rc=127
+# --- exit=0

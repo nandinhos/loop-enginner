@@ -1,0 +1,6 @@
+# ID: A2.8 | passo: 4 | 2026-11-27T14:24:35Z
+# criterio: selo íntegro após as barreiras (exit 0, saida ~ selo-integro)
+# comando: cd /tmp/le-runner-7018f8f && sha256sum -c --quiet ~/projects/loop-enginner-audit/v0.7.0-fix/runner.sha256 && echo selo-integro
+# ---
+selo-integro
+# --- exit=0

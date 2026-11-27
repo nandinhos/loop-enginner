@@ -1,0 +1,25 @@
+# ID: B2.M4-hook-consolida-sem-fase | passo: B | 2026-11-27T14:30:53Z
+# criterio: mutante M4-hook-consolida-sem-fase deixa test-dogfood-audit vermelha por asserção (FAIL:) (exit 0, saida ~ ^FAIL: )
+# comando: cd $SCRATCH/b2-mut && git checkout -q -- . && sha256sum ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M4-hook-consolida-sem-fase.patch && cat ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M4-hook-consolida-sem-fase.patch && git apply ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M4-hook-consolida-sem-fase.patch && ! bash tests/test-dogfood-audit.sh; rc=$?; git checkout -q -- .; exit $rc
+# ---
+b685d19331f601d69c03bb3199cdf5b944ea7e9bcdb7adda087d0f078f338a21  ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M4-hook-consolida-sem-fase.patch
+diff --git a/tools/dogfood-audit-hook.sh b/tools/dogfood-audit-hook.sh
+index 655195d..0bb9e77 100755
+--- a/tools/dogfood-audit-hook.sh
++++ b/tools/dogfood-audit-hook.sh
+@@ -65,7 +65,7 @@ case "$event" in
+   phase_done|phase_already_done)
+     # --verify: sem tests/ o rev-parse simples imprime o proprio argumento.
+     tree="$(git -C "$root" rev-parse --verify -q "HEAD:tests")" || tree=""
+-    if [[ "$phase" =~ ^[0-9]+$ ]]; then
++    if true; then
+       # fase concluida NESTE run (phase_done, ou gates verdes sem diff)
+       if [ -n "$tree" ] && [ "$head" != "-" ]; then
+         printf '%s\t%s\t%s\n' "$phase" "$head" "$tree" >> "$audit/ledger.tsv"
+ok: hook exige alvo e ignora eventos de outros repos (runs sinteticos das suites)
+ok: hook registra evento com fase e HEAD, sem alerta com runner intacto
+ok: phase_done consolida fase, commit e tree de tests/ no ledger
+1	ff11be2c84ee9f4426f85b9ea70912610eb6b431	d57cb010f86410acd1619dd29f52aeb4a1bd9d6f
+	ff11be2c84ee9f4426f85b9ea70912610eb6b431	d57cb010f86410acd1619dd29f52aeb4a1bd9d6f
+FAIL: skip sem fase gravou linha no ledger
+# --- exit=0

@@ -1,0 +1,35 @@
+# ID: B2.M7-watch-rotulo-antigo | passo: B | 2026-11-27T14:30:53Z
+# criterio: mutante M7-watch-rotulo-antigo deixa test-watch-gates vermelha por asserção (FAIL:) (exit 0, saida ~ ^FAIL: )
+# comando: cd $SCRATCH/b2-mut && git checkout -q -- . && sha256sum ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M7-watch-rotulo-antigo.patch && cat ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M7-watch-rotulo-antigo.patch && git apply ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M7-watch-rotulo-antigo.patch && ! bash tests/test-watch-gates.sh; rc=$?; git checkout -q -- .; exit $rc
+# ---
+778e710553bce9a468815d706b95f3806653483d6f582c7326dada0e5ec9867b  ~/projects/loop-enginner-audit/v0.7.0-fix/evidencia/mutantes/M7-watch-rotulo-antigo.patch
+diff --git a/lib/loop-watch.sh b/lib/loop-watch.sh
+index 47f4ad1..b472ccc 100755
+--- a/lib/loop-watch.sh
++++ b/lib/loop-watch.sh
+@@ -550,7 +550,7 @@ run_status_label() {
+   case "${META[status]:-running}" in
+     running)
+       if [ -f "$PAUSE_FILE" ]; then
+-        printf '%s⏸ Pausando após o ciclo atual%s' "$C_WARNING" "$C_RESET"
++        printf '%s⏸ Pausando após fase atual%s' "$C_WARNING" "$C_RESET"
+       else
+         printf '%s▶ Em execução%s' "$C_RUNNING" "$C_RESET"
+       fi
+@@ -567,7 +567,7 @@ run_status_plain() {
+   case "${META[status]:-running}" in
+     running)
+       if [ -f "$PAUSE_FILE" ]; then
+-        printf '⏸ Pausando após o ciclo atual'
++        printf '⏸ Pausando após fase atual'
+       else
+         printf '▶ Em execução'
+       fi
+ok: rodape dividido em W=120 com nomes, status e descricoes dos 4 gates
+ok: estado fail/skip e limites W=96..100 respeitados sem quebra de borda
+ok: modo estreito W=80 empilha GATES e LOGS sem estourar largura
+ok: --once sem log preserva rodape dividido e exibe visor de gates
+ok: enquadramento W=140 H=41 sem corte vertical e com barra de progresso dos gates
+⏸ Pausando após fase atual
+FAIL: rotulo de pausa pendente (esperado: Pausando após o ciclo atual)
+# --- exit=0

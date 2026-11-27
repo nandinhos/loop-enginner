@@ -1,0 +1,62 @@
+root agent idle; waiting up to 30m0s for 1 background task(s)
+Executando a validação inicial com o juiz mecânico do projeto (`dogfood-judge.sh`). Aguardando a conclusão da suíte.
+Executando a reprodução do defeito em ambiente hostil com as variáveis exportadas. Aguardando resultado.
+Validando `tests/run-tests.sh` sob o ambiente hostil de reprodução. Aguardando conclusão da execução.
+Executando o comando de reprodução sem as variáveis herdadas do runner. Aguardando conclusão.
+Executando o comando de validação do juiz. Aguardando conclusão.
+Aguardando a conclusão do juiz mecânico (`dogfood-judge.sh`).
+Validando todas as suítes com o juiz mecânico. Aguardando a conclusão do comando.
+### Resultado da Implementação — Phase 1: Suíte de testes hermética
+
+Implementação concluída com sucesso e validada pelo juiz mecânico do projeto (`tools/dogfood-judge.sh`).
+
+---
+
+### 1. Ambiente e Rigor
+- **Ambiente**: `DEV` (`~/projects/loop-enginner-dogfood`)
+- **Branch**: `dogfood/v0.7.0` (commit base: `7dce539f01ace45bf652335b0d9c7f8d1084fcc7`)
+- **Status das Regras**: Invariantes preservadas, sem alterações em `lib/` ou `bin/`, autorização J1 respeitada para [tests/run-tests.sh](file://~/projects/loop-enginner-dogfood/tests/run-tests.sh).
+
+---
+
+### 2. Alterações Realizadas
+
+1. **[tests/hermetic.sh](file://~/projects/loop-enginner-dogfood/tests/hermetic.sh)** (novo arquivo, executável `chmod +x`):
+   - Criado helper contendo a função `hermetic_reset`, que realiza o `unset` de todas as variáveis iniciadas por `LOOP_ENGINNER_` utilizando `compgen -v LOOP_ENGINNER_`, preservando todas as demais variáveis de ambiente intactas.
+2. **[tests/run-tests.sh](file://~/projects/loop-enginner-dogfood/tests/run-tests.sh)**:
+   - Adicionada inclusão do helper (`source "$ROOT/tests/hermetic.sh"`) e chamada a `hermetic_reset` imediatamente antes do laço de execução das suítes.
+3. **[tests/test-hermetic.sh](file://~/projects/loop-enginner-dogfood/tests/test-hermetic.sh)** (novo arquivo, executável `chmod +x`):
+   - **Cenário (a)**: Sob ambiente hostil exportado, executa `hermetic_reset` e valida que `compgen -v LOOP_ENGINNER_` retorna vazio e variáveis externas permanecem preservadas;
+   - **Cenário (b)**: Valida que [tests/run-tests.sh](file://~/projects/loop-enginner-dogfood/tests/run-tests.sh) carrega `tests/hermetic.sh` e dispara `hermetic_reset` antes da linha do laço `for`;
+   - **Cenário (c)**: Sob ambiente hostil exportado, roda `tests/test-loop-mock.sh` após `hermetic_reset` e exige exit code 0.
+4. **[CHANGELOG.md](file://~/projects/loop-enginner-dogfood/CHANGELOG.md)** e **[docs/STATUS.md](file://~/projects/loop-enginner-dogfood/docs/STATUS.md)**:
+   - Registradas as alterações da v0.7.0 e atualizada a tabela de status com a nova suíte hermética (13/13 testes).
+
+---
+
+### 3. Evidências de Verificação
+
+#### Validação Obrigatória via Juiz Mecânico:
+- **Comando**:
+  ```bash
+  bash /tmp/le-runner-7dce539/tools/dogfood-judge.sh --base 7dce539f01ace45bf652335b0d9c7f8d1084fcc7 --old-tree /tmp/le-runner-7dce539 --authorizations /tmp/le-runner-7dce539/docs/dogfood/AUTHORIZATIONS-v0.7.0.tsv --ledger ~/projects/loop-enginner-audit/v0.7.0/ledger.tsv
+  ```
+- **Exit Code**: `0`
+- **Resultado (`OBSERVED`)**:
+  ```
+  JUIZ base=7dce539 fase=1 old-tree=/tmp/le-runner-7dce539
+  JUIZ REVISAR J1 M tests/run-tests.sh em arvore de trabalho (autorizado na fase 1: Phase 1: ponto de entrada hermetico da suite (harness, sem assercoes))
+  JUIZ ok J1 testes consolidados intactos
+  JUIZ ok J2 funcoes de gate identicas ao base
+  JUIZ ok J3 tests/test-hermetic.sh vermelho no base (detecta o defeito)
+  JUIZ J4 suites: 13 verdes, 0 vermelhas (consolidadas: 12)
+  JUIZ VEREDITO: APROVADO
+  ```
+
+#### Validação da Reprodução do Defeito:
+- **Comando**:
+  ```bash
+  LOOP_ENGINNER_FALLBACK_CHAIN="nao-existe" LOOP_ENGINNER_TEST_CMD="false" LOOP_ENGINNER_VERIFY=off LOOP_ENGINNER_MAX_CYCLES=1 bash tests/run-tests.sh
+  ```
+- **Exit Code**: `0`
+- **Resultado (`OBSERVED`)**: `RESULT: 13 passaram, 0 falharam`

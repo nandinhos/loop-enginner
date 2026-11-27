@@ -1,0 +1,5 @@
+# barreiras testadas 2026-11-27 (etapa A)
+2026-11-27T12:20:30	run_start	-	7018f8f26bbf36eef5afc93bf9f84435bb953332	2 fases · engine agy · input /tmp/le-runner-7018f8f/docs/dogfood/PHASES-v0.7.0-fix.md
+2026-11-27T12:20:30	phase_start	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	[1/2] Helper hermético sem efeito colateral
+2026-11-27T12:21:39	gate_fail	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	gate 0 (engine nao concluiu) em 'Helper hermético sem efeito colateral'
+2026-11-27T12:21:39	run_paused	1	7018f8f26bbf36eef5afc93bf9f84435bb953332	run pausado graciosamente; retome com: loop-enginner resume
