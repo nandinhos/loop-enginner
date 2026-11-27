@@ -4,6 +4,8 @@
 
 Fase D — Dogfooding com juiz (metodologia PonyTail):
 
+- `tools/dogfood-evidence.sh`: o registrador de evidências do dogfood vira ferramenta versionada. A pasta de evidência vem de `DOGFOOD_EVIDENCE_DIR` (fail-closed), e não mais da pasta do script. `tests/test-dogfood-evidence.sh` cobre: PRE antes de RES; FALHOU por exit; regex só na saída; ID repetido e confirmação humana repetida recusados; `--verificar` acusando log adulterado. Validado contra 2 mutantes. Protocolo em `docs/dogfood/README.md`.
+- Run de correção `v0.7.0-fix` (BASE `7018f8f`) executado pelo próprio loop com `agy` na máquina 2: 2 fases `tudo verde`, 0 alertas, selo íntegro. Os testes novos ficam vermelhos na BASE e verdes no HEAD, 4 mutantes são pegos, o review R1–R5 foi APROVADO e o bootstrap em repo neutro passou. Registros em `docs/dogfood/registros/v0.7.0-fix-m2/`.
 - `bin/loop-enginner`: em `cmd_install`, quando `/.loop-enginner/` já existe no exclude comum e outro worktree contém `.loop-enginner/`, `exclude_added=1` só é herdado se algum outro worktree listado em `git worktree list --porcelain` possuir `install.manifest` com `exclude_added=1` (preservando linha manual do usuário em qualquer ordem de `uninstall`); a mensagem do `install` passa a exibir o caminho real do arquivo de exclude gravado em vez de `.git/info/exclude` fixo.
 - `tests/test-install-exclude-manual.sh`: nova suíte cobrindo preservação de exclude manual do usuário entre checkout principal e worktree (uninstall em ambas as ordens sem `.gitignore`), herança de posse quando o install adicionou a linha e exibição do caminho real do exclude comum na saída do `install` em worktree.
 - `README.md`: ajustada a descrição do exclude no `install` e da preservação de linha manual no `uninstall` entre worktrees.

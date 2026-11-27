@@ -1,11 +1,15 @@
 # STATUS — Loop Enginner
 
-Atualizado em 2026-11-26 · Versão: **0.7.0** (`VERSION`) · Branches: `main` / `dev`
+Atualizado em 2026-11-27 · Versão: **0.7.0** (`VERSION`, tag local `v0.7.0`) · Branches: `main` / `dev`
 
-## Feito e provado (evidência: `bash tests/run-tests.sh` → 15/15)
+## Feito e provado (evidência: `bash tests/run-tests.sh` → 18/18)
 
 | Área | Estado | Prova |
 |---|---|---|
+| Run de correção `v0.7.0-fix` pelo próprio loop (`agy`, máquina 2) | ✅ | 2 fases `tudo verde`, C1–C7 OK, vermelho na BASE e verde no HEAD (P6.1–P6.4), mutantes M8–M11 pegos, review R1–R5 APROVADO, bootstrap P7.1; `docs/dogfood/registros/v0.7.0-fix-m2/` |
+| Helper hermético sem efeito colateral (`tests/hermetic.sh`) | ✅ | `tests/test-hermetic-options.sh`: `$-` e `pipefail` do chamador intactos em 8 combinações |
+| Exclude manual preservado entre worktrees (`bin/loop-enginner`) | ✅ | `tests/test-install-exclude-manual.sh`: linha manual preservada e linha do install removida nas duas ordens de uninstall; mensagem com caminho real |
+| Registrador de evidências (`tools/dogfood-evidence.sh`) | ✅ | `tests/test-dogfood-evidence.sh` (7 checagens, 2 mutantes pegos) |
 | CLI fail-closed em opções e ajuda (`bin/loop-enginner`) | ✅ | `tests/test-cli-args.sh`: ajuda em `config` sem criar arquivos (exit 0), rejeição de opções desconhecidas, validação de argumentos obrigatórios em `config` e `run` sem `unbound variable` |
 | Suporte a `git worktree` no exclude (`bin/loop-enginner`, `lib/loop.sh`) | ✅ | `tests/test-install-worktree.sh`: resolução via `git rev-parse --git-path info/exclude`, preservação multi-worktree e árvore limpa sem `.gitignore` |
 | Suíte de testes hermética (`tests/hermetic.sh`, `tests/run-tests.sh`) | ✅ | `tests/test-hermetic.sh`: isolamento de `LOOP_ENGINNER_*` herdadas do shell, `tests/run-tests.sh` hermético e reprodução hostil com 13/13 verdes |

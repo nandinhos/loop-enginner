@@ -70,6 +70,7 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `tests/run-tests.sh` | Suíte completa (sintaxe, install, run com mock, juiz) |
 | `tools/dogfood-judge.sh` | Juiz mecânico (gate 2) do dogfooding: testes consolidados imutáveis, autorização por feature, gates protegidos, teste novo precisa provar o defeito |
 | `tools/dogfood-audit-hook.sh` | Hook auditor do dogfooding: eventos, selo do runner (alerta + pausa) e ledger do consolidado |
+| `tools/dogfood-evidence.sh` | Registrador de evidências (PRE antes de RES, só-acréscimo, `--verificar`) |
 | `docs/dogfood/` | Protocolo e fases do auto-aperfeiçoamento (o loop rodando sobre este repo) |
 | `tools/fork-from-upstream.py` | Re-sincroniza a lib com as fontes originais |
 | `docs/ROADMAP.md` | Direção futura (adapters Antigravity/OpenCode) |

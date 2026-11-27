@@ -120,6 +120,28 @@ meio do caminho) fica adiada até existir um caso real (ver `docs/ROADMAP.md`).
 - **Limite honesto:** com o mesmo usuário, as camadas tornam adulteração
   **detectável**, não impossível. Para torná-la impossível, use `chown root` ou um container.
 
+## Protocolo de evidências (`tools/dogfood-evidence.sh`)
+
+Toda afirmação do auditor sai de um registro, nunca de memória ou de leitura
+de tela:
+
+1. Copie a ferramenta para `$AUD/evidencia/`, crie `evidencias.tsv`,
+   `humano.tsv` e `logs/` e trave tudo: `chattr +i` na cópia, `+a` no resto.
+   Anote o `sha256` da cópia.
+2. Registre com `DOGFOOD_EVIDENCE_DIR="$AUD/evidencia" … ID PASSO "CRITERIO"
+   EXIT REGEX|- "COMANDO"`. A linha `PRE`, com o critério, é gravada antes de o
+   comando rodar. A `RES` guarda exit, `sha256` do log e `OK`/`FALHOU`. O
+   regex confere só a saída do comando.
+3. O critério tem que provar que a ação aconteceu (evento, veredito, marcador
+   impresso pelo próprio comando). Ausência de efeito não prova nada.
+4. Uma decisão humana entra com `--humano ID "DECISAO" "SAIDA COLADA"`.
+5. Um registro errado não se apaga: a correção entra como `<ID>.ANULA` ou
+   `<ID>.CORRIGE`.
+6. Antes de arquivar, rode `--verificar`. Ele confere cada log com o seu
+   `sha256` e exige um `RES` para cada `PRE`.
+7. Ao arquivar em `registros/`, normalize os caminhos pessoais e regere o
+   `SHA256SUMS` (veja `registros/README.md`).
+
 ## Etapas
 
 ```bash
