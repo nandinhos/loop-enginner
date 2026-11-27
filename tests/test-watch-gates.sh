@@ -33,7 +33,10 @@ assert_max_width() {
       *) continue ;;
     esac
     n=$((n + 1))
-    len=${#line}
+    # Conta caracteres sem depender do locale do shell: sob POSIX ${#line}
+    # mediria bytes. Descarta os bytes de continuacao UTF-8 (0x80-0xBF).
+    len=$(printf '%s' "$line" | LC_ALL=C tr -d '\200-\277' | wc -c)
+    len=$((len))
     if [ "$len" -gt "$max_w" ]; then
       printf 'Linha %d excedeu W=%d (len=%d) em %s:\n%s\n' "$n" "$max_w" "$len" "$label" "$line" >&2
       exit 1
@@ -196,6 +199,27 @@ if printf '%s\n' "$out_140" | grep -q 'acima ·'; then
   fail "tabela sofreu paginacao/corte vertical desnecessario em W=140 H=41"
 fi
 printf 'ok: enquadramento W=140 H=41 sem corte vertical e com barra de progresso dos gates\n'
+
+# Cenario 6: locale POSIX (container, cron, ssh sem LANG). O painel mede com
+# ${#s}, que sob POSIX contaria bytes: as linhas com acento/box-drawing saiam
+# mais curtas que as outras e a borda direita desalinhava. Exige todas as linhas
+# do rodape com a mesma largura. So vale se houver algum locale UTF-8 na maquina.
+if locale -a 2>/dev/null | grep -qiE '\.utf-?8$'; then
+  out_posix="$(env -u LANG -u LC_CTYPE LC_ALL=POSIX LOOP_ENGINNER_WATCH_COLS=120 \
+    LOOP_ENGINNER_WATCH_LINES=40 bash "$WATCH" --once --no-color "$REPO" 2>/dev/null)" \
+    || fail "watch --once sob LC_ALL=POSIX falhou"
+  assert_max_width "$out_posix" 120 "W=120 POSIX"
+  widths="$(printf '%s\n' "$out_posix" | awk '/^┌.*(LOGS RECENTES|GATES)/{f=1} f && /^(┌|│|└)/' \
+    | while IFS= read -r line; do
+        printf '%s' "$line" | LC_ALL=C tr -d '\200-\277' | wc -c
+      done | tr -d ' ' | sort -u)"
+  [ -n "$widths" ] || fail "nenhuma linha do rodape sob LC_ALL=POSIX"
+  [ "$(printf '%s\n' "$widths" | wc -l)" -eq 1 ] \
+    || { printf '%s\n' "$out_posix" >&2; fail "rodape desalinhado sob LC_ALL=POSIX (larguras: $(echo $widths))"; }
+  printf 'ok: sob LC_ALL=POSIX o rodape mantem largura uniforme (%s colunas)\n' "$widths"
+else
+  printf 'skip: nenhum locale UTF-8 disponivel; cenario POSIX nao se aplica\n'
+fi
 
 # Rotulo de pausa pendente: o loop atende o pause.request ao fim do CICLO
 # atual (falha de gate ou fim da fase), nao so ao fim da fase.

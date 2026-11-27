@@ -53,6 +53,8 @@ printf 'ok\n'
 exit 0
 EOF
 chmod +x "$BIN_MOCK/agy"
+# A cadeia "agy opencode" faz o preflight exigir os dois providers no PATH;
+# o mock falha se o fallback for invocado sem necessidade.
 cat > "$BIN_MOCK/opencode" <<'EOF'
 #!/usr/bin/env bash
 printf 'provider de fallback invocado inesperadamente\n' >&2

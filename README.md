@@ -216,7 +216,9 @@ usuário em qualquer ordem entre worktrees) e nenhum outro worktree ainda contiv
 `.loop-enginner/state/` (pode rodar em outro terminal ou embutido via
 `run --dashboard`), com rodapé dividido entre **LOGS RECENTES** e
 visor detalhado dos **GATES (G0..G3)** e atalho **`p`** para pausa graciosa. O
-estado é publicado em todo run, com ou sem painel.
+estado é publicado em todo run, com ou sem painel. Sob locale POSIX/C (container,
+cron, ssh sem `LANG`) o painel escolhe sozinho um `LC_CTYPE` UTF-8 disponível
+(`C.UTF-8`, `en_US.UTF-8`, …) para manter o alinhamento das colunas.
 A tecla `p` grava ou remove o pedido de pausa em `.loop-enginner/state/`.
 
 Ao concluir, pausar ou esgotar retomadas, `lib/report.sh` salva

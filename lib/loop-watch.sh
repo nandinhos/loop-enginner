@@ -58,6 +58,27 @@
 
 set -uo pipefail
 
+# Locale: o padding mede com ${#s}, que so conta caracteres (e nao bytes) num
+# LC_CTYPE UTF-8. Sob POSIX/C (container, cron, ssh sem LANG) cada box-drawing
+# ou acento valeria 2-3 colunas: o painel desalinhava e o truncamento cortava
+# caracteres no meio. Se o locale efetivo nao for UTF-8, escolhe um UTF-8
+# disponivel so para a classificacao de caracteres; sem nenhum, segue como esta.
+ensure_utf8_ctype() {
+  local cur="${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" avail cand
+  case "$cur" in *[Uu][Tt][Ff]-8*|*[Uu][Tt][Ff]8*) return 0 ;; esac
+  command -v locale >/dev/null 2>&1 || return 0
+  avail="$(locale -a 2>/dev/null)" || return 0
+  for cand in C.UTF-8 C.utf8 en_US.UTF-8 en_US.utf8; do
+    grep -qxF "$cand" <<< "$avail" && break
+    cand=""
+  done
+  [ -n "$cand" ] || cand="$(grep -iE '\.utf-?8$' <<< "$avail" | head -n 1)"
+  [ -n "$cand" ] || return 0
+  # LC_ALL nao vazio sobrepoe LC_CTYPE: nesse caso so trocar LC_ALL resolve.
+  if [ -n "${LC_ALL:-}" ]; then export LC_ALL="$cand"; else export LC_CTYPE="$cand"; fi
+}
+ensure_utf8_ctype
+
 REPO="."
 ONCE=false
 EMBEDDED=false

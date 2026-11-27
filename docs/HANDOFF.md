@@ -18,13 +18,13 @@ Destinatário: o próximo agente e o humano que o conduz.
   (F09 corrigido no `EXECUTION.md`). O teste e2e do hook passou a procurar os
   logs em `logs/<run>/<tentativa>/`, o layout da F15.
 - **Pendente do humano, item a item:**
-  1. Apagar o runner lacrado: `sudo rm -rf /tmp/le-runner-7018f8f`.
-  2. Revisar `integra/v0.8.0` e decidir se promove para a `main` (tag `v0.8.0`).
-  3. Push da `main`, das tags e do `dev`. As tags `v0.1.0`–`v0.6.0` estão na
+  1. Revisar `integra/v0.8.0` e decidir se promove para a `main` (tag `v0.8.0`).
+  2. Push da `main`, das tags e do `dev`. As tags `v0.1.0`–`v0.6.0` estão na
      tabela abaixo.
-  4. O branch remoto `claude/sleepy-archimedes-nw9crf` (`77cd142`, suíte sem
-     `opencode` e com locale POSIX): cherry-pick com a mensagem reescrita, sem
-     rodapé de atribuição.
+  3. Apagar o branch remoto `claude/sleepy-archimedes-nw9crf`: o `77cd142` já
+     entrou por cherry-pick em `integra/v0.8.0`, com a mensagem reescrita.
+- Feito pelo humano em 2026-11-27: runner lacrado `/tmp/le-runner-7018f8f`
+  apagado (conferido: o caminho não existe mais).
 - **Achado para a próxima fase:** com provider único, um 429 `retryable` gasta
   3 ciclos × 4 runs em cerca de 4 min, e o prompt de Debug Sistemático pede
   que a sessão "corrija" a cota. Candidato para `PHASES-v0.8.x`.

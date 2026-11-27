@@ -22,6 +22,9 @@ Merge da `dev` (13 commits, F01–F18) sobre a `main` v0.7.0, no branch
   - os cenários 2a (linha manual) e 2b (linha do install), nas ordens pw e wp,
     deram os 4 casos corretos;
   - `shellcheck -S error` passou limpo.
+  - com o `77cd142` aplicado (painel sob locale POSIX/C, mantido o mock estrito
+    de `opencode` da `dev`): exit 0 e 28/28 na rodada normal e também com
+    `env -u LANG -u LC_ALL` (`LC_CTYPE="POSIX"`) e sem `opencode` no PATH.
 - **Limites:** nenhum run com engine real sobre a árvore integrada. Os
   roteiros `etapa-a.sh` (A4) e `etapa-c-pos-run.sh` (C7) leem o layout plano de
   logs, que vale para o runner `7018f8f`. Com um runner v0.8.x, eles precisam do

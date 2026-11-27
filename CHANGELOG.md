@@ -19,6 +19,9 @@ Integração da linha `dev` (correções F01–F18 da análise profunda, 21–22
   presenca da CLI e autenticacao informada por Codex/Claude, sem alegar quota.
 - Guia portátil para humanos e agentes, com checklist de adoção, contrato de
   fases e uso de planos existentes sem acoplá-los ao runtime do wrapper.
+- `lib/loop-watch.sh`: sob locale POSIX/C o painel desalinhava (o padding mede com `${#s}`, que contava bytes em vez de caracteres) e o truncamento cortava caracteres UTF-8 no meio. Se o locale efetivo não é UTF-8, o painel exporta um `LC_CTYPE` UTF-8 disponível (`C.UTF-8`, `C.utf8`, `en_US.UTF-8`, ou o primeiro `*.utf8` de `locale -a`; `LC_ALL` quando ele está definido); sem nenhum, segue como antes.
+- `tests/test-watch-gates.sh`: a checagem de largura conta caracteres sem depender do locale do shell (antes falhava com `len=293` em W=120 sob POSIX); novo cenário exige rodapé com largura uniforme sob `LC_ALL=POSIX` (reprova sem a correção do painel: larguras 112–119).
+- `env -u LANG -u LC_ALL bash tests/run-tests.sh` passa num container limpo sem `opencode`.
 - Integração: `install`/`uninstall` mantêm a posse da linha do exclude herdada pelo manifest do outro worktree (v0.7.0), porque a variante da `dev` deixava sobrar a linha do próprio install quando o principal era desinstalado antes do worktree; `exclude_in_other_worktree` foi removida. `config` combina `--help` e valores vazios recusados (v0.7.0) com `--check` e o rastreio de campos alterados (`dev`). O e2e de `tests/test-dogfood-audit.sh` e o protocolo do dogfood passam a ler os logs do gate 2 em `logs/<run>/<tentativa>/` (layout da F15).
 
 ## v0.7.0 — 2026-11-26
