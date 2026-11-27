@@ -123,7 +123,7 @@ EXCLUDE_LINE='/.loop-enginner/'
 CREATED_FILES=()
 
 has_other_worktree_with_loop_enginner() {
-  local target_root="$1" wt line wt_list target_real wt_real
+  local target_root="$1" require_owner="${2:-0}" wt line wt_list target_real wt_real wt_manifest
   target_real="$(cd "$target_root" 2>/dev/null && pwd -P || printf '%s' "$target_root")"
   wt_list="$(git -C "$target_root" worktree list --porcelain 2>/dev/null || true)"
   while IFS= read -r line; do
@@ -131,7 +131,12 @@ has_other_worktree_with_loop_enginner() {
       worktree\ *)
         wt="${line#worktree }"
         wt_real="$(cd "$wt" 2>/dev/null && pwd -P || printf '%s' "$wt")"
-        if [ "$wt_real" != "$target_real" ] && [ -d "$wt/.loop-enginner" ]; then
+        [ "$wt_real" != "$target_real" ] || continue
+        [ -d "$wt/.loop-enginner" ] || continue
+        if [ "$require_owner" -eq 1 ]; then
+          wt_manifest="$wt/.loop-enginner/$MANIFEST_NAME"
+          [ -f "$wt_manifest" ] && [ "$(manifest_value "$wt_manifest" exclude_added)" = "1" ] && return 0
+        else
           return 0
         fi
         ;;
@@ -171,19 +176,21 @@ cmd_install() {
   install_copy_if_absent "$TEMPLATES_DIR/PHASES.example.md" "$dir/PHASES.example.md"
   install_copy_if_absent "$TEMPLATES_DIR/hook.example.sh" "$dir/hook.example.sh"
 
-  local exclude_file exclude_added=0
+  local exclude_file exclude_dir exclude_added=0
   exclude_file="$(git -C "$ROOT" rev-parse --git-path info/exclude)"
   case "$exclude_file" in
     /*) ;;
     *) exclude_file="$ROOT/$exclude_file" ;;
   esac
-  mkdir -p "$(dirname "$exclude_file")"
+  exclude_dir="$(dirname "$exclude_file")"
+  mkdir -p "$exclude_dir"
+  exclude_file="$(cd "$exclude_dir" && pwd -P)/$(basename "$exclude_file")"
   touch "$exclude_file"
   if ! grep -qxF "$EXCLUDE_LINE" "$exclude_file"; then
     printf '%s\n' "$EXCLUDE_LINE" >> "$exclude_file"
     exclude_added=1
-    info "registrado $EXCLUDE_LINE em .git/info/exclude"
-  elif has_other_worktree_with_loop_enginner "$ROOT"; then
+    info "registrado $EXCLUDE_LINE em $exclude_file"
+  elif has_other_worktree_with_loop_enginner "$ROOT" 1; then
     exclude_added=1
   fi
 
