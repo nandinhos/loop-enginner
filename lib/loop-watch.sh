@@ -5,7 +5,7 @@
 # Painel de acompanhamento do loop.sh em tempo real.
 #
 # Le o estado publicado pelo loop-enginner em .loop-enginner/state/ e redesenha o painel.
-# Nao executa nada, nao escreve no estado: e um leitor puro. Pode rodar num
+# Leitor de acompanhamento; a tecla p escreve/remove o pedido de pausa. Pode rodar num
 # segundo terminal enquanto o loop-enginner trabalha, ou ser embutido pelo proprio
 # loop-enginner via `loop.sh --dashboard`.
 #
@@ -88,40 +88,28 @@ PAUSE_FILE="$STATE_DIR/pause.request"
 LOG_DIR="$REPO/.loop-enginner/logs"
 LOG_PANEL_LINES=4
 
+watch_plain() {
+  LC_ALL=C sed -E $'s/\033\\][^\a]*(\a|\033\\\\)//g; s/\033\\[[0-?]*[ -/]*[@-~]//g; s/[\001-\010\013-\037\177]//g'
+}
+
 watch_process_count() {
-  ps -eo pid=,ppid=,comm=,args= 2>/dev/null | awk '
-    function direct_loop(pid) {
-      return comm[pid] == "loop.sh" || comm[pid] == "loop-enginner" ||
-        args[pid] ~ /(^|[[:space:]])(bash|sh)[[:space:]]+([^[:space:]]*\/)?loop\.sh([[:space:]]|$)/ ||
-        args[pid] ~ /(^|[[:space:]])loop-enginner([[:space:]]|$)/
+  local pid="${META[pid]:-}" expected="${META[pid_start]:-}" stat rest actual cwd repo
+  [[ "$pid" =~ ^[1-9][0-9]*$ && "$expected" =~ ^[0-9]+$ ]] || { printf '0'; return; }
+  [ -r "/proc/$pid/stat" ] || { printf '0'; return; }
+  stat="$(cat "/proc/$pid/stat" 2>/dev/null)" || { printf '0'; return; }
+  rest="${stat##*) }"
+  actual="$(awk '{print $20}' <<< "$rest")"
+  cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+  repo="$(cd "$REPO" && pwd -P)"
+  [ "$actual" = "$expected" ] && [ "$cwd" = "$repo" ] || { printf '0'; return; }
+  ps -eo pid=,ppid= 2>/dev/null | awk -v root="$pid" '
+    {parent[$1]=$2; ids[++n]=$1}
+    function belongs(p, depth) {
+      if(p==root) return 1
+      if(p<=1 || depth>128) return 0
+      return belongs(parent[p]+0, depth+1)
     }
-    function provider_process(pid) {
-      return (comm[pid] == "codex" || comm[pid] == "claude" || comm[pid] == "agy" || comm[pid] == "opencode" ||
-        args[pid] ~ /(^|[[:space:]])(codex|claude|agy|opencode)([[:space:]]|$)/ ||
-        args[pid] ~ /codex-linux-x64/)
-    }
-    function has_loop_parent(pid, parent) {
-      if (walked[pid]++) return 0
-      parent = ppid[pid] + 0
-      if (parent <= 0 || parent == pid) return 0
-      if (direct_loop(parent)) return 1
-      return has_loop_parent(parent)
-    }
-    {
-      pid = $1
-      ppid[pid] = $2
-      comm[pid] = $3
-      args[pid] = substr($0, index($0, $4))
-      ids[++total] = pid
-    }
-    END {
-      for (i = 1; i <= total; i++) {
-        pid = ids[i]
-        if (direct_loop(pid) || (provider_process(pid) && has_loop_parent(pid))) count++
-      }
-      print count + 0
-    }
-  '
+    END {for(i=1;i<=n;i++) if(belongs(ids[i],0)) count++; print count+0}'
 }
 
 watch_dirty_count() {
@@ -130,11 +118,10 @@ watch_dirty_count() {
 
 watch_health() {
   local status="${META[status]:-unknown}" processes="$1" recovery="${RECOVERY[supervisor_state]:-idle}"
-  if [ "$processes" -gt 0 ]; then printf 'active'; return; fi
   [ "$recovery" = recovery_required ] && { printf 'recovery_required'; return; }
   case "$status" in
     failed)  printf 'recovery_required' ;;
-    running) printf 'heartbeat_stale' ;;
+    running) if [ "$processes" -gt 0 ]; then printf 'active'; else printf 'heartbeat_stale'; fi ;;
     paused)  printf 'healthy' ;;
     *)       printf 'healthy' ;;
   esac
@@ -225,7 +212,18 @@ read_state() {
         TK_COUNT[$a]="$b"
         ;;
     esac
-  done < "$RUN_STATE"
+  done < <(watch_plain < "$RUN_STATE")
+
+  LOG_DIR="$REPO/.loop-enginner/logs"
+  if [ -n "${META[schema_version]:-}" ]; then
+    LOG_DIR="$REPO/.loop-enginner/logs/.indisponivel"
+    local logical="${META[logical_run]:-}" attempt="${META[run]:-}" path
+    if [[ "$logical" =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ && "$attempt" =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] &&
+       [ "${META[log_dir]:-}" = ".loop-enginner/logs/$logical/$attempt" ]; then
+      path="$(realpath -m "$REPO/${META[log_dir]}")"
+      case "$path" in "$(cd "$REPO" && pwd -P)/.loop-enginner/logs/"*) LOG_DIR="$path" ;; esac
+    fi
+  fi
 
   # live.tsv vence para a fase corrente: e o que a sessao esta fazendo agora.
   if [ -f "$LIVE_STATE" ]; then
@@ -243,25 +241,28 @@ read_state() {
           fi
           ;;
       esac
-    done < "$LIVE_STATE"
+    done < <(watch_plain < "$LIVE_STATE")
   fi
 
   if [ -f "$STATE_DIR/recovery.tsv" ]; then
     while IFS=$'\t' read -r kind a b; do
       [ "$kind" = META ] || continue
       RECOVERY[$a]="$b"
-    done < "$STATE_DIR/recovery.tsv"
+    done < <(watch_plain < "$STATE_DIR/recovery.tsv")
   fi
 
   if [ -f "$STATE_DIR/history.tsv" ]; then
-    while IFS=$'\t' read -r ts event phase detail; do
+    local ts event phase detail plan logical attempt
+    while IFS=$'\t' read -r ts event phase detail plan logical attempt; do
+      [ -n "${META[plan]:-}" ] && [ "$plan" = "${META[plan]}" ] &&
+        [ -n "${META[logical_run]:-}" ] && [ "$logical" = "${META[logical_run]}" ] || continue
       case "$event" in
         phase_done|phase_already_done)
           [ -n "$phase" ] || continue
           PH_HISTORY[$phase]="$event"
           ;;
       esac
-    done < "$STATE_DIR/history.tsv"
+    done < <(watch_plain < "$STATE_DIR/history.tsv")
   fi
   return 0
 }
@@ -520,8 +521,6 @@ phase_counts() {
   for num in "${PHASE_NUMS[@]}"; do
     PH_TOTAL=$((PH_TOTAL + 1))
     st="${PH_STATUS[$num]}"
-    # skipped sem history = pulada de verdade; com history = Concluída (*)
-    [ "$st" = "skipped" ] && [ -n "${PH_HISTORY[$num]:-}" ] && st="done_hist"
     case "$st" in done|done_hist) PH_DONE=$((PH_DONE + 1)) ;; esac
   done
 }
@@ -535,7 +534,6 @@ task_counts() {
   TK_DONE=0; TK_TOTAL=0
   for num in "${PHASE_NUMS[@]}"; do
     st="${PH_STATUS[$num]}"
-    [ "$st" = "skipped" ] && [ -n "${PH_HISTORY[$num]:-}" ] && st="done_hist"
     for ((i=1; i<=${TK_COUNT[$num]:-0}; i++)); do
       TK_TOTAL=$((TK_TOTAL + 1))
       tst="${TK_STATUS[$num:$i]:-pending}"
@@ -647,8 +645,8 @@ draw_header() {
   R+=("$tmp"); printf -v tmp 'Engine: %s' "${META[engine]:-—}"; RP+=("$tmp")
   printf -v tmp '%sProvider:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$prov_color" "$effective_provider" "$C_RESET"
   R+=("$tmp"); printf -v tmp 'Provider: %s' "$effective_provider"; RP+=("$tmp")
-  printf -v tmp '%sModelo:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_TEXT_PRIMARY" "${META[model]:-—}" "$C_RESET"
-  R+=("$tmp"); printf -v tmp 'Modelo: %s' "${META[model]:-—}"; RP+=("$tmp")
+  printf -v tmp '%sConfigurado:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_TEXT_PRIMARY" "${META[model]:-—}" "$C_RESET"
+  R+=("$tmp"); printf -v tmp 'Configurado: %s' "${META[model]:-—}"; RP+=("$tmp")
   printf -v tmp '%sEsforço:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_WARNING" "${META[reasoning_effort]:-—}" "$C_RESET"
   R+=("$tmp"); printf -v tmp 'Esforço: %s' "${META[reasoning_effort]:-—}"; RP+=("$tmp")
   printf -v tmp '%sProfile:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_TEXT_PRIMARY" "${META[profile]:-—}" "$C_RESET"
@@ -789,7 +787,6 @@ build_rows() {
     st="${PH_STATUS[$num]}"
     # Retomada com --from: skipped no soquete, mas history prova conclusão prévia.
     phase_disp="$st"
-    [ "$phase_disp" = "skipped" ] && [ -n "${PH_HISTORY[$num]:-}" ] && phase_disp="done_hist"
     st="$phase_disp"
     tries="${PH_ATTEMPT[$num]}"
     [ "$tries" = "0" ] && tries="–"
@@ -1134,7 +1131,7 @@ collect_log_rows() { # <rows> <inner_width>
   log_file="$(resolve_footer_log_file)"
   if [ -n "$log_file" ] && [ -s "$log_file" ]; then
     while IFS= read -r line; do
-      plain=$(printf '%s' "$line" | sed $'s/\033\\[[0-9;]*[mK]//g')
+      plain=$(printf '%s' "$line" | watch_plain)
       pad_v plain "$plain" "$width"
       color="$C_WHITE"
       log_is_error "$line" && color="$C_RED"
@@ -1494,7 +1491,10 @@ main() {
       exit 1
     fi
     build_frame
-    render
+    local once_frame
+    once_frame="$(render)"
+    if [ -n "${LOOP_ENGINNER_WATCH_LINES:-}" ]; then clamp_lines once_frame "$once_frame" "$H"; fi
+    printf '%s\n' "$once_frame"
     exit 0
   fi
 
@@ -1509,7 +1509,14 @@ main() {
   while true; do
     if read_state; then
       build_frame
+      local built_w="$W" built_h="$H"
       frame=$(render)
+      calc_width
+      calc_height
+      if [ "$W" != "$built_w" ] || [ "$H" != "$built_h" ]; then
+        RESIZED=true
+        continue
+      fi
       if $RESIZED || [ "$W" != "$LAST_W" ] || [ "$H" != "$LAST_H" ]; then
         printf '\033[2J'
         LAST_W=$W; LAST_H=$H; RESIZED=false

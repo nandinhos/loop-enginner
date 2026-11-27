@@ -168,13 +168,9 @@ load_adapter() {
 # shellcheck source=/dev/null
 source "$LOOP_HOME_DIR/lib/fallback.sh"
 
-# Carrega configuracoes persistidas do projeto se presentes (.loop-enginner/config.env)
-if [ -f ".loop-enginner/config.env" ]; then
-  # shellcheck disable=SC1091
-  set -a
-  source ".loop-enginner/config.env"
-  set +a
-fi
+# shellcheck source=/dev/null
+source "$LOOP_HOME_DIR/lib/config.sh"
+loop_config_load "$PWD/.loop-enginner/config.env"
 
 ENGINE="${LOOP_ENGINNER_ENGINE:-codex}"
 FALLBACK_CHAIN_SPEC="${LOOP_ENGINNER_FALLBACK_CHAIN:-}"
@@ -196,19 +192,26 @@ CLI_SET_INPUT=0
 CLI_SET_TEST_CMD=0
 CLI_SET_VERIFY=0
 CLI_SET_MAX_CYCLES=0
+CLI_SET_MODEL=0
+CLI_SET_EFFORT=0
 CLI_MODEL=""
 CLI_EFFORT=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --engine|--fallback-chain|--model|--effort|--from|--max-cycles|--test-cmd)
+      [ "$#" -ge 2 ] && [[ "$2" != --* ]] || { printf 'loop-enginner: erro: %s exige um valor\n' "$1" >&2; exit 1; }
+      ;;
+  esac
+  case "$1" in
     --engine)           ENGINE="$2"; CLI_SET_ENGINE=1; shift 2 ;;
     --engine=*)         ENGINE="${1#*=}"; CLI_SET_ENGINE=1; shift ;;
     --fallback-chain)   FALLBACK_CHAIN_SPEC="$2"; CLI_SET_FALLBACK=1; shift 2 ;;
     --fallback-chain=*) FALLBACK_CHAIN_SPEC="${1#*=}"; CLI_SET_FALLBACK=1; shift ;;
-    --model)            CLI_MODEL="$2"; shift 2 ;;
-    --model=*)          CLI_MODEL="${1#*=}"; shift ;;
-    --effort)           CLI_EFFORT="$2"; shift 2 ;;
-    --effort=*)         CLI_EFFORT="${1#*=}"; shift ;;
+    --model)            CLI_MODEL="$2"; CLI_SET_MODEL=1; shift 2 ;;
+    --model=*)          CLI_MODEL="${1#*=}"; CLI_SET_MODEL=1; shift ;;
+    --effort)           CLI_EFFORT="$2"; CLI_SET_EFFORT=1; shift 2 ;;
+    --effort=*)         CLI_EFFORT="${1#*=}"; CLI_SET_EFFORT=1; shift ;;
     --from)             FROM_PHASE="$2"; shift 2 ;;
     --from=*)           FROM_PHASE="${1#*=}"; shift ;;
     --max-cycles)       MAX_CYCLES="$2"; CLI_SET_MAX_CYCLES=1; shift 2 ;;
@@ -221,22 +224,30 @@ while [[ $# -gt 0 ]]; do
     --no-supervise)     shift ;;
     --dashboard)        DASHBOARD=true; shift ;;
     -h|--help)          sed -n '2,89p' "$0"; exit 0 ;;
-    *)                  INPUT_FILE="$1"; CLI_SET_INPUT=1; shift ;;
+    -*)                 printf 'loop-enginner: erro: opcao desconhecida: %s\n' "$1" >&2; exit 1 ;;
+    *)                  [ "$CLI_SET_INPUT" -eq 0 ] || { printf 'loop-enginner: erro: informe apenas um plano\n' >&2; exit 1; }
+                        INPUT_FILE="$1"; CLI_SET_INPUT=1; shift ;;
   esac
 done
 
-if [ -n "$CLI_MODEL" ]; then
-  LOOP_ENGINNER_AGY_MODEL="$CLI_MODEL"
-  LOOP_ENGINNER_OPENCODE_MODEL="$CLI_MODEL"
-  LOOP_ENGINNER_CODEX_MODEL="$CLI_MODEL"
-  export LOOP_ENGINNER_AGY_MODEL LOOP_ENGINNER_OPENCODE_MODEL LOOP_ENGINNER_CODEX_MODEL
+apply_cli_provider_selection() {
+if [ "$CLI_SET_MODEL" -eq 1 ]; then
+  case "$ENGINE" in
+    agy) LOOP_ENGINNER_AGY_MODEL="$CLI_MODEL"; export LOOP_ENGINNER_AGY_MODEL ;;
+    opencode) LOOP_ENGINNER_OPENCODE_MODEL="$CLI_MODEL"; export LOOP_ENGINNER_OPENCODE_MODEL ;;
+    codex) LOOP_ENGINNER_CODEX_MODEL="$CLI_MODEL"; export LOOP_ENGINNER_CODEX_MODEL ;;
+    claude) CLAUDE_MODEL="$CLI_MODEL"; export CLAUDE_MODEL ;;
+  esac
 fi
-
-if [ -n "$CLI_EFFORT" ]; then
-  LOOP_ENGINNER_AGY_EFFORT="$CLI_EFFORT"
-  LOOP_ENGINNER_CODEX_REASONING_EFFORT="$CLI_EFFORT"
-  export LOOP_ENGINNER_AGY_EFFORT LOOP_ENGINNER_CODEX_REASONING_EFFORT
+if [ "$CLI_SET_EFFORT" -eq 1 ]; then
+  case "$ENGINE" in
+    agy) LOOP_ENGINNER_AGY_EFFORT="$CLI_EFFORT"; export LOOP_ENGINNER_AGY_EFFORT ;;
+    opencode) LOOP_ENGINNER_OPENCODE_VARIANT="$CLI_EFFORT"; export LOOP_ENGINNER_OPENCODE_VARIANT ;;
+    codex) LOOP_ENGINNER_CODEX_REASONING_EFFORT="$CLI_EFFORT"; export LOOP_ENGINNER_CODEX_REASONING_EFFORT ;;
+    claude) LOOP_ENGINNER_CLAUDE_EFFORT="$CLI_EFFORT"; export LOOP_ENGINNER_CLAUDE_EFFORT ;;
+  esac
 fi
+}
 
 PHASES_DIR=".loop-enginner/run"
 LOG_DIR=".loop-enginner/logs"
@@ -337,7 +348,8 @@ resolve_hook() {
   log "Hook de eventos: $HOOK_BIN"
 }
 
-emit_hook() {
+emit_hook() (
+  recovery_close_lock_fd
   [ -n "$HOOK_BIN" ] || return 0
 
   local event="$1" detail="${2:-}"
@@ -350,7 +362,7 @@ emit_hook() {
     || warn "hook: evento '$event' falhou ou expirou (ignorado)"
 
   return 0
-}
+)
 
 # ---------------------------------------------------------------------------
 # Preflight
@@ -392,6 +404,14 @@ validate_input_format() {
     fail "Contrato de formato violado: headings '## Phase' fora do formato '## Phase N: <titulo>':"
     echo "$malformed" | sed 's/^/    /'
     fail "Uma fase com heading torto some silenciosamente do run. Corrija antes de gastar tokens."
+    exit 1
+  fi
+
+  if ! awk '/^## Phase [0-9]+: / {
+      n=$3; sub(/:$/, "", n)
+      if (n !~ /^[1-9][0-9]*$/ || length(n)>9 || seen[n]++ || index($0,"|") || index($0,"\t")) exit 1
+    }' "$INPUT_FILE"; then
+    fail "Contrato de formato violado: IDs devem ser positivos, unicos, sem zeros a esquerda (ate 9 digitos); titulos nao podem conter pipe ou tab."
     exit 1
   fi
 
@@ -560,6 +580,16 @@ restore_session_defaults() {
   if [ "$CLI_SET_ENGINE" -eq 0 ] && [ -n "${SESSION_META[engine]:-}" ]; then
     ENGINE="${SESSION_META[engine]}"
   fi
+  if [ "$ENGINE" = "${SESSION_META[engine]:-}" ]; then
+    if [ "$CLI_SET_MODEL" -eq 0 ] && [ "${SESSION_META[cli_model_set]:-0}" = 1 ]; then
+      CLI_MODEL="${SESSION_META[cli_model]:-}"
+      CLI_SET_MODEL=1
+    fi
+    if [ "$CLI_SET_EFFORT" -eq 0 ] && [ "${SESSION_META[cli_effort_set]:-0}" = 1 ]; then
+      CLI_EFFORT="${SESSION_META[cli_effort]:-}"
+      CLI_SET_EFFORT=1
+    fi
+  fi
   if [ "$CLI_SET_FALLBACK" -eq 0 ] && [ -z "${LOOP_ENGINNER_FALLBACK_CHAIN+x}" ] && [ -n "${SESSION_META[fallback_chain]:-}" ]; then
     FALLBACK_CHAIN_SPEC="${SESSION_META[fallback_chain]}"
   fi
@@ -584,6 +614,7 @@ preflight_checks() {
   fi
 
   restore_session_defaults
+  apply_cli_provider_selection
 
   if [[ "$ENGINE" != "codex" && "$ENGINE" != "claude" ]] && ! is_adapter_engine "$ENGINE"; then
     fail "Engine invalida: $ENGINE. Use 'codex', 'claude', 'agy' ou 'opencode'."
@@ -766,12 +797,12 @@ mark_phase_done() {
 history_record() {
   local event="$1" phase="$2" detail="${3:-}"
   mkdir -p "$STATE_DIR"
-  printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$event" "$phase" "$detail" >> "$HISTORY_FILE"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "$event" "$phase" "$detail" "${META[plan]:-}" "${META[logical_run]:-}" "${META[run]:-}" >> "$HISTORY_FILE"
 }
 
 # --from N tambem limpa do progresso as fases >= N (re-rodar de proposito).
 apply_from_override() {
-  [ "$FROM_PHASE" -gt 1 ] || return 0
+  [ "$FROM_PHASE" -gt 0 ] || return 0
   [ -f "$PROGRESS_FILE" ] || return 0
 
   local kept="" file num _rest
@@ -883,11 +914,31 @@ state_init() {
   local cur="${ACTIVE_PROVIDER:-$ENGINE}"
   local fb_chain="—"
   [ "${#FALLBACK_PROVIDERS[@]}" -gt 1 ] && fb_chain="${FALLBACK_PROVIDERS[*]}"
+  local attempt logical plan started start_head
+  attempt="run-$(date '+%m%d-%H%M%S')-$$"
+  plan="$(sed -n '1s/^# stamp: //p' "$MANIFEST")"
+  logical="${LOOP_ENGINNER_LOGICAL_RUN:-$attempt}"
+  started="${LOOP_ENGINNER_RUN_START_EPOCH:-$(date +%s)}"
+  start_head="${LOOP_ENGINNER_RUN_START_HEAD:-$(git rev-parse HEAD)}"
+  if $RESUME && [ "${SESSION_META[input_stamp]:-}" = "$plan" ] && [ -n "${SESSION_META[logical_run]:-}" ]; then
+    logical="${SESSION_META[logical_run]}"
+    started="${SESSION_META[run_started]:-$started}"
+    start_head="${SESSION_META[run_start_head]:-$start_head}"
+  fi
+  [[ "$logical" =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] || { fail 'Identidade de run invalida.'; return 1; }
+  LOG_DIR=".loop-enginner/logs/$logical/$attempt"
+  mkdir -p "$LOG_DIR"
+  LOOP_ENGINNER_LOG="$LOG_DIR/loop.log"
 
   META=(
     [project]="$(basename "$(pwd)")"
     [branch]="$(git branch --show-current 2>/dev/null || printf 'detached')"
-    [start_head]="${LOOP_ENGINNER_RUN_START_HEAD:-$(git rev-parse HEAD 2>/dev/null || true)}"
+    [start_head]="$start_head"
+    [schema_version]="2"
+    [plan]="$plan"
+    [logical_run]="$logical"
+    [logs_root]=".loop-enginner/logs/$logical"
+    [log_dir]="$LOG_DIR"
     [engine]="$ENGINE"
     [provider]="$cur"
     [model]="$(fallback_provider_meta "$cur" model)"
@@ -897,10 +948,10 @@ state_init() {
     [verify_model]="${VERIFY_MODEL:-—}"
     [input]="$INPUT_FILE"
     [status]="running"
-    [started]="${LOOP_ENGINNER_RUN_START_EPOCH:-$(date +%s)}"
+    [started]="$started"
     [ended]=""
     [pid]="$$"
-    [run]="run-$(date '+%m%d-%H%M%S')-$$"
+    [run]="$attempt"
     [cycle_max]="$MAX_CYCLES"
     [test_cmd]="${TEST_CMD:-—}"
     [phase_cur]=""
@@ -1394,6 +1445,7 @@ Para cada item:
 - Testes e fixtures/factories devem criar todas as dependencias necessarias
 - Nomes de classes, arquivos e metodos devem seguir EXATAMENTE o que esta descrito
 - Nao pule nenhum item marcado com [ ]
+- Nao crie commits, nao troque de branch e nao altere o historico Git; o nucleo do loop cria o commit da fase.
 - Ao final, valide que toda a suite de testes da fase passa
 
 ## Fase a implementar
@@ -1472,6 +1524,8 @@ Execucao (headless — leia com atencao):
   minutos e nao cabe neste gate. Para tasks cujo criterio e "suite verde",
   verifique pela EXISTENCIA e pelo CONTEUDO dos testes exigidos e pelo log de
   teste da propria fase, e emita o veredito com base nisso.
+- No log de testes, `LOOP-ENGINNER-GATE2 exit=0` registra que o comando
+  executado pelo loop terminou com sucesso, inclusive quando nao imprimiu saida.
 - Emitir as linhas TASK e a ULTIMA coisa que voce faz e e OBRIGATORIO. Terminar o
   turno sem elas reprova a fase, mesmo que o codigo esteja correto. Se ficou sem
   evidencia suficiente para alguma task, emita INCOMPLETE para ela — nunca
@@ -1602,7 +1656,10 @@ _invoke_provider_cmd() {
       if [[ "$mode" == "verify" ]]; then
         codex exec --sandbox read-only "${model_args[@]}" - < "$prompt_file" 2>&1
       else
-        codex exec --sandbox danger-full-access - < "$prompt_file" 2>&1
+        local -a codex_args=()
+        [ -z "${LOOP_ENGINNER_CODEX_MODEL:-}" ] || codex_args+=(--model "$LOOP_ENGINNER_CODEX_MODEL")
+        [ -z "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-}" ] || codex_args+=(-c "model_reasoning_effort=$LOOP_ENGINNER_CODEX_REASONING_EFFORT")
+        codex exec --sandbox danger-full-access "${codex_args[@]}" - < "$prompt_file" 2>&1
       fi
       ;;
     claude)
@@ -1613,7 +1670,11 @@ _invoke_provider_cmd() {
           --allowedTools "Read,Glob,Grep" \
           --output-format text < /dev/null 2>&1
       else
+        local -a claude_args=()
+        [ -z "${CLAUDE_MODEL:-}" ] || claude_args+=(--model "$CLAUDE_MODEL")
+        [ -z "${LOOP_ENGINNER_CLAUDE_EFFORT:-}" ] || claude_args+=(--effort "$LOOP_ENGINNER_CLAUDE_EFFORT")
         env -u CLAUDECODE claude --dangerously-skip-permissions \
+          "${claude_args[@]}" \
           -p "$(cat "$prompt_file")" \
           --output-format stream-json --verbose < /dev/null 2>&1
       fi
@@ -1630,6 +1691,7 @@ _exec_with_pid() {
   if [ -n "$pid_file" ]; then
     printf '%s\n' "$BASHPID" > "$pid_file"
   fi
+  recovery_close_lock_fd
   _invoke_provider_cmd "$@"
 }
 
@@ -1724,12 +1786,8 @@ run_engine() {
     fi
 
     local reset_epoch
-    if is_adapter_engine "$cur_provider"; then
-      if [ "$rc" -ne 0 ] && reset_epoch=$(detect_usage_limit "$log_file"); then
-        wait_for_reset "$reset_epoch"
-        continue
-      fi
-    elif reset_epoch=$(detect_usage_limit "$log_file"); then
+    if fallback_result_failed "$cur_provider" "$rc" "$log_file" &&
+       reset_epoch=$(detect_usage_limit "$log_file"); then
       wait_for_reset "$reset_epoch"
       continue
     fi
@@ -1787,7 +1845,8 @@ gate0_engine_finished() {
 tree_signature() {
   {
     git status --porcelain
-    git diff HEAD
+    git diff --no-ext-diff --no-textconv --binary HEAD
+    git diff --no-ext-diff --no-textconv --binary --cached HEAD
     git ls-files --others --exclude-standard -z | xargs -0 -r sha256sum 2> /dev/null
   } 2> /dev/null | sha256sum | cut -c1-16
 }
@@ -1818,7 +1877,11 @@ gate2_tests_pass() {
   local rc=0
   # < /dev/null: sail test (docker compose exec) anexa stdin e consumiria o
   # stream de quem chamou, alem de poder travar esperando input.
-  bash -c "$TEST_CMD" < /dev/null > "$test_log" 2>&1 || rc=$?
+  (recovery_close_lock_fd; exec bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
+  printf '\nLOOP-ENGINNER-GATE2 exit=%s\n' "$rc" >> "$test_log" || {
+    GATE_CAUSE="Nao foi possivel registrar o resultado do Gate 2 em $test_log."
+    return 1
+  }
 
   if [ "$rc" -ne 0 ]; then
     GATE_CAUSE="O comando de teste do projeto ('$TEST_CMD') falhou com codigo $rc. Saida:"$'\n'"$(tail -n 200 "$test_log")"
@@ -1871,10 +1934,20 @@ gate3_independent_verify() {
 
   local prompt_file
   prompt_file=$(build_verify_prompt "$phase_file" "$cycle")
-  run_engine "$prompt_file" "$verify_log" verify || true
+  local verify_rc=0 verify_signature
+  verify_signature="$(tree_signature)"
+  run_engine "$prompt_file" "$verify_log" verify || verify_rc=$?
+  if [ "$verify_rc" -ne 0 ]; then
+    GATE_CAUSE="O verificador independente saiu com codigo $verify_rc; resultados parciais nao confirmam a fase."
+    return 1
+  fi
+  if [ "$(tree_signature)" != "$verify_signature" ]; then
+    GATE_CAUSE="O verificador alterou a arvore; a sessao deve ser somente leitura."
+    return 1
+  fi
 
   local task_lines
-  task_lines=$(sed 's/^[[:space:]]*//' "$verify_log" | grep -E '^TASK [0-9]+: (DONE|INCOMPLETE)' || true)
+  task_lines=$(sed 's/^[[:space:]]*//' "$verify_log" | grep -E '^TASK [0-9]+:' || true)
 
   local parsed
   parsed=$(printf '%s' "$task_lines" | grep -c . || true)
@@ -1886,6 +1959,15 @@ gate3_independent_verify() {
 
   if [ "$parsed" -ne "$expected" ]; then
     GATE_CAUSE="O verificador cobriu $parsed de $expected tasks — cobertura incompleta. Linhas emitidas:"$'\n'"$task_lines"
+    return 1
+  fi
+
+  if ! awk -v total="$expected" '
+    !/^TASK [1-9][0-9]*: (DONE|INCOMPLETE)([[:space:]].*)?$/ {bad=1; next}
+    {n=$2; sub(/:$/, "", n); if (n>total || seen[n]++) bad=1}
+    END {for(i=1;i<=total;i++) if(!seen[i]) bad=1; exit bad}
+  ' <<< "$task_lines"; then
+    GATE_CAUSE="O verificador emitiu IDs duplicados, fora da faixa ou vereditos invalidos; esperado exatamente 1..$expected."
     return 1
   fi
 
@@ -1907,13 +1989,30 @@ gate3_independent_verify() {
 
 commit_phase() {
   local phase_num="$1" phase_title="$2"
-  git add -A
+  local before_head
+  before_head="$(git rev-parse HEAD)" || return 1
+  git add -A || return 1
   if git diff --cached --quiet; then
     fail "Nada para commitar apos os gates — estado inesperado."
     return 1
   fi
-  git commit -q -m "feat(phase-${phase_num}): ${phase_title}"
+  git commit -q -m "feat(phase-${phase_num}): ${phase_title}" || return 1
+  [ "$(git rev-parse HEAD^)" = "$before_head" ] || return 1
+  git diff --quiet && git diff --cached --quiet || return 1
   log "Commit criado: feat(phase-${phase_num}): ${phase_title}"
+}
+
+phase_git_unchanged() {
+  if [ "$(git rev-parse HEAD)" != "${SESSION_META[base_head]}" ] ||
+     [ "$(git symbolic-ref -q HEAD || git rev-parse HEAD)" != "${SESSION_META[base_branch]}" ]; then
+    LAST_GATE="historico Git alterado fora do nucleo"
+    fail "$LAST_GATE; trabalho preservado, resolva HEAD/branch antes de retomar."
+    SESSION_META[state]="failed"
+    SESSION_META[last_gate]="$LAST_GATE"
+    recovery_session_write
+    state_phase_end "${SESSION_META[phase_num]}" failed
+    return 1
+  fi
 }
 
 commit_wip() {
@@ -1956,15 +2055,24 @@ run_phase() {
   fi
 
   SESSION_META=(
+    [schema_version]="2"
     [state]="running"
     [phase_num]="$phase_num"
     [phase_file]="$phase_file"
     [phase_title]="$phase_title"
     [base_head]="$phase_base_head"
+    [base_branch]="$(git symbolic-ref -q HEAD || git rev-parse HEAD)"
     [run_start_head]="${META[start_head]:-$phase_base_head}"
+    [logical_run]="${META[logical_run]}"
+    [logs_root]="${META[logs_root]}"
+    [run_started]="${META[started]}"
     [input_file]="$INPUT_FILE"
     [input_stamp]="$(sed -n '1s/^# stamp: //p' "$MANIFEST" 2>/dev/null || true)"
     [engine]="$ENGINE"
+    [cli_model_set]="$CLI_SET_MODEL"
+    [cli_model]="$CLI_MODEL"
+    [cli_effort_set]="$CLI_SET_EFFORT"
+    [cli_effort]="$CLI_EFFORT"
     [fallback_chain]="$FALLBACK_CHAIN_SPEC"
     [active_provider]="${ACTIVE_PROVIDER:-$ENGINE}"
     [test_cmd]="$TEST_CMD"
@@ -1975,6 +2083,7 @@ run_phase() {
     [last_diff_file]="$resume_diff"
     [lessons_file]="${resume_lessons:-$RECOVERY_DIR/${phase_slug}-lessons.md}"
     [untracked_before_file]="$before_untracked"
+    [untracked_format]="nul"
   )
   recovery_session_write
 
@@ -2005,6 +2114,7 @@ run_phase() {
     state_gate "$phase_num" 0 run
     state_meta activity "executando sessao do engine (${ACTIVE_PROVIDER:-$ENGINE})"
     run_engine "$prompt_file" "$log_file" impl || rc=$?
+    phase_git_unchanged || return 1
 
     state_absorb_live "$phase_num"
     state_meta activity "avaliando os gates"
@@ -2076,6 +2186,7 @@ run_phase() {
       fi
     fi
 
+    phase_git_unchanged || return 1
     if [ "$gate_verdict" = "red" ]; then
       state_meta last_error "$(printf '%s' "$GATE_CAUSE" | head -n 1 | cut -c1-70)"
       local cause_file="$RECOVERY_DIR/${phase_slug}-last-cause.txt"
@@ -2086,6 +2197,7 @@ run_phase() {
       SESSION_META[last_gate]="$LAST_GATE"
       SESSION_META[last_cause_file]="$cause_file"
       SESSION_META[lessons_file]="$rec_lesson"
+      recovery_checkpoint || return 1
       recovery_session_write
 
       if recovery_pause_requested; then
@@ -2130,6 +2242,7 @@ run_phase() {
         state_phase_end "$phase_num" failed
         SESSION_META[state]="failed"
         SESSION_META[last_gate]="$LAST_GATE"
+        recovery_checkpoint || return 1
         recovery_session_write
         return 1
       fi
@@ -2159,6 +2272,7 @@ run_phase() {
   local phase_duration=$(($(date +%s) - phase_start))
   state_phase_end "$phase_num" failed
   SESSION_META[state]="failed"
+  recovery_checkpoint || return 1
   recovery_session_write
   fail "Phase $phase_num: $phase_title — FALHOU apos $MAX_CYCLES ciclos ($(format_duration "$phase_duration"))"
   emit_hook phase_failed "$phase_title — falhou apos $MAX_CYCLES ciclos ($LAST_GATE)"
@@ -2207,7 +2321,7 @@ start_dashboard() {
 
   tput smcup 2>/dev/null || true
   # O recovery pode encaminhar stdout por tee; --dashboard ainda deve manter ANSI.
-  bash "$watch" --embedded --color . &
+  (recovery_close_lock_fd; exec bash "$watch" --embedded --color .) &
   DASH_PID=$!
 }
 
@@ -2249,6 +2363,7 @@ on_exit() {
     state_flush
     if declare -F recovery_session_write >/dev/null 2>&1 && [ "${#SESSION_META[@]}" -gt 0 ]; then
       SESSION_META[state]="failed"
+      recovery_checkpoint || code=1
       recovery_session_write
     fi
   fi
@@ -2280,8 +2395,8 @@ main() {
     exit 1
   fi
 
-  if [ "$FROM_PHASE" -gt "$total_phases" ]; then
-    fail "--from $FROM_PHASE excede o total de fases ($total_phases)."
+  if [ "$FROM_PHASE" -gt 0 ] && ! awk -F'|' -v n="$FROM_PHASE" '$2==n {found=1} END {exit !found}' "$MANIFEST"; then
+    fail "--from $FROM_PHASE nao corresponde a um ID declarado no plano."
     exit 1
   fi
 

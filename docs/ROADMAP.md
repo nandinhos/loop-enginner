@@ -46,3 +46,6 @@ Pacote de adapters de provider e cadeia de fallback configurável:
   com `sha256` homologado por pausa e revisão humana entre fases.
 - Validação ao vivo por engine (`agy`, `opencode`, `codex`, `claude`),
   fallback real, pausa/retomada, supervisor e relatório.
+- Correções F01–F18 da análise profunda (segurança de runtime, retomada,
+  providers e observabilidade), integradas na v0.8.0; critérios e limites em
+  [EXECUTION.md](EXECUTION.md).

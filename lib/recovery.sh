@@ -9,6 +9,7 @@ PAUSE_FILE="${STATE_DIR:-.loop-enginner/state}/pause.request"
 
 declare -A SESSION_META=()
 LOCK_HELD=0
+LOCK_OWNER=0
 RESUME_CLEANED_PHASE=""
 RESUME_LAST_GATE=""
 RESUME_LAST_CAUSE_FILE=""
@@ -41,12 +42,32 @@ recovery_init_dirs() {
 }
 
 recovery_lock_acquire() {
-  recovery_init_dirs
-  if [ -f "$LOCK_FILE" ]; then
-    local owner_pid
+  recovery_init_dirs || return 1
+  local git_dir fd owner_pid="" self="$BASHPID"
+  git_dir="$(git rev-parse --absolute-git-dir)" || return 1
+  command -v flock >/dev/null 2>&1 || { _rec_fail 'flock nao encontrado (util-linux necessario).'; return 1; }
+  if [[ "${LOOP_ENGINNER_LOCK_FD:-}" =~ ^[0-9]+$ ]] &&
+     [[ "${LOOP_ENGINNER_LOCK_OWNER:-}" =~ ^[0-9]+$ ]] &&
+     [ "${LOOP_ENGINNER_LOCK_OWNER}" = "$PPID" ] &&
+     [ "$(readlink "/proc/$self/fd/$LOOP_ENGINNER_LOCK_FD" 2>/dev/null)" = "$git_dir" ] &&
+     [ "$(readlink "/proc/$PPID/fd/$LOOP_ENGINNER_LOCK_FD" 2>/dev/null)" = "$git_dir" ]; then
+    LOCK_HELD=1
+    LOCK_OWNER=0
+    return 0
+  fi
+  recovery_close_lock_fd
+  exec {fd}< "$git_dir" || return 1
+  if ! flock -n "$fd"; then
+    exec {fd}<&-
     owner_pid="$(cut -f1 "$LOCK_FILE" 2>/dev/null | head -n 1 || true)"
-    if [[ "$owner_pid" =~ ^[0-9]+$ ]] && [ "$owner_pid" != "$$" ]; then
+    _rec_fail "Ja existe um run ativo neste repositorio (PID ${owner_pid:-desconhecido})."
+    return 1
+  fi
+  if [ -f "$LOCK_FILE" ]; then
+    owner_pid="$(cut -f1 "$LOCK_FILE" 2>/dev/null | head -n 1 || true)"
+    if [[ "$owner_pid" =~ ^[0-9]+$ ]] && [ "$owner_pid" != "$self" ]; then
       if kill -0 "$owner_pid" 2>/dev/null; then
+        exec {fd}<&-
         _rec_fail "Ja existe um run ativo neste repositorio (PID $owner_pid)."
         _rec_fail "Acompanhe com 'loop-enginner watch' ou solicite pausa com 'loop-enginner pause'."
         return 1
@@ -55,23 +76,37 @@ recovery_lock_acquire() {
     fi
   fi
 
-  local tmp="$LOCK_FILE.$$"
-  printf '%s\t%s\n' "$$" "$(date +%s)" > "$tmp"
-  mv -f "$tmp" "$LOCK_FILE"
+  local tmp="$LOCK_FILE.$self"
+  if ! printf '%s\t%s\n' "$self" "$(date +%s)" > "$tmp" || ! mv -f "$tmp" "$LOCK_FILE"; then
+    exec {fd}<&-
+    return 1
+  fi
+  LOOP_ENGINNER_LOCK_FD="$fd"
+  LOOP_ENGINNER_LOCK_OWNER="$self"
+  export LOOP_ENGINNER_LOCK_FD LOOP_ENGINNER_LOCK_OWNER
   LOCK_HELD=1
+  LOCK_OWNER=1
   return 0
+}
+
+recovery_close_lock_fd() {
+  local fd="${LOOP_ENGINNER_LOCK_FD:-}"
+  if [[ "$fd" =~ ^[0-9]+$ ]]; then exec {fd}<&-; fi
+  unset LOOP_ENGINNER_LOCK_FD LOOP_ENGINNER_LOCK_OWNER
 }
 
 recovery_lock_release() {
   [ "${LOCK_HELD:-0}" -eq 1 ] || return 0
-  if [ -f "$LOCK_FILE" ]; then
+  if [ "${LOCK_OWNER:-0}" -eq 1 ] && [ -f "$LOCK_FILE" ]; then
     local owner_pid
     owner_pid="$(cut -f1 "$LOCK_FILE" 2>/dev/null | head -n 1 || true)"
-    if [ -z "$owner_pid" ] || [ "$owner_pid" = "$$" ]; then
+    if [ -z "$owner_pid" ] || [ "$owner_pid" = "${LOOP_ENGINNER_LOCK_OWNER:-}" ]; then
       rm -f "$LOCK_FILE" 2>/dev/null || true
     fi
   fi
+  recovery_close_lock_fd
   LOCK_HELD=0
+  LOCK_OWNER=0
   return 0
 }
 
@@ -100,26 +135,27 @@ recovery_session_read() {
 }
 
 recovery_session_write() {
-  recovery_init_dirs
+  recovery_init_dirs || return 1
   SESSION_META[updated_at]="$(date +%s)"
   local tmp="$SESSION_FILE.$$" k v
   {
-    for k in state phase_num phase_file phase_title base_head run_start_head \
-             input_file input_stamp engine fallback_chain active_provider \
+    for k in schema_version state phase_num phase_file phase_title base_head base_branch run_start_head logical_run logs_root run_started \
+             input_file input_stamp engine cli_model_set cli_model cli_effort_set cli_effort fallback_chain active_provider \
              test_cmd verify_mode max_cycles last_gate last_cause_file \
-             last_diff_file lessons_file untracked_before_file updated_at; do
+             last_diff_file lessons_file untracked_before_file untracked_format checkpoint backup_dir updated_at; do
       v="$(_rec_sanitize "${SESSION_META[$k]:-}")"
       printf '%s\t%s\n' "$k" "$v"
     done
-  } > "$tmp"
-  mv -f "$tmp" "$SESSION_FILE"
+  } > "$tmp" || return 1
+  mv -f "$tmp" "$SESSION_FILE" || return 1
   return 0
 }
 
 recovery_snapshot_untracked() {
   local out_file="$1"
-  mkdir -p "$(dirname "$out_file")"
-  git ls-files --others --exclude-standard > "$out_file" 2>/dev/null || : > "$out_file"
+  mkdir -p "$(dirname "$out_file")" || return 1
+  git ls-files --others --exclude-standard -z > "$out_file" || return 1
+  SESSION_META[untracked_format]=nul
 }
 
 _rec_phase_slug() {
@@ -157,33 +193,87 @@ recovery_record_lesson() {
 
 _recovery_is_in_before() {
   local path="$1" before_file="$2"
-  [ -n "$before_file" ] && [ -f "$before_file" ] && grep -qxF -- "$path" "$before_file" 2>/dev/null
+  [ -n "$before_file" ] && [ -f "$before_file" ] && grep -zqxF -- "$path" "$before_file" 2>/dev/null
+}
+
+recovery_fingerprint() (
+  set -o pipefail
+  {
+    git rev-parse HEAD || exit 1
+    git symbolic-ref -q HEAD || git rev-parse HEAD || exit 1
+    git status --porcelain=v1 -z --untracked-files=all || exit 1
+    git ls-files --stage -v -z || exit 1
+    git diff --no-ext-diff --no-textconv --binary --full-index HEAD || exit 1
+    git diff --no-ext-diff --no-textconv --binary --full-index --cached HEAD || exit 1
+    git ls-files --others --exclude-standard -z | while IFS= read -r -d '' path; do
+      case "$path" in .loop-enginner|.loop-enginner/*) continue ;; esac
+      printf '%s\0' "$path"
+      stat -c '%f' -- "$path" || exit 1
+      if [ -L "$path" ]; then
+        readlink -z -- "$path" || exit 1
+      elif [ -f "$path" ]; then
+        sha256sum < "$path" || exit 1
+      else
+        _rec_fail "Tipo de arquivo nao suportado na recuperacao: $path"
+        exit 1
+      fi
+    done || exit 1
+  } | sha256sum | cut -d' ' -f1
+)
+
+recovery_checkpoint() {
+  [ "${#SESSION_META[@]}" -gt 0 ] || return 0
+  local fingerprint
+  fingerprint="$(recovery_fingerprint)" || return 1
+  SESSION_META[schema_version]=2
+  SESSION_META[checkpoint]="$fingerprint"
+  recovery_session_write
 }
 
 _recovery_archive_dirty() {
   local phase_num="$1" base_head="$2" before_file="$3" patch_file="$4"
+  local staging archive u index_file
+  if [ -n "$(git ls-files --unmerged)" ] ||
+     git diff --raw HEAD | grep -q '^:160000 ' ||
+     git diff --cached --raw HEAD | grep -q '^:160000 '; then
+    _rec_fail 'Recuperacao automatica de conflitos ou submodulos nao suportada; resolva manualmente.'
+    return 1
+  fi
+  staging="$(mktemp -d "$RECOVERY_DIR/.backup-XXXXXX")" || return 1
+  archive="${staging%/*}/phase-$phase_num-${staging##*.backup-}.backup"
+  index_file="$(git rev-parse --git-path index)" || return 1
+  if ! cp -- "$index_file" "$staging/index.raw" ||
+     ! git diff --no-ext-diff --no-textconv --binary --full-index --cached "$base_head" > "$staging/index.patch" ||
+     ! git diff --no-ext-diff --no-textconv --binary --full-index > "$staging/worktree.patch" ||
+     ! git ls-files --others --exclude-standard -z > "$staging/all-untracked.list"; then
+    _rec_fail "Falha ao arquivar estado Git; nenhuma limpeza executada. Backup parcial: $staging"
+    return 1
+  fi
+  : > "$staging/untracked.list" || return 1
+  while IFS= read -r -d '' u; do
+    case "$u" in .loop-enginner|.loop-enginner/*) continue ;; esac
+    if _recovery_is_in_before "$u" "$before_file"; then continue; fi
+    printf '%s\0' "$u" >> "$staging/untracked.list" || return 1
+  done < "$staging/all-untracked.list"
+  if ! tar --create --file "$staging/untracked.tar" --null --verbatim-files-from --files-from "$staging/untracked.list" ||
+     ! tar --list --file "$staging/untracked.tar" >/dev/null; then
+    _rec_fail "Falha no backup integral; nenhuma limpeza executada. Backup parcial: $staging"
+    return 1
+  fi
+  printf 'schema_version\t2\nbase_head\t%s\nbase_branch\t%s\nphase_num\t%s\ncheckpoint\t%s\n' \
+    "$base_head" "${SESSION_META[base_branch]:-}" "$phase_num" "${SESSION_META[checkpoint]:-}" > "$staging/metadata.tsv" || return 1
+  if ! (cd "$staging" && sha256sum index.raw index.patch worktree.patch untracked.list untracked.tar metadata.tsv > checksums.sha256 && sha256sum -c checksums.sha256 >/dev/null); then
+    _rec_fail "Falha de integridade no backup; nenhuma limpeza executada."
+    return 1
+  fi
+  mv "$staging" "$archive" || return 1
+  SESSION_META[backup_dir]="$archive"
   {
-    printf '# Patch de recuperacao da Fase %s\n' "$phase_num"
-    printf '# Data: %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-    printf '# Base HEAD: %s\n\n' "$base_head"
-    printf '=== GIT DIFF HEAD ===\n'
-    git diff HEAD 2>/dev/null || true
-    printf '\n=== UNTRACKED CRIADOS NA FASE ===\n'
-    local u
-    while IFS= read -r -d '' u; do
-      case "$u" in
-        .loop-enginner|.loop-enginner/*) continue ;;
-      esac
-      if _recovery_is_in_before "$u" "$before_file"; then
-        continue
-      fi
-      printf -- '--- %s ---\n' "$u"
-      if [ -f "$u" ]; then
-        head -n 80 "$u" 2>/dev/null || true
-      fi
-      printf '\n'
-    done < <(git ls-files --others --exclude-standard -z 2>/dev/null || true)
-  } > "$patch_file"
+    printf '# Resumo da recuperacao da Fase %s\n# Backup integral: %s\n' "$phase_num" "$archive"
+    git diff --stat "$base_head" || return 1
+    printf '\n# Index e worktree preservados separadamente; untracked em untracked.tar.\n'
+  } > "$patch_file" || return 1
+  return 0
 }
 
 recovery_prepare_resume() {
@@ -241,7 +331,7 @@ recovery_prepare_resume() {
       ;;
   esac
 
-  if [ -z "$phase_num" ]; then
+  if ! [[ "$phase_num" =~ ^[0-9]+$ ]]; then
     _rec_fail "Arvore suja fora de uma fase incompleta aberta (phase_num vazio)."
     _rec_fail "Fail-closed: alteracoes manuais externas preservadas; commite ou descarte manualmente."
     return 1
@@ -255,15 +345,38 @@ recovery_prepare_resume() {
     return 1
   fi
 
+  local branch fingerprint
+  branch="$(git symbolic-ref -q HEAD || git rev-parse HEAD)" || return 1
+  if [ "${SESSION_META[schema_version]:-}" != 2 ] ||
+     [ "${SESSION_META[untracked_format]:-}" != nul ] ||
+     [ ! -f "$before_file" ] ||
+     [ -z "${SESSION_META[checkpoint]:-}" ] ||
+     [ "$branch" != "${SESSION_META[base_branch]:-}" ]; then
+    _rec_fail 'Sessao sem checkpoint completo ou branch divergente; nenhum arquivo foi descartado.'
+    return 1
+  fi
+  fingerprint="$(recovery_fingerprint)" || return 1
+  if [ "$fingerprint" != "${SESSION_META[checkpoint]}" ]; then
+    _rec_fail 'Arvore alterada apos o checkpoint da tentativa; alteracoes externas preservadas.'
+    return 1
+  fi
+
   local ts slug patch_file
   ts="$(date '+%Y%m%d-%H%M%S')"
   slug="$(_rec_phase_slug "$phase_num")"
   patch_file="$RECOVERY_DIR/${slug}-${ts}.patch"
 
-  _recovery_archive_dirty "$phase_num" "$base_head" "$before_file" "$patch_file"
+  _recovery_archive_dirty "$phase_num" "$base_head" "$before_file" "$patch_file" || return 1
 
-  git reset -q HEAD -- . >/dev/null 2>&1 || true
-  git checkout -q -- . >/dev/null 2>&1 || true
+  if [ "$(recovery_fingerprint)" != "$fingerprint" ] ||
+     [ "$(git rev-parse HEAD)" != "$base_head" ] ||
+     [ "$(git symbolic-ref -q HEAD || git rev-parse HEAD)" != "$branch" ]; then
+    _rec_fail 'Arvore alterada durante o backup; nenhum arquivo foi descartado.'
+    return 1
+  fi
+
+  git reset -q HEAD -- . || return 1
+  git checkout -q -- . || return 1
 
   local u dir
   while IFS= read -r -d '' u; do
@@ -273,11 +386,11 @@ recovery_prepare_resume() {
     if _recovery_is_in_before "$u" "$before_file"; then
       continue
     fi
-    rm -f -- "$u" 2>/dev/null || true
-    dir="$(dirname "$u")"
+    rm -f -- "$u" || return 1
+    dir="$(dirname -- "$u")"
     while [ "$dir" != "." ] && [ "$dir" != "/" ] && [ "$dir" != ".loop-enginner" ]; do
       rmdir "$dir" 2>/dev/null || break
-      dir="$(dirname "$dir")"
+      dir="$(dirname -- "$dir")"
     done
   done < <(git ls-files --others --exclude-standard -z 2>/dev/null || true)
 
@@ -301,6 +414,7 @@ recovery_prepare_resume() {
   fi
 
   SESSION_META[last_diff_file]="$patch_file"
+  SESSION_META[checkpoint]=""
   SESSION_META[lessons_file]="$RESUME_LESSONS_FILE"
   recovery_session_write
 

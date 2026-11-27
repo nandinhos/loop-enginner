@@ -32,6 +32,22 @@ cd loop-enginner
 loop-enginner doctor       # checa bash, git e engine no PATH
 ```
 
+O `doctor` informa a autenticacao declarada pelas CLIs Codex e Claude quando
+disponivel; presenca no PATH e catalogo de modelos nao comprovam acesso ou
+quota. A selecao interativa mostra apenas modelos retornados pela CLI e permite
+entrada manual quando nao ha catalogo. A validacao de um modelo exige chamada
+real autorizada e pode deixar de valer se quota ou disponibilidade mudarem.
+Na configuração, selecione provider, modelo e esforço. Os níveis mostrados
+para AGY, Codex e Claude são opções de configuração, não uma garantia de que o
+modelo os aceita. No OpenCode, informe a variante disponível para o modelo;
+quando não houver catálogo consultável, o identificador pode ser informado
+manualmente. O menu oferece uma chamada curta opcional antes de salvar.
+No OpenCode, o menu lista o catálogo do OpenCode Go (`opencode-go/…`).
+Também é possível usar `config --engine agy --model MODELO --effort high --check`.
+A chamada pode consumir quota. Se falhar ou não retornar a resposta esperada,
+a configuração anterior é preservada. A confirmação vale para a combinação
+selecionada no momento da chamada.
+
 Atualizar é `git pull` (o comando é um symlink, nada é copiado).
 Tirar da máquina: `./install-global.sh --uninstall`.
 
@@ -39,8 +55,16 @@ Pré-requisitos: `bash`, `git` e ao menos uma engine no PATH —
 [Codex](https://github.com/openai/codex),
 [Claude Code](https://claude.com/product/claude-code),
 Antigravity (`agy`) ou OpenCode (`opencode`) — já logada.
+O ambiente exercitado pela suíte e pelo CI é Linux, com `/proc`, `flock`,
+`realpath`, `sha256sum` e utilitários GNU disponíveis; a suíte usa também
+Python 3 e ShellCheck quando instalado. Compatibilidade com macOS, Windows e
+outras versões mínimas de ferramentas ainda não foi comprovada.
 
 ## Uso num projeto
+
+Para avaliar um projeto existente e preparar um plano utilizável com ou sem o
+wrapper, consulte o [guia portátil e checklist para agentes](docs/GUIA-USO-PORTATIL.md).
+Um plano já existente pode ser passado pelo caminho, sem copiá-lo para o runtime.
 
 ```bash
 cd meu-projeto
@@ -105,6 +129,15 @@ autenticação, indisponibilidade ou travamento sem progresso), nunca por texto
 que apenas ecoe no log de uma sessão bem-sucedida. O vigia de inatividade usa
 timeout **por provider** (`streaming` vs `batch`, configurável em
 [templates/config.env.example](templates/config.env.example)).
+Com provider único, a espera por quota também exige falha: no Claude, um
+resultado estruturado `is_error=true` conta como falha mesmo com exit 0.
+O estado registra o esforço configurado também para o Claude. Modelo e esforço
+informados na CLI aplicam-se ao provider primário; um fallback usa suas próprias
+configurações.
+Ao retomar uma sessão criada após essa correção, a seleção explícita de modelo
+e esforço do provider primário é preservada. Novas flags `--model` e `--effort`
+em `resume` substituem as escolhas anteriores. Sessões antigas podem não ter
+esses campos: informe as opções novamente quando necessário.
 
 Sem argumento de entrada, o loop resolve nesta ordem:
 `.loop-enginner/PHASES.md` → `PHASES.md` na raiz → layouts legados
@@ -148,6 +181,7 @@ O gate 2 detecta o comando pelo manifest (Sail, composer, artisan,
 package.json, pytest, go, cargo) ou usa `--test-cmd` /
 `LOOP_ENGINNER_TEST_CMD`. Referência completa de variáveis em
 [templates/config.env.example](templates/config.env.example).
+O log do Gate 2 registra o exit code mesmo quando o comando não produz saída.
 
 ## O que vive no seu projeto (e como sai)
 
@@ -179,10 +213,11 @@ usuário em qualquer ordem entre worktrees) e nenhum outro worktree ainda contiv
 ## Painel e hook
 
 `loop-enginner watch` desenha o painel “Loop Engineer” a partir de
-`.loop-enginner/state/` (leitor puro — pode rodar em outro terminal ou
-embutido via `run --dashboard`), com rodapé dividido entre **LOGS RECENTES** e
+`.loop-enginner/state/` (pode rodar em outro terminal ou embutido via
+`run --dashboard`), com rodapé dividido entre **LOGS RECENTES** e
 visor detalhado dos **GATES (G0..G3)** e atalho **`p`** para pausa graciosa. O
 estado é publicado em todo run, com ou sem painel.
+A tecla `p` grava ou remove o pedido de pausa em `.loop-enginner/state/`.
 
 Ao concluir, pausar ou esgotar retomadas, `lib/report.sh` salva
 `.loop-enginner/state/report.md` e apresenta relatório estilizado no terminal

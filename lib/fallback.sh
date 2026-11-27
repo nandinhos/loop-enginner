@@ -95,6 +95,8 @@ fallback_provider_meta() {
     reasoning_effort)
       if [ "$provider" = "codex" ]; then
         printf '%s' "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-—}"
+      elif [ "$provider" = "claude" ]; then
+        printf '%s' "${LOOP_ENGINNER_CLAUDE_EFFORT:-—}"
       else
         printf '—'
       fi
@@ -188,6 +190,14 @@ fallback_resolve_chain() {
   return 0
 }
 
+fallback_result_failed() {
+  local provider="$1" rc="$2" log_file="$3" result_line=""
+  [ "$rc" -ne 0 ] && return 0
+  [ "$provider" = claude ] || return 1
+  result_line="$(grep -E '"type"[[:space:]]*:[[:space:]]*"result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
+  [ -n "$result_line" ] && grep -qE '"is_error"[[:space:]]*:[[:space:]]*true' <<< "$result_line"
+}
+
 fallback_should_escalate() {
   local provider="$1" rc="$2" log_file="$3" stalled="${4:-0}"
   if [ "$stalled" -eq 1 ]; then
@@ -198,15 +208,10 @@ fallback_should_escalate() {
   local pattern="${LOOP_ENGINNER_FALLBACK_PATTERN:-$FALLBACK_DEFAULT_PATTERN}"
 
   if [ "$provider" = "claude" ]; then
-    local result_line="" failed=0
+    local result_line=""
     result_line="$(grep -F '"type":"result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
     [ -z "$result_line" ] && result_line="$(grep -F '"type": "result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
-    if [ "$rc" -ne 0 ]; then
-      failed=1
-    elif [ -n "$result_line" ] && grep -qE '"is_error"[[:space:]]*:[[:space:]]*true' <<< "$result_line"; then
-      failed=1
-    fi
-    [ "$failed" -eq 1 ] || return 1
+    fallback_result_failed "$provider" "$rc" "$log_file" || return 1
 
     local claude_pat="${pattern}|\"api_error_status\"[[:space:]]*:[[:space:]]*429"
     if [ -n "$result_line" ] && grep -qiE "$claude_pat" <<< "$result_line"; then

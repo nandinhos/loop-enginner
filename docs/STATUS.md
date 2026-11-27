@@ -1,8 +1,8 @@
 # STATUS — Loop Enginner
 
-Atualizado em 2026-11-27 · Versão: **0.7.0** (`VERSION`, tag local `v0.7.0`) · Branches: `main` / `dev`
+Atualizado em 2026-11-27 · Versão: **0.8.0** (`VERSION`, branch `integra/v0.8.0`; tag local `v0.7.0`) · Branches: `main` / `dev` / `integra/v0.8.0`
 
-## Feito e provado (evidência: `bash tests/run-tests.sh` → 18/18)
+## Feito e provado (evidência: `bash tests/run-tests.sh` → 28/28)
 
 | Área | Estado | Prova |
 |---|---|---|
@@ -26,13 +26,23 @@ Atualizado em 2026-11-27 · Versão: **0.7.0** (`VERSION`, tag local `v0.7.0`) �
 | CLI install/uninstall reversível | ✅ | `tests/test-install.sh`: árvore limpa antes/depois |
 | CLI completa (`install`/`uninstall`/`config`/`new`/`run`/`resume`/`pause`/`supervise`/`report`/`watch`/`status`/`doctor`) | ✅ | `doctor`, `status`, `version`, `config` e `run --help` executados |
 | Sintaxe + shellcheck + desacoplamento | ✅ | `tests/test-syntax.sh` (grep anti-resíduo em `lib/` e `adapters/`) |
-| Fork reproduzível | ✅ | `tools/fork-from-upstream.py` regerou a lib com hashes idênticos |
+| Fork original | Histórico | O script de sincronização existe; hashes idênticos da lib atual não foram revalidados e o script pode sobrescrever extensões posteriores |
 | Install global (symlink) | ✅ provado em prefixo descartável | `PREFIX=/tmp/le-prefix ./install-global.sh` + doctor + `--uninstall` |
 | Repositório remoto (GitHub) | ✅ | `https://github.com/nandinhos/loop-enginner` (público, `main` e `dev`) |
 
+## Linha `dev` integrada na v0.8.0 (F01–F18)
+
+Correções da análise profunda de 21/11 (runtime, lock, retomada, providers,
+observabilidade), com suítes próprias. A reconciliação por achado e os limites
+de cada prova estão em [EXECUTION.md](EXECUTION.md). Na integração, o F09
+(exclude compartilhado) foi substituído pela posse herdada da v0.7.0. A prova
+real com OpenCode Go (22/11, commit `36297cd`) e o guia
+[portátil](GUIA-USO-PORTATIL.md) vêm dessa linha. A investigação OpenCode /
+Context Mode continua adiada ([plano](PLANO-CONTEXT-MODE.md)).
+
 ## Não provado / não feito
 
-- **Run com engine real** em `codex`/`claude`/`opencode` e validação em vivo do novo painel/supervisor v0.5.0: não executados automaticamente (decisão manual do humano em branch descartável).
+- **Run real completo** com `codex`/`claude` e validação em vivo do painel/supervisor v0.5.0: não comprovados pela prova descartável de OpenCode Go.
 - **Install global nesta máquina:** o symlink em `~/.local/bin` ainda não foi criado (`./install-global.sh` após revisão final).
 
 ## Decisões fechadas (não reabrir sem o humano)

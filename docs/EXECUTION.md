@@ -1,0 +1,244 @@
+# Execução do plano de correções
+
+Encerramento de 22/11/2026: responsável pediu pausa e retomada posterior,
+deixando OpenCode/Context Mode para análise futura. `bash tests/run-tests.sh`
+retornou exit 0, `RESULT: 20 passaram, 0 falharam`. O próximo trabalho e os
+limites de autorização estão no início de [HANDOFF.md](HANDOFF.md).
+
+O acompanhamento da investigação atual de Context Mode está em
+[PLANO-CONTEXT-MODE.md](PLANO-CONTEXT-MODE.md).
+Em 22/11/2026 foi solicitada a atualização somente do Context Mode; o
+diagnóstico e a prova temporária estão registrados no plano. Nenhum cache ou
+configuração global foi alterado nessa tentativa.
+Testes posteriores identificaram incompatibilidade do runtime integrado da CLI
+com Context Mode 2.2.1. O responsável escolheu manter a CLI e o cache específico
+foi atualizado para 1.0.169; após alteração privada do comando MCP, conexão foi
+observada, mas as ferramentas globais ainda não foram comprovadas na sessão.
+Provas, hipóteses e limites constam no plano.
+
+Handoff para agentes criado em [HANDOFF-VARREDURA-SEGREDOS.md](HANDOFF-VARREDURA-SEGREDOS.md).
+A criação do documento não executou varredura, rotação ou alteração em servidores.
+
+## Correção do shell e nova prova — 2026-11-22
+
+- O plugin global `~/.opencode/plugins/ctx-hook/index.mjs` lia `args` de
+  `input`, enquanto o contrato consultado fornece argumentos em `output.args`.
+  A função acessava `args.command` sem guarda. Sua reprodução isolada com
+  `args` ausente falhou antes da correção e passou depois; comandos comuns e
+  sujeitos ao índice também foram verificados. Backup: `index.mjs.pre-shell-fix`.
+- Uma chamada real `opencode run` executou `printf SHELL_OK` pela ferramenta
+  bash, retornou exit 0 e apresentou `SHELL_OK`.
+- No repo `/tmp/loop-go-repro.5QLQoHFJ`, branch `prova`, uma fase com duas
+  tarefas e teste `bash verificar.sh` usou `opencode-go/deepseek-v4.1-flash`,
+  um ciclo, Gate 3 ativo, sem supervisor ou fallback. O relatório registra
+  `finished`, 1/1 fases, 2/2 tarefas, gates 0–3 aprovados e commit `36297cd`;
+  o log do Gate 2 contém `LOOP-ENGINNER-GATE2 exit=0` e o verificador registrou
+  ambas as tarefas como DONE. A árvore Git ficou limpa; teste externo exit 0.
+- `bash tests/run-tests.sh`: exit 0, `RESULT: 17 passaram, 0 falharam`.
+  A evidência é limitada à combinação e ao cenário descritos. Os arquivos em
+  `/tmp` são temporários e a correção do plugin está fora deste repositório.
+
+## Consolidação para retomada
+
+- A correção do Gate 2 foi registrada no commit `e724799`, com teste e
+  documentação de comportamento. Documentos de acompanhamento e instruções de
+  retomada são registrados em commit separado.
+- Antes da consolidação, `bash tests/run-tests.sh` retornou exit 0 e 17 suítes
+  passaram. Uma varredura local com `gitleaks dir` retornou exit 0; ela não
+  cobre histórico Git, outros diretórios ou servidores.
+- Próximo passo: confrontar cada estado da tabela de execução com os achados,
+  o código, os testes e os critérios de aceite antes de avançar no plano.
+
+## Reconciliação inicial dos achados — 2026-11-22
+
+Base `14a48fc`, branch `dev`, árvore inicialmente limpa. A suíte de base
+`bash tests/run-tests.sh` retornou exit 0: 17 suítes, 0 falhas. Os estados
+abaixo são avaliação do alcance da evidência, não garantia universal.
+
+| ID | Estado | Evidência atual e lacuna |
+|---|---|---|
+| F01 | Comprovado nos cenários testados | `test-runtime-safety.sh`: round-trip integral, binário, links, index, nomes especiais, modificação posterior e falha de backup. |
+| F02 | Comprovado nos cenários testados | `test-runtime-safety.sh`: oito concorrentes, único dono e preservação do lock. |
+| F03 | Comprovado nos cenários testados | `test-core-safety.sh`: commit rejeitado não conclui fase. |
+| F04 | Comprovado nos cenários testados | `test-core-safety.sh`: saída de erro, IDs duplicados, faltantes, fora da faixa, sufixos e INCOMPLETE. |
+| F05 | Comprovado nos cenários testados | `test-cli-regressions.sh`: traversal, symlink e validação integral antes de remover. |
+| F06 | Comprovado nos cenários testados | `test-cli-regressions.sh`: aspas, dólar, backticks e newline; falha de configuração preserva arquivo anterior. |
+| F07 | Comprovado nos cenários testados | `test-cli-regressions.sh`: merge parcial, limpeza explícita e ausência de modelo de outro provider nos defaults de Codex, Claude e OpenCode. |
+| F08 | Comprovado com mocks | `test-provider-arguments.sh`: modelo e esforço na invocação e no estado dos quatro providers; fallback Codex → AGY usa opções e estado próprios. Compatibilidade com CLIs reais não é provada pelos mocks. |
+| F09 | Corrigido na integração v0.8.0 | Na linha `dev`, com a linha gravada pelo install, desinstalar o principal antes do worktree deixava a linha no exclude (reproduzido em 2026-11-27). Fica a posse herdada pelo manifest da v0.7.0, coberta por `test-install-exclude-manual.sh` (linha manual e linha do install, nas duas ordens); `test-cli-regressions.sh` segue cobrindo install, run e uninstall em worktree. |
+| F10 | Comprovado nos cenários testados | `test-core-safety.sh`: fase duplicada recusada. |
+| F11 | Comprovado nos cenários testados | `test-core-safety.sh`: fase esparsa com `--from` pelo ID. |
+| F12 | Corrigido nesta rodada | `test-fallback.sh`: provider único Codex com exit 0 e texto de quota; Claude com sucesso e erro estruturado `is_error=true`/exit 0. |
+| F13 | Comprovado nos cenários testados | `test-runtime-safety.sh`: segundo supervisor recusado preserva estado ativo. |
+| F14 | Comprovado nos cenários testados | `test-observability-safety.sh` verifica PID/start, falha e processo vivo em outro diretório, sem contaminar a saúde do repo observado. |
+| F15 | Comprovado nos cenários testados | `test-history-runs.sh` executa dois planos que reutilizam ID; confirma identidades e commits distintos, sem contaminar relatório. Retomada do mesmo plano é exercitada no supervisor. |
+| F16 | Comprovado nos cenários testados | `test-supervisor-report.sh` confirma logs das duas tentativas de uma retomada e total agregado; `test-history-runs.sh` confirma isolamento do consumo de outro run. |
+| F17 | Comprovado nos cenários testados | `test-config.sh` usa mocks e PATH controlado, exige exit, status e commits; teste vermelho não gera commit nem estado finished. |
+| F18 | Comprovado para os documentos revisados | Handoff, status, histórico, roadmap, changelog e template foram alinhados; a origem versionada do plugin externo permanece UNKNOWN. |
+
+F12: a hipótese de texto bem-sucedido ser ignorado pelo ramo de provider único
+foi refutada: teste com `LOOP_ENGINNER_MAX_LIMIT_WAITS=0` retornou 1 e mostrou
+aborto por limite. A hipótese causal, ausência de guarda de falha nesse ramo,
+foi confirmada por leitura. A guarda agora compartilha a identificação de
+falha usada pelo fallback, incluindo resultado estruturado do Claude. O mesmo
+teste `bash tests/test-fallback.sh` retornou 0 após a correção.
+A regressão completa `bash tests/run-tests.sh` retornou exit 0: 17 suítes,
+0 falhas. `git diff --check` e `gitleaks dir` retornaram exit 0; a varredura
+está limitada à árvore local, sem incluir histórico ou outros diretórios.
+
+O pacote local `~/.opencode/plugins/ctx-hook` não apresenta raiz Git própria;
+a busca por sua função no diretório de projetos e plugins encontrou apenas a
+cópia instalada (busca com erros de acesso, exit 2). A origem versionada segue
+UNKNOWN; não há base para afirmar que a correção sobreviverá a reinstalações.
+Para reconstituir a correção, na função `shouldRouteToIndex(toolName, args)`
+foi acrescentado `if (!args) return false;`; no hook `tool.execute.before`,
+`toolName` vem de `input.tool` e `args` de `output?.args ?? input.args`. A cópia
+anterior local está em `index.mjs.pre-shell-fix`; a correção deve ser integrada
+à origem do plugin quando ela for identificada, com teste e sem desativar hooks.
+
+### Origem do Context Mode verificada
+
+Após a indicação do responsável, foi localizado o clone
+`/home/nandodev/projects/context-mode`, remoto
+`https://github.com/mksglu/context-mode.git`, HEAD `a9796d8`. Seu plugin
+versionado em `src/adapters/opencode/plugin.ts` já lê `output.args ?? {}` no
+hook `tool.execute.before`. A implementação global `ctx-hook` é uma integração
+com Context Mode, mas seu código e a função `shouldRouteToIndex` não foram
+encontrados nesse clone nem no histórico local pesquisado de `src` e `configs`.
+O repositório `eventos-control` contém documentação histórica dessa integração
+global; o documento descreve versões anteriores e não comprova que contenha
+o código-fonte atual. A origem versionada exata da cópia global continua
+desconhecida. Não foi alterado nenhum dos outros repositórios nem o plugin
+oficial, que já usa a fronteira correta de argumentos.
+
+Baseline após essa verificação: `bash tests/run-tests.sh`, exit 0,
+`RESULT: 20 passaram, 0 falharam`.
+
+## Perda de modelo na retomada — prova real
+
+Em `/tmp/loop-portatil-WM2T8U`, OpenCode Go concluiu a primeira de duas fases
+com os quatro gates e commit `84c3f19`; uma falha controlada no Gate 2 da fase
+2 retornou exit 1 e preservou a primeira entrega. A retomada sem flags retornou
+exit 1 após três tentativas do supervisor: o log mostrou que a CLI usou o
+modelo padrão externo, que relatou erro de faturamento. O `session.tsv` não
+continha o modelo escolhido por `--model` no run original. Isso confirma perda
+da seleção, não indisponibilidade comprovada do OpenCode Go.
+
+O teste `bash tests/test-resume-provider.sh` reproduziu a ausência de `--model`
+na retomada antes da correção. A sessão agora registra seleção explícita de
+modelo/esforço do provider primário; uma retomada para o mesmo provider a
+restaura e flags novas podem substituí-la. O teste retornou exit 0 nos dois
+casos com mock. Sessões anteriores à mudança não contêm esses campos e precisam
+de flags explícitas na primeira retomada quando a seleção for necessária.
+
+Na sessão antiga, `resume --no-supervise --model opencode-go/deepseek-v4.1-flash
+--effort=` retornou 0 e concluiu a segunda fase com commit `69c9300`; a primeira
+fase e a árvore limpa foram preservadas. Em nova fixture
+`/tmp/loop-retomada-dHxx0V`, o run retornou 1 por falha controlada de teste;
+`resume --no-supervise`, sem flags de modelo/esforço, retornou 0 com modelo
+OpenCode Go, gates 0–3 aprovados, commit `8fb145d` e árvore limpa. Os logs
+isolados registram Gate 2 exit 1 na tentativa inicial e exit 0 na retomada.
+
+Uma prova manual adicional de install/uninstall foi bloqueada pelo gate CEH
+antes da execução por sintaxe não homologada. Não houve alteração nessa fixture;
+as provas automatizadas de `test-install.sh` e `test-cli-regressions.sh` cobrem
+instalação, preservação e worktree, sem substituir uma nova prova manual.
+
+F08: a matriz reproduziu divergência no Claude: o processo recebia `--effort`
+mas `run.tsv` não refletia o valor. A origem observada era o ramo de metadados
+em `fallback_provider_meta`, que retornava `—` para o Claude. Após a correção,
+`bash tests/test-provider-arguments.sh` retornou 0 para os quatro providers e
+para o fallback com configurações distintas. Os executáveis foram mocks.
+A suíte completa `bash tests/run-tests.sh` retornou exit 0, 18 suítes passaram
+e nenhuma falhou após adicionar a matriz.
+
+Após a matriz, `bash tests/test-cli-regressions.sh worktree`,
+`bash tests/test-observability-safety.sh`, `bash tests/test-history-runs.sh`,
+`bash tests/test-supervisor-report.sh` e `bash tests/test-config.sh` retornaram
+exit 0. Essas provas usam fixtures e mocks; o painel também foi exercitado em PTY.
+A suíte completa após esses testes e o alinhamento documental retornou exit 0:
+`RESULT: 19 passaram, 0 falharam`.
+
+## Prova de fase com OpenCode Go — 2026-11-21
+
+Depuração posterior: `bash tests/test-gate2-evidence.sh` retornou 1 antes
+da correção com `FAIL: resultado silencioso sem evidencia` e 0 depois,
+cobrindo comandos silenciosos com exit 0 e 1. A causa observada foi o log
+conter apenas stdout/stderr, sem o resultado do processo. O loop agora
+acrescenta o exit code e explica o marcador ao verificador. O erro de shell
+do OpenCode também consta em `~/.config/opencode/AGENTS.md`; a origem exata
+foi posteriormente identificada no plugin global; nenhuma proteção foi desativada.
+
+- Baseline `bash tests/run-tests.sh`: exit 0, 16 suítes passaram.
+- Repo descartável `/tmp/loop-go-validacao.QRbsVUHd`, branch `teste-loop`,
+  commit-base `53d5a77`; arquivo `saudacao.txt` não rastreado preservado.
+- Run com OpenCode Go `opencode-go/deepseek-v4.1-flash`, uma fase, um ciclo,
+  sem supervisor e fallback, Gate 3 ativo: exit 1.
+- Gate 0 passou. Gate 2 executou `bash verificar.sh` e passou; o teste é
+  silencioso. Gate 3 marcou TASK 1 DONE e TASK 2 INCOMPLETE, pois interpretou
+  o log vazio como ausência de execução.
+- O shell interno do OpenCode falhou com `undefined is not an object
+  (evaluating 'args.command')`; a investigação posterior está registrada acima.
+- Verificação externa posterior de `bash verificar.sh`: exit 0. Nenhum commit
+  de fase foi criado. Investigar as duas fronteiras antes de repetir.
+
+## Prova real da seleção de provider
+
+Em quatro repositórios Git descartáveis, `config --check` enviou uma
+solicitação curta a cada CLI e exigiu a resposta esperada antes de salvar.
+
+| Provider | Modelo | Esforço | Exit da configuração | Evidência |
+|---|---|---|---|---|
+| AGY | `gemini-3.8-flash-low` | `low` | 0 | Resposta verificada e configuração salva |
+| Codex | Padrão da CLI | `low` | 0 | Resposta verificada e configuração salva. ID efetivo não registrado |
+| OpenCode Go | `opencode-go/deepseek-v4.1-flash` | Padrão da CLI | 0 | Resposta verificada e configuração salva na checagem posterior |
+| Claude | `sonnet` | `low` | 1 | `claude auth status` informou `loggedIn: false` e retornou 1 |
+
+AGY, Codex e OpenCode Go gravaram `config.env` nas fixtures. A prova cobre a
+resposta das combinações aprovadas nas respectivas chamadas. A prova posterior
+de uma fase completa está registrada acima.
+
+Objetivo autorizado: executar o plano completo da conversa, investigar erros com
+debug sistemático e retomar até cumprir seus critérios. Base inicial `67d21fb`,
+branch `dev`. O commit `49da058` preserva a auditoria e a implementação.
+A suíte sobre essa base retornou exit `0` e 16 suítes aprovadas.
+O [handoff](HANDOFF.md) aponta a próxima ação. Os estados da tabela abaixo
+registram o acompanhamento parcial e ainda precisam de reconciliação com os aceites.
+
+O pedido posterior de usar o próprio loop inclui uma tarefa real delimitada em
+cópia isolada, após os controles de integridade. Não inclui instalação global,
+push ou promoção de branches.
+
+## Acompanhamento
+
+| Etapa | Escopo | Estado |
+|---|---|---|
+| 1–9 | F01–F17: integridade, providers e observabilidade | Consulte a reconciliação individual acima; testes locais com limites explícitos |
+| 10 | F18: docs, compatibilidade e entrega | Em andamento |
+| Integração real | Próprio loop em cópia isolada | Uma fase de prova concluída; cenários adicionais ainda pendentes |
+
+## Contratos adotados do plano
+
+- IDs positivos únicos, sem zeros à esquerda; --from por ID.
+- CLI > ambiente > configuração persistida > default; alteração parcial preserva campos.
+- Override CLI de modelo/esforço restrito ao provider primário.
+- Núcleo é responsável pelos commits; HEAD/branch inesperados interrompem sem desfazer.
+- Árvore suja sem checkpoint completo ou divergente impede limpeza automática.
+- Supervisor participa da configuração e controla a exclusão durante todas as tentativas.
+- Estado legado continua consultável; não é promovido a evidência de autoria.
+- Bash/TSV e ferramentas nativas continuam sendo a base, sem serviço ou banco novo.
+
+## Evidências desta execução
+
+1. Baseline: `bash tests/run-tests.sh`, exit 0, `RESULT: 10 passaram, 0 falharam`.
+2. Red: `bash tests/test-core-safety.sh`, exit 1, nove contratos violados;
+   commit rejeitado, verify exit7, IDs duplicados/fora da faixa/sufixo inválido,
+   fase duplicada, autocommit, troca de branch e --from com ID esparso.
+   Ausência de task e INCOMPLETE já eram recusados; caminho válido já passava.
+3. Causa isolada: implementação e testes passam, mas commit e protocolo final
+   aceitam resultados inválidos; não é falha de provider ou do comando de testes.
+   Patch usa retornos explícitos e validação do conjunto de IDs, não tolerância
+   adicional nos testes.
+
+Este acompanhamento é parcial. Etapa em implementação não equivale a aceite
+comprovado; a conclusão exige evidência por requisito e revisão independente.

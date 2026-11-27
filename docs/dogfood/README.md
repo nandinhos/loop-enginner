@@ -217,7 +217,7 @@ Diante de um `ALERTA`, o hook já pediu a pausa: o orquestrador investiga antes 
 
 | Recurso ao vivo | Como exercitar | Evidência |
 |---|---|---|
-| Juiz mecânico | gate 2 de cada fase | linhas `JUIZ ...` em `logs/phase-0N.test-*.log` |
+| Juiz mecânico | gate 2 de cada fase | linhas `JUIZ ...` em `logs/<run>/<tentativa>/phase-0N.test-*.log` |
 | Consolidação | cada `phase_done` | `$AUD/ledger.tsv` (fase · commit · tree de `tests/`) |
 | Painel v0.6 | `--dashboard` | terminal sem quebra de borda, barra dos gates |
 | Pausa e retomada | tecla `p` na Phase 2 → `env "${AUDIT_ENV[@]}" "$RUNNER/bin/loop-enginner" resume --target "$WT" --engine agy --test-cmd "$JUDGE" "$PHASES"` | `status=paused`; a Phase 3 só roda depois do resume |
@@ -232,7 +232,7 @@ sha256sum "$AUD/runner.sha256"              # tem que bater com o anotado na Eta
 (cd "$WT" && $JUDGE --phase 4)              # juiz sobre o resultado final + ledger
 git -C "$WT" log --oneline "$BASE"..        # 4 commits feat(phase-N)
 cut -f1,2 "$AUD/ledger.tsv"                 # 4 fases consolidadas, nos mesmos commits
-grep -h 'JUIZ REVISAR' "$WT"/.loop-enginner/logs/phase-*.test-*.log | sort -u
+grep -h 'JUIZ REVISAR' "$WT"/.loop-enginner/logs/*/*/phase-*.test-*.log | sort -u
 ```
 
 Depois, o **juiz de review**, commit a commit, sobre `$BASE..dogfood/v0.7.0`:

@@ -38,6 +38,7 @@ case "${MOCK_SCENARIO:-normal}" in
       : > "$MOCK_FLAG"
       printf 'trabalho parcial que falhou\n' > partial-s1.txt
       printf 'erro proposital tentativa 0\n'
+      printf 'tokens used\n10\n'
       exit 1
     fi
     case "$prompt" in
@@ -49,6 +50,7 @@ case "${MOCK_SCENARIO:-normal}" in
       *) printf 'prompt sem Context7\n' >&2; exit 2 ;;
     esac
     printf 'entregue apos retomada\n' > ok-s1.txt
+    printf 'tokens used\n20\n'
     exit 0
     ;;
   stall_once_then_ok)
@@ -156,6 +158,13 @@ init_repo "$REPO1" "# Plano supervisor
 grep -q $'META\tsupervisor_state\tfinished' "$REPO1/.loop-enginner/state/recovery.tsv" || fail "cenario 1: supervisor_state != finished"
 grep -q $'META\tretries_used\t1' "$REPO1/.loop-enginner/state/recovery.tsv" || fail "cenario 1: retries_used != 1"
 [ -f "$REPO1/.loop-enginner/state/report.md" ] || fail "cenario 1: report.md nao foi gerado"
+logical="$(awk -F '\t' '$1=="META" && $2=="logical_run" {print $3}' "$REPO1/.loop-enginner/state/run.tsv")"
+log_root="$REPO1/.loop-enginner/logs/$logical"
+mapfile -t attempt_logs < <(find "$log_root" -mindepth 2 -maxdepth 2 -name 'phase-01.cycle-1.log' -type f)
+[ "${#attempt_logs[@]}" -eq 2 ] || fail 'cenario 1: logs das duas tentativas nao preservados'
+grep -l 'erro proposital tentativa 0' "${attempt_logs[@]}" >/dev/null || fail 'cenario 1: log da primeira tentativa ausente'
+grep -l 'tokens used' "${attempt_logs[@]}" | wc -l | grep -qx 2 || fail 'cenario 1: metricas ausentes em tentativa'
+grep -q 'total=30' "$REPO1/.loop-enginner/state/report.md" || fail 'cenario 1: relatorio nao agregou tentativas'
 printf 'ok: supervisor padrao ativo retoma falha com Debug Sistematico e gera report.md\n'
 
 # 2. Deteccao de trava silenciosa + retomada automatica

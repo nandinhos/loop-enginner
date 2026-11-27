@@ -1,36 +1,39 @@
 # HANDOFF — Loop Enginner
 
-Atualizado em 2026-11-27. Estado: **v0.7.0 concluída na `main`**. O **run de
-correção `v0.7.0-fix` está lacrado e ensaiado, mas o run real (passo 5) ainda
-não rodou**. Este documento é para retomar exatamente desse ponto em outra
-máquina.
+Atualizado em 2026-11-27. Estado: **v0.7.0 concluída pelo dogfood e v0.8.0
+integrada no branch `integra/v0.8.0`**. Nada foi enviado ao remoto.
 Destinatário: o próximo agente e o humano que o conduz.
 
-## Máquina 2 (WSL) — estado em 2026-11-27 19:14
+## Ponto de retomada
 
-- R0, R1 e R2 feitos: suíte 15/15; selo `cf0f822d…`; registrador `288f8734…`;
-  lacre confirmado (H1 e H1.CORRIGE); etapa A 16/16 OK; critérios C0 gravados.
-- **Passo 5 abortado por cota do `agy`**: `RESOURCE_EXHAUSTED (429) … Resets in
-  140h28m` (a partir de 19:10, ou seja, por volta de 03/12). 4 runs (o original
-  e 3 retomadas do supervisor), 12 `gate_fail` no gate 0 e `supervisor_exhausted`.
-  Sem commit, worktree limpo na BASE, `alerts` vazio, ledger sem linhas e selo
-  íntegro (evidência `C-ABORT`). A auditoria `v0.7.0-fix-m2`, o runner lacrado e
-  o worktree continuam montados.
-- **Retomar:** depois do reset, apagar o runtime do WT
-  (`.loop-enginner/{state,run,logs}`, como no A5), conferir o selo e repetir o
-  comando do R3. Para trocar de engine, é preciso decisão do humano,
-  `C0.CORRIGE` e uma nova etapa A.
-- **Achado para o review (passo 6):** com provider único, um 429 que a resposta
-  marca `retryable` queima 3 ciclos × 4 runs em cerca de 4 min. O prompt de
-  Debug Sistemático pede ainda que a sessão "corrija" a cota.
-- **Pendente fora do dogfood:** o branch local `dev` tem 13 commits que não
-  foram enviados (F01–F18, de 21 e 22/11), em conflito com a `main` em 7
-  arquivos. Eles entram como v0.8.0 depois do passo 7. Na integração, o
-  `bin/loop-enginner` precisa manter a posse da linha herdada da Fase 2: a
-  versão da `dev` deixa sobrar a linha do próprio install (uninstall do
-  principal antes do worktree), e isso contradiz o F09 dela. O branch remoto
-  `claude/sleepy-archimedes-nw9crf` (`77cd142`) entra por cherry-pick depois do
-  passo 7, com a mensagem reescrita sem rodapé de atribuição.
+- **v0.7.0 (`main`, tag local `v0.7.0` = `4cb07e0`):** o run de correção rodou
+  pelo próprio loop com `agy` na máquina 2. O 1º run foi abortado por cota
+  (`C-ABORT`). O 2º terminou `tudo verde`: C1–C7 OK, testes novos vermelhos na
+  BASE e verdes no HEAD, mutantes M8–M11 pegos, review R1–R5 APROVADO e
+  bootstrap P7.1. Registros em `docs/dogfood/registros/v0.7.0-fix-m2/`. O
+  registrador virou `tools/dogfood-evidence.sh`, com teste. O worktree e o
+  branch do run foram removidos.
+- **v0.8.0 (`integra/v0.8.0`):** merge da `dev` (F01–F18) sobre a v0.7.0. Os 7
+  conflitos foram resolvidos, e no exclude prevaleceu a posse herdada da v0.7.0
+  (F09 corrigido no `EXECUTION.md`). O teste e2e do hook passou a procurar os
+  logs em `logs/<run>/<tentativa>/`, o layout da F15.
+- **Pendente do humano, item a item:**
+  1. Apagar o runner lacrado: `sudo rm -rf /tmp/le-runner-7018f8f`.
+  2. Revisar `integra/v0.8.0` e decidir se promove para a `main` (tag `v0.8.0`).
+  3. Push da `main`, das tags e do `dev`. As tags `v0.1.0`–`v0.6.0` estão na
+     tabela abaixo.
+  4. O branch remoto `claude/sleepy-archimedes-nw9crf` (`77cd142`, suíte sem
+     `opencode` e com locale POSIX): cherry-pick com a mensagem reescrita, sem
+     rodapé de atribuição.
+- **Achado para a próxima fase:** com provider único, um 429 `retryable` gasta
+  3 ciclos × 4 runs em cerca de 4 min, e o prompt de Debug Sistemático pede
+  que a sessão "corrija" a cota. Candidato para `PHASES-v0.8.x`.
+- O handoff da linha `dev` (21–22/11: portabilidade, Context Mode, matriz de
+  providers) está em `git show dev:docs/HANDOFF.md`. As pendências dele
+  continuam valendo.
+
+O roteiro abaixo (R0–R3 e passos 6–8) é o da retomada do dogfood. Ele fica
+como referência para o próximo ciclo.
 
 ## Regras que não mudam
 
@@ -53,9 +56,9 @@ Destinatário: o próximo agente e o humano que o conduz.
 | 1–3. Correções diretas da revisão do run v0.7.0 (`b47a7fd`, `157c0a7`, `c345ee0`, `4cc2a89`) e fases de correção (`7018f8f` = **BASE 2**) | feito |
 | 4. Lacre, auditoria `chattr`, barreiras, baseline do juiz, ensaio mock | feito na máquina 1; **refazer na máquina nova** (é local) |
 | Adequação de evidências (etapas A e B do plano aprovado) | feito; registros em `docs/dogfood/registros/v0.7.0-fix/` |
-| **5. Run real das 2 fases de `docs/dogfood/PHASES-v0.7.0-fix.md`, com gate 3 ligado** | **PRÓXIMO**, precisa do ok do humano |
-| 6. Auditoria e review R1–R5 do run de correção | pendente |
-| 7. Merge do `dogfood/v0.7.0-fix` na `main`, tag local `v0.7.0`, bootstrap num repo neutro, limpeza; registrador vira `tools/dogfood-evidence.sh` com teste e protocolo no `docs/dogfood/README.md` | pendente |
+| 5. Run real das 2 fases de `docs/dogfood/PHASES-v0.7.0-fix.md`, com gate 3 ligado | feito na máquina 2 (`9e921c8`, `953283b`) |
+| 6. Auditoria e review R1–R5 do run de correção | feito: APROVADO (P6.R) |
+| 7. Merge do `dogfood/v0.7.0-fix` na `main`, tag local `v0.7.0`, bootstrap num repo neutro, limpeza; registrador vira `tools/dogfood-evidence.sh` com teste e protocolo no `docs/dogfood/README.md` | feito; falta só o `sudo rm` do runner |
 | 8. Push e tags remotas (`v0.7.0`; e `v0.1.0`–`v0.6.0`, ver abaixo) | pendente, cada item com ok |
 
 Fases do run de correção (detalhe em `docs/dogfood/PHASES-v0.7.0-fix.md`):

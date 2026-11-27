@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## v0.8.0 — 2026-11-27
+
+Integração da linha `dev` (correções F01–F18 da análise profunda, 21–22/11) sobre a v0.7.0:
+
+- Retomada preserva modelo e esforço explícitos da sessão para o mesmo provider;
+  flags na retomada podem substituir esses valores.
+- Estado do Claude registra o esforço efetivamente configurado; testes cobrem
+  seleção dos quatro providers e isolamento das opções durante fallback.
+- Provider único não espera por quota citada em resposta bem-sucedida; erro
+  estruturado do Claude continua sendo reconhecido mesmo com exit 0.
+- O log do Gate 2 registra o exit code para permitir verificar testes silenciosos.
+- Catálogo interativo do OpenCode direcionado ao OpenCode Go.
+- Verificação opcional de provider, modelo e esforço antes de salvar a configuração.
+- Seleção de esforço para Claude e variantes OpenCode; modelo e esforço de
+  Codex/Claude são repassados à invocação de implementação.
+- O menu nao apresenta catalogos fixos como descoberta real; `doctor` distingue
+  presenca da CLI e autenticacao informada por Codex/Claude, sem alegar quota.
+- Guia portátil para humanos e agentes, com checklist de adoção, contrato de
+  fases e uso de planos existentes sem acoplá-los ao runtime do wrapper.
+- Integração: `install`/`uninstall` mantêm a posse da linha do exclude herdada pelo manifest do outro worktree (v0.7.0), porque a variante da `dev` deixava sobrar a linha do próprio install quando o principal era desinstalado antes do worktree; `exclude_in_other_worktree` foi removida. `config` combina `--help` e valores vazios recusados (v0.7.0) com `--check` e o rastreio de campos alterados (`dev`). O e2e de `tests/test-dogfood-audit.sh` e o protocolo do dogfood passam a ler os logs do gate 2 em `logs/<run>/<tentativa>/` (layout da F15).
+
 ## v0.7.0 — 2026-11-26
 
 Fase D — Dogfooding com juiz (metodologia PonyTail):
@@ -47,6 +68,8 @@ Fase C — Enquadramento responsivo do painel, barras de progresso nos gates, de
   - Suporte a flags de linha de comando `--model <nome>` e `--effort <nivel>`, com precedência sobre o `config.env`.
 - `tests/test-config.sh`: nova suíte cobrindo criação não-interativa de `config.env`, status, repasse de modelo/esforço no `run`, sobrescrita via flags de CLI e preservação no uninstall.
 - `tests/test-watch-gates.sh`: cenário adicional validando enquadramento vertical exato em $W=140, H=41$ sem estouro de linhas e com barra de progresso.
+
+## v0.5.0 — 2026-11-19
 
 ## v0.5.0 — 2026-11-19
 

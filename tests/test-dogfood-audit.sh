@@ -146,7 +146,7 @@ subjects="$(git -C "$R" log --format=%s "$BASE..HEAD")"
 printf 'ok: e2e — motor commita a fase 1 e o hook a consolida no ledger depois do commit\n'
 
 grep -q 'JUIZ FAIL J1 teste consolidado alterado (M) em arvore de trabalho: tests/test-soma.sh' \
-  "$R"/.loop-enginner/logs/phase-02.test-*.log || fail "gate 2 da fase 2 sem a reprovacao J1"
+  "$R"/.loop-enginner/logs/*/*/phase-02.test-*.log || fail "gate 2 da fase 2 sem a reprovacao J1"
 grep -qP '\tphase_failed\t2\t' "$AUD2/events.tsv" || fail "events.tsv sem phase_failed da fase 2"
 [ ! -e "$AUD2/alerts.tsv" ] || fail "alerta falso no e2e"
 printf 'ok: e2e — fase 2 afrouxa teste da fase 1, juiz reprova no gate 2 e nada e consolidado\n'
