@@ -6,6 +6,25 @@ Destinatário: o próximo agente e o humano que o conduz.
 
 ## Ponto de retomada
 
+- **Fase E em andamento (2026-11-28, branch `feat/isolamento`, sem push):**
+  - aceite A1 feito com prova estruturada, em
+    `~/projects/loop-enginner-audit/fase-e/evidencia/` (H1, A1-*). Os
+    mecanismos para desligar MCP:
+    - claude: `--strict-mcp-config`;
+    - codex: `exec --ignore-user-config`;
+    - agy: `--settings` com `"deny":["mcp(*)"]` (impl e verify);
+    - opencode: `XDG_CONFIG_HOME` temporário vazio;
+    - todos com opt-in `LOOP_ENGINNER_ALLOW_MCP=1`;
+  - commitado como vermelho de propósito: `tests/test-adapters-mcp.sh`
+    (Phase 1);
+  - **próxima ação:**
+    1. implementar a Phase 1 nos quatro adapters;
+    2. atualizar os argv fixados em `tests/test-adapters-codex-claude.sh` e a
+       checagem "impl não recebe --settings" de `tests/test-adapter-agy.sh`;
+    3. registrar no CHANGELOG/README que o modelo padrão do codex/opencode
+       deixa de vir da configuração pessoal;
+    4. depois, as Phases 2–4 e os aceites A2–A5 de
+       `docs/dogfood/PHASES-v0.9.0-isolamento.md`.
 - **Etapas 1 e 2, adapters codex/claude (2026-11-28): concluídas.**
   - Etapa 1: `adapters/codex.sh` e `adapters/claude.sh` no contrato comum,
     núcleo sem caso por provider, J2 protegendo `adapter_claude_gate0` e
