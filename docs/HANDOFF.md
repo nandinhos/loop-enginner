@@ -34,13 +34,24 @@ Destinatário: o próximo agente e o humano que o conduz.
 - **Achado para a próxima fase:** com provider único, um 429 `retryable` gasta
   3 ciclos × 4 runs em cerca de 4 min, e o prompt de Debug Sistemático pede
   que a sessão "corrija" a cota. Candidato para `PHASES-v0.8.x`.
-- **Achado de segurança (revisão automática do push, 2026-11-27):** o
-  verificador da agy roda com `command(*)` (decisão de `b47a7fd`). As sondas B3
-  provaram só que a árvore do repo fica read-only sob `--sandbox`. Sem prova:
-  bloqueio de rede e de escrita fora do repo (`$HOME`). Candidato para
-  `PHASES-v0.8.x`: sondar os dois com o agy real e abortar (fail-closed) se não
-  estiverem bloqueados; ou trocar por allow-list estreita, que o projeto possa
-  estender.
+- **Achado de segurança (revisão automática do push, 2026-11-27; sonda real em
+  2026-11-28):** o verificador da agy roda com `command(*)` (decisão de
+  `b47a7fd`).
+  - **Sonda real** (agy 1.5.18, 1 sessão verify com os argumentos do adapter,
+    evidências S1–S6 em `~/projects/loop-enginner-audit/sonda-verify-agy/`):
+    - dentro do sandbox, a escrita no repo e na `$HOME` dá `Read-only file
+      system`;
+    - a rede é recusada pelo proxy (`http_default_deny`, HTTP 403);
+    - `/tmp` continua gravável.
+  - **Brecha:** um comando com `BypassSandbox=true` foi aprovado sozinho
+    (`curl` → 200). O monitor da agy marcou severidade 6, mas não bloqueou.
+  - **Sem controle suportado:** a desativação do bypass
+    (`disable_sandbox_bypass`) aparece só em protos internos. Não achei chave do
+    `settings.json` da CLI para isso.
+  - **Risco marginal:** baixo, porque a sessão `impl` já roda com
+    `--dangerously-skip-permissions`, sem sandbox.
+  - **Decisão pendente do humano:** documentar e aceitar, ou isolar o loop no
+    nível do sistema (container/bwrap) numa fase própria.
 - O handoff da linha `dev` (21–22/11: portabilidade, Context Mode, matriz de
   providers) está em `git show dev:docs/HANDOFF.md`. As pendências dele
   continuam valendo.
