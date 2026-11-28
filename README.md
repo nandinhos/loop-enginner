@@ -231,6 +231,32 @@ Eventos do run (`run_start`, `phase_done`, `gate_fail`, `limit_wait`,
 podem chamar `.loop-enginner/hook.sh` — modelo em
 [templates/hook.example.sh](templates/hook.example.sh).
 
+## Segurança e modelo de ameaça
+
+O loop executa código escrito por um modelo, sem humano no meio. Trate a
+máquina como exposta a tudo que o modelo decidir fazer.
+
+- **Sessão `impl`** (implementa a fase): tem acesso total, por desenho. A agy
+  roda com `--dangerously-skip-permissions`, o opencode com `--auto`. Ela
+  escreve em qualquer lugar que o seu usuário escreve e acessa a rede.
+- **Sessão `verify`** (gate 3): na agy roda com `--mode plan --sandbox` e
+  libera terminal com `command(*)`. Uma sonda real (2026-11-28, agy 1.5.18)
+  mostrou:
+  - o repo e a `$HOME` ficam somente leitura;
+  - a rede é recusada pelo proxy do sandbox;
+  - `/tmp` continua gravável.
+
+  Mas um comando com `BypassSandbox=true` é aprovado sozinho e sai do
+  sandbox. Detalhes em [docs/EXECUTION.md](docs/EXECUTION.md).
+- **Na prática:**
+  - rode em branch descartável (ou num `git worktree`);
+  - não deixe credenciais que o modelo não deva ver no alcance do seu
+    usuário;
+  - revise o diff antes do merge.
+
+  O isolamento do loop no nível do sistema está planejado em
+  [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Desenvolvimento
 
 ```bash

@@ -49,3 +49,40 @@ Pacote de adapters de provider e cadeia de fallback configurável:
 - Correções F01–F18 da análise profunda (segurança de runtime, retomada,
   providers e observabilidade), integradas na v0.8.0; critérios e limites em
   [EXECUTION.md](EXECUTION.md).
+
+## Próximo (Fase E, v0.9.0) — isolamento do loop no nível do sistema
+
+Aberta em 2026-11-28, depois da sonda do verificador agy ([EXECUTION.md](EXECUTION.md)).
+Lá, `BypassSandbox=true` saiu do sandbox da agy sem aprovação. A sessão
+`impl` já roda sem sandbox nenhum. Por isso a defesa não pode depender do
+provider: o próprio wrapper isola as sessões.
+
+- **Escopo:**
+  - modo opt-in `--isolate` / `LOOP_ENGINNER_ISOLATE=bwrap`, que embrulha as
+    sessões `impl` e `verify` com `bwrap`;
+  - raiz somente leitura;
+  - escrita só no worktree alvo (`verify`: nem nele), em `/tmp` privado e
+    nos diretórios de estado que o provider exigir (sessão, cache, login),
+    levantados por provider;
+  - sem `$HOME` gravável.
+- **Fail-closed:** com `--isolate` pedido e `bwrap` ausente, ou com user
+  namespace bloqueado (AppArmor no Ubuntu 24.04+), o run aborta explicando.
+  Nunca roda sem isolamento em silêncio.
+- **Fora do escopo desta fase:**
+  - bloquear rede: o provider precisa da API, e filtrar por destino é uma
+    fase própria;
+  - container/Docker.
+- **Critérios de aceite:**
+  - teste com mock no PATH prova que o mock, rodando dentro do isolamento,
+    não escreve na `$HOME` nem fora do worktree e escreve no worktree;
+  - teste do caminho fail-closed (sem `bwrap` no PATH);
+  - suíte verde no CI;
+  - 1 run real com agy sob `--isolate` (com ok do humano), com sondas de
+    escrita na `$HOME` e via bypass, e registro PRE/RES.
+- **Viabilidade já verificada (2026-11-28):** `bubblewrap 0.9.0` sem
+  privilégio neste WSL. Com `--ro-bind / /` e bind do repo, `touch` na
+  `$HOME` deu `Read-only file system` e `/tmp` ficou gravável.
+- **Perguntas abertas:**
+  - quais diretórios de estado a agy e o opencode exigem graváveis;
+  - se o CI (`ubuntu-latest`) permite user namespace sem privilégio. Se não
+    permitir, o teste do isolamento é pulado lá, de forma explícita.

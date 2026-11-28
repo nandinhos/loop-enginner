@@ -50,8 +50,11 @@ Destinatário: o próximo agente e o humano que o conduz.
     `settings.json` da CLI para isso.
   - **Risco marginal:** baixo, porque a sessão `impl` já roda com
     `--dangerously-skip-permissions`, sem sandbox.
-  - **Decisão pendente do humano:** documentar e aceitar, ou isolar o loop no
-    nível do sistema (container/bwrap) numa fase própria.
+  - **Decidido pelo humano (2026-11-28):** o modelo de ameaça foi documentado
+    no `README.md` (seção "Segurança e modelo de ameaça"). A Fase E (v0.9.0,
+    isolamento com `bwrap`) foi aberta no `docs/ROADMAP.md`.
+  - **Próxima ação:** escrever `docs/dogfood/PHASES-v0.9.0-isolamento.md` a
+    partir desse escopo e levantar os diretórios de estado de cada provider.
 - O handoff da linha `dev` (21–22/11: portabilidade, Context Mode, matriz de
   providers) está em `git show dev:docs/HANDOFF.md`. As pendências dele
   continuam valendo.
