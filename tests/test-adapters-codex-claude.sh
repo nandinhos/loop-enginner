@@ -27,6 +27,9 @@ done
 printf '%s\n' "$line" >> "$MOCK_DIR/args"
 [ "$provider" = codex ] && cat > "$MOCK_DIR/prompt-$n"
 printf 'ok\n' > result.txt
+# Como o codex exec real: transcript (com eco da resposta) no stderr e so a
+# mensagem final no stdout.
+[ "$provider" = codex ] && printf 'codex\nTASK 1: DONE\ntokens used\n' >&2
 printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
 if [ "$provider" = claude ] && [ "${MOCK_NO_RESULT:-0}" != 1 ]; then
   printf '%s\n' '{"type":"result","is_error":false,"result":"TASK 1: DONE"}'
@@ -73,6 +76,18 @@ LOOP_ENGINNER_VERIFY_MODEL=cx-verify run_case codex-vm codex || { cat "$TMP/run-
 [ "$(args_line codex-vm 2)" = '<exec><--sandbox><read-only><--model><cx-verify><->' ] \
   || fail "codex verify com modelo: $(args_line codex-vm 2)"
 printf 'ok: codex verify recebe LOOP_ENGINNER_VERIFY_MODEL\n'
+
+# 2b. codex: o eco do transcript (stderr) nao conta como veredito no gate 3
+grep -q 'Gate 3 — 1/1 tasks confirmadas' "$TMP/run-codex.log" || { cat "$TMP/run-codex.log"; fail 'gate 3 do codex contou o eco do transcript'; }
+v="$(ls "$TMP"/repo-codex/.loop-enginner/logs/*/*/phase-01.verify-1.log)"
+grep -q '^\[codex\] TASK 1: DONE' "$v" || fail 'transcript do codex fora do log do verify'
+[ "$(grep -c '^TASK 1: DONE' "$v")" -eq 1 ] || fail 'log do verify com mais de um veredito'
+mkdir -p "$TMP/rc-bin"
+printf '#!/bin/sh\ncat >/dev/null\necho transcript >&2\necho final\nexit 7\n' > "$TMP/rc-bin/codex"
+chmod +x "$TMP/rc-bin/codex"
+rc=0; PATH="$TMP/rc-bin:/usr/bin:/bin" bash -c 'set -o pipefail; source "$1/adapters/codex.sh"; adapter_codex_run verify "$2"' _ "$ROOT" "$ROOT/README.md" >/dev/null || rc=$?
+[ "$rc" -eq 7 ] || fail "codex verify perdeu o exit code (rc=$rc)"
+printf 'ok: codex verify mantem o transcript no log sem duplicar o veredito\n'
 
 # 3. claude: impl em stream-json, verify com sonnet por default e so leitura
 run_case claude claude --model cl-model --effort high || { cat "$TMP/run-claude.log"; fail 'run claude falhou'; }

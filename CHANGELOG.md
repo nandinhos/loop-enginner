@@ -15,6 +15,7 @@
   - exige os quatro adapters no contrato e o núcleo sem caso codex/claude.
 
   As partes 1–4 passam na `main` e a parte 5 reprova lá. 13 mutantes foram pegos.
+- `adapters/codex.sh`: o gate 3 com codex nunca passava. O `codex exec` manda o transcript, que ecoa a resposta, ao stderr e a mensagem final ao stdout; com `2>&1` cada veredito contava duas vezes (`cobriu 4 de 2 tasks`). No verify, o transcript continua no log, mas prefixado com `[codex] `. Achado no run real da Etapa 2: os testes com mock do codex rodavam com `--no-verify`.
 - `doctor` confere os quatro adapters (`codex`, `claude`, `agy`, `opencode`), não só `agy`/`opencode`.
 - `tools/dogfood-judge.sh`: o J2 passa a proteger `adapters/claude.sh:adapter_claude_gate0`, que é autocontida pelo mesmo motivo.
 - Achado registrado, não alterado:

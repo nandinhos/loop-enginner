@@ -72,5 +72,13 @@ adapter_codex_run() {
       ;;
   esac
 
+  if [ "$mode" = verify ]; then
+    # O codex exec manda o transcript (que ecoa a resposta) ao stderr e so a
+    # mensagem final ao stdout. Sem o prefixo, o gate 3 contava cada veredito
+    # duas vezes ("cobriu 4 de 2 tasks") e nunca passava. O transcript fica no
+    # log (depuracao e vigia de inatividade), prefixado para nao ser veredito.
+    { codex exec "${args[@]}" - < "$prompt_file" 2>&1 1>&3 3>&- | sed -u 's/^/[codex] /'; } 3>&1
+    return "${PIPESTATUS[0]}"
+  fi
   codex exec "${args[@]}" - < "$prompt_file" 2>&1
 }
