@@ -1,0 +1,6 @@
+# ID: P3-codex | passo: preparo | 2026-11-28T21:43:28Z
+# criterio: repo codex-2 com runner 6908f37 (correcao do gate 3 do codex) (exit 0, saida ~ repo pronto)
+# comando: bash '~/projects/loop-enginner-audit/etapa2-adapters/scripts/preparar.sh' codex 2
+# ---
+repo pronto: ~/projects/loop-enginner-audit/etapa2-adapters/repo-codex-2 (runner 6908f37)
+# --- exit=0

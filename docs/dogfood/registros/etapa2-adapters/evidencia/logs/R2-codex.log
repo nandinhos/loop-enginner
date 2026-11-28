@@ -1,0 +1,27 @@
+# ID: R2-codex | passo: run | 2026-11-28T21:46:04Z
+# criterio: 2o run real codex (runner 6908f37) atende C1-C7 v2 (exit 0, saida ~ -)
+# comando: bash '~/projects/loop-enginner-audit/etapa2-adapters/scripts/pos-run.sh' codex '~/projects/loop-enginner-audit/etapa2-adapters/repo-codex-2' '~/projects/loop-enginner-audit/etapa2-adapters/evidencia/run-codex-2.out'
+# ---
+Etapa 2 — engine codex — runner 6908f37 — HEAD b45a2a7
+OK      C1 run terminou finished com o engine certo
+        META	status	finished
+        META	engine	codex
+OK      C2 historico = base + feat(phase-1) + feat(phase-2)
+        feat(phase-2): Subtracao e erro
+        feat(phase-1): Soma
+        base
+OK      C3 calc.sh funciona (checagem independente do teste do modelo)
+        operacao desconhecida: exit 2, stderr: Uso: calc.sh {soma|subtrai} A B
+OK      C4 gate 3 rodou de verdade (TASK n: DONE nos logs)
+        [18:44:11] Gate 3 — 2/2 tasks confirmadas no codigo
+        [18:45:58] Gate 3 — 2/2 tasks confirmadas no codigo
+OK      C5 report.md gerado com o engine
+        | Duracao total | 2m 22s |
+        ## Modelo, Provider e Tokens
+        | Provider efetivo | codex |
+OK      C6 painel watch --once mostra o engine
+        │ Projeto: repo-codex-2               │ │ Engine: codex                       │
+OK      C7 arvore limpa, exclude certo, nada versionado fora do escopo
+        status: limpo
+        fora do escopo: nenhum
+# --- exit=0

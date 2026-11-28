@@ -1,0 +1,36 @@
+# ID: R2-claude | passo: run | 2026-11-28T22:00:12Z
+# criterio: run real claude (runner 6908f37) atende C1-C8 v2 (exit 0, saida ~ -)
+# comando: bash '~/projects/loop-enginner-audit/etapa2-adapters/scripts/pos-run.sh' claude '~/projects/loop-enginner-audit/etapa2-adapters/repo-claude-2' '~/projects/loop-enginner-audit/etapa2-adapters/evidencia/run-claude-2.out'
+# ---
+Etapa 2 — engine claude — runner 6908f37 — HEAD 7abc804
+OK      C1 run terminou finished com o engine certo
+        META	status	finished
+        META	engine	claude
+OK      C2 historico = base + feat(phase-1) + feat(phase-2)
+        feat(phase-2): Subtracao e erro
+        feat(phase-1): Soma
+        base
+OK      C3 calc.sh funciona (checagem independente do teste do modelo)
+        operacao desconhecida: exit 2, stderr: erro: operacao desconhecida: potencia
+        uso: bash calc.sh <operacao> A B
+        operacoes: soma, subtrai
+OK      C4 gate 3 rodou de verdade (TASK n: DONE nos logs)
+        [18:58:35] Gate 3 — 2/2 tasks confirmadas no codigo
+        [19:00:07] Gate 3 — 2/2 tasks confirmadas no codigo
+OK      C4b verificador do claude com sonnet por default
+        META	verify_model	sonnet
+OK      C5 report.md gerado com o engine
+        | Duracao total | 2m 27s |
+        ## Modelo, Provider e Tokens
+        | Provider efetivo | claude |
+OK      C6 painel watch --once mostra o engine
+        │ Projeto: repo-claude-2              │ │ Engine: claude                      │
+OK      C7 arvore limpa, exclude certo, nada versionado fora do escopo
+        status: limpo
+        fora do escopo: nenhum
+OK      C8 progresso por task via LOOP-TASK no stream
+              2 LOOP-TASK 1 DONE
+              2 LOOP-TASK 1 START
+              6 LOOP-TASK 2 DONE
+              2 LOOP-TASK 2 START
+# --- exit=0

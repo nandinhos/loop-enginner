@@ -14,6 +14,8 @@ histórico. Protocolo em [../README.md](../README.md); retomada em
 | `v0.7.0-fix-m2/auditoria/` | auditoria da máquina 2 (WSL): 1º run abortado por cota do `agy` (`C-ABORT`) e 2º run `tudo verde`, com 2 fases, 2 linhas no ledger e 0 alertas |
 | `v0.7.0-fix-m2/evidencia/` | registros H1, A, C0–C7, R5, P6 (vermelho na BASE, verde no HEAD, mutantes M8–M11, review R1–R5) e P7.1 (bootstrap), mais os roteiros `p6.sh`/`cenario*.sh` |
 | `v0.7.0-fix-m2/run/` | logs e estado do motor do 2º run (`report.md`, lições do Debug Sistemático) |
+| `etapa2-adapters/evidencia/` | Etapa 2 (2026-11-28): runs reais com os adapters `codex` e `claude` num repo descartável. Contém H1, P0–P4 (critérios gravados antes dos runs), R1-codex (FALHOU: gate 3 contava o eco do transcript, corrigido em `6908f37`), R2-codex e R2-claude (C1–C8 OK). As saídas brutas ficam fora do repo porque listam o ambiente do usuário; `saidas-brutas.sha256` tem o sha delas |
+| `etapa2-adapters/scripts/` | `preparar.sh` (repo descartável + runner congelado) e `pos-run.sh` (critérios C1–C8) |
 
 ## Normalização feita na cópia
 

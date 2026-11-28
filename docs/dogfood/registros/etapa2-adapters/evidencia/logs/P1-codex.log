@@ -1,0 +1,7 @@
+# ID: P1-codex | passo: preparo | 2026-11-28T21:31:28Z
+# criterio: repo descartavel do codex criado com base e PHASES de 2 fases (exit 0, saida ~ repo pronto)
+# comando: bash '~/projects/loop-enginner-audit/etapa2-adapters/scripts/preparar.sh' codex && grep -c '^## Phase' '~/projects/loop-enginner-audit/etapa2-adapters/repo-codex/.loop-enginner/PHASES.md'
+# ---
+repo pronto: ~/projects/loop-enginner-audit/etapa2-adapters/repo-codex (runner 51ce462)
+2
+# --- exit=0

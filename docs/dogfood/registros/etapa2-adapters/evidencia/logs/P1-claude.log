@@ -1,0 +1,7 @@
+# ID: P1-claude | passo: preparo | 2026-11-28T21:31:28Z
+# criterio: repo descartavel do claude criado com base e PHASES de 2 fases (exit 0, saida ~ repo pronto)
+# comando: bash '~/projects/loop-enginner-audit/etapa2-adapters/scripts/preparar.sh' claude && grep -c '^## Phase' '~/projects/loop-enginner-audit/etapa2-adapters/repo-claude/.loop-enginner/PHASES.md'
+# ---
+repo pronto: ~/projects/loop-enginner-audit/etapa2-adapters/repo-claude (runner 51ce462)
+2
+# --- exit=0

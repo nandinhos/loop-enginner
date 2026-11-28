@@ -6,23 +6,25 @@ Destinatário: o próximo agente e o humano que o conduz.
 
 ## Ponto de retomada
 
-- **Etapa 1, adapters codex/claude (2026-11-28):**
-  - feita no branch `feat/adapters-codex-claude`, só com commit local. Merge e
-    push dependem de ok;
-  - `adapters/codex.sh` e `adapters/claude.sh` estão no contrato comum, e o
-    núcleo (`lib/loop.sh`, `lib/fallback.sh`) não tem caso por provider;
-  - provas: 29/29 verdes, a caracterização passa também na `main` e 12
-    mutantes foram pegos (ver `EXECUTION.md`);
-  - as funções protegidas pelo juiz J2 (`gate0_engine_finished`,
-    `task_protocol_block`) mudaram de corpo: o próximo dogfood precisa de
-    BASE nova;
-  - o J2 agora protege também `adapter_claude_gate0`, que é autocontida;
-  - limite: `task_protocol_block` depende do `_meta` do adapter, que não é
-    protegido. O risco é só de exibição;
-  - achado aberto: o verificador do claude não executa a suíte (só
-    `Read,Glob,Grep`);
-  - **próxima ação:** planejar a Etapa 2, run real com `--engine codex` e
-    `--engine claude` num repo descartável. Gasta quota e precisa de ok.
+- **Etapas 1 e 2, adapters codex/claude (2026-11-28): concluídas.**
+  - Etapa 1: `adapters/codex.sh` e `adapters/claude.sh` no contrato comum,
+    núcleo sem caso por provider, J2 protegendo `adapter_claude_gate0` e
+    `doctor` com os quatro adapters.
+  - Etapa 2: runs reais em `~/projects/loop-enginner-audit/etapa2-adapters/`,
+    com cópia em `docs/dogfood/registros/etapa2-adapters/`:
+    - o 1º run do codex (R1) falhou porque o gate 3 contava o eco do
+      transcript;
+    - a correção entrou em `6908f37`, com teste vermelho antes;
+    - R2-codex e R2-claude passaram em C1–C8.
+  - O próximo dogfood precisa de BASE nova: `gate0_engine_finished` e
+    `task_protocol_block` mudaram de corpo.
+  - Limite: `task_protocol_block` depende do `_meta` (não protegido); o risco
+    é só de exibição.
+  - Achado aberto: o verificador do claude não executa a suíte (só
+    `Read,Glob,Grep`).
+  - **Próxima ação:** Fase E (isolamento). Escrever
+    `docs/dogfood/PHASES-v0.9.0-isolamento.md` e levantar os diretórios de
+    estado de cada provider.
 - **v0.7.0 (`main`, tag local `v0.7.0` = `4cb07e0`):** o run de correção rodou
   pelo próprio loop com `agy` na máquina 2. O 1º run foi abortado por cota
   (`C-ABORT`). O 2º terminou `tudo verde`: C1–C7 OK, testes novos vermelhos na

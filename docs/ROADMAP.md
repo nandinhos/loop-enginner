@@ -44,7 +44,8 @@ Pacote de adapters de provider e cadeia de fallback configurável:
 - Testes de caracterização: hoje entram homologados no commit base. Adiado
   até existir um caso real: uma autorização `caracterizacao` dentro do run,
   com `sha256` homologado por pausa e revisão humana entre fases.
-- Validação ao vivo por engine (`agy`, `opencode`, `codex`, `claude`),
+- Validação ao vivo por engine: `agy` (dogfood v0.7.0), `opencode` (22/11),
+  `codex` e `claude` (Etapa 2, 2026-11-28, já como adapters). Pendente:
   fallback real, pausa/retomada, supervisor e relatório.
 - Correções F01–F18 da análise profunda (segurança de runtime, retomada,
   providers e observabilidade), integradas na v0.8.0; critérios e limites em

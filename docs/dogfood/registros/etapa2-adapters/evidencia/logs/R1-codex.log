@@ -1,0 +1,29 @@
+# ID: R1-codex | passo: run | 2026-11-28T21:42:52Z
+# criterio: 1o run real codex (runner 51ce462) atende C1-C7 (exit 0, saida ~ -)
+# comando: bash '~/projects/loop-enginner-audit/etapa2-adapters/scripts/pos-run.sh' codex; e=$?; grep -c 'cobriu 4 de 2 tasks' '~/projects/loop-enginner-audit/etapa2-adapters/evidencia/run-codex.out'; tail -1 '~/projects/loop-enginner-audit/etapa2-adapters/evidencia/run-codex.out'; exit $e
+# ---
+Etapa 2 — engine codex — runner 51ce462 — HEAD 2c83c40
+FALHOU  C1 run terminou finished com o engine certo
+FALHOU  C2 historico = base + feat(phase-1) + feat(phase-2)
+        base
+FALHOU  C3 calc.sh funciona (checagem independente do teste do modelo)
+        Uso: calc.sh soma A B
+OK      C4 gate 3 rodou de verdade (TASK n: DONE nos logs)
+        grep: ~/projects/loop-enginner-audit/etapa2-adapters/repo-codex/.loop-enginner/logs/run-1128-183141-2896120/run-1128-183657-2915188/phase-01.cycle-3.log: binary file matches
+        grep: ~/projects/loop-enginner-audit/etapa2-adapters/repo-codex/.loop-enginner/logs/run-1128-183141-2896120/run-1128-183657-2915188/phase-01.cycle-2.log: binary file matches
+            558   TASK 1: DONE
+            404   TASK 2: DONE
+            436 TASK 1: DONE
+            292 TASK 2: DONE
+OK      C5 report.md gerado com o engine
+        | Duracao total | 7m 33s |
+        ## Modelo, Provider e Tokens
+        | Provider efetivo | codex |
+OK      C6 painel watch --once mostra o engine
+        │ Projeto: repo-codex                 │ │ Engine: codex                       │
+FALHOU  C7 arvore limpa, exclude certo, nada versionado fora do escopo
+        status: ?? calc.sh
+        ?? tests/
+433
+run codex exit=1
+# --- exit=1

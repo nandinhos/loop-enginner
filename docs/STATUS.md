@@ -1,6 +1,6 @@
 # STATUS — Loop Enginner
 
-Atualizado em 2026-11-28 · Versão: **0.8.0** + não lançado (`feat/adapters-codex-claude`) · Branches: `main` = `4f85705`; `dev` atrás da `main` só em docs
+Atualizado em 2026-11-28 · Versão: **0.8.0** + não lançado (adapters codex/claude) · Branches: `main` à frente da v0.8.0; `dev` atrás da `main`
 
 ## Feito e provado (evidência: `bash tests/run-tests.sh` → 29/29)
 
@@ -15,7 +15,7 @@ Atualizado em 2026-11-28 · Versão: **0.8.0** + não lançado (`feat/adapters-c
 | Suíte de testes hermética (`tests/hermetic.sh`, `tests/run-tests.sh`) | ✅ | `tests/test-hermetic.sh`: isolamento de `LOOP_ENGINNER_*` herdadas do shell, `tests/run-tests.sh` hermético e reprodução hostil com 13/13 verdes |
 | Núcleo `lib/loop.sh` (fork agnóstico) | ✅ | `tests/test-loop-mock.sh`: run mock gera commit por fase |
 | Adapter Antigravity (`agy`) | ✅ | `tests/test-adapter-agy.sh` + run real validado pelo usuário em `/tmp/loop-enginner-demo` (2 fases, commits `b21898d`, `fb48416`, `606c78e`, `ea12835`); verificador com permissão de terminal de sessão (`--settings`, `command(*)`) sob `--sandbox` read-only, provado com o agy real e no dogfood v0.7.0 (2026-11-26); a sonda de 2026-11-28 provou repo/`$HOME` read-only e rede recusada, mas `BypassSandbox=true` escapa (ver `EXECUTION.md`) |
-| Adapters Codex e Claude (`adapters/codex.sh`, `adapters/claude.sh`) | ✅ (mock) | `tests/test-adapters-codex-claude.sh`: argumentos impl/verify caracterizados na `main` e iguais após a extração, contrato dos quatro adapters e núcleo (`lib/*.sh`) sem caso por provider; 13 mutantes pegos. Run real com os dois ainda pendente |
+| Adapters Codex e Claude (`adapters/codex.sh`, `adapters/claude.sh`) | ✅ | `tests/test-adapters-codex-claude.sh`: argumentos impl/verify caracterizados na `main` e iguais após a extração, contrato dos quatro adapters, núcleo (`lib/*.sh`) sem caso por provider e gate 3 do codex sem contar o eco do transcript; 15 mutantes pegos. Run real em 2026-11-28 (`docs/dogfood/registros/etapa2-adapters/`): codex e claude com 2 fases `finished`, 1 commit por fase, `Gate 3 — 2/2` nas duas fases, `sonnet` no verificador do claude e `LOOP-TASK` no stream |
 | Adapter OpenCode (`opencode`) | ✅ | `tests/test-adapter-opencode.sh` (impl + verify read-only + batch + doctor/status) |
 | Cadeia de fallback configurável (`lib/fallback.sh`) | ✅ | `tests/test-fallback.sh` (troca por quota, guarda `exit 0`, vigia por provider, `auto` e fail-closed) |
 | Painel dividido, enquadramento responsivo e barras nos gates | ✅ | `tests/test-watch-gates.sh`: W=120, W=100, W=96, W=80, W=140x41, `--once` e alinhamento sob `LC_ALL=POSIX`; a suíte passa com `env -u LANG -u LC_ALL` e sem `opencode` no PATH |
@@ -43,7 +43,7 @@ Context Mode continua adiada ([plano](PLANO-CONTEXT-MODE.md)).
 
 ## Não provado / não feito
 
-- **Run real completo** com `codex`/`claude` e validação em vivo do painel/supervisor v0.5.0: não comprovados pela prova descartável de OpenCode Go.
+- **Fallback real** entre providers (só com mock). Os runs reais de codex/claude (Etapa 2) provaram painel (`watch --once`), relatório e supervisor: no 1º run do codex, o supervisor fez as 3 retomadas antes de parar.
 - **Install global nesta máquina:** o symlink em `~/.local/bin` ainda não foi criado (`./install-global.sh` após revisão final).
 
 ## Decisões fechadas (não reabrir sem o humano)

@@ -1,0 +1,9 @@
+# ID: P2 | passo: criterios | 2026-11-28T21:31:28Z
+# criterio: criterios pos-run gravados ANTES dos runs (sha dos scripts e das PHASES) (exit 0, saida ~ pos-run.sh)
+# comando: cd '~/projects/loop-enginner-audit/etapa2-adapters' && sha256sum scripts/preparar.sh scripts/pos-run.sh repo-codex/.loop-enginner/PHASES.md repo-claude/.loop-enginner/PHASES.md
+# ---
+00ef883f1440cf817e499aa4d72823ffaa8e57c21709b2b11938aff426bbc30a  scripts/preparar.sh
+b518184833f9129b09fce753e276274960eabf5856dde59cb34550db8fb48e15  scripts/pos-run.sh
+fc34415c12c3c7097b2ee01dd5fe5d2f12c6e034fbaf041a19adcf2a7f659c28  repo-codex/.loop-enginner/PHASES.md
+fc34415c12c3c7097b2ee01dd5fe5d2f12c6e034fbaf041a19adcf2a7f659c28  repo-claude/.loop-enginner/PHASES.md
+# --- exit=0

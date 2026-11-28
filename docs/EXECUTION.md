@@ -1,5 +1,45 @@
 # Execução do plano de correções
 
+## Etapa 2: runs reais com os adapters codex e claude — 2026-11-28
+
+Ok do humano em `H1`.
+- **Onde:** evidências em `~/projects/loop-enginner-audit/etapa2-adapters/`,
+  com cópia normalizada em `docs/dogfood/registros/etapa2-adapters/`.
+- **Integridade:** `dogfood-evidence.sh --verificar` passou com 10 logs,
+  exit 0.
+- **Runner:** congelado por `git archive`. Repo descartável com 2 fases
+  (soma; subtração e erro de uso).
+- **Critérios:** P2, e depois a versão 2 em P4, gravados antes dos runs, com o
+  sha dos scripts e das fases.
+
+| ID | Run | Resultado |
+|---|---|---|
+| R1-codex | runner `51ce462` | **FALHOU**: o gate 3 reprovou 3 ciclos × 4 tentativas com `cobriu 4 de 2 tasks`. O verificador dizia `TASK 1: DONE`/`TASK 2: DONE`, mas o `codex exec` ecoa a resposta no transcript (stderr), e o adapter juntava stderr e stdout. O supervisor fez as 3 retomadas ao vivo |
+| R2-codex | runner `6908f37` | OK em C1–C7: `finished`, `base` + `feat(phase-1)` + `feat(phase-2)`, `calc.sh` correto na checagem independente, `Gate 3 — 2/2` nas duas fases, `report.md`, painel com `Engine: codex`, árvore limpa. Na fase 2, o gate 3 reprovou 1 vez com veredito real (`INCOMPLETE`), e o ciclo 2 corrigiu |
+| R2-claude | runner `6908f37` | OK em C1–C8: os mesmos do codex, mais `verify_model=sonnet` e marcadores `LOOP-TASK` no stream. Rodou de dentro da sessão do Claude Code, porque o adapter tira o `CLAUDECODE` |
+
+- **Correção do R1** (`6908f37`):
+  - no verify, o transcript do codex vai para o log com o prefixo
+    `[codex] `;
+  - uma sonda real confirmou o comportamento: stdout = só `SONDA-OK`, e o
+    stderr ecoa a resposta 2 vezes;
+  - teste vermelho antes (mock que imita o codex real);
+  - 2 mutantes pegos (sem prefixo, exit code perdido).
+- **Critério corrigido:** o C4 da P2 passava no R1, porque contava linhas
+  `TASK` copiadas nos prompts de correção. O C4 v2 exige
+  `Gate 3 — N/N tasks confirmadas` por fase e reprova o R1.
+- **Limites:**
+  - as saídas brutas dos runs (`run-*.out`) não foram versionadas, porque o
+    `init` do claude lista ferramentas, MCPs e plugins do ambiente do usuário;
+    o sha delas está em `saidas-brutas.sha256`;
+  - fallback real não foi exercitado.
+- **Estado do provider na `$HOME`** (insumo da Fase E):
+  - entre os runs foram gravados, entre outros, `~/.codex/` (`sessions/`,
+    `*.sqlite`, `models_cache.json`, `cache/`) e `~/.claude/`
+    (`sessions/`, `projects/`), mais `~/.cache/claude-cli-nodejs/<projeto>`;
+  - a medição mistura escritas desta sessão do Claude Code, por isso a medição
+    precisa por provider fica para a Fase E.
+
 ## Extração dos adapters codex e claude — 2026-11-28
 
 Branch `feat/adapters-codex-claude`, aprovada como Etapa 1 (sem quota).

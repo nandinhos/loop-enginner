@@ -1,0 +1,6 @@
+# ID: P0 | passo: preparo | 2026-11-28T21:31:28Z
+# criterio: runner congelado = git archive de 51ce462, com os 4 adapters (exit 0, saida ~ ^51ce462$)
+# comando: cat '~/projects/loop-enginner-audit/etapa2-adapters/runner-51ce462/.commit' && ls '~/projects/loop-enginner-audit/etapa2-adapters/runner-51ce462/adapters/codex.sh' '~/projects/loop-enginner-audit/etapa2-adapters/runner-51ce462/adapters/claude.sh' >/dev/null
+# ---
+51ce462
+# --- exit=0

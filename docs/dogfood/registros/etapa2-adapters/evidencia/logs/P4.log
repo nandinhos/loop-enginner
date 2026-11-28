@@ -1,0 +1,10 @@
+# ID: P4 | passo: criterios | 2026-11-28T21:43:28Z
+# criterio: criterios v2 (C4 exige 'Gate 3 — N/N' por fase; scripts parametrizados) gravados ANTES dos novos runs (exit 0, saida ~ pos-run.sh)
+# comando: cat '~/projects/loop-enginner-audit/etapa2-adapters/runner-6908f37/.commit' && cd '~/projects/loop-enginner-audit/etapa2-adapters' && sha256sum scripts/preparar.sh scripts/pos-run.sh repo-codex-2/.loop-enginner/PHASES.md repo-claude-2/.loop-enginner/PHASES.md
+# ---
+6908f37
+c644b457080e484e6f4582826019772d8d5be046073a977ca6df04b81bfd8a30  scripts/preparar.sh
+be3e51daef9ccafc31d15712e825a72282f586d3f7d73125bd97289f48368671  scripts/pos-run.sh
+fc34415c12c3c7097b2ee01dd5fe5d2f12c6e034fbaf041a19adcf2a7f659c28  repo-codex-2/.loop-enginner/PHASES.md
+fc34415c12c3c7097b2ee01dd5fe5d2f12c6e034fbaf041a19adcf2a7f659c28  repo-claude-2/.loop-enginner/PHASES.md
+# --- exit=0
