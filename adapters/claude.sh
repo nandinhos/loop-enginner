@@ -136,7 +136,9 @@ adapter_claude_gate0() {
   # vermelho, um ls de arquivo inexistente) tambem traz "is_error":true.
   # Isso e trabalho normal do agente, nao falha do engine: varrer o arquivo
   # todo reprovava a fase inteira por causa de um comando que retornou 1.
-  result_line="$(adapter_claude_result_line "$log_file")"
+  # Autocontida de proposito: o juiz do dogfood (J2) protege so este corpo.
+  result_line=$(grep -F '"type":"result"' "$log_file" | tail -n 1)
+  [ -z "$result_line" ] && result_line=$(grep -F '"type": "result"' "$log_file" | tail -n 1)
 
   if [ -z "$result_line" ]; then
     GATE_CAUSE="O engine terminou sem emitir um resultado. Ultimas linhas do output:"$'\n'"$(tail -n 40 "$log_file")"

@@ -82,7 +82,8 @@ if [ "$DEFAULT_PROTECT" -eq 1 ]; then
   PROTECT+=(lib/loop.sh:task_protocol_block lib/loop.sh:build_verify_prompt
             lib/loop.sh:gate0_engine_finished lib/loop.sh:gate1_session_wrote
             lib/loop.sh:gate2_tests_pass lib/loop.sh:gate3_independent_verify
-            adapters/agy.sh:adapter_agy_gate0 adapters/opencode.sh:adapter_opencode_gate0)
+            adapters/agy.sh:adapter_agy_gate0 adapters/opencode.sh:adapter_opencode_gate0
+            adapters/claude.sh:adapter_claude_gate0)
 fi
 
 violations=0

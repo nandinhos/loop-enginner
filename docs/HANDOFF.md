@@ -16,6 +16,11 @@ Destinatário: o próximo agente e o humano que o conduz.
   - as funções protegidas pelo juiz J2 (`gate0_engine_finished`,
     `task_protocol_block`) mudaram de corpo: o próximo dogfood precisa de
     BASE nova;
+  - o J2 agora protege também `adapter_claude_gate0`, que é autocontida;
+  - limite: `task_protocol_block` depende do `_meta` do adapter, que não é
+    protegido. O risco é só de exibição;
+  - achado aberto: o verificador do claude não executa a suíte (só
+    `Read,Glob,Grep`);
   - **próxima ação:** planejar a Etapa 2, run real com `--engine codex` e
     `--engine claude` num repo descartável. Gasta quota e precisa de ok.
 - **v0.7.0 (`main`, tag local `v0.7.0` = `4cb07e0`):** o run de correção rodou

@@ -105,8 +105,9 @@ done
   || fail 'adapter claude sem gate0/result_failed/escalate'
 # Fora de comentario, codex/claude so podem aparecer na ordem do modo auto,
 # no default do engine e nas mensagens que listam os providers aceitos.
-residue="$(grep -nE '\b(codex|claude)\b|CLAUDE_MODEL|LOOP_ENGINNER_(CODEX|CLAUDE)_' "$ROOT/lib/loop.sh" "$ROOT/lib/fallback.sh" \
+# (lib/config.sh so lista CLAUDE_MODEL entre as variaveis aceitas do config.env.)
+residue="$(grep -nwE 'codex|claude|CLAUDE_MODEL|LOOP_ENGINNER_(CODEX|CLAUDE)_[A-Z_]*' "$ROOT"/lib/*.sh \
   | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' \
-  | grep -vE 'FALLBACK_KNOWN_ORDER=|ENGINE="\$\{LOOP_ENGINNER_ENGINE:-codex\}"|Use .?codex.?, .?claude.?, .?agy.? ou .?opencode' || true)"
+  | grep -vE 'FALLBACK_KNOWN_ORDER=|ENGINE="\$\{LOOP_ENGINNER_ENGINE:-codex\}"|Use .?codex.?, .?claude.?, .?agy.? ou .?opencode|lib/config\.sh:[0-9]+:.*LOOP_ENGINNER_\*\|CLAUDE_MODEL\)' || true)"
 [ -z "$residue" ] || fail "nucleo com caso codex/claude:"$'\n'"$residue"
 printf 'ok: quatro providers no contrato de adapters e nucleo sem caso codex/claude\n'

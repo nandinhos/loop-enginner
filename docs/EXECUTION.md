@@ -16,7 +16,18 @@ Branch `feat/adapters-codex-claude`, aprovada como Etapa 1 (sem quota).
   `adapters/codex.sh ausente`.
 - **Depois da extração:** a mesma suíte passou, partes 1–5.
   `bash tests/run-tests.sh` → `RESULT: 29 passaram, 0 falharam`, exit 0.
-  `shellcheck -S error` limpo.
+  `shellcheck -S error` limpo. Também passou como no CI: sem nenhum provider no
+  `PATH` (fora `~/.local/bin`, `~/.opencode` e `~/.nvm`), sem `LANG`/`LC_ALL`
+  e com `LC_CTYPE=POSIX` → `29 passaram, 0 falharam`.
+- **Revisão:**
+  - `adapter_claude_gate0` voltou a ser autocontida e o J2 do juiz passou a
+    protegê-la; antes, a lista só tinha os gate0 de agy/opencode;
+  - o teste de resíduo foi ampliado para `lib/*.sh` com `grep -w`. Um mutante
+    em `lib/report.sh` foi pego; o mutante do gate 0 continuou pego;
+  - os 13 mutantes somam os 12 abaixo e o de `lib/report.sh`.
+- **Achado (sem mudança):** o verificador do claude roda com
+  `--allowedTools "Read,Glob,Grep"` e não consegue executar a suíte. Os outros
+  três executam. Mantido para não mudar comportamento.
 - **Mutantes (12, todos pegos):**
   - claude: `--allowedTools` com `Bash`, sem `verify_default_model`,
     `task_protocol=off`, gate 0 sem exigir resultado, comando de impl
