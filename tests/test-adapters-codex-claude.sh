@@ -111,3 +111,13 @@ residue="$(grep -nwE 'codex|claude|CLAUDE_MODEL|LOOP_ENGINNER_(CODEX|CLAUDE)_[A-
   | grep -vE 'FALLBACK_KNOWN_ORDER=|ENGINE="\$\{LOOP_ENGINNER_ENGINE:-codex\}"|Use .?codex.?, .?claude.?, .?agy.? ou .?opencode|lib/config\.sh:[0-9]+:.*LOOP_ENGINNER_\*\|CLAUDE_MODEL\)' || true)"
 [ -z "$residue" ] || fail "nucleo com caso codex/claude:"$'\n'"$residue"
 printf 'ok: quatro providers no contrato de adapters e nucleo sem caso codex/claude\n'
+
+# 6. doctor exige os quatro adapters (sem um deles o engine nao roda)
+DOC="$TMP/doctor-home"
+mkdir -p "$DOC"
+cp -a "$ROOT/bin" "$ROOT/lib" "$ROOT/adapters" "$ROOT/templates" "$ROOT/VERSION" "$DOC/"
+rm "$DOC/adapters/claude.sh"
+if doc_out="$(bash "$DOC/bin/loop-enginner" doctor 2>&1)"; then fail 'doctor passou sem adapters/claude.sh'; fi
+grep -q 'FALTA   adapters/claude.sh presente' <<< "$doc_out" || fail "doctor sem a falta do claude: $doc_out"
+grep -q 'ok      adapters/codex.sh presente' <<< "$doc_out" || fail "doctor sem o adapter codex: $doc_out"
+printf 'ok: doctor exige os quatro adapters\n'

@@ -15,6 +15,7 @@
   - exige os quatro adapters no contrato e o núcleo sem caso codex/claude.
 
   As partes 1–4 passam na `main` e a parte 5 reprova lá. 13 mutantes foram pegos.
+- `doctor` confere os quatro adapters (`codex`, `claude`, `agy`, `opencode`), não só `agy`/`opencode`.
 - `tools/dogfood-judge.sh`: o J2 passa a proteger `adapters/claude.sh:adapter_claude_gate0`, que é autocontida pelo mesmo motivo.
 - Achado registrado, não alterado:
   - o verificador do claude roda só com `Read,Glob,Grep`;

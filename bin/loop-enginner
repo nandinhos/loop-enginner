@@ -932,10 +932,11 @@ cmd_doctor() {
     || { printf '  FALTA   lib/report.sh executavel\n'; fails=$((fails + 1)); }
   [ -x "$LIB_DIR/loop-watch.sh" ] && printf '  ok      lib/loop-watch.sh executavel\n' \
     || { printf '  FALTA   lib/loop-watch.sh executavel\n'; fails=$((fails + 1)); }
-  [ -f "$ADAPTERS_DIR/agy.sh" ] && printf '  ok      adapters/agy.sh presente\n' \
-    || { printf '  FALTA   adapters/agy.sh presente\n'; fails=$((fails + 1)); }
-  [ -f "$ADAPTERS_DIR/opencode.sh" ] && printf '  ok      adapters/opencode.sh presente\n' \
-    || { printf '  FALTA   adapters/opencode.sh presente\n'; fails=$((fails + 1)); }
+  local adapter
+  for adapter in codex claude agy opencode; do
+    [ -f "$ADAPTERS_DIR/$adapter.sh" ] && printf '  ok      adapters/%s.sh presente\n' "$adapter" \
+      || { printf '  FALTA   adapters/%s.sh presente\n' "$adapter"; fails=$((fails + 1)); }
+  done
   local -a found_engines=()
   local agy_bin="${LOOP_ENGINNER_AGY_BIN:-agy}"
   local opencode_bin="${LOOP_ENGINNER_OPENCODE_BIN:-opencode}"
