@@ -1,7 +1,7 @@
 # HANDOFF — Loop Enginner
 
-Atualizado em 2026-11-27. Estado: **v0.7.0 concluída pelo dogfood e v0.8.0
-integrada no branch `integra/v0.8.0`**. Nada foi enviado ao remoto.
+Atualizado em 2026-11-27. Estado: **v0.7.0 e v0.8.0 publicadas**: `main` e
+`dev` no remoto em `5592be7`, tags `v0.7.0` e `v0.8.0` enviadas.
 Destinatário: o próximo agente e o humano que o conduz.
 
 ## Ponto de retomada
@@ -17,17 +17,30 @@ Destinatário: o próximo agente e o humano que o conduz.
   conflitos foram resolvidos, e no exclude prevaleceu a posse herdada da v0.7.0
   (F09 corrigido no `EXECUTION.md`). O teste e2e do hook passou a procurar os
   logs em `logs/<run>/<tentativa>/`, o layout da F15.
-- **Pendente do humano, item a item:**
-  1. Revisar `integra/v0.8.0` e decidir se promove para a `main` (tag `v0.8.0`).
-  2. Push da `main`, das tags e do `dev`. As tags `v0.1.0`–`v0.6.0` estão na
-     tabela abaixo.
-  3. Apagar o branch remoto `claude/sleepy-archimedes-nw9crf`: o `77cd142` já
-     entrou por cherry-pick em `integra/v0.8.0`, com a mensagem reescrita.
+- **Publicado com o ok do humano (2026-11-27):**
+  - push da `main` (`6e126e1..4cb07e0`) e da tag `v0.7.0`;
+  - `main` avançada por fast-forward até `integra/v0.8.0`, com a suíte em
+    28/28 e exit 0 na `main`; depois push (`4cb07e0..5592be7`) e tag anotada
+    `v0.8.0`;
+  - `origin/dev` avançado até a `main` (`67d21fb..5592be7`, fast-forward);
+  - branch remoto `claude/sleepy-archimedes-nw9crf` apagado, depois de
+    conferir que o patch do `77cd142` está na árvore.
+- **Pendente do humano:** tags históricas `v0.1.0`–`v0.6.0`. Escolhido
+  `v0.1.0` = `ac125e3`; criar as tags ainda depende de ok (item 3 não
+  aprovado). O branch local `integra/v0.8.0` já está contido na `main` e pode
+  ser apagado.
 - Feito pelo humano em 2026-11-27: runner lacrado `/tmp/le-runner-7018f8f`
   apagado (conferido: o caminho não existe mais).
 - **Achado para a próxima fase:** com provider único, um 429 `retryable` gasta
   3 ciclos × 4 runs em cerca de 4 min, e o prompt de Debug Sistemático pede
   que a sessão "corrija" a cota. Candidato para `PHASES-v0.8.x`.
+- **Achado de segurança (revisão automática do push, 2026-11-27):** o
+  verificador da agy roda com `command(*)` (decisão de `b47a7fd`). As sondas B3
+  provaram só que a árvore do repo fica read-only sob `--sandbox`. Sem prova:
+  bloqueio de rede e de escrita fora do repo (`$HOME`). Candidato para
+  `PHASES-v0.8.x`: sondar os dois com o agy real e abortar (fail-closed) se não
+  estiverem bloqueados; ou trocar por allow-list estreita, que o projeto possa
+  estender.
 - O handoff da linha `dev` (21–22/11: portabilidade, Context Mode, matriz de
   providers) está em `git show dev:docs/HANDOFF.md`. As pendências dele
   continuam valendo.
@@ -64,8 +77,8 @@ os scripts.
 | Adequação de evidências (etapas A e B do plano aprovado) | feito; registros em `docs/dogfood/registros/v0.7.0-fix/` |
 | 5. Run real das 2 fases de `docs/dogfood/PHASES-v0.7.0-fix.md`, com gate 3 ligado | feito na máquina 2 (`9e921c8`, `953283b`) |
 | 6. Auditoria e review R1–R5 do run de correção | feito: APROVADO (P6.R) |
-| 7. Merge do `dogfood/v0.7.0-fix` na `main`, tag local `v0.7.0`, bootstrap num repo neutro, limpeza; registrador vira `tools/dogfood-evidence.sh` com teste e protocolo no `docs/dogfood/README.md` | feito; falta só o `sudo rm` do runner |
-| 8. Push e tags remotas (`v0.7.0`; e `v0.1.0`–`v0.6.0`, ver abaixo) | pendente, cada item com ok |
+| 7. Merge do `dogfood/v0.7.0-fix` na `main`, tag local `v0.7.0`, bootstrap num repo neutro, limpeza; registrador vira `tools/dogfood-evidence.sh` com teste e protocolo no `docs/dogfood/README.md` | feito; runner apagado pelo humano |
+| 8. Push e tags remotas (`v0.7.0`; e `v0.1.0`–`v0.6.0`, ver abaixo) | `main` e `v0.7.0`/`v0.8.0` feitos; históricas pendentes |
 
 Fases do run de correção (detalhe em `docs/dogfood/PHASES-v0.7.0-fix.md`):
 

@@ -1,5 +1,31 @@
 # Execução do plano de correções
 
+## Publicação v0.7.0 e v0.8.0 — 2026-11-27
+
+Feito com o ok do humano para os itens 1, 2, 4 e 5. O item 3, das tags
+históricas, ficou de fora.
+
+- **Pré-checagem:**
+  - `git fetch --prune`;
+  - `git merge-base --is-ancestor` deu "sim" para `origin/main ⊂ main`,
+    `main ⊂ integra/v0.8.0` e `origin/dev ⊂ integra/v0.8.0`;
+  - nenhuma linha de atribuição em `origin/main..integra/v0.8.0`.
+- **Push da `main` e de `v0.7.0`:** `6e126e1..4cb07e0`; a tag anotada aponta
+  para `4cb07e0`.
+- **Promoção:** `git merge --ff-only integra/v0.8.0` na `main`.
+  `bash tests/run-tests.sh` → `RESULT: 28 passaram, 0 falharam`, exit 0.
+  Depois, tag anotada `v0.8.0` em `5592be7` e push `4cb07e0..5592be7`.
+- **Branch `dev`:** push `main:dev` (`67d21fb..5592be7`) e a `dev` local
+  alinhada.
+- **Branch `claude/sleepy-archimedes-nw9crf`:** o `77cd142` não é ancestral
+  da `main`, porque entrou por cherry-pick. A conferência foi um
+  `git apply --reverse --check` com o patch dele em `lib/loop-watch.sh` e
+  `tests/test-watch-gates.sh`: aplica limpo. Em `tests/test-config.sh`, a
+  diferença é intencional (mock rígido da `dev`). O branch remoto foi
+  apagado.
+- **`git ls-remote` final:** `main` e `dev` em `5592be7`; `v0.7.0^{}` em
+  `4cb07e0`; `v0.8.0^{}` em `5592be7`.
+
 ## Integração v0.8.0 — 2026-11-27
 
 Merge da `dev` (13 commits, F01–F18) sobre a `main` v0.7.0, no branch

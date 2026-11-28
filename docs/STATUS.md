@@ -1,6 +1,6 @@
 # STATUS — Loop Enginner
 
-Atualizado em 2026-11-27 · Versão: **0.8.0** (`VERSION`, branch `integra/v0.8.0`; tag local `v0.7.0`) · Branches: `main` / `dev` / `integra/v0.8.0`
+Atualizado em 2026-11-27 · Versão: **0.8.0** (`VERSION`; tags `v0.7.0` e `v0.8.0` no remoto) · Branches: `main` = `dev` = `5592be7`
 
 ## Feito e provado (evidência: `bash tests/run-tests.sh` → 28/28)
 
