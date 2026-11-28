@@ -53,6 +53,10 @@ Pacote de adapters de provider e cadeia de fallback configurável:
 
 ## Próximo (Fase E, v0.9.0) — isolamento do loop no nível do sistema
 
+Plano detalhado: [dogfood/PHASES-v0.9.0-isolamento.md](dogfood/PHASES-v0.9.0-isolamento.md).
+Foi acrescentada uma fase de MCP/conectores, depois que o run real do claude
+recebeu Gmail, Drive e ClickUp na sessão `impl`.
+
 Aberta em 2026-11-28, depois da sonda do verificador agy ([EXECUTION.md](EXECUTION.md)).
 Lá, `BypassSandbox=true` saiu do sandbox da agy sem aprovação. A sessão
 `impl` já roda sem sandbox nenhum. Por isso a defesa não pode depender do

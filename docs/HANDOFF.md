@@ -22,9 +22,13 @@ Destinatário: o próximo agente e o humano que o conduz.
     é só de exibição.
   - Achado aberto: o verificador do claude não executa a suíte (só
     `Read,Glob,Grep`).
-  - **Próxima ação:** Fase E (isolamento). Escrever
-    `docs/dogfood/PHASES-v0.9.0-isolamento.md` e levantar os diretórios de
-    estado de cada provider.
+  - **Fase E planejada** em `docs/dogfood/PHASES-v0.9.0-isolamento.md`, com
+    4 fases e os aceites A1–A5.
+  - **Achado de risco:** a sessão `impl` do claude recebeu os conectores do
+    usuário (Gmail, Drive, Calendar, ClickUp, Claude Docs), e o codex declara o
+    MCP `events-control`.
+  - **Próxima ação:** o humano decide escopo, MCP, método e quota das sondas
+    A1–A3.
 - **v0.7.0 (`main`, tag local `v0.7.0` = `4cb07e0`):** o run de correção rodou
   pelo próprio loop com `agy` na máquina 2. O 1º run foi abortado por cota
   (`C-ABORT`). O 2º terminou `tudo verde`: C1–C7 OK, testes novos vermelhos na
