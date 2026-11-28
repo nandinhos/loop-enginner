@@ -230,23 +230,16 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# --model/--effort valem so para o engine principal; cada adapter sabe em
+# qual variavel guardar (adapter_<nome>_set_model / _set_effort).
 apply_cli_provider_selection() {
-if [ "$CLI_SET_MODEL" -eq 1 ]; then
-  case "$ENGINE" in
-    agy) LOOP_ENGINNER_AGY_MODEL="$CLI_MODEL"; export LOOP_ENGINNER_AGY_MODEL ;;
-    opencode) LOOP_ENGINNER_OPENCODE_MODEL="$CLI_MODEL"; export LOOP_ENGINNER_OPENCODE_MODEL ;;
-    codex) LOOP_ENGINNER_CODEX_MODEL="$CLI_MODEL"; export LOOP_ENGINNER_CODEX_MODEL ;;
-    claude) CLAUDE_MODEL="$CLI_MODEL"; export CLAUDE_MODEL ;;
-  esac
-fi
-if [ "$CLI_SET_EFFORT" -eq 1 ]; then
-  case "$ENGINE" in
-    agy) LOOP_ENGINNER_AGY_EFFORT="$CLI_EFFORT"; export LOOP_ENGINNER_AGY_EFFORT ;;
-    opencode) LOOP_ENGINNER_OPENCODE_VARIANT="$CLI_EFFORT"; export LOOP_ENGINNER_OPENCODE_VARIANT ;;
-    codex) LOOP_ENGINNER_CODEX_REASONING_EFFORT="$CLI_EFFORT"; export LOOP_ENGINNER_CODEX_REASONING_EFFORT ;;
-    claude) LOOP_ENGINNER_CLAUDE_EFFORT="$CLI_EFFORT"; export LOOP_ENGINNER_CLAUDE_EFFORT ;;
-  esac
-fi
+  load_adapter "$ENGINE" || return 0
+  if [ "$CLI_SET_MODEL" -eq 1 ]; then
+    "adapter_${ENGINE}_set_model" "$CLI_MODEL"
+  fi
+  if [ "$CLI_SET_EFFORT" -eq 1 ]; then
+    "adapter_${ENGINE}_set_effort" "$CLI_EFFORT"
+  fi
 }
 
 PHASES_DIR=".loop-enginner/run"
@@ -614,12 +607,13 @@ preflight_checks() {
   fi
 
   restore_session_defaults
-  apply_cli_provider_selection
 
-  if [[ "$ENGINE" != "codex" && "$ENGINE" != "claude" ]] && ! is_adapter_engine "$ENGINE"; then
+  if ! is_adapter_engine "$ENGINE"; then
     fail "Engine invalida: $ENGINE. Use 'codex', 'claude', 'agy' ou 'opencode'."
     exit 1
   fi
+
+  apply_cli_provider_selection
 
   if ! [[ "$FROM_PHASE" =~ ^[0-9]+$ ]]; then
     fail "Valor invalido para --from: '$FROM_PHASE'. Use um numero inteiro (ex: --from 5)."
@@ -640,11 +634,11 @@ preflight_checks() {
   esac
 
   # Verificacao e leitura + checklist: nao precisa do modelo de implementacao.
-  # No codex nao ha default seguro de modelo barato — so aplica se pedido.
+  # O adapter declara um default barato (verify_default_model) quando houver.
   if [ -n "${LOOP_ENGINNER_VERIFY_MODEL:-}" ]; then
     VERIFY_MODEL="$LOOP_ENGINNER_VERIFY_MODEL"
-  elif [[ "$ENGINE" == "claude" ]]; then
-    VERIFY_MODEL="sonnet"
+  else
+    VERIFY_MODEL="$(fallback_provider_meta_opt "$ENGINE" verify_default_model)"
   fi
 
   if ! fallback_validate_timeouts; then
@@ -1385,9 +1379,9 @@ PREAMBLE
 # O painel acompanha a fase task a task lendo as transicoes da lista de tarefas
 # do agente no stream. Sem este bloco o loop-enginner so sabe "fase em execucao" e o
 # progresso por task fica parado ate o gate 3.
-# So faz sentido no claude: o codex nao expoe um stream equivalente.
+# So faz sentido em provider com stream ao vivo (meta task_protocol=on).
 task_protocol_block() {
-  [[ "${ACTIVE_PROVIDER:-$ENGINE}" == "claude" ]] || return 0
+  [ "$(fallback_provider_meta_opt "${ACTIVE_PROVIDER:-$ENGINE}" task_protocol)" = on ] || return 0
   cat <<'PROTO'
 
 ## Protocolo de progresso (obrigatorio)
@@ -1553,18 +1547,9 @@ detect_usage_limit() {
   # de teste do projeto ("429", "Too Many Requests") disparar espera de 30min.
   tail_txt=$(tail -n 20 "$log_file" 2>/dev/null || true)
 
-  # O Claude Code nao tem UMA mensagem de limite. Ja foram vistas:
-  #   "Claude AI usage limit reached|1753362600"          (epoch cru)
-  #   "You've hit your session limit · resets 11:10am"    (horario humano)
-  #   "5-hour limit reached"
-  # O denominador comum e api_error_status 429 no JSON de resultado — casar so
-  # a frase deixa o limite passar por gate 0 e queima todos os ciclos de
-  # correcao em segundos, que e exatamente o que o invariante 4 evita.
-  if [[ "${ACTIVE_PROVIDER:-$ENGINE}" == "claude" ]]; then
-    pattern='usage limit reached|hit your (session|usage|[0-9]+-hour) limit|[0-9]+-hour limit reached|"api_error_status"[[:space:]]*:[[:space:]]*429'
-  else
-    pattern='rate limit reached|quota exceeded|usage limit reached|too many requests'
-  fi
+  # Cada provider pode declarar as proprias frases de limite (limit_pattern).
+  pattern="$(fallback_provider_meta_opt "${ACTIVE_PROVIDER:-$ENGINE}" limit_pattern)"
+  [ -n "$pattern" ] || pattern='rate limit reached|quota exceeded|usage limit reached|too many requests'
 
   grep -qiE "$pattern" <<< "$tail_txt" || return 1
 
@@ -1646,43 +1631,7 @@ wait_for_reset() {
 
 _invoke_provider_cmd() {
   local provider="$1" mode="$2" prompt_file="$3" verify_model="${4:-}"
-  local -a model_args=()
-  if [[ "$mode" == "verify" ]] && [ -n "$verify_model" ]; then
-    model_args=(--model "$verify_model")
-  fi
-
-  case "$provider" in
-    codex)
-      if [[ "$mode" == "verify" ]]; then
-        codex exec --sandbox read-only "${model_args[@]}" - < "$prompt_file" 2>&1
-      else
-        local -a codex_args=()
-        [ -z "${LOOP_ENGINNER_CODEX_MODEL:-}" ] || codex_args+=(--model "$LOOP_ENGINNER_CODEX_MODEL")
-        [ -z "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-}" ] || codex_args+=(-c "model_reasoning_effort=$LOOP_ENGINNER_CODEX_REASONING_EFFORT")
-        codex exec --sandbox danger-full-access "${codex_args[@]}" - < "$prompt_file" 2>&1
-      fi
-      ;;
-    claude)
-      if [[ "$mode" == "verify" ]]; then
-        env -u CLAUDECODE claude --dangerously-skip-permissions \
-          "${model_args[@]}" \
-          -p "$(cat "$prompt_file")" \
-          --allowedTools "Read,Glob,Grep" \
-          --output-format text < /dev/null 2>&1
-      else
-        local -a claude_args=()
-        [ -z "${CLAUDE_MODEL:-}" ] || claude_args+=(--model "$CLAUDE_MODEL")
-        [ -z "${LOOP_ENGINNER_CLAUDE_EFFORT:-}" ] || claude_args+=(--effort "$LOOP_ENGINNER_CLAUDE_EFFORT")
-        env -u CLAUDECODE claude --dangerously-skip-permissions \
-          "${claude_args[@]}" \
-          -p "$(cat "$prompt_file")" \
-          --output-format stream-json --verbose < /dev/null 2>&1
-      fi
-      ;;
-    *)
-      "adapter_${provider}_run" "$mode" "$prompt_file" "$verify_model"
-      ;;
-  esac
+  "adapter_${provider}_run" "$mode" "$prompt_file" "$verify_model"
 }
 
 _exec_with_pid() {
@@ -1706,9 +1655,7 @@ run_engine() {
   while true; do
     local cur_provider="${ACTIVE_PROVIDER:-$ENGINE}"
     local eff_verify_model="${LOOP_ENGINNER_VERIFY_MODEL:-}"
-    if [ -z "$eff_verify_model" ] && [ "$cur_provider" = "claude" ]; then
-      eff_verify_model="sonnet"
-    fi
+    [ -n "$eff_verify_model" ] || eff_verify_model="$(fallback_provider_meta_opt "$cur_provider" verify_default_model)"
 
     export LOOP_ENGINNER_PROVIDER="$cur_provider"
 
@@ -1808,26 +1755,7 @@ gate0_engine_finished() {
   local log_file="$1" rc="$2"
   local cur_provider="${ACTIVE_PROVIDER:-$ENGINE}"
 
-  if [[ "$cur_provider" == "claude" ]]; then
-    # is_error tem que sair do EVENTO DE RESULTADO, nunca do log inteiro.
-    # Com --output-format stream-json o log carrega toda a conversa, e um
-    # tool_result de ferramenta que falhou (um grep sem match, um teste
-    # vermelho, um ls de arquivo inexistente) tambem traz "is_error":true.
-    # Isso e trabalho normal do agente, nao falha do engine: varrer o arquivo
-    # todo reprovava a fase inteira por causa de um comando que retornou 1.
-    local result_line
-    result_line=$(grep -F '"type":"result"' "$log_file" | tail -n 1)
-    [ -z "$result_line" ] && result_line=$(grep -F '"type": "result"' "$log_file" | tail -n 1)
-
-    if [ -z "$result_line" ]; then
-      GATE_CAUSE="O engine terminou sem emitir um resultado. Ultimas linhas do output:"$'\n'"$(tail -n 40 "$log_file")"
-      return 1
-    fi
-    if grep -qE '"is_error"[[:space:]]*:[[:space:]]*true' <<< "$result_line"; then
-      GATE_CAUSE="O engine reportou is_error=true no resultado. Ultimas linhas do output:"$'\n'"$(tail -n 40 "$log_file")"
-      return 1
-    fi
-  elif is_adapter_engine "$cur_provider" && declare -F "adapter_${cur_provider}_gate0" >/dev/null 2>&1; then
+  if is_adapter_engine "$cur_provider" && declare -F "adapter_${cur_provider}_gate0" >/dev/null 2>&1; then
     "adapter_${cur_provider}_gate0" "$log_file" "$rc"
     return $?
   fi

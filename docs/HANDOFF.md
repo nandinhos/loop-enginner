@@ -6,6 +6,18 @@ Destinatário: o próximo agente e o humano que o conduz.
 
 ## Ponto de retomada
 
+- **Etapa 1, adapters codex/claude (2026-11-28):**
+  - feita no branch `feat/adapters-codex-claude`, só com commit local. Merge e
+    push dependem de ok;
+  - `adapters/codex.sh` e `adapters/claude.sh` estão no contrato comum, e o
+    núcleo (`lib/loop.sh`, `lib/fallback.sh`) não tem caso por provider;
+  - provas: 29/29 verdes, a caracterização passa também na `main` e 12
+    mutantes foram pegos (ver `EXECUTION.md`);
+  - as funções protegidas pelo juiz J2 (`gate0_engine_finished`,
+    `task_protocol_block`) mudaram de corpo: o próximo dogfood precisa de
+    BASE nova;
+  - **próxima ação:** planejar a Etapa 2, run real com `--engine codex` e
+    `--engine claude` num repo descartável. Gasta quota e precisa de ok.
 - **v0.7.0 (`main`, tag local `v0.7.0` = `4cb07e0`):** o run de correção rodou
   pelo próprio loop com `agy` na máquina 2. O 1º run foi abortado por cota
   (`C-ABORT`). O 2º terminou `tudo verde`: C1–C7 OK, testes novos vermelhos na

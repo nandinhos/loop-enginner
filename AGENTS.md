@@ -76,7 +76,7 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | Caminho | O que é |
 |---|---|
 | `bin/loop-enginner` | CLI (install/uninstall/new/run/resume/pause/supervise/report/watch/status/doctor) |
-| `adapters/` | Adapters de provider por contrato de sessão (`agy.sh`, `opencode.sh`, …) |
+| `adapters/` | Adapters de provider por contrato de sessão (`codex.sh`, `claude.sh`, `agy.sh`, `opencode.sh`) |
 | `lib/loop.sh` | Núcleo do loop (preflight, gates 0–3, sessões, Debug Sistemático, pausa, commits) |
 | `lib/fallback.sh` | Cadeia de fallback configurável, gatilhos pós-falha e vigia por provider |
 | `lib/recovery.sh` | Lock de concorrência (`run.lock`), snapshot/retomada segura e Debug Sistemático |

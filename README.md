@@ -267,8 +267,13 @@ bash tests/run-tests.sh   # sintaxe+shellcheck, install/uninstall, watch, recove
   `lib/report.sh` e `lib/loop-watch.sh` são a fonte canônica;
   `tools/fork-from-upstream.py` reproduz o fork a partir dos scripts
   originais quando eles evoluírem (falha alto se um padrão sumir).
-- `adapters/` concentra os adapters de provider por contrato de sessão
-  (`adapters/agy.sh` para `--engine agy`, `adapters/opencode.sh` para `--engine opencode`).
+- `adapters/` concentra os adapters de provider por contrato de sessão, um
+  arquivo por `--engine` (`codex.sh`, `claude.sh`, `agy.sh`, `opencode.sh`).
+  - Obrigatórias: `adapter_<nome>_check`, `_meta`, `_run`, `_set_model` e
+    `_set_effort`.
+  - Opcionais: `_gate0`, `_result_failed`, `_escalate`, além dos campos
+    `verify_default_model`, `task_protocol` e `limit_pattern` do `_meta`.
+  - O núcleo não tem caso por provider.
 - CI no GitHub Actions roda a mesma suíte.
 - Agentes (Antigravity e outros): comecem por [AGENTS.md](AGENTS.md) e
   [docs/HANDOFF.md](docs/HANDOFF.md); estado atual em

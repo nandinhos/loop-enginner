@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Adapter do provider Codex CLI (codex) para o Loop Enginner.
+# Contrato de sessao: impl (autonomo) e verify (somente-leitura).
+# Este arquivo e carregado via `source` por lib/loop.sh.
+
+adapter_codex_duration_to_seconds() {
+  local raw="${1:-}"
+  [[ "$raw" =~ ^[0-9]+(s|m|h)?$ ]] || return 1
+  case "$raw" in
+    *h) printf '%d\n' $(( 10#${raw%h} * 3600 )) ;;
+    *m) printf '%d\n' $(( 10#${raw%m} * 60 )) ;;
+    *s) printf '%d\n' $(( 10#${raw%s} )) ;;
+    *)  printf '%d\n' $(( 10#$raw )) ;;
+  esac
+}
+
+adapter_codex_check() {
+  local inactivity="${LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT:-}"
+  if ! command -v codex >/dev/null 2>&1; then
+    printf "codex CLI nao encontrado. Instale com: npm install -g @openai/codex\n" >&2
+    return 1
+  fi
+  if [ -n "$inactivity" ] && ! adapter_codex_duration_to_seconds "$inactivity" >/dev/null; then
+    printf "Valor invalido para LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT: '%s'. Use inteiro com sufixo s, m ou h (ex: 300s).\n" "$inactivity" >&2
+    return 1
+  fi
+  return 0
+}
+
+adapter_codex_meta() {
+  local field="${1:-}"
+  local inactivity="${LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT:-${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-300}}"
+
+  case "$field" in
+    provider)           printf 'codex' ;;
+    output_mode)        printf 'streaming' ;;
+    model)              printf '%s' "${LOOP_ENGINNER_CODEX_MODEL:-—}" ;;
+    reasoning_effort)   printf '%s' "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-—}" ;;
+    profile)            printf '%s' "${LOOP_ENGINNER_CODEX_PROFILE:-—}" ;;
+    inactivity_timeout) adapter_codex_duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
+    *)                  printf '—' ;;
+  esac
+}
+
+adapter_codex_set_model() {
+  LOOP_ENGINNER_CODEX_MODEL="$1"
+  export LOOP_ENGINNER_CODEX_MODEL
+}
+
+adapter_codex_set_effort() {
+  LOOP_ENGINNER_CODEX_REASONING_EFFORT="$1"
+  export LOOP_ENGINNER_CODEX_REASONING_EFFORT
+}
+
+adapter_codex_run() {
+  local mode="$1" prompt_file="$2" verify_model="${3:-}"
+  local -a args=()
+
+  case "$mode" in
+    verify)
+      args=(--sandbox read-only)
+      [ -z "$verify_model" ] || args+=(--model "$verify_model")
+      ;;
+    impl)
+      args=(--sandbox danger-full-access)
+      [ -z "${LOOP_ENGINNER_CODEX_MODEL:-}" ] || args+=(--model "$LOOP_ENGINNER_CODEX_MODEL")
+      [ -z "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-}" ] || args+=(-c "model_reasoning_effort=$LOOP_ENGINNER_CODEX_REASONING_EFFORT")
+      ;;
+    *)
+      printf "Adapter codex: modo invalido '%s'. Use 'impl' ou 'verify'.\n" "$mode" >&2
+      return 2
+      ;;
+  esac
+
+  codex exec "${args[@]}" - < "$prompt_file" 2>&1
+}

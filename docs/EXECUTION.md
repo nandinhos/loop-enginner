@@ -1,5 +1,38 @@
 # Execução do plano de correções
 
+## Extração dos adapters codex e claude — 2026-11-28
+
+Branch `feat/adapters-codex-claude`, aprovada como Etapa 1 (sem quota).
+
+- **Caracterização antes da mudança:** `tests/test-adapters-codex-claude.sh`,
+  partes 1–4, rodou na `main` (worktree descartável) e passou. Ele fixa:
+  - os argumentos de impl/verify dos dois providers;
+  - o stdin do codex;
+  - `LOOP-TASK` só no claude e `CLAUDECODE` removido;
+  - o gate 0 do claude sem evento de resultado;
+  - `sonnet` no verificador do claude e `LOOP_ENGINNER_VERIFY_MODEL` no codex.
+
+  A parte 5 (contrato + núcleo sem caso codex/claude) reprovou na `main` com
+  `adapters/codex.sh ausente`.
+- **Depois da extração:** a mesma suíte passou, partes 1–5.
+  `bash tests/run-tests.sh` → `RESULT: 29 passaram, 0 falharam`, exit 0.
+  `shellcheck -S error` limpo.
+- **Mutantes (12, todos pegos):**
+  - claude: `--allowedTools` com `Bash`, sem `verify_default_model`,
+    `task_protocol=off`, gate 0 sem exigir resultado, comando de impl
+    removido, `CLAUDECODE` herdado no verify e no impl;
+  - codex: sandbox do verify `workspace-write`, chave de esforço errada;
+  - núcleo: `--model` não aplicado;
+  - `result_failed` e `limit_pattern` do claude, pegos por
+    `tests/test-fallback.sh`.
+
+  Um mutante de `CLAUDECODE` mostrou que o teste aceitava uma única chamada
+  limpa. O teste foi reforçado para exigir todas.
+- **Limites:**
+  - nenhum run real com codex ou claude, que fica para a Etapa 2 (com quota);
+  - `bin/loop-enginner` (`config`, `doctor`, `status`) continua com tabela
+    por provider, que é o mesmo padrão já usado para agy/opencode.
+
 ## Sonda do sandbox do verificador agy — 2026-11-28
 
 Feita com o ok do humano (`H1`), em 1 sessão real. As evidências ficam fora do

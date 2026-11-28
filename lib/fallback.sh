@@ -18,92 +18,54 @@ fallback_duration_to_seconds() {
 }
 
 fallback_provider_exists() {
+  is_adapter_engine "${1:-}"
+}
+
+# Garante o adapter carregado (metadados podem ser lidos antes do check).
+fallback_adapter_ready() {
   local name="${1:-}"
-  case "$name" in
-    codex|claude) return 0 ;;
-    *) is_adapter_engine "$name" ;;
-  esac
+  is_adapter_engine "$name" || return 1
+  declare -F "adapter_${name}_meta" >/dev/null 2>&1 || load_adapter "$name"
 }
 
 fallback_provider_check() {
   local name="${1:-}"
-  if is_adapter_engine "$name"; then
-    load_adapter "$name" || { printf "Falha ao carregar adapter: %s\n" "$name" >&2; return 1; }
-    "adapter_${name}_check"
-    return $?
+  if ! is_adapter_engine "$name"; then
+    printf "Provider invalido na cadeia de fallback: '%s'. Use codex, claude, agy ou opencode.\n" "$name" >&2
+    return 1
   fi
-  case "$name" in
-    codex)
-      if ! command -v codex >/dev/null 2>&1; then
-        printf "codex CLI nao encontrado. Instale com: npm install -g @openai/codex\n" >&2
-        return 1
-      fi
-      return 0
-      ;;
-    claude)
-      if ! command -v claude >/dev/null 2>&1; then
-        printf "Claude Code CLI nao encontrado. Instale com: npm install -g @anthropic-ai/claude-code\n" >&2
-        return 1
-      fi
-      return 0
-      ;;
-    *)
-      printf "Provider invalido na cadeia de fallback: '%s'. Use codex, claude, agy ou opencode.\n" "$name" >&2
-      return 1
-      ;;
-  esac
+  load_adapter "$name" || { printf "Falha ao carregar adapter: %s\n" "$name" >&2; return 1; }
+  "adapter_${name}_check"
 }
 
 fallback_provider_inactivity_timeout() {
   local provider="${1:-}"
-  if is_adapter_engine "$provider" && declare -F "adapter_${provider}_meta" >/dev/null 2>&1; then
+  if fallback_adapter_ready "$provider"; then
     "adapter_${provider}_meta" inactivity_timeout
     return 0
   fi
-  local raw
-  case "$provider" in
-    codex)  raw="${LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT:-${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-300}}" ;;
-    claude) raw="${LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT:-${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-300}}" ;;
-    *)      raw="${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-300}" ;;
-  esac
-  fallback_duration_to_seconds "$raw" || printf '300\n'
+  fallback_duration_to_seconds "${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-300}" || printf '300\n'
 }
 
 fallback_provider_meta() {
   local provider="${1:-}" field="${2:-}"
-  if is_adapter_engine "$provider" && declare -F "adapter_${provider}_meta" >/dev/null 2>&1; then
+  if fallback_adapter_ready "$provider"; then
     "adapter_${provider}_meta" "$field"
     return 0
   fi
   case "$field" in
     provider)           printf '%s' "$provider" ;;
     output_mode)        printf 'streaming' ;;
-    model)
-      if [ "$provider" = "codex" ]; then
-        printf '%s' "${LOOP_ENGINNER_CODEX_MODEL:-—}"
-      else
-        printf '%s' "${CLAUDE_MODEL:-—}"
-      fi
-      ;;
-    profile)
-      if [ "$provider" = "codex" ]; then
-        printf '%s' "${LOOP_ENGINNER_CODEX_PROFILE:-—}"
-      else
-        printf '—'
-      fi
-      ;;
-    reasoning_effort)
-      if [ "$provider" = "codex" ]; then
-        printf '%s' "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-—}"
-      elif [ "$provider" = "claude" ]; then
-        printf '%s' "${LOOP_ENGINNER_CLAUDE_EFFORT:-—}"
-      else
-        printf '—'
-      fi
-      ;;
     inactivity_timeout) fallback_provider_inactivity_timeout "$provider" | tr -d '\n' ;;
     *)                  printf '—' ;;
   esac
+}
+
+# Campo opcional do contrato do adapter; vazio quando ausente ('—').
+fallback_provider_meta_opt() {
+  local value
+  value="$(fallback_provider_meta "${1:-}" "${2:-}")"
+  [ "$value" = '—' ] || printf '%s' "$value"
 }
 
 fallback_watchdog_active_for() {
@@ -117,21 +79,15 @@ fallback_watchdog_active_for() {
   if [ -n "${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-}" ]; then
     return 0
   fi
-  case "$provider" in
-    codex)    [ -n "${LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT:-}" ] && return 0 ;;
-    claude)   [ -n "${LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT:-}" ] && return 0 ;;
-    agy)      [ -n "${LOOP_ENGINNER_AGY_INACTIVITY_TIMEOUT:-}" ] && return 0 ;;
-    opencode) [ -n "${LOOP_ENGINNER_OPENCODE_INACTIVITY_TIMEOUT:-}" ] && return 0 ;;
-  esac
+  local var="LOOP_ENGINNER_${provider^^}_INACTIVITY_TIMEOUT"
+  [[ "$provider" =~ ^[a-z0-9_]+$ ]] && [ -n "${!var:-}" ] && return 0
   return 1
 }
 
 fallback_validate_timeouts() {
   local name val
-  for name in \
-    LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT \
-    LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT \
-    LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT; do
+  # O timeout proprio de cada provider e validado no adapter_<nome>_check.
+  for name in LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT; do
     val="${!name:-}"
     if [ -n "$val" ] && ! fallback_duration_to_seconds "$val" >/dev/null; then
       printf "Valor invalido para %s: '%s'. Use inteiro com sufixo s, m ou h (ex: 300s).\n" "$name" "$val" >&2
@@ -190,12 +146,13 @@ fallback_resolve_chain() {
   return 0
 }
 
+# Falha do provider: exit != 0 ou, se o adapter souber, erro estruturado
+# com exit 0 (adapter_<nome>_result_failed RC LOG).
 fallback_result_failed() {
-  local provider="$1" rc="$2" log_file="$3" result_line=""
+  local provider="$1" rc="$2" log_file="$3"
   [ "$rc" -ne 0 ] && return 0
-  [ "$provider" = claude ] || return 1
-  result_line="$(grep -E '"type"[[:space:]]*:[[:space:]]*"result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
-  [ -n "$result_line" ] && grep -qE '"is_error"[[:space:]]*:[[:space:]]*true' <<< "$result_line"
+  declare -F "adapter_${provider}_result_failed" >/dev/null 2>&1 || return 1
+  "adapter_${provider}_result_failed" "$rc" "$log_file"
 }
 
 fallback_should_escalate() {
@@ -207,22 +164,10 @@ fallback_should_escalate() {
 
   local pattern="${LOOP_ENGINNER_FALLBACK_PATTERN:-$FALLBACK_DEFAULT_PATTERN}"
 
-  if [ "$provider" = "claude" ]; then
-    local result_line=""
-    result_line="$(grep -F '"type":"result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
-    [ -z "$result_line" ] && result_line="$(grep -F '"type": "result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
-    fallback_result_failed "$provider" "$rc" "$log_file" || return 1
-
-    local claude_pat="${pattern}|\"api_error_status\"[[:space:]]*:[[:space:]]*429"
-    if [ -n "$result_line" ] && grep -qiE "$claude_pat" <<< "$result_line"; then
-      printf 'indisponivel-ou-limite'
-      return 0
-    fi
-    if tail -n 60 "$log_file" 2>/dev/null | grep -qiE "$claude_pat"; then
-      printf 'indisponivel-ou-limite'
-      return 0
-    fi
-    return 1
+  # Adapter com decisao propria (adapter_<nome>_escalate RC LOG PADRAO).
+  if declare -F "adapter_${provider}_escalate" >/dev/null 2>&1; then
+    "adapter_${provider}_escalate" "$rc" "$log_file" "$pattern"
+    return $?
   fi
 
   # Guarda absoluta: sessao que terminou com sucesso (rc=0) nunca dispara fallback.

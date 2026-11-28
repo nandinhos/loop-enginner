@@ -103,6 +103,16 @@ adapter_agy_verify_settings() {
   printf '%s' '{"permissions":{"allow":["command(*)"]}}'
 }
 
+adapter_agy_set_model() {
+  LOOP_ENGINNER_AGY_MODEL="$1"
+  export LOOP_ENGINNER_AGY_MODEL
+}
+
+adapter_agy_set_effort() {
+  LOOP_ENGINNER_AGY_EFFORT="$1"
+  export LOOP_ENGINNER_AGY_EFFORT
+}
+
 adapter_agy_run() {
   local mode="$1" prompt_file="$2" verify_model="${3:-}"
   local bin timeout prompt_text eff_model

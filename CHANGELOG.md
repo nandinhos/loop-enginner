@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## Não lançado
+
+- `adapters/codex.sh` e `adapters/claude.sh`: `codex` e `claude` saem do núcleo e viram adapters no mesmo contrato de `agy`/`opencode`. Argumentos de CLI, variáveis (`CLAUDE_MODEL`, `LOOP_ENGINNER_CODEX_*`, `LOOP_ENGINNER_CLAUDE_*`), gate 0 do Claude por evento de resultado, 429 estruturado e `sonnet` como verificador default seguem iguais.
+- Contrato de adapter ampliado, com ganchos opcionais (sem eles o núcleo usa o caminho genérico):
+  - `adapter_<nome>_set_model` / `_set_effort` (`--model`/`--effort`), agora nos quatro adapters;
+  - `_result_failed` (erro com exit 0);
+  - `_escalate` (decisão de fallback);
+  - campos `verify_default_model`, `task_protocol` e `limit_pattern` no `_meta`.
+- `lib/loop.sh` e `lib/fallback.sh` não têm mais caso por provider. Os nomes só aparecem na ordem do modo `auto`, no engine default e nas mensagens.
+- Mudança de borda: `LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT` e `LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT` passam a ser validados no `check` do adapter, como os de `agy`/`opencode`. Um valor inválido só aborta quando o provider está no run.
+- `tests/test-adapters-codex-claude.sh`:
+  - caracteriza os argumentos de impl/verify, o stdin do codex, o protocolo `LOOP-TASK` só no claude, `CLAUDECODE` removido, o gate 0 sem evento de resultado e o modelo do verificador;
+  - exige os quatro adapters no contrato e o núcleo sem caso codex/claude.
+
+  As partes 1–4 passam na `main` e a parte 5 reprova lá. 12 mutantes foram pegos.
+
 ## v0.8.0 — 2026-11-27
 
 Integração da linha `dev` (correções F01–F18 da análise profunda, 21–22/11) sobre a v0.7.0:
@@ -71,8 +87,6 @@ Fase C — Enquadramento responsivo do painel, barras de progresso nos gates, de
   - Suporte a flags de linha de comando `--model <nome>` e `--effort <nivel>`, com precedência sobre o `config.env`.
 - `tests/test-config.sh`: nova suíte cobrindo criação não-interativa de `config.env`, status, repasse de modelo/esforço no `run`, sobrescrita via flags de CLI e preservação no uninstall.
 - `tests/test-watch-gates.sh`: cenário adicional validando enquadramento vertical exato em $W=140, H=41$ sem estouro de linhas e com barra de progresso.
-
-## v0.5.0 — 2026-11-19
 
 ## v0.5.0 — 2026-11-19
 

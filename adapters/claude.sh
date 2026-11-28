@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# Adapter do provider Claude Code (claude) para o Loop Enginner.
+# Contrato de sessao: impl (autonomo, stream-json) e verify (somente-leitura).
+# Este arquivo e carregado via `source` por lib/loop.sh.
+
+adapter_claude_duration_to_seconds() {
+  local raw="${1:-}"
+  [[ "$raw" =~ ^[0-9]+(s|m|h)?$ ]] || return 1
+  case "$raw" in
+    *h) printf '%d\n' $(( 10#${raw%h} * 3600 )) ;;
+    *m) printf '%d\n' $(( 10#${raw%m} * 60 )) ;;
+    *s) printf '%d\n' $(( 10#${raw%s} )) ;;
+    *)  printf '%d\n' $(( 10#$raw )) ;;
+  esac
+}
+
+adapter_claude_check() {
+  local inactivity="${LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT:-}"
+  if ! command -v claude >/dev/null 2>&1; then
+    printf "Claude Code CLI nao encontrado. Instale com: npm install -g @anthropic-ai/claude-code\n" >&2
+    return 1
+  fi
+  if [ -n "$inactivity" ] && ! adapter_claude_duration_to_seconds "$inactivity" >/dev/null; then
+    printf "Valor invalido para LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT: '%s'. Use inteiro com sufixo s, m ou h (ex: 300s).\n" "$inactivity" >&2
+    return 1
+  fi
+  return 0
+}
+
+# Campos opcionais do contrato:
+#   verify_default_model  verificador barato quando LOOP_ENGINNER_VERIFY_MODEL vazio
+#   task_protocol         on = o prompt pede marcadores LOOP-TASK (stream ao vivo)
+#   limit_pattern         frases de limite de uso no fim do log (espera por reset)
+adapter_claude_meta() {
+  local field="${1:-}"
+  local inactivity="${LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT:-${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-300}}"
+
+  case "$field" in
+    provider)             printf 'claude' ;;
+    output_mode)          printf 'streaming' ;;
+    model)                printf '%s' "${CLAUDE_MODEL:-—}" ;;
+    reasoning_effort)     printf '%s' "${LOOP_ENGINNER_CLAUDE_EFFORT:-—}" ;;
+    inactivity_timeout)   adapter_claude_duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
+    verify_default_model) printf 'sonnet' ;;
+    task_protocol)        printf 'on' ;;
+    # O Claude Code nao tem UMA mensagem de limite. Ja foram vistas:
+    #   "Claude AI usage limit reached|1753362600"          (epoch cru)
+    #   "You've hit your session limit · resets 11:10am"    (horario humano)
+    #   "5-hour limit reached"
+    # O denominador comum e api_error_status 429 no JSON de resultado — casar so
+    # a frase deixa o limite passar por gate 0 e queima todos os ciclos de
+    # correcao em segundos, que e exatamente o que o invariante 4 evita.
+    limit_pattern)        printf '%s' 'usage limit reached|hit your (session|usage|[0-9]+-hour) limit|[0-9]+-hour limit reached|"api_error_status"[[:space:]]*:[[:space:]]*429' ;;
+    *)                    printf '—' ;;
+  esac
+}
+
+adapter_claude_set_model() {
+  CLAUDE_MODEL="$1"
+  export CLAUDE_MODEL
+}
+
+adapter_claude_set_effort() {
+  LOOP_ENGINNER_CLAUDE_EFFORT="$1"
+  export LOOP_ENGINNER_CLAUDE_EFFORT
+}
+
+adapter_claude_run() {
+  local mode="$1" prompt_file="$2" verify_model="${3:-}"
+  local -a args=()
+
+  case "$mode" in
+    verify)
+      [ -z "$verify_model" ] || args+=(--model "$verify_model")
+      env -u CLAUDECODE claude --dangerously-skip-permissions \
+        "${args[@]}" \
+        -p "$(cat "$prompt_file")" \
+        --allowedTools "Read,Glob,Grep" \
+        --output-format text < /dev/null 2>&1
+      ;;
+    impl)
+      [ -z "${CLAUDE_MODEL:-}" ] || args+=(--model "$CLAUDE_MODEL")
+      [ -z "${LOOP_ENGINNER_CLAUDE_EFFORT:-}" ] || args+=(--effort "$LOOP_ENGINNER_CLAUDE_EFFORT")
+      env -u CLAUDECODE claude --dangerously-skip-permissions \
+        "${args[@]}" \
+        -p "$(cat "$prompt_file")" \
+        --output-format stream-json --verbose < /dev/null 2>&1
+      ;;
+    *)
+      printf "Adapter claude: modo invalido '%s'. Use 'impl' ou 'verify'.\n" "$mode" >&2
+      return 2
+      ;;
+  esac
+}
+
+# Ultimo evento de resultado do stream-json (vazio se nao houver).
+adapter_claude_result_line() {
+  local log_file="$1" line
+  line="$(grep -F '"type":"result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
+  [ -n "$line" ] || line="$(grep -F '"type": "result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
+  printf '%s' "$line"
+}
+
+# Falha do provider mesmo com exit 0: is_error=true no evento de resultado.
+adapter_claude_result_failed() {
+  local rc="$1" log_file="$2" result_line=""
+  [ "$rc" -ne 0 ] && return 0
+  result_line="$(grep -E '"type"[[:space:]]*:[[:space:]]*"result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
+  [ -n "$result_line" ] && grep -qE '"is_error"[[:space:]]*:[[:space:]]*true' <<< "$result_line"
+}
+
+# Decisao de fallback: so escala com falha real e sinal de limite/indisponivel
+# no resultado ou no fim do log. Imprime o motivo e retorna 0 para escalar.
+adapter_claude_escalate() {
+  local rc="$1" log_file="$2" pattern="$3" result_line claude_pat
+  result_line="$(adapter_claude_result_line "$log_file")"
+  adapter_claude_result_failed "$rc" "$log_file" || return 1
+
+  claude_pat="${pattern}|\"api_error_status\"[[:space:]]*:[[:space:]]*429"
+  if [ -n "$result_line" ] && grep -qiE "$claude_pat" <<< "$result_line"; then
+    printf 'indisponivel-ou-limite'
+    return 0
+  fi
+  if tail -n 60 "$log_file" 2>/dev/null | grep -qiE "$claude_pat"; then
+    printf 'indisponivel-ou-limite'
+    return 0
+  fi
+  return 1
+}
+
+adapter_claude_gate0() {
+  local log_file="$1" rc="$2" result_line
+  # is_error tem que sair do EVENTO DE RESULTADO, nunca do log inteiro.
+  # Com --output-format stream-json o log carrega toda a conversa, e um
+  # tool_result de ferramenta que falhou (um grep sem match, um teste
+  # vermelho, um ls de arquivo inexistente) tambem traz "is_error":true.
+  # Isso e trabalho normal do agente, nao falha do engine: varrer o arquivo
+  # todo reprovava a fase inteira por causa de um comando que retornou 1.
+  result_line="$(adapter_claude_result_line "$log_file")"
+
+  if [ -z "$result_line" ]; then
+    GATE_CAUSE="O engine terminou sem emitir um resultado. Ultimas linhas do output:"$'\n'"$(tail -n 40 "$log_file")"
+    return 1
+  fi
+  if grep -qE '"is_error"[[:space:]]*:[[:space:]]*true' <<< "$result_line"; then
+    GATE_CAUSE="O engine reportou is_error=true no resultado. Ultimas linhas do output:"$'\n'"$(tail -n 40 "$log_file")"
+    return 1
+  fi
+  if [ "$rc" -ne 0 ]; then
+    GATE_CAUSE="O engine saiu com codigo $rc. Ultimas linhas do output:"$'\n'"$(tail -n 40 "$log_file")"
+    return 1
+  fi
+  return 0
+}

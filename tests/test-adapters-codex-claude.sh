@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Contrato dos providers codex e claude: argumentos de impl/verify, prompt,
+# gate 0 e modelo default do verificador. Caracteriza o comportamento para a
+# extracao em adapters/ (nenhum caso codex/claude no nucleo).
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TMP="$(mktemp -d)"
+trap '[ -n "${KEEP_TMP:-}" ] || rm -rf "$TMP"' EXIT
+
+fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+
+mkdir -p "$TMP/bin"
+# Grava uma linha por chamada: provider, CLAUDECODE visivel?, argv com o
+# texto do prompt (-p) trocado por <PROMPT>. O prompt vai para um arquivo.
+cat > "$TMP/bin/provider" <<'MOCK'
+#!/usr/bin/env bash
+provider="${0##*/}"; next_is_prompt=0
+n="$(cat "$MOCK_DIR/count" 2>/dev/null || printf 0)"; n=$((n + 1)); printf '%s' "$n" > "$MOCK_DIR/count"
+line="$provider	claudecode=${CLAUDECODE:-unset}	"
+for a in "$@"; do
+  if [ "$next_is_prompt" -eq 1 ]; then
+    printf '%s' "$a" > "$MOCK_DIR/prompt-$n"; line+="<PROMPT>"; next_is_prompt=0; continue
+  fi
+  [ "$a" = "-p" ] && next_is_prompt=1
+  line+="<$a>"
+done
+printf '%s\n' "$line" >> "$MOCK_DIR/args"
+[ "$provider" = codex ] && cat > "$MOCK_DIR/prompt-$n"
+printf 'ok\n' > result.txt
+printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
+if [ "$provider" = claude ] && [ "${MOCK_NO_RESULT:-0}" != 1 ]; then
+  printf '%s\n' '{"type":"result","is_error":false,"result":"TASK 1: DONE"}'
+fi
+exit 0
+MOCK
+chmod +x "$TMP/bin/provider"
+ln -s provider "$TMP/bin/codex"
+ln -s provider "$TMP/bin/claude"
+
+# run_case NOME ENGINE [args extras do run...]: roda 1 fase com gate 3 ligado.
+run_case() {
+  local name="$1" engine="$2"; shift 2
+  local repo="$TMP/repo-$name"
+  mkdir -p "$repo" "$TMP/mock-$name"
+  git -C "$repo" init -q -b prova
+  git -C "$repo" config user.name Teste
+  git -C "$repo" config user.email teste@example.invalid
+  printf '## Phase 1: Entrega\n- [ ] Criar resultado\n' > "$repo/PHASES.md"
+  git -C "$repo" add PHASES.md
+  git -C "$repo" commit -qm base
+  (
+    cd "$repo"
+    CLAUDECODE=1 MOCK_DIR="$TMP/mock-$name" PATH="$TMP/bin:/usr/bin:/bin" \
+      bash "$ROOT/bin/loop-enginner" run --no-supervise --engine "$engine" \
+        --test-cmd 'test -s result.txt' "$@" PHASES.md > "$TMP/run-$name.log" 2>&1
+  )
+}
+
+args_line() { sed -n "${2}p" "$TMP/mock-$1/args" | cut -f3; }
+
+# 1. codex: impl com modelo/esforco via stdin, verify read-only
+run_case codex codex --model cx-model --effort high || { cat "$TMP/run-codex.log"; fail 'run codex falhou'; }
+[ "$(args_line codex 1)" = '<exec><--sandbox><danger-full-access><--model><cx-model><-c><model_reasoning_effort=high><->' ] \
+  || fail "codex impl argv: $(args_line codex 1)"
+[ "$(args_line codex 2)" = '<exec><--sandbox><read-only><->' ] || fail "codex verify argv: $(args_line codex 2)"
+grep -q 'Criar resultado' "$TMP/mock-codex/prompt-1" || fail 'codex impl sem prompt no stdin'
+! grep -q 'Protocolo de progresso' "$TMP/mock-codex/prompt-1" || fail 'codex recebeu protocolo LOOP-TASK'
+[ "$(git -C "$TMP/repo-codex" rev-list --count HEAD)" -eq 2 ] || fail 'codex sem commit de fase'
+printf 'ok: codex impl/verify com argumentos, stdin e sem protocolo LOOP-TASK\n'
+
+# 2. codex: modelo do verificador so quando pedido
+LOOP_ENGINNER_VERIFY_MODEL=cx-verify run_case codex-vm codex || { cat "$TMP/run-codex-vm.log"; fail 'run codex-vm falhou'; }
+[ "$(args_line codex-vm 2)" = '<exec><--sandbox><read-only><--model><cx-verify><->' ] \
+  || fail "codex verify com modelo: $(args_line codex-vm 2)"
+printf 'ok: codex verify recebe LOOP_ENGINNER_VERIFY_MODEL\n'
+
+# 3. claude: impl em stream-json, verify com sonnet por default e so leitura
+run_case claude claude --model cl-model --effort high || { cat "$TMP/run-claude.log"; fail 'run claude falhou'; }
+[ "$(args_line claude 1)" = '<--dangerously-skip-permissions><--model><cl-model><--effort><high><-p><PROMPT><--output-format><stream-json><--verbose>' ] \
+  || fail "claude impl argv: $(args_line claude 1)"
+[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--model><sonnet><-p><PROMPT><--allowedTools><Read,Glob,Grep><--output-format><text>' ] \
+  || fail "claude verify argv: $(args_line claude 2)"
+! grep -q $'^claude\tclaudecode=1' "$TMP/mock-claude/args" || fail 'claude herdou CLAUDECODE'
+grep -q 'Protocolo de progresso' "$TMP/mock-claude/prompt-1" || fail 'claude impl sem protocolo LOOP-TASK'
+[ "$(git -C "$TMP/repo-claude" rev-list --count HEAD)" -eq 2 ] || fail 'claude sem commit de fase'
+printf 'ok: claude impl/verify com argumentos, sonnet no verify, sem CLAUDECODE e com protocolo LOOP-TASK\n'
+
+# 4. claude: gate 0 reprova sessao com exit 0 sem evento de resultado
+if MOCK_NO_RESULT=1 run_case claude-nr claude --max-cycles 1; then
+  fail 'claude sem evento de resultado passou no gate 0'
+fi
+grep -q 'terminou sem emitir um resultado' "$TMP/run-claude-nr.log" || { cat "$TMP/run-claude-nr.log"; fail 'gate 0 sem a causa esperada'; }
+[ "$(git -C "$TMP/repo-claude-nr" rev-list --count HEAD)" -eq 1 ] || fail 'gate 0 vermelho criou commit'
+printf 'ok: claude gate 0 exige evento de resultado mesmo com exit 0\n'
+
+# 5. Contrato: os quatro providers sao adapters; o nucleo nao tem caso proprio
+for p in codex claude agy opencode; do
+  [ -f "$ROOT/adapters/$p.sh" ] || fail "adapters/$p.sh ausente"
+  for fn in check meta run set_model set_effort; do
+    ( source "$ROOT/adapters/$p.sh"; declare -F "adapter_${p}_${fn}" >/dev/null ) || fail "adapter_${p}_${fn} ausente"
+  done
+done
+( source "$ROOT/adapters/claude.sh"
+  for fn in gate0 result_failed escalate; do declare -F "adapter_claude_$fn" >/dev/null || exit 1; done ) \
+  || fail 'adapter claude sem gate0/result_failed/escalate'
+# Fora de comentario, codex/claude so podem aparecer na ordem do modo auto,
+# no default do engine e nas mensagens que listam os providers aceitos.
+residue="$(grep -nE '\b(codex|claude)\b|CLAUDE_MODEL|LOOP_ENGINNER_(CODEX|CLAUDE)_' "$ROOT/lib/loop.sh" "$ROOT/lib/fallback.sh" \
+  | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' \
+  | grep -vE 'FALLBACK_KNOWN_ORDER=|ENGINE="\$\{LOOP_ENGINNER_ENGINE:-codex\}"|Use .?codex.?, .?claude.?, .?agy.? ou .?opencode' || true)"
+[ -z "$residue" ] || fail "nucleo com caso codex/claude:"$'\n'"$residue"
+printf 'ok: quatro providers no contrato de adapters e nucleo sem caso codex/claude\n'

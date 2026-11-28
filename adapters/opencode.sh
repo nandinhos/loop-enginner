@@ -59,6 +59,16 @@ adapter_opencode_meta() {
   esac
 }
 
+adapter_opencode_set_model() {
+  LOOP_ENGINNER_OPENCODE_MODEL="$1"
+  export LOOP_ENGINNER_OPENCODE_MODEL
+}
+
+adapter_opencode_set_effort() {
+  LOOP_ENGINNER_OPENCODE_VARIANT="$1"
+  export LOOP_ENGINNER_OPENCODE_VARIANT
+}
+
 adapter_opencode_run() {
   local mode="$1" prompt_file="$2" verify_model="${3:-}"
   local bin eff_model
