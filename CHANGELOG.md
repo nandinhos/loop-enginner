@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+- `lib/isolate.sh` (Fase E, Phase 2; ainda não ligado ao run): `isolate_check` e `isolate_args` montam o sandbox bwrap.
+  - O check é fail-closed por sonda real (`bwrap --ro-bind / / … true`).
+  - Raiz somente leitura, `/tmp` privado e rede aberta.
+  - Em `impl`: worktree, git-dir e git-common-dir graváveis, com `.loop-enginner/` somente leitura por cima.
+  - Em `verify`: worktree somente leitura.
+  - Diretórios de estado do provider graváveis.
+  - `tests/test-isolate.sh`, com 6 mutantes pegos; o teste se declara PULADO se não houver suporte.
 - **MCP e conectores do usuário desligados por padrão** nas sessões `impl` e `verify` dos quatro adapters, com opt-in `LOOP_ENGINNER_ALLOW_MCP=1`.
   - claude: `--strict-mcp-config`;
   - codex: `exec --ignore-user-config`;
