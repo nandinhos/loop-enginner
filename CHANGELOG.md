@@ -13,6 +13,10 @@
     - config e hooks do git ficam somente leitura, inclusive o `core.hooksPath` dentro do worktree e o diretório de hooks ausente (vazio somente leitura), porque o motor roda `git commit` no host;
     - `--new-session` tira o terminal de controle (TIOCSTI);
     - o git-dir é validado (HEAD, nunca `/` nem a `$HOME`, worktree ligado só dentro de `<common-dir>/worktrees/`) e o arquivo `.git` de worktree ligado fica somente leitura.
+  - 2ª rodada da revisão (3 achados): montar arquivo por arquivo não basta (`commondir` redirecionável, rename do pai do `core.hooksPath`, `config.worktree` criável). Mudanças:
+    - `commondir`/`gitdir` passam a ser montados somente leitura;
+    - `isolate_git_fingerprint` gera a impressão digital dos arquivos de controle do git (git-dir e common-dir resolvidos, `config`, `config.worktree`, `commondir`, `gitdir`, arquivo `.git` e conteúdo inteiro dos hooks efetivos). A Phase 3 a compara antes e depois de cada sessão e aborta antes de qualquer git no host;
+    - 3 mutantes pegos; uma entrada redundante (`$gd/commondir`, coberta pela resolução do common-dir) fica de propósito.
 - **MCP e conectores do usuário desligados por padrão** nas sessões `impl` e `verify` dos quatro adapters, com opt-in `LOOP_ENGINNER_ALLOW_MCP=1`.
   - claude: `--strict-mcp-config`;
   - codex: `exec --ignore-user-config`;

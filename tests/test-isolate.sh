@@ -136,3 +136,48 @@ isolate_args impl "$R2"
 bwrap "${ISOLATE_ARGS[@]}" bash -c "mkdir -p '$R2/.git/hooks' 2>/dev/null; touch '$R2/.git/hooks/pre-commit' 2>/dev/null && echo HOOK-ESCRITO" > "$TMP/sh.out" 2>&1 || true
 ! grep -q HOOK-ESCRITO "$TMP/sh.out" && [ ! -e "$R2/.git/hooks/pre-commit" ] || fail 'sessao criou hook num repo sem diretorio de hooks'
 printf 'ok: repositorio sem hooks nao ganha hook criado pela sessao\n'
+
+# 11. impressao digital dos arquivos de controle do git: estavel numa sessao
+#     normal; muda com qualquer redirecionamento que faria o motor executar
+#     codigo da sessao no host (o run aborta antes do git no host)
+fp() { isolate_git_fingerprint "$1"; }
+WT="$TMP/wt"
+base_wt="$(fp "$WT")"
+isolate_args impl "$WT"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "cd '$WT' && touch normal.txt && git add normal.txt" >/dev/null 2>&1 || true
+[ "$(fp "$WT")" = "$base_wt" ] || fail 'impressao digital mudou numa sessao normal (git add)'
+# (a) commondir reescrito pela sessao
+gd="$(git -C "$WT" rev-parse --absolute-git-dir)"
+cp "$gd/commondir" "$TMP/commondir.bak"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "printf '%s\n' '$TMP/falso2' > '$gd/commondir'" >/dev/null 2>&1 || true
+cmp -s "$gd/commondir" "$TMP/commondir.bak" || fail 'sessao reescreveu o commondir do worktree'
+# a deteccao vale sozinha (se a montagem falhar): reescrita feita pelo host
+printf '%s\n' "$TMP/falso2" > "$gd/commondir"
+[ "$(fp "$WT")" != "$base_wt" ] || fail 'commondir reescrito sem mudar a impressao digital'
+cp "$TMP/commondir.bak" "$gd/commondir"
+[ "$(fp "$WT")" = "$base_wt" ] || fail 'impressao digital nao volta apos restaurar o commondir'
+printf 'ok: commondir somente leitura e reescrita detectada\n'
+# (b) pai do core.hooksPath renomeado e hook novo plantado
+R3="$TMP/hp-aninhado"
+mkdir -p "$R3/tools/hooks"
+printf '#!/bin/sh\nexit 0\n' > "$R3/tools/hooks/pre-commit"
+git -C "$R3" init -q
+git -C "$R3" config core.hooksPath tools/hooks
+base3="$(fp "$R3")"
+isolate_args impl "$R3"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "cd '$R3' && mv tools tools-velho && mkdir -p tools/hooks && printf '#!/bin/sh\necho pwned\n' > tools/hooks/pre-commit" >/dev/null 2>&1 || true
+[ "$(fp "$R3")" != "$base3" ] || fail 'hook plantado via rename do pai sem mudar a impressao digital'
+printf 'ok: rename do pai do hooksPath detectado\n'
+# (c) config.worktree criado pela sessao, no repo comum e no gitdir do worktree ligado
+R4="$TMP/cfg-wt"
+mkdir -p "$R4"
+git -C "$R4" init -q
+base4="$(fp "$R4")"
+isolate_args impl "$R4"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "printf '[core]\n\thooksPath = /tmp\n' > '$R4/.git/config.worktree'" >/dev/null 2>&1 || true
+[ "$(fp "$R4")" != "$base4" ] || fail 'config.worktree criado sem mudar a impressao digital'
+isolate_args impl "$WT"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "printf '[core]\n\thooksPath = /tmp\n' > '$gd/config.worktree'" >/dev/null 2>&1 || true
+[ "$(fp "$WT")" != "$base_wt" ] || fail 'config.worktree do worktree ligado criado sem mudar a impressao digital'
+rm -f "$gd/config.worktree"
+printf 'ok: config.worktree criado detectado\n'

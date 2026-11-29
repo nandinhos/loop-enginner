@@ -64,7 +64,7 @@ adapter.
 
 - [ ] Em `lib/loop.sh`, aceitar `--isolate` / `LOOP_ENGINNER_ISOLATE=bwrap`, chamar `isolate_check` no preflight e, em `_invoke_provider_cmd`, rodar `bwrap $(isolate_args ...) bash -c 'source adapter; adapter_<nome>_run "$@"'`; o estado do run registra `isolate` em `run.tsv` e o `status`/`report` mostram
 - [ ] Rodar também o gate 2 (`--test-cmd`) dentro do mesmo isolamento de `impl`. O teste é código escrito pelo modelo: rodá-lo no host anula o isolamento da sessão (achado da revisão de segurança de 2026-11-28)
-- [ ] Os comandos git do motor no host (commit da fase, diff, status) não podem executar nada que a sessão controle. Config e hooks já ficam somente leitura no isolamento; confirmar com teste que um hook plantado antes do isolamento é o único que roda
+- [ ] Os comandos git do motor no host (commit da fase, diff, status) não podem executar nada que a sessão controle: comparar `isolate_git_fingerprint` antes e depois de cada sessão (e do gate 2) e abortar o run com alerta, antes de qualquer git no host, se mudar
 - [ ] Adicionar `state_dirs` ao `_meta` dos quatro adapters, com os caminhos medidos no critério A2; diretório ausente é ignorado
 - [ ] Em `bin/loop-enginner doctor`, informar se o isolamento está disponível (sonda real)
 - [ ] Criar `tests/test-isolate-run.sh`: run com mock sob `--isolate` termina `finished` com 1 commit; um mock que tenta escrever na `$HOME` não consegue; os cenários de SIGTERM e de trava (vigia de inatividade) continuam matando a árvore de processos

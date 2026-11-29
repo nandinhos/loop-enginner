@@ -80,7 +80,8 @@ isolate_args() {
       [ "$ISOLATE_COMMON_DIR" = "$ISOLATE_GIT_DIR" ] || ISOLATE_ARGS+=(--bind "$ISOLATE_COMMON_DIR" "$ISOLATE_COMMON_DIR")
       [ -d "$root/.loop-enginner" ] && ISOLATE_ARGS+=(--ro-bind "$root/.loop-enginner" "$root/.loop-enginner")
       [ -f "$root/.git" ] && ISOLATE_ARGS+=(--ro-bind "$root/.git" "$root/.git")
-      for d in "$ISOLATE_COMMON_DIR/config" "$ISOLATE_GIT_DIR/config.worktree"; do
+      for d in "$ISOLATE_COMMON_DIR/config" "$ISOLATE_GIT_DIR/config.worktree" \
+               "$ISOLATE_GIT_DIR/commondir" "$ISOLATE_GIT_DIR/gitdir"; do
         [ -f "$d" ] && ISOLATE_ARGS+=(--ro-bind "$d" "$d")
       done
       hooks="$(git -C "$root" rev-parse --git-path hooks 2>/dev/null || printf '%s' "$ISOLATE_COMMON_DIR/hooks")"
@@ -100,4 +101,40 @@ isolate_args() {
     [ -d "$d" ] && ISOLATE_ARGS+=(--bind "$d" "$d")
   done
   return 0
+}
+
+# Impressao digital dos arquivos de controle do git que decidem o que o motor
+# executa no host (config, hooks, redirecionamentos do worktree). As montagens
+# somente leitura nao cobrem tudo (renomear o pai do hooksPath, criar
+# config.worktree): o motor compara a impressao antes e depois de cada sessao
+# e aborta antes de rodar git no host se ela mudou.
+isolate_git_fingerprint() {
+  local root gd cd hooks f
+  root="$(cd "$1" && pwd -P)" || { printf 'raiz-inacessivel\n'; return 0; }
+  gd="$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null || printf 'erro')"
+  cd="$(git -C "$root" rev-parse --git-common-dir 2>/dev/null || printf 'erro')"
+  [[ "$cd" = /* ]] || cd="$root/$cd"
+  hooks="$(git -C "$root" rev-parse --git-path hooks 2>/dev/null || printf 'erro')"
+  [[ "$hooks" = /* ]] || hooks="$root/$hooks"
+  {
+    printf 'git-dir %s\ncommon-dir %s\nhooks %s\n' "$gd" "$cd" "$hooks"
+    for f in "$root/.git" "$cd/config" "$cd/config.worktree" "$gd/config.worktree" "$gd/commondir" "$gd/gitdir"; do
+      if [ -f "$f" ]; then
+        printf '%s %s\n' "$f" "$(sha256sum < "$f" | cut -d' ' -f1)"
+      elif [ -e "$f" ]; then
+        printf '%s nao-arquivo\n' "$f"
+      else
+        printf '%s ausente\n' "$f"
+      fi
+    done
+    # Diretorio de hooks vazio equivale a ausente (o ponto de montagem vazio
+    # criado por _isolate_ro_dir nao e mudanca).
+    if [ -d "$hooks" ] && [ -n "$(ls -A "$hooks" 2>/dev/null)" ]; then
+      (cd "$hooks" && find . -printf '%p %y %l\n' | LC_ALL=C sort && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+    elif [ -e "$hooks" ] && [ ! -d "$hooks" ]; then
+      printf 'hooks nao-diretorio %s\n' "$(readlink "$hooks" 2>/dev/null)"
+    else
+      printf 'hooks vazio\n'
+    fi
+  } | sha256sum | cut -d' ' -f1
 }
