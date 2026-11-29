@@ -280,9 +280,11 @@ máquina como exposta a tudo que o modelo decidir fazer.
     O adapter declara em `state_layout` as entradas descartáveis (bancos,
     cache, sessões, logs), que começam vazias, e o arquivo de credencial.
     Links são recriados com o mesmo alvo. Sockets do estado não são expostos.
-  - Credencial renovada na sessão volta ao host só se for arquivo regular
+  - Credenciais renovadas na sessão voltam ao host juntas, e só se cada uma
+    for arquivo regular
     (não link) de até 1 MiB e o original não tiver mudado desde o início da
-    sessão. A troca é feita por rename atômico no mesmo diretório, com o modo
+    sessão. Se uma delas falhar, nenhuma é gravada. A troca é feita por
+    rename atômico no mesmo diretório, com o modo
     original, e o conteúdo nunca vai para o log. Em conflito ou com candidata
     inválida, o host fica intacto e o run para com `isolate.alert`. A
     candidata fica na raiz privada para revisão.
@@ -318,8 +320,11 @@ máquina como exposta a tudo que o modelo decidir fazer.
       declarada pode falhar;
     - sockets abstratos, a rede e serviços de keyring por IPC continuam
       alcançáveis;
-    - uma interrupção durante a sessão descarta a credencial renovada, e o
-      alerta fica pendente;
+    - a promoção roda no processo principal depois da sessão, inclusive
+      quando o vigia mata o provider. Um sinal no próprio loop durante a
+      sessão descarta a credencial renovada, e o alerta fica pendente;
+    - `TMPDIR` dentro do worktree, do git-dir ou do common-dir é recusado,
+      porque a raiz privada guarda os registros da promoção;
     - entre a última conferência do original e o rename existe uma janela
       curta de concorrência com outro processo do host.
     A `$HOME` continua legível e a rede, aberta; não há proteção de

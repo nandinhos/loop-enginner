@@ -253,7 +253,10 @@ _isolate_state_mount() {
 # registrar conteudo. A candidata recusada fica na raiz privada.
 isolate_state_promote() {
   local f h0 cand orig h1 hc tmp modo rc=0
+  local -a pend=()
   [ -n "$ISOLATE_STATE_PRIV" ] || return 0
+  # 1a passada: valida todas; qualquer falha impede gravar qualquer uma (o
+  # host nunca fica com um par de credenciais inconsistente).
   for f in "$ISOLATE_STATE_PRIV"/d.*.creds; do
     [ -f "$f" ] || continue
     while IFS=$'\t' read -r h0 cand orig; do
@@ -272,18 +275,26 @@ isolate_state_promote() {
         printf 'isolate: conflito na credencial %s: o original mudou durante a sessao; nada sobrescrito. Candidata mantida em %s.\n' "$orig" "$cand" >&2
         rc=1; continue
       fi
-      modo="$(stat -c %a -- "$orig")" || { rc=1; continue; }
-      tmp="$(mktemp "$(dirname -- "$orig")/.loop-enginner-cred.XXXXXX")" || { rc=1; continue; }
-      if cat -- "$cand" > "$tmp" && chmod "$modo" "$tmp" \
-         && hc="$(sha256sum < "$orig" | cut -d' ' -f1)" && [ "$hc" = "$h0" ] \
-         && mv -f -- "$tmp" "$orig"; then
-        printf 'isolate: credencial renovada promovida: %s\n' "$orig" >&2
-      else
-        rm -f -- "$tmp"
-        printf 'isolate: falha ao promover a credencial %s; host preservado.\n' "$orig" >&2
-        rc=1
-      fi
+      pend+=("$h0"$'\t'"$cand"$'\t'"$orig")
     done < "$f"
+  done
+  [ "$rc" -eq 0 ] || return 1
+  # 2a passada: grava por rename atomico no mesmo diretorio, modo original,
+  # conferindo o original de novo logo antes.
+  local p
+  for p in ${pend[@]+"${pend[@]}"}; do
+    IFS=$'\t' read -r h0 cand orig <<< "$p"
+    modo="$(stat -c %a -- "$orig")" || { rc=1; continue; }
+    tmp="$(mktemp "$(dirname -- "$orig")/.loop-enginner-cred.XXXXXX")" || { rc=1; continue; }
+    if cat -- "$cand" > "$tmp" && chmod "$modo" "$tmp" \
+       && hc="$(sha256sum < "$orig" | cut -d' ' -f1)" && [ "$hc" = "$h0" ] \
+       && mv -f -- "$tmp" "$orig"; then
+      printf 'isolate: credencial renovada promovida: %s\n' "$orig" >&2
+    else
+      rm -f -- "$tmp"
+      printf 'isolate: falha ao promover a credencial %s; host preservado.\n' "$orig" >&2
+      rc=1
+    fi
   done
   return "$rc"
 }

@@ -14,7 +14,10 @@ volta ao host por promoção condicionada. Conflito para o run com alerta.
 `tests/test-isolate-state.sh` falhou no código antigo
 (`config-ESCRITO`, `bin-ESCRITO`); a seção 7 de `test-isolate-run.sh` também
 (`config do provider adulterada persistiu`). Três mutantes foram pegos. Suíte
-com bwrap obrigatório: exit 0, 39 passaram. Não houve sessão real no novo
+com bwrap obrigatório: exit 0, 39 passaram. Correções da revisão: a
+promoção roda no guard, também com sessão morta pelo vigia; raiz privada em
+caminho gravável é recusada; as credenciais são validadas todas antes de
+gravar. Três mutantes adicionais foram pegos. Não houve sessão real no novo
 layout; Claude e OpenCode não foram medidos; a fronteira de IPC/keyring
 continua aberta.
 

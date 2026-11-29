@@ -19,7 +19,11 @@ conduz.
   só com mock** (2026-11-29). O desenho foi aprovado pelo humano: descartar
   histórico e bancos, credencial por promoção condicionada, testes só com
   mock. Detalhes em `docs/dogfood/ESTADO-PROVIDERS.md` ("Desenho adotado").
-  Suíte com bwrap obrigatório: exit 0, 39 passaram.
+  Suíte com bwrap obrigatório: exit 0, 39 passaram. Correções da revisão
+  (promoção no guard, raiz fora de área gravável, validação de todas as
+  credenciais antes de gravar) estão no commit `fix (isolamento)` seguinte.
+- **Pendente do humano:** `~/.gemini/antigravity-cli/plugins` aponta para
+  `/tmp/agy_iso_home/...`, provável resíduo de sonda. Decidir se remove.
 - **Próxima ação:** sessão real no novo layout, uma `verify` de Codex e uma
   de AGY com PRE/RES, conferindo inicialização e login preservado e
   registrando a renovação (ou UNKNOWN). **Exige autorização específica do

@@ -162,3 +162,20 @@ isolate_state_promote > /dev/null 2>&1 || fail 'promocao sem credencial falhou'
 grep -q '"a":0' "$TMP/estado.json" || fail 'arquivo de estado avulso adulterado persistiu'
 [ -e "$TMP/scratch-dir/velho" ] && [ ! -e "$TMP/scratch-dir/novo" ] || fail 'diretorio descartavel vazou para o host'
 printf 'ok: arquivo avulso e diretorio descartavel nao persistem\n'
+
+# 9. duas credenciais: uma em conflito impede gravar a outra (par consistente)
+novo_estado
+printf 'par-antigo\n' > "$S/par.json"
+LAYOUT="$(printf 'cred\t%s\ncred\t%s\n' "$S/auth.json" "$S/par.json")"
+sessao '
+  S="$1"
+  printf "token-novo\n" > "$S/auth.json"
+  printf "par-novo\n" > "$S/par.json"
+' > /dev/null 2>&1 || fail 'sessao 9 falhou'
+printf 'par-host\n' > "$S/par.json"
+if isolate_state_promote > /dev/null 2>&1; then
+  fail 'promocao parcial com conflito foi aceita'
+fi
+[ "$(cat "$S/auth.json")" = token-antigo ] || fail 'credencial gravada apesar do conflito na outra'
+[ "$(cat "$S/par.json")" = par-host ] || fail 'conflito sobrescreveu a segunda credencial'
+printf 'ok: conflito numa credencial impede gravar qualquer outra\n'

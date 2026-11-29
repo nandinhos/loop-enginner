@@ -25,15 +25,20 @@ que serão usados fora do sandbox, sem perder uma renovação legítima de login
 - **Promoção da credencial:** depois que o sandbox encerra, a candidata
   precisa ser arquivo regular de até 1 MiB e o original precisa continuar
   com o hash do início. A troca usa um temporário no mesmo diretório, o modo
-  original e rename. Conflito ou candidata inválida não tocam o host, marcam
-  a falha, e o guard para o run com `isolate.alert` e mantém a candidata.
+  original e rename. A promoção roda no `isolate_guard`, no processo
+  principal, depois do `wait`, e por isso também cobre a sessão morta pelo
+  vigia. Todas as credenciais são validadas antes de gravar qualquer uma.
+  Conflito ou candidata inválida não tocam o host, e o guard para o run com
+  `isolate.alert` e mantém a candidata. Uma raiz privada em caminho gravável
+  pela sessão (`TMPDIR` no worktree ou nos diretórios Git) é recusada.
 - **Origem dos layouts.** Codex e AGY saíram das escritas bem-sucedidas no
   trace A2 de 2026-11-29. Claude e OpenCode saíram de nomes conhecidos, não
   medidos.
 - **Pendências:**
   - sessão real no novo layout;
   - fronteira de IPC/keyring (sockets abstratos, rede);
-  - credencial renovada perdida em interrupção;
+  - credencial renovada perdida se o próprio loop receber sinal durante a
+    sessão;
   - janela curta de concorrência no rename;
   - o arquivo `~/.claude.json` não aceita rename.
 

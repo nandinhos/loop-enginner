@@ -1,5 +1,43 @@
 # Execução do plano de correções
 
+## Proteção do estado dos providers: correções da revisão — 2026-11-29
+
+A revisão do commit `410f092` apontou quatro problemas:
+
+1. A promoção rodava no subshell da sessão: quando o vigia matava o
+   provider, a credencial renovada se perdia em silêncio.
+2. Os registros `d.N.creds` ficariam graváveis pela sessão se `TMPDIR`
+   estivesse no worktree, permitindo escrita arbitrária no host na promoção.
+3. `test-isolate-run.sh` apagava `${TMPDIR:-/tmp}/loop-enginner-estado.*`
+   globais, inclusive de runs reais.
+4. Duas credenciais podiam ser promovidas pela metade.
+
+- **Vermelho antes:**
+  - `test-isolate-run.sh` 7c retornou exit 1 com
+    `FAIL: credencial rotacionada perdida quando o vigia matou a sessao`.
+  - Os itens 2 e 4 foram provados por mutantes (abaixo).
+- **Correções:**
+  - promoção no `isolate_guard`, no shell principal, depois do `wait`;
+  - recusa da raiz privada sob worktree, git-dir ou common-dir;
+  - duas passadas (valida todas e depois grava);
+  - `TMPDIR` do teste dentro do `TMP` dele.
+- **Mutantes pegos (exit 1):**
+  - M4: sem barreira entre as passadas (`test-isolate-state.sh` seção 9);
+  - M5: guard sem promoção (`credencial rotacionada nao promovida pelo run`);
+  - M6: sem recusa da raiz, com `/proc` no lugar da lista protegida
+    (`raiz privada dentro do worktree foi aceita`). A primeira versão do M6,
+    com caminho inexistente, quebrava o setup na seção 1 e foi descartada.
+- **Instabilidade:** numa execução, a seção 4 (vigia), que já existia, falhou
+  em `pgrep -f 'sleep 300'` logo após `sleep 1`. Ao repetir, passou, e não
+  sobrou processo. A causa provável é tempo; não foi investigada.
+- **Resultado:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` retornou
+  exit 0, 39 passaram, 0 falharam; `shellcheck -S error` exit 0; nenhuma raiz
+  sobrou em `/tmp`.
+- **Achado no host, sem alteração:** `~/.gemini/antigravity-cli/plugins` é um
+  link para `/tmp/agy_iso_home/.gemini/config/plugins`. No host, o AGY
+  carregaria plugins de um caminho em `/tmp`. Provável resíduo de sonda com
+  HOME isolada. A remoção cabe ao humano.
+
 ## Proteção do estado dos providers: implementação com mock — 2026-11-29
 
 Decisões do humano: descartar histórico, bancos e memórias; promover a

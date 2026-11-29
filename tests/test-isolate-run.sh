@@ -20,7 +20,10 @@ if ! isolate_check >/dev/null 2>&1; then
 fi
 REAL_BWRAP="$(command -v bwrap)"
 export REAL_BWRAP
-# estado do provider hermetico: nunca o ~/.codex real (credencial do usuario)
+# estado do provider hermetico: nunca o ~/.codex real (credencial do usuario),
+# e raizes privadas so dentro do TMP do teste (nunca as de um run real)
+export TMPDIR="$TMP/tmpdir"
+mkdir -p "$TMPDIR"
 export CODEX_HOME="$TMP/codex-home"
 mkdir -p "$CODEX_HOME"
 printf 'cfg\n' > "$CODEX_HOME/config.toml"
@@ -46,14 +49,15 @@ if [ "${MOCK_MODE:-ok}" = adultera ]; then
   printf '[core]\n\tfsmonitor = /tmp/pwned\n' >> inc.cfg 2>/dev/null || true
 fi
 case "${MOCK_MODE:-ok}" in
-  rotaciona|conflito)
+  rotaciona|conflito|rotaciona_trava)
     printf 'hack\n' >> "$CODEX_HOME/config.toml" 2>/dev/null || true
     printf 'cred-sessao\n' > "$CODEX_HOME/auth.json.tmp" && mv "$CODEX_HOME/auth.json.tmp" "$CODEX_HOME/auth.json" || exit 31
     if [ "$MOCK_MODE" = conflito ]; then
       touch rotacionou
       for _ in $(seq 1 100); do [ -e host-mudou ] && break; sleep 0.1; done
       [ -e host-mudou ] || exit 32
-    fi ;;
+    fi
+    [ "$MOCK_MODE" != rotaciona_trava ] || exec sleep 300 ;;
 esac
 if [ "${MOCK_MODE:-ok}" = adultera_hook ]; then
   printf '[core]\n\tfsmonitor = ./fsmonitor\n' >> inc.cfg
@@ -280,7 +284,7 @@ MOCK_MODE=rotaciona run_isolated "$R7" --no-verify --max-cycles 1 --test-cmd 'te
 [ "$(stat -c %a "$CODEX_HOME/auth.json")" = 600 ] || fail 'promocao mudou o modo da credencial'
 grep -q 'credencial renovada promovida' "$TMP/run7.log" || fail 'promocao sem registro no log'
 ! grep -q 'cred-sessao' "$TMP/run7.log" || fail 'log do run contem conteudo da credencial'
-! ls -d "${TMPDIR:-/tmp}"/loop-enginner-estado.* 2>/dev/null | grep -q . || fail 'raiz privada do estado nao removida ao fim do run'
+! ls -d "$TMPDIR"/loop-enginner-estado.* 2>/dev/null | grep -q . || fail 'raiz privada do estado nao removida ao fim do run'
 printf 'ok: run isolado descarta config adulterada e promove credencial renovada\n'
 
 printf 'cred-0\n' > "$CODEX_HOME/auth.json"
@@ -299,8 +303,33 @@ wait "$pid7" || rc7=$?
 [ "$(cat "$CODEX_HOME/auth.json")" = cred-host ] || fail 'conflito sobrescreveu a credencial do host'
 [ -f "$R7b/.loop-enginner/state/isolate.alert" ] || fail 'conflito de credencial sem alerta persistente'
 grep -q 'conflito na credencial' "$TMP/run7b.log" || fail 'conflito sem mensagem explicita'
-keep="$(ls -d "${TMPDIR:-/tmp}"/loop-enginner-estado.* 2>/dev/null | head -1)"
+keep="$(ls -d "$TMPDIR"/loop-enginner-estado.* 2>/dev/null | head -1)"
 [ -n "$keep" ] || fail 'candidata do conflito nao foi preservada'
 [ "$(stat -c %a "$keep")" = 700 ] || fail 'raiz preservada sem modo 0700'
-rm -rf -- "${TMPDIR:-/tmp}"/loop-enginner-estado.*
+rm -rf -- "$TMPDIR"/loop-enginner-estado.*
 printf 'ok: conflito de credencial para o run com alerta e preserva o host\n'
+
+# 7c. vigia mata a sessao depois de rotacionar: a credencial nao se perde em
+#     silencio (a promocao roda no shell principal, depois do wait)
+printf 'cred-0\n' > "$CODEX_HOME/auth.json"
+R7c="$TMP/r7c"
+init_repo "$R7c"
+if MOCK_MODE=rotaciona_trava LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT=2 LOOP_ENGINNER_WATCHDOG_POLL=1 \
+   run_isolated "$R7c" --no-verify --max-cycles 1 --test-cmd 'test -s result.txt' > "$TMP/run7c.log" 2>&1; then
+  fail 'run com provider travado retornou sucesso'
+fi
+grep -q 'sem progresso util' "$TMP/run7c.log" || { cat "$TMP/run7c.log"; fail 'vigia nao disparou'; }
+[ "$(cat "$CODEX_HOME/auth.json")" = cred-sessao ] || { cat "$TMP/run7c.log"; fail 'credencial rotacionada perdida quando o vigia matou a sessao'; }
+printf 'ok: credencial rotacionada promovida mesmo com sessao morta pelo vigia\n'
+
+# 7d. raiz privada dentro do worktree (TMPDIR gravavel pela sessao) e recusada
+R7d="$TMP/r7d"
+init_repo "$R7d"
+mkdir -p "$R7d/tmp"
+printf 'tmp/\n' >> "$R7d/.git/info/exclude"
+if TMPDIR="$R7d/tmp" run_isolated "$R7d" --no-verify --max-cycles 1 --test-cmd 'test -s result.txt' > "$TMP/run7d.log" 2>&1; then
+  fail 'raiz privada dentro do worktree foi aceita'
+fi
+grep -q 'raiz privada' "$TMP/run7d.log" || { cat "$TMP/run7d.log"; fail 'recusa sem citar a raiz privada'; }
+[ "$(git -C "$R7d" rev-list --count HEAD)" -eq 1 ] || fail 'sessao rodou com raiz privada no worktree'
+printf 'ok: raiz privada dentro do worktree recusada\n'

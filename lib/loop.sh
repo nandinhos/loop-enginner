@@ -1689,6 +1689,19 @@ isolate_setup() {
     fail "Isolamento recusado: nao foi possivel criar a raiz privada do estado dos providers."
     return 1
   fi
+  # A raiz guarda os registros que decidem a promocao: nunca num caminho que a
+  # sessao grava (worktree, git-dir, common-dir).
+  local base_canon prot
+  base_canon="$(cd "$ISOLATE_STATE_BASE" && pwd -P)" || return 1
+  for prot in "$ISOLATE_ROOT" "$ISOLATE_GIT_DIR" "$ISOLATE_COMMON_DIR"; do
+    prot="$(cd "$prot" && pwd -P)" || return 1
+    case "$base_canon/" in "$prot/"*)
+      rm -rf -- "$ISOLATE_STATE_BASE"
+      ISOLATE_STATE_BASE=""
+      fail "Isolamento recusado: a raiz privada do estado ficaria em caminho gravavel pela sessao ($prot). Ajuste TMPDIR."
+      return 1 ;;
+    esac
+  done
   git() { command bwrap "${ISOLATE_GIT_ARGS[@]}" git "$@"; }
   log "Isolamento bwrap ativo: escrita so no worktree e no git-dir; .loop-enginner/, config e hooks do git somente leitura"
 }
@@ -1706,17 +1719,25 @@ isolate_arm() {
 # run para (o operador vai rodar git neste repo fora do loop).
 isolate_guard() {
   [ -n "$ISOLATE_MODE" ] || return 0
-  local fp
-  if ! fp="$(isolate_git_fingerprint "$ISOLATE_ROOT")" || [ "$fp" != "$ISOLATE_FP0" ]; then
-    fail "Isolamento: os controles do git mudaram durante $1 (config, include, hooks, submodulos ou repositorio aninhado)."
-    fail "O run para aqui. Revise .git/config, os hooks e o worktree antes de rodar git neste repositorio."
-    emit_hook isolate_alert "$1" 2>/dev/null || true
-    exit 3
+  local fp sess promo_ok=1
+  # Primeiro a credencial (independe do git): a sessao ja encerrou, de
+  # qualquer forma que tenha terminado.
+  if [ -n "$ISOLATE_STATE_BASE" ] && [ -d "$ISOLATE_STATE_BASE" ]; then
+    for sess in "$ISOLATE_STATE_BASE"/s.*; do
+      [ -d "$sess" ] || continue
+      ISOLATE_STATE_PRIV="$sess" isolate_state_promote || promo_ok=0
+    done
   fi
-  if [ -n "$ISOLATE_STATE_BASE" ] && [ -e "$ISOLATE_STATE_BASE/falha-estado" ]; then
+  if [ "$promo_ok" -ne 1 ]; then
     ISOLATE_STATE_KEEP=1
     fail "Isolamento: a credencial do provider nao foi promovida depois de $1 (conflito ou candidata invalida; ver mensagens acima)."
     fail "O run para aqui. A credencial do host nao foi alterada; a candidata ficou em $ISOLATE_STATE_BASE (0700). Revise e remova esse diretorio."
+    emit_hook isolate_alert "$1" 2>/dev/null || true
+    exit 3
+  fi
+  if ! fp="$(isolate_git_fingerprint "$ISOLATE_ROOT")" || [ "$fp" != "$ISOLATE_FP0" ]; then
+    fail "Isolamento: os controles do git mudaram durante $1 (config, include, hooks, submodulos ou repositorio aninhado)."
+    fail "O run para aqui. Revise .git/config, os hooks e o worktree antes de rodar git neste repositorio."
     emit_hook isolate_alert "$1" 2>/dev/null || true
     exit 3
   fi
@@ -1779,13 +1800,8 @@ _invoke_provider_cmd() {
   command bwrap "${ISOLATE_ARGS[@]}" bash -c "$env_prelude"'
     source "$1" || exit 1
     "adapter_$2_run" "$3" "$4" "$5"' _ "$ADAPTERS_DIR/$provider.sh" "$provider" "$mode" "$prompt_file" "$verify_model" || rc=$?
-  # O sandbox ja encerrou: credencial renovada so volta ao host por promocao
-  # condicionada; falha marca a raiz e o guard para o run.
-  if ! isolate_state_promote; then
-    : > "$ISOLATE_STATE_BASE/falha-estado" || true
-    fail "Isolamento: credencial de '$provider' nao promovida; o guard vai interromper o run."
-    return 1
-  fi
+  # A credencial renovada volta ao host no isolate_guard (shell principal,
+  # depois do wait): roda mesmo quando o vigia ou um sinal mata esta arvore.
   return "$rc"
 }
 
