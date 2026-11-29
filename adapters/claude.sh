@@ -70,8 +70,10 @@ adapter_claude_run() {
   local -a args=()
   # Sem humano no meio, a sessao nao recebe MCP nem conectores do claude.ai do
   # usuario (e-mail, drive, sistemas externos): so servidores de --mcp-config,
-  # e nenhum e passado. LOOP_ENGINNER_ALLOW_MCP=1 devolve a config do usuario.
-  [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ] || args+=(--strict-mcp-config)
+  # e nenhum e passado. Tambem nao carrega os settings de usuario (hooks e
+  # plugins dele); os do projeto continuam. O login OAuth nao depende deles.
+  # LOOP_ENGINNER_ALLOW_MCP=1 devolve a config do usuario.
+  [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ] || args+=(--strict-mcp-config --setting-sources project,local)
 
   case "$mode" in
     verify)

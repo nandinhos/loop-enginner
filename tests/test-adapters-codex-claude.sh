@@ -91,9 +91,9 @@ printf 'ok: codex verify mantem o transcript no log sem duplicar o veredito\n'
 
 # 3. claude: impl em stream-json, verify com sonnet por default e so leitura
 run_case claude claude --model cl-model --effort high || { cat "$TMP/run-claude.log"; fail 'run claude falhou'; }
-[ "$(args_line claude 1)" = '<--dangerously-skip-permissions><--strict-mcp-config><--model><cl-model><--effort><high><-p><PROMPT><--output-format><stream-json><--verbose>' ] \
+[ "$(args_line claude 1)" = '<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local><--model><cl-model><--effort><high><-p><PROMPT><--output-format><stream-json><--verbose>' ] \
   || fail "claude impl argv: $(args_line claude 1)"
-[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--strict-mcp-config><--model><sonnet><-p><PROMPT><--allowedTools><Read,Glob,Grep><--output-format><text>' ] \
+[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local><--model><sonnet><-p><PROMPT><--allowedTools><Read,Glob,Grep><--output-format><text>' ] \
   || fail "claude verify argv: $(args_line claude 2)"
 ! grep -q $'^claude\tclaudecode=1' "$TMP/mock-claude/args" || fail 'claude herdou CLAUDECODE'
 grep -q 'Protocolo de progresso' "$TMP/mock-claude/prompt-1" || fail 'claude impl sem protocolo LOOP-TASK'

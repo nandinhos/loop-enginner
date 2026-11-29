@@ -66,10 +66,13 @@ printf 'ok: verify le o worktree sem poder escrever\n'
 
 # 4. diretorio extra (estado do provider) fica gravavel; ausente e ignorado
 mkdir -p "$TMP/estado"
-isolate_args impl "$REPO" "$TMP/estado" "$TMP/nao-existe"
-bwrap "${ISOLATE_ARGS[@]}" bash -c "touch '$TMP/estado/sessao'" || fail 'diretorio de estado nao gravavel'
+printf '{}\n' > "$TMP/estado.json"
+isolate_args impl "$REPO" "$TMP/estado" "$TMP/estado.json" "$TMP/nao-existe"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "touch '$TMP/estado/sessao' && printf '{\"a\":1}\n' > '$TMP/estado.json'" || fail 'estado do provider nao gravavel'
 [ -f "$TMP/estado/sessao" ] || fail 'escrita no diretorio de estado nao chegou ao host'
-printf 'ok: diretorios de estado do provider ficam gravaveis\n'
+grep -q '"a"' "$TMP/estado.json" || fail 'escrita no arquivo de estado nao chegou ao host'
+[ ! -e "$TMP/nao-existe" ] || fail 'estado ausente foi criado'
+printf 'ok: diretorios e arquivos de estado do provider ficam gravaveis\n'
 
 # 5. a sessao nao planta codigo que o motor executa no host: hooks e config do
 #    git ficam somente leitura (o index continua gravavel)
@@ -181,3 +184,39 @@ bwrap "${ISOLATE_ARGS[@]}" bash -c "printf '[core]\n\thooksPath = /tmp\n' > '$gd
 [ "$(fp "$WT")" != "$base_wt" ] || fail 'config.worktree do worktree ligado criado sem mudar a impressao digital'
 rm -f "$gd/config.worktree"
 printf 'ok: config.worktree criado detectado\n'
+
+# 12. a impressao digital cobre o que o git do host leria de outros lugares
+R5="$TMP/fp-extra"
+mkdir -p "$R5/alvo"
+git -C "$R5" init -q
+printf '#!/bin/sh\nexit 0\n' > "$R5/alvo/hook-real"
+chmod +x "$R5/alvo/hook-real"
+ln -s "$R5/alvo/hook-real" "$R5/.git/hooks/pre-commit"
+printf '[user]\n\tname = x\n' > "$R5/alvo/inc.cfg"
+git -C "$R5" config include.path "$R5/alvo/inc.cfg"
+b5="$(fp "$R5")"
+# (a) hook simbolico: o alvo gravavel muda
+printf '#!/bin/sh\necho pwned\n' > "$R5/alvo/hook-real"
+[ "$(fp "$R5")" != "$b5" ] || fail 'alvo de hook simbolico alterado sem mudar a impressao digital'
+printf '#!/bin/sh\nexit 0\n' > "$R5/alvo/hook-real"
+[ "$(fp "$R5")" = "$b5" ] || fail 'impressao digital nao volta apos restaurar o alvo do hook'
+# (b) modo do hook
+chmod -x "$R5/alvo/hook-real"
+[ "$(fp "$R5")" != "$b5" ] || fail 'modo do hook alterado sem mudar a impressao digital'
+chmod +x "$R5/alvo/hook-real"
+# (c) arquivo incluido por include.path
+printf '[core]\n\tfsmonitor = /tmp/x\n' >> "$R5/alvo/inc.cfg"
+[ "$(fp "$R5")" != "$b5" ] || fail 'include.path alterado sem mudar a impressao digital'
+printf '[user]\n\tname = x\n' > "$R5/alvo/inc.cfg"
+# (d) config de submodulo em modules/
+mkdir -p "$R5/.git/modules/sub"
+printf '[core]\n\tfsmonitor = /tmp/x\n' > "$R5/.git/modules/sub/config"
+[ "$(fp "$R5")" != "$b5" ] || fail 'config de submodulo criada sem mudar a impressao digital'
+rm -rf "$R5/.git/modules"
+# (e) repositorio .git aninhado no worktree (git status recursivo leria a config dele)
+mkdir -p "$R5/aninhado"
+git -C "$R5/aninhado" init -q
+[ "$(fp "$R5")" != "$b5" ] || fail '.git aninhado criado sem mudar a impressao digital'
+rm -rf "$R5/aninhado"
+[ "$(fp "$R5")" = "$b5" ] || fail 'impressao digital nao volta ao estado limpo'
+printf 'ok: impressao digital cobre hook simbolico, modo, include.path, submodulos e .git aninhado\n'

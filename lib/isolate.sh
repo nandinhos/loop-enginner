@@ -60,7 +60,8 @@ _isolate_ro_dir() {
 #           cima: .loop-enginner/ (estado e ledger do motor), o arquivo .git de
 #           worktree ligado, config e hooks do git (o motor roda git no host).
 #   verify: worktree somente leitura.
-#   DIR:    diretorios de estado do provider, gravaveis (ausentes ignorados).
+#   DIR:    diretorios ou arquivos de estado do provider, gravaveis (ausentes
+#           ignorados).
 # /tmp e privado; por isso tudo que a sessao precisa ler e montado de novo.
 isolate_args() {
   local mode="$1" root d hooks
@@ -98,7 +99,7 @@ isolate_args() {
   esac
 
   for d in "$@"; do
-    [ -d "$d" ] && ISOLATE_ARGS+=(--bind "$d" "$d")
+    [ -e "$d" ] && ISOLATE_ARGS+=(--bind "$d" "$d")
   done
   return 0
 }
@@ -129,12 +130,24 @@ isolate_git_fingerprint() {
     done
     # Diretorio de hooks vazio equivale a ausente (o ponto de montagem vazio
     # criado por _isolate_ro_dir nao e mudanca).
+    # Links sao seguidos (-L): um hook simbolico vale pelo conteudo e modo do alvo.
     if [ -d "$hooks" ] && [ -n "$(ls -A "$hooks" 2>/dev/null)" ]; then
-      (cd "$hooks" && find . -printf '%p %y %l\n' | LC_ALL=C sort && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+      (cd "$hooks" && find . -printf '%p %y %l\n' | LC_ALL=C sort \
+        && find -L . -printf '%p %y %m\n' 2>/dev/null | LC_ALL=C sort \
+        && find -L . -type f -print0 2>/dev/null | LC_ALL=C sort -z | xargs -0 -r sha256sum)
     elif [ -e "$hooks" ] && [ ! -d "$hooks" ]; then
       printf 'hooks nao-diretorio %s\n' "$(readlink "$hooks" 2>/dev/null)"
     else
       printf 'hooks vazio\n'
     fi
+    # Config efetiva com a origem de cada valor: cobre include.path/includeIf.
+    git -C "$root" config --list --show-origin --show-scope 2>&1 || true
+    # Submodulos: config e hooks em <common-dir>/modules/.
+    if [ -d "$cd/modules" ]; then
+      (cd "$cd/modules" && find -L . \( -name config -o -name config.worktree -o -path '*/hooks/*' \) -type f -print0 2>/dev/null \
+        | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+    fi
+    # Repositorios aninhados no worktree (git status recursivo leria a config deles).
+    find "$root" -mindepth 1 \( -path "$root/.git" -o -path "$root/.loop-enginner" \) -prune -o -name .git -print 2>/dev/null | LC_ALL=C sort
   } | sha256sum | cut -d' ' -f1
 }

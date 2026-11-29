@@ -38,7 +38,9 @@ has() { grep -qF -- "$2" <<< "$1"; }
 for mode in impl verify; do
   # claude: so servidores de --mcp-config (nenhum) => zero MCP e conectores
   out="$(call claude "$mode")"; has "$out" '<--strict-mcp-config>' || fail "claude $mode sem --strict-mcp-config: $out"
-  out="$(call claude "$mode" LOOP_ENGINNER_ALLOW_MCP=1)"; ! has "$out" 'strict-mcp' || fail "claude $mode com opt-in ainda restrito"
+  # sem settings de usuario: hooks e plugins do usuario nao rodam na sessao
+  has "$out" '<--setting-sources><project,local>' || fail "claude $mode com settings de usuario: $out"
+  out="$(call claude "$mode" LOOP_ENGINNER_ALLOW_MCP=1)"; ! has "$out" 'strict-mcp' && ! has "$out" 'setting-sources' || fail "claude $mode com opt-in ainda restrito"
 
   # codex: sem a config do usuario (MCP, plugins, hooks); a autenticacao continua
   out="$(call codex "$mode")"; has "$out" '<--ignore-user-config>' || fail "codex $mode sem --ignore-user-config: $out"
