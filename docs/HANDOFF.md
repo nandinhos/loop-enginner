@@ -6,6 +6,46 @@ Destinatário: o próximo agente e o humano que o conduz.
 
 ## Ponto de retomada
 
+- **Retomada da conclusão do isolamento (2026-11-29):** branch
+  `feat/isolamento`, HEAD de referência `86c9998`. Linha de base executada:
+  `bash tests/run-tests.sh`, exit 0, 33 suítes passaram; os testes de bwrap
+  rodaram. O painel deixou de chamar Git quando o estado indica isolamento;
+  `dirty` mostra `—`. Teste específico vermelho antes e verde depois; suíte
+  completa após a mudança: 34 passaram, 0 falharam. O guard agora registra
+  `state/isolate.alert` e o supervisor bloqueia retomada automática; teste
+  com mock confirmou o cenário. O alerta preventivo agora é criado antes da
+  sessão e do gate 2; teste confirmou presença na sessão e limpeza após guard.
+  O teste específico confirmou falha de criação e presença no gate 2 a partir
+  do host. Uma sessão com mock interrompida por SIGTERM preservou o alerta e
+  recusou retomada. Relatório isolado ou com alerta não chama Git e omite
+  diffstat; teste falhou antes e passou após correção. Suíte posterior: 35
+  passaram, 0 falharam. O hook `isolate_alert` executa dentro do sandbox:
+  teste reproduziu um fsmonitor adulterado executado no host antes da
+  correção e confirmou que o hook roda sem escrever na HOME depois. Auditoria
+  externa desse hook pode falhar por estar fora dos caminhos graváveis.
+  A CLI detecta alerta pendente antes de consultar Git em `run`, `resume` e
+  `supervise`, inclusive em subdiretório. Suíte final: 36 passaram, 0 falharam;
+  uma execução anterior falhou no teste PTY do painel e passou ao repetir,
+  causa desconhecida. Falta revisar as demais chamadas Git no supervisor;
+  não considerar o isolamento completo. Próxima ação: cobrir essas lacunas.
+  Levantamento de providers em `EXECUTION.md`: auth pode usar arquivos ou
+  keyring, e tokens podem rotacionar; backend efetivo e persistência segura
+  permanecem desconhecidos. Não gravar automaticamente credenciais da sessão
+  no estado original sem definir integridade, concorrência e recuperação.
+  `isolate_args` agora recusa caminhos de estado que sobrepõem HOME, worktree
+  ou diretórios Git (incluindo worktree ligado); teste específico passou e
+  suíte completa retornou exit 0, 36 passaram. Diretórios legítimos de estado
+  seguem graváveis por inteiro: persistência segura ainda não foi resolvida.
+  Correção adicional protege a HOME real quando o runner está fora dela e
+  recusa estado dentro do runner. O workflow agora instala bubblewrap e exige
+  os testes; `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` passou localmente:
+  37 suítes, 0 falhas. CI remoto ainda não foi executado nesta revisão.
+  Painel com alerta pendente também deixa de chamar Git mesmo quando o estado
+  anterior indica isolamento desligado; teste vermelho antes e verde depois.
+  Suíte local com bwrap obrigatório: exit 0, 37 passaram, 0 falharam.
+  Claude fica fora das sondas reais nesta rodada por limite de quota.
+  As mudanças desta retomada integram o commit de checkpoint que contém este
+  handoff; confronte `git status` e `git log -1` para o estado posterior.
 - **Fase E em andamento (2026-11-28, branch `feat/isolamento`, sem push):**
   - aceite A1 feito com prova estruturada, em
     `~/projects/loop-enginner-audit/fase-e/evidencia/` (H1, A1-*). Os
@@ -39,8 +79,8 @@ Destinatário: o próximo agente e o humano que o conduz.
       no cache do opencode). Proposta: estado em tmpfs, só os arquivos de
       autenticação gravados de volta e o restante necessário montado somente
       leitura. Exige nova medição por provider (cota);
-  - o CI do branch já tem bwrap funcionando: os cenários de isolamento rodam
-    lá, não são PULADOS;
+  - referência histórica de CI com bwrap; o workflow atual foi ajustado nesta
+    retomada, e o resultado remoto dessa alteração ainda não foi observado;
   - **próxima ação:** item 2; depois os itens 3/4, com ok do humano para o
     desenho e a cota; Phase 4 (CI com `bubblewrap`, conferindo que os testes
     de isolamento rodaram e não foram PULADOS) e os aceites A4/A5 (run real

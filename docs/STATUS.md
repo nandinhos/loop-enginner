@@ -1,5 +1,58 @@
 # STATUS — Loop Enginner
 
+Painel com alerta pendente não chama Git mesmo com estado de isolamento
+desligado; teste específico falhou antes e passou depois. Suíte local com
+`CI_REQUIRE_BWRAP=1`: exit 0, 37 passaram, 0 falharam.
+
+Runner fora da HOME: teste reproduziu aceitação indevida da HOME e passou após
+correção que também protege o diretório do runner. CI foi configurado para
+instalar bubblewrap e falhar se os testes forem pulados. Execução local com
+`CI_REQUIRE_BWRAP=1`: exit 0, 37 passaram; CI remoto ainda não observado.
+
+O isolamento recusa estado de provider que sobreponha HOME, worktree ou
+diretórios Git, inclusive via link e em worktree ligado. Testes específicos e
+suíte completa: exit 0, 36 passaram, 0 falharam. Os diretórios de estado
+legítimos continuam graváveis integralmente; o risco remanescente segue aberto.
+
+Levantamento documental de autenticação: Codex pode usar arquivo ou keyring e
+renovar tokens; OpenCode documenta dados em XDG com possível migração de
+credenciais; AGY documenta keyring. Versões locais e fontes upstream constam em
+`EXECUTION.md`; backend ativo e renovação sob isolamento permanecem desconhecidos.
+
+`run`, `resume` e `supervise` recusam alerta antes de consultar Git; teste
+com subdiretório passou após reproduzir a chamada anterior. Suíte final: exit
+0, 36 passaram; execução anterior teve 1 falha PTY do painel, causa desconhecida.
+
+O hook de `isolate_alert` roda sob bwrap; um teste confirmou sua execução e
+que um fsmonitor adulterado não escreveu na HOME. Auditoria externa pode não
+ser gravável nesse evento. Suíte completa: exit 0, 35 passaram, 0 falharam.
+
+Relatório de run isolado ou com alerta usa o estado e não chama Git no host;
+diffstat fica indisponível. `tests/test-report-isolate.sh` retornou 1 antes e
+0 depois; suíte completa posterior: exit 0, 35 passaram, 0 falharam.
+
+Retomada em 2026-11-29: na branch `feat/isolamento`, HEAD `86c9998`, a
+linha de base retornou 33 suítes aprovadas e nenhuma falha; os testes de
+isolamento rodaram. Os achados de Git concorrente e estado dos providers
+continuam pendentes de correção e comprovação.
+
+O painel de runs isolados não chama Git para calcular `dirty` e mostra `—`;
+`tests/test-watch-isolate.sh` retornou 1 antes da correção e 0 depois. Após a
+mudança, `bash tests/run-tests.sh` retornou 0: 34 suítes passaram, 0 falharam.
+Isso cobre o painel, não o supervisor ou a proteção do estado dos providers.
+
+O guard registra alerta persistente ao detectar adulteração e o supervisor
+interrompe a retomada automática; cenário com mock passou em
+`tests/test-isolate-run.sh`. Chamadas Git anteriores ao guard ainda exigem
+correção e testes. Suíte completa após a
+mudança: exit 0, 34 passaram, 0 falharam.
+
+O alerta preventivo passou a ser criado antes de sessões e do gate 2 isolados;
+o teste confirmou presença na sessão e remoção após verificação bem-sucedida.
+O teste específico confirmou falha de criação e presença durante o início do
+gate 2 no host. Interrupção por SIGTERM durante sessão com mock preservou o
+alerta e bloqueou retomada. Suíte completa: exit 0, 34 passaram, 0 falharam.
+
 Atualizado em 2026-11-28 · Versão: **0.8.0** + não lançado (adapters codex/claude) · Branches: `main` à frente da v0.8.0; `dev` atrás da `main`
 
 ## Feito e provado (evidência: `bash tests/run-tests.sh` → 29/29)

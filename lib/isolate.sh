@@ -64,7 +64,7 @@ _isolate_ro_dir() {
 #           ignorados).
 # /tmp e privado; por isso tudo que a sessao precisa ler e montado de novo.
 isolate_args() {
-  local mode="$1" root d hooks
+  local mode="$1" root d hooks canon home runner protected
   shift
   root="$(cd "$1" && pwd -P)"
   shift
@@ -82,9 +82,9 @@ isolate_args() {
     [[ "$d" = /tmp/* ]] && [ -d "$d" ] && ISOLATE_ARGS+=(--ro-bind "$d" "$d")
   done
 
+  isolate_resolve_git "$root" || return 1
   case "$mode" in
     impl)
-      isolate_resolve_git "$root" || return 1
       ISOLATE_ARGS+=(--bind "$root" "$root" --bind "$ISOLATE_GIT_DIR" "$ISOLATE_GIT_DIR")
       [ "$ISOLATE_COMMON_DIR" = "$ISOLATE_GIT_DIR" ] || ISOLATE_ARGS+=(--bind "$ISOLATE_COMMON_DIR" "$ISOLATE_COMMON_DIR")
       # sempre somente leitura: o motor executa .loop-enginner/hook.sh no host
@@ -108,8 +108,34 @@ isolate_args() {
       ;;
   esac
 
+  home="$(cd "$HOME" && pwd -P)" || return 1
+  runner="$(cd "$ISOLATE_HOME_DIR" && pwd -P)" || return 1
   for d in "$@"; do
-    [ -e "$d" ] && ISOLATE_ARGS+=(--bind "$d" "$d")
+    [ -e "$d" ] || continue
+    canon="$(realpath -e -- "$d")" || return 1
+    case "$home/" in "${canon%/}/"*)
+      printf 'Isolamento recusado: estado do provider sobrepoe a HOME: %s\n' "$d" >&2
+      return 1 ;;
+    esac
+    case "$root/" in "${canon%/}/"*)
+      printf 'Isolamento recusado: estado do provider sobrepoe o worktree: %s\n' "$d" >&2
+      return 1 ;;
+    esac
+    case "$canon/" in "$root/"*)
+      printf 'Isolamento recusado: estado do provider dentro do worktree: %s\n' "$d" >&2
+      return 1 ;;
+    esac
+    for protected in "$ISOLATE_GIT_DIR" "$ISOLATE_COMMON_DIR" "$runner"; do
+        case "$protected/" in "${canon%/}/"*)
+          printf 'Isolamento recusado: estado do provider sobrepoe diretorio protegido: %s\n' "$d" >&2
+          return 1 ;;
+        esac
+        case "$canon/" in "$protected/"*)
+          printf 'Isolamento recusado: estado do provider dentro de diretorio protegido: %s\n' "$d" >&2
+          return 1 ;;
+        esac
+    done
+    ISOLATE_ARGS+=(--bind "$d" "$d")
   done
   return 0
 }

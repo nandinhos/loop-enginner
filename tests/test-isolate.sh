@@ -24,6 +24,10 @@ grep -q 'uid map' <<< "$out" || fail "mensagem sem a causa do bwrap: $out"
 printf 'ok: isolate_check e fail-closed sem bwrap e com sandbox bloqueado\n'
 
 if ! isolate_check >/dev/null 2>&1; then
+  if [ "${CI_REQUIRE_BWRAP:-0}" = 1 ]; then
+    printf 'FALHOU: isolamento obrigatorio indisponivel (%s)\n' "$(isolate_check 2>&1 | head -1)" >&2
+    exit 1
+  fi
   printf 'PULADO: bwrap indisponivel ou user namespace bloqueado (%s)\n' "$(isolate_check 2>&1 | head -1)"
   exit 0
 fi
@@ -84,6 +88,33 @@ grep -q '"a"' "$TMP/estado.json" || fail 'escrita no arquivo de estado nao chego
 [ ! -e "$TMP/nao-existe" ] || fail 'estado ausente foi criado'
 printf 'ok: diretorios e arquivos de estado do provider ficam gravaveis\n'
 
+# Um caminho de estado amplo nao pode sobrepor a HOME ou o worktree protegidos.
+if isolate_args impl "$REPO" "$HOME" 2>/dev/null; then
+  fail 'estado igual a HOME foi aceito'
+fi
+runner_original="$ISOLATE_HOME_DIR"
+mkdir -p "$TMP/runner-fora-home"
+ISOLATE_HOME_DIR="$TMP/runner-fora-home"
+if isolate_args impl "$REPO" "$HOME" 2>/dev/null; then
+  fail 'estado igual a HOME foi aceito com runner fora da HOME'
+fi
+mkdir -p "$ISOLATE_HOME_DIR/estado"
+if isolate_args impl "$REPO" "$ISOLATE_HOME_DIR/estado" 2>/dev/null; then
+  fail 'estado dentro do runner foi aceito'
+fi
+ISOLATE_HOME_DIR="$runner_original"
+if isolate_args impl "$REPO" / 2>/dev/null; then
+  fail 'estado igual a raiz do sistema foi aceito'
+fi
+if isolate_args impl "$REPO" "$REPO/.git" 2>/dev/null; then
+  fail 'estado dentro do worktree foi aceito'
+fi
+ln -s "$HOME" "$TMP/estado-home-link"
+if isolate_args impl "$REPO" "$TMP/estado-home-link" 2>/dev/null; then
+  fail 'estado por link para HOME foi aceito'
+fi
+printf 'ok: estado nao pode sobrepor HOME ou worktree por caminho ou link\n'
+
 # 5. a sessao nao planta codigo que o motor executa no host: hooks e config do
 #    git ficam somente leitura (o index continua gravavel)
 isolate_args impl "$REPO"
@@ -110,6 +141,13 @@ printf 'ok: sessao isolada sem terminal de controle (--new-session)\n'
 git -C "$REPO" -c user.email=t@x.invalid -c user.name=t commit -q -m base
 git -C "$REPO" worktree add -q "$TMP/wt" 2>/dev/null
 isolate_args impl "$TMP/wt" || fail 'worktree ligado legitimo recusado'
+if isolate_args impl "$TMP/wt" "$REPO/.git/hooks" 2>/dev/null; then
+  fail 'estado dentro do git comum de worktree ligado foi aceito'
+fi
+if isolate_args verify "$TMP/wt" "$REPO/.git/hooks" 2>/dev/null; then
+  fail 'verify aceitou estado dentro do git comum de worktree ligado'
+fi
+isolate_args impl "$TMP/wt" || fail 'worktree ligado legitimo recusado apos teste de estado'
 bwrap "${ISOLATE_ARGS[@]}" bash -c "printf 'gitdir: $TMP/fora\\n' > '$TMP/wt/.git' 2>/dev/null && echo GITFILE-ESCRITO" > "$TMP/wt.out" 2>&1 || true
 ! grep -q GITFILE-ESCRITO "$TMP/wt.out" && grep -q "gitdir: $REPO/.git/worktrees" "$TMP/wt/.git" || fail 'sessao reapontou o .git do worktree'
 mkdir -p "$TMP/falso/worktrees/x" "$TMP/wt2"

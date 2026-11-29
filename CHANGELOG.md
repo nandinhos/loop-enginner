@@ -2,6 +2,21 @@
 
 ## Não lançado
 
+- O isolamento recusa caminhos de estado que sobrepõem HOME, worktree ou
+  diretórios Git e runner, inclusive em worktrees ligados e por links simbólicos.
+- CI instala bubblewrap e exige que testes de isolamento não sejam pulados.
+- O painel não executa Git para calcular `dirty` em runs isolados ou com
+  alerta pendente; mostra `—`.
+- O relatório não consulta Git para runs isolados ou com alerta pendente e
+  apresenta diffstat indisponível.
+- Alteração detectada nos controles Git registra `state/isolate.alert` e bloqueia
+  retomadas automáticas e novos runs até revisão e remoção manual do alerta.
+- A CLI detecta alerta pendente antes de consultar Git em `run`, `resume` e
+  `supervise`, inclusive a partir de subdiretórios.
+- O alerta é criado antes de sessões e do gate 2 isolados; uma interrupção
+  durante essas operações deixa a revisão pendente.
+- O hook `isolate_alert` roda no sandbox para não executar Git adulterado no
+  host; escritas externas do hook podem ser recusadas.
 - **`--isolate` / `LOOP_ENGINNER_ISOLATE=bwrap`** (Fase E, Phase 3): o run isola as sessões do provider, o gate 2 e **todo git do motor** com bwrap.
   - Uma função `git` sombreia o comando real. Hook, filtro ou fsmonitor plantado pela sessão executa dentro do sandbox, nunca no host.
   - No preflight: sonda real do bwrap, git-dir resolvido uma vez e impressão digital de base dos controles do git.

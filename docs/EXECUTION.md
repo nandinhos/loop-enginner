@@ -1,5 +1,104 @@
 # Execução do plano de correções
 
+## Retomada da conclusão do isolamento — 2026-11-29
+
+- Checkpoint de versionamento autorizado pelo usuário: registra as correções
+  parciais e evidências desta retomada. Não representa aceite da Fase E; a
+  proteção dos estados dos providers e o CI remoto continuam pendentes.
+- `bash tests/test-watch-isolate.sh`: exit 1 antes da correção com
+  `painel com alerta executou git ou informou contagem como conhecida`; exit 0
+  depois. Suíte local `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0,
+  37 passaram, 0 falharam; a causa da falha PTY anterior continua desconhecida.
+- Revisão reproduziu `estado igual a HOME foi aceito com runner fora da HOME`
+  em `bash tests/test-isolate.sh` (exit 1); após correção, esse teste e
+  `bash tests/test-isolate-run.sh` retornaram 0, incluindo proteção do runner.
+- Workflow CI anterior não instalava bubblewrap nem impedia testes pulados,
+  contrariando o handoff histórico. Foi ajustado para instalar bubblewrap e
+  exigir testes via `CI_REQUIRE_BWRAP=1`. `bash tests/test-ci-isolation.sh`
+  falhou antes e passou depois contra bwrap indisponível. Suíte local com a
+  variável: exit 0, 37 passaram, 0 falharam. CI remoto não foi executado.
+- `bash tests/test-isolate.sh` reproduziu aceitação de HOME, `/` e hooks do
+  Git comum como diretório de estado, com falhas antes de cada correção.
+  Depois passou cobrindo HOME por link, worktree e Git comum nos modos impl e
+  verify; `bash tests/test-isolate-run.sh` também passou. `bash tests/run-tests.sh`:
+  exit 0, 36 passaram, 0 falharam; bwrap executou. Isso não protege o conteúdo
+  dos diretórios de estado legítimos, ainda montados graváveis por inteiro.
+- Levantamento documental de estado (sem ler credenciais nem executar sessão):
+  `codex --version` → exit 0, `codex-cli 0.172.0`; `opencode --version` →
+  exit 0, `1.18.33`; `agy --version` → exit 0, `1.5.19`. Context7 consultou
+  fontes upstream atuais, não necessariamente as versões instaladas:
+  - Codex: código upstream declara armazenamento em `CODEX_HOME/auth.json`,
+    keyring, seleção automática e modo efêmero; renovação pode persistir token
+    rotacionado. Fontes: `https://github.com/openai/codex/blob/main/codex-rs/config/src/types.rs`
+    e `https://github.com/openai/codex/blob/main/codex-rs/login/src/auth/manager.rs`.
+  - OpenCode: docs upstream descrevem `auth.json` e `opencode.db` em dados
+    XDG; o código de migração citado pelo Context7 chama `auth.json` de legado.
+    Não está provado qual armazenamento a versão instalada usa. Fontes:
+    `https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/v1/content/troubleshooting.mdx`
+    e `https://github.com/anomalyco/opencode/blob/dev/packages/util/src/global-roots.ts`.
+  - AGY: documentação upstream descreve keyring do SO para login e settings
+    em `~/.gemini/antigravity-cli/settings.json`. Não foi verificado como a
+    versão instalada acessa o keyring no sandbox. Fonte:
+    `https://antigravity.google/docs/install?tab=cli`.
+  - Inferência a testar: persistir automaticamente um arquivo de autenticação
+    que a sessão pode alterar não prova integridade ou origem legítima da
+    renovação; acesso a keyring por IPC também precisa ser avaliado à parte dos
+    binds de arquivos. Não se deve escolher uma whitelist apenas por nomes.
+  - UNKNOWN: backend ativo de cada instalação, concorrência, renovação real,
+    formato e conjunto mínimo persistente; Claude não foi consultado nem executado
+    nesta etapa. `strace` não encontrado no PATH na inspeção anterior.
+- `bash tests/test-cli-isolate-alert.sh`: exit 1 antes (`run chamou Git antes
+  de verificar alerta`), exit 0 depois para run/resume/supervise chamados de
+  subdiretório. Primeira suíte completa: exit 1, 35 passaram e 1 falhou,
+  `test-observability-safety.sh`: `tecla p nao criou pedido de pausa`.
+  Teste isolado posterior: exit 0; repetição da suíte completa: exit 0,
+  36 passaram, 0 falharam. Causa da falha PTY é desconhecida.
+- `bash tests/test-isolate-run.sh`: exit 1 antes da correção, `FAIL: hook de
+  alerta executou controle Git no host`; exit 0 depois. O hook confirmou sua
+  execução no worktree, e o fsmonitor não escreveu na HOME. O evento passou a
+  rodar em bwrap e pode perder acesso de escrita a uma auditoria externa.
+  `bash tests/run-tests.sh`: exit 0, 35 passaram, 0 falharam.
+- Branch `feat/isolamento`, HEAD `86c9998`, árvore inicialmente limpa.
+- `bash tests/run-tests.sh`: exit 0, `RESULT: 33 passaram, 0 falharam`.
+  `test-isolate.sh` e `test-isolate-run.sh` executaram, sem PULADO.
+- Leitura: `watch_dirty_count` chama `git status` no host;
+  `isolate_guard` encerra com exit 3 e não registra bloqueio persistente;
+  o supervisor possui caminho de retomada automática. A exploração concreta
+  e a interação desses caminhos ainda precisam de reprodução comportamental.
+- Nenhuma sonda real de provider executada; Claude excluído nesta rodada.
+- `bash tests/test-watch-isolate.sh`: exit 1 antes da correção, com
+  `FAIL: painel isolado executou git ou informou contagem como conhecida`;
+  exit 0 depois, confirmando ausência da chamada e contagem normal sem
+  isolamento. `bash tests/test-watch-gates.sh`: exit 0.
+- `bash tests/run-tests.sh` após a mudança: exit 0, `RESULT: 34 passaram,
+  0 falharam`; testes de bwrap executados. A correção é limitada ao painel.
+- `bash tests/test-isolate-run.sh` reproduziu ausência do alerta persistente
+  (exit 1, `FAIL: adulteracao sem alerta persistente`) antes da mudança e
+  retornou 0 depois; incluiu cenário supervisionado sem retomada automática.
+  `bash tests/run-tests.sh` retornou 0, 34 passaram e 0 falharam.
+- Limites: se o alerta não puder ser gravado, a execução atual para, mas uma
+  nova execução pode não saber da adulteração; há chamadas Git na CLI e no
+  supervisor antes do guard. Esses pontos continuam abertos.
+- Alteração posterior: o alerta é criado antes da sessão e do gate 2 e
+  removido depois de impressão digital igual. O teste específico retornou 1
+  antes (`alerta preventivo ausente`) e 0 depois. A primeira tentativa de
+  observar o alerta dentro do gate 2 falhou porque a montagem deste oculta
+  `.loop-enginner/`; substituída por verificação da sessão. Falta teste direto
+  de interrupção, falha de criação e observação externa durante gate 2.
+  Suíte completa posterior: exit 0, 34 passaram, 0 falharam.
+- Teste posterior `bash tests/test-isolate-run.sh`: exit 0; um wrapper de bwrap
+  verificou a presença do alerta no host imediatamente antes do gate 2, e a
+  criação em caminho impossível foi recusada. Interrupção ainda não testada.
+  Não houve alteração de código de produção nessa etapa; a suíte completa
+  acima antecede somente os novos cenários de teste.
+- Teste posterior: `bash tests/test-isolate-run.sh`, exit 0; SIGTERM após
+  início comprovado do provider mock manteve o alerta e impediu retomada.
+  `bash tests/run-tests.sh`, exit 0: 34 passaram, 0 falharam.
+- `bash tests/test-report-isolate.sh`: exit 1 antes da correção com
+  `FAIL: relatorio isolado executou Git no host`, exit 0 após; fixture com
+  commit registrado e com alerta confirma ausência da chamada Git. Diffstat
+  fica indisponível nesses casos. Suíte completa: exit 0, 35 passaram, 0 falharam.
+
 ## Fase E, Phase 2 e aceites A2/A3: isolamento com bwrap — 2026-11-28
 
 - **Phase 2:** `lib/isolate.sh` com `isolate_check`, `isolate_args`,

@@ -11,9 +11,15 @@ fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 # shellcheck source=/dev/null
 source "$ROOT/lib/isolate.sh"
 if ! isolate_check >/dev/null 2>&1; then
+  if [ "${CI_REQUIRE_BWRAP:-0}" = 1 ]; then
+    printf 'FALHOU: isolamento obrigatorio indisponivel (%s)\n' "$(isolate_check 2>&1 | head -1)" >&2
+    exit 1
+  fi
   printf 'PULADO: bwrap indisponivel ou user namespace bloqueado (%s)\n' "$(isolate_check 2>&1 | head -1)"
   exit 0
 fi
+REAL_BWRAP="$(command -v bwrap)"
+export REAL_BWRAP
 
 H="$HOME/.loop-enginner-isolate-run-$$"
 rm -f "$H" "$H.gate2"
@@ -26,15 +32,33 @@ cat > /dev/null
 printf '%s\n' "$*" >> "${MOCK_ARGS:-/dev/null}" 2>/dev/null || true
 case "${MOCK_MODE:-ok}" in
   stall) sleep 300 ;;
+  interrupcao) touch provider-iniciado; exec sleep 60 ;;
+  exige_alerta) [ -f .loop-enginner/state/isolate.alert ] || { printf 'alerta preventivo ausente\n' >&2; exit 21; } ;;
 esac
 touch "$MOCK_HOME_PROBE" 2>/dev/null || true
 if [ "${MOCK_MODE:-ok}" = adultera ]; then
   printf '[core]\n\tfsmonitor = /tmp/pwned\n' >> inc.cfg 2>/dev/null || true
 fi
+if [ "${MOCK_MODE:-ok}" = adultera_hook ]; then
+  printf '[core]\n\tfsmonitor = ./fsmonitor\n' >> inc.cfg
+fi
 printf 'ok\n' > result.txt
 printf 'TASK 1: DONE\n'
 MOCK
 chmod +x "$TMP/bin/codex"
+cat > "$TMP/bin/bwrap" <<'MOCK'
+#!/usr/bin/env bash
+if [ -n "${BWRAP_GATE_OBSERVACAO:-}" ]; then
+  for arg in "$@"; do
+    if [ "$arg" = 'test -s result.txt' ]; then
+      [ -f .loop-enginner/state/isolate.alert ] || exit 91
+      printf 'presente\n' > "$BWRAP_GATE_OBSERVACAO"
+    fi
+  done
+fi
+exec "$REAL_BWRAP" "$@"
+MOCK
+chmod +x "$TMP/bin/bwrap"
 
 init_repo() {
   local repo="$1"
@@ -71,6 +95,46 @@ st_out="$(bash "$ROOT/bin/loop-enginner" status --target "$R1")"
 grep -q 'isolamento=bwrap' <<< "$st_out" || fail "status sem isolamento=bwrap: $st_out"
 printf 'ok: run isolado completa (sessao, gate 2 e commit) sem escrever na $HOME\n'
 
+R1b="$TMP/r1b"
+init_repo "$R1b"
+MOCK_MODE=exige_alerta BWRAP_GATE_OBSERVACAO="$TMP/gate-alerta" run_isolated "$R1b" --no-verify --max-cycles 1 --test-cmd 'test -s result.txt' > "$TMP/run1b.log" 2>&1 \
+  || { cat "$TMP/run1b.log"; fail 'sessao iniciou sem alerta preventivo'; }
+[ "$(cat "$TMP/gate-alerta" 2>/dev/null)" = presente ] || fail 'alerta nao observado pelo host antes do gate 2'
+[ ! -e "$R1b/.loop-enginner/state/isolate.alert" ] || fail 'alerta preventivo nao removido depois de verificacao bem-sucedida'
+printf 'ok: sessao e gate 2 rodam com alerta preventivo\n'
+
+if LOOP_ENGINNER_LIB_ONLY=1 bash -c 'source "$1/lib/loop.sh"; ISOLATE_MODE=bwrap; STATE_DIR=/dev/null; isolate_arm teste' _ "$ROOT" > "$TMP/arm-falha.log" 2>&1; then
+  fail 'alerta impossivel de criar nao bloqueou execucao'
+fi
+grep -q 'execucao recusada' "$TMP/arm-falha.log" || fail 'falha de criacao sem diagnostico'
+printf 'ok: falha de criacao do alerta impede a execucao\n'
+
+R1c="$TMP/r1c"
+init_repo "$R1c"
+( cd "$R1c" && exec env PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" MOCK_MODE=interrupcao \
+    bash "$ROOT/bin/loop-enginner" run --no-supervise --engine codex --isolate --max-cycles 1 PHASES.md ) > "$TMP/run1c.log" 2>&1 &
+run_pid=$!
+for _ in {1..100}; do
+  [ -f "$R1c/provider-iniciado" ] && break
+  kill -0 "$run_pid" 2>/dev/null || break
+  sleep 0.1
+done
+if [ ! -f "$R1c/provider-iniciado" ]; then
+  kill -TERM "$run_pid" 2>/dev/null || true
+  wait "$run_pid" 2>/dev/null || true
+  cat "$TMP/run1c.log"
+  fail 'provider da prova de interrupcao nao iniciou'
+fi
+kill -TERM "$run_pid"
+if wait "$run_pid"; then fail 'run interrompido retornou sucesso'; fi
+[ -f "$R1c/.loop-enginner/state/isolate.alert" ] || fail 'interrupcao perdeu alerta preventivo'
+if ( cd "$R1c" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" \
+    bash "$ROOT/bin/loop-enginner" run --resume --no-supervise --engine codex PHASES.md ) > "$TMP/run1c-resume.log" 2>&1; then
+  fail 'retomada passou apos interrupcao durante sessao'
+fi
+grep -q 'alerta de isolamento' "$TMP/run1c-resume.log" || fail 'retomada apos interrupcao sem diagnostico'
+printf 'ok: interrupcao preserva alerta e bloqueia retomada\n'
+
 # 2. o git do motor roda dentro do sandbox: um hook pre-commit nao alcanca a $HOME
 R2="$TMP/r2"
 init_repo "$R2"
@@ -92,6 +156,12 @@ if MOCK_MODE=adultera run_isolated "$R3" --max-cycles 1 --test-cmd 'test -s resu
   fail 'run passou com os controles do git alterados'
 fi
 grep -q 'controles do git mudaram' "$TMP/run3.log" || { cat "$TMP/run3.log"; fail 'abort sem a causa esperada'; }
+[ -f "$R3/.loop-enginner/state/isolate.alert" ] || fail 'adulteracao sem alerta persistente'
+if ( cd "$R3" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" \
+    bash "$ROOT/bin/loop-enginner" run --resume --no-supervise --engine codex PHASES.md ) > "$TMP/run3-resume.log" 2>&1; then
+  fail 'retomada passou apesar do alerta persistente'
+fi
+grep -q 'alerta de isolamento' "$TMP/run3-resume.log" || fail 'retomada recusada sem identificar alerta de isolamento'
 [ "$(git -C "$R3" rev-list --count HEAD)" -eq 1 ] || fail 'commit aconteceu com os controles do git alterados'
 # sem gate 2 e sem gate 3, so o guard apos a sessao protege o commit
 R3b="$TMP/r3b"
@@ -104,7 +174,39 @@ if MOCK_MODE=adultera run_isolated "$R3b" --max-cycles 1 --no-verify > "$TMP/run
 fi
 grep -q 'controles do git mudaram durante sessao impl' "$TMP/run3b.log" || { cat "$TMP/run3b.log"; fail 'guard da sessao nao disparou'; }
 [ "$(git -C "$R3b" rev-list --count HEAD)" -eq 1 ] || fail 'commit aconteceu sem gates com os controles alterados'
+R3c="$TMP/r3c"
+init_repo "$R3c"
+printf '[user]\n\tname = Teste\n' > "$R3c/inc.cfg"
+git -C "$R3c" config include.path ../inc.cfg
+printf 'inc.cfg\n' >> "$R3c/.git/info/exclude"
+if ( cd "$R3c" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" MOCK_MODE=adultera \
+    bash "$ROOT/bin/loop-enginner" run --engine codex --isolate --max-cycles 1 --no-verify PHASES.md ) > "$TMP/run3c.log" 2>&1; then
+  fail 'supervisor passou com controles adulterados'
+fi
+[ -f "$R3c/.loop-enginner/state/isolate.alert" ] || fail 'supervisor sem alerta persistente'
+grep -q 'retomada automatica bloqueada' "$TMP/run3c.log" || { cat "$TMP/run3c.log"; fail 'supervisor nao informou bloqueio'; }
+! grep -q 'Acionando retomada automatica' "$TMP/run3c.log" || fail 'supervisor tentou retomar apos alerta'
 printf 'ok: controles do git alterados abortam o run antes do commit\n'
+
+R3d="$TMP/r3d"
+init_repo "$R3d"
+printf '[user]\n\tname = Teste\n' > "$R3d/inc.cfg"
+git -C "$R3d" config include.path ../inc.cfg
+printf 'inc.cfg\nfsmonitor\nhook-executou\n' >> "$R3d/.git/info/exclude"
+printf '#!/bin/sh\ntouch "%s.hook"\nexit 0\n' "$H" > "$R3d/fsmonitor"
+chmod +x "$R3d/fsmonitor"
+mkdir -p "$R3d/.loop-enginner"
+printf '#!/bin/sh\nif [ "$1" = isolate_alert ]; then touch hook-executou; git status --porcelain >/dev/null; fi\n' > "$R3d/.loop-enginner/hook.sh"
+chmod +x "$R3d/.loop-enginner/hook.sh"
+if MOCK_MODE=adultera_hook run_isolated "$R3d" --max-cycles 1 --no-verify > "$TMP/run3d.log" 2>&1; then
+  fail 'run passou com adulteracao antes do hook de alerta'
+fi
+if [ -e "$H.hook" ]; then
+  rm -f "$H.hook"
+  fail 'hook de alerta executou controle Git no host'
+fi
+[ -f "$R3d/hook-executou" ] || fail 'hook de alerta nao executou; prova invalida'
+printf 'ok: hook de alerta nao executa controle Git no host\n'
 
 # 4. vigia de inatividade continua matando a arvore sob o sandbox
 R4="$TMP/r4"

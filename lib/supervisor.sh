@@ -161,6 +161,10 @@ sup_on_signal() {
 trap sup_on_signal INT TERM
 
 main() {
+  if [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
+    sup_fail "Existe alerta de isolamento pendente; revise os controles Git antes de remover $STATE_DIR/isolate.alert."
+    return 3
+  fi
   recovery_lock_acquire || return 1
   trap recovery_lock_release EXIT
   local -a RUN_ARGS=("$@")
@@ -243,6 +247,11 @@ main() {
       child_rc=$?
     fi
     CHILD_PID=""
+
+    if [ "$child_rc" -eq 3 ] || [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
+      sup_fail "Alerta de isolamento: retomada automatica bloqueada. Revise os controles Git."
+      return 3
+    fi
 
     if [ "$SUP_STOP" -eq 1 ]; then
       sup_warn "Supervisor interrompido por sinal; encerrando sem retomar."

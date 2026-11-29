@@ -274,8 +274,23 @@ máquina como exposta a tudo que o modelo decidir fazer.
   - Sessões, gate 2 e todo git do motor rodam num sandbox. A raiz fica somente
     leitura e o `/tmp` é privado.
   - Só ficam graváveis o worktree, o git-dir e o estado do provider.
+  - Caminhos de estado que sobrepõem a HOME, o worktree ou diretórios Git
+    protegidos são recusados, inclusive quando resolvidos por links simbólicos.
+    O diretório do runner também é protegido, mesmo fora da HOME.
   - `.loop-enginner/`, config e hooks do git ficam somente leitura.
-  - Se a sessão alterar os controles do git, o run para.
+  - Se a sessão alterar os controles do git, o run para e registra
+    `.loop-enginner/state/isolate.alert`. O supervisor não retoma automaticamente.
+    Revise os controles Git e remova o alerta apenas depois da revisão.
+    `run`, `resume` e `supervise` recusam o alerta antes de consultar Git,
+    inclusive quando chamados de um subdiretório do repositório.
+    O alerta também permanece após interrupção durante uma sessão isolada ou
+    durante o gate 2, exigindo a mesma revisão antes da retomada.
+    O hook do evento `isolate_alert` roda no sandbox: não pode gravar fora
+    dos caminhos liberados e pode falhar se depender de uma auditoria externa.
+  - No painel de runs isolados ou com alerta pendente, a contagem `dirty` fica indisponível (`—`),
+    pois consultar o Git no host pode executar controles adulterados.
+  - No relatório de um run isolado ou com alerta pendente, o diffstat fica
+    indisponível; o relatório usa os metadados já registrados pelo motor.
   - Limites: protege integridade, não confidencialidade (a `$HOME` continua
     legível, e a rede, aberta). O worktree não pode ter repositório aninhado
     que não seja submódulo.

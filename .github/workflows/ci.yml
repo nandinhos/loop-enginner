@@ -10,8 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar shellcheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Instalar shellcheck e bubblewrap
+        run: sudo apt-get update && sudo apt-get install -y shellcheck bubblewrap
 
       - name: Rodar a suite
+        env:
+          CI_REQUIRE_BWRAP: '1'
         run: bash tests/run-tests.sh

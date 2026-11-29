@@ -354,12 +354,16 @@ emit_hook() (
   [ -n "$HOOK_BIN" ] || return 0
 
   local event="$1" detail="${2:-}"
+  local -a hook_command=("$HOOK_BIN" "$event" "$detail")
+  if [ "$event" = isolate_alert ] && [ -n "$ISOLATE_MODE" ]; then
+    hook_command=(bwrap "${ISOLATE_GIT_ARGS[@]}" "$HOOK_BIN" "$event" "$detail")
+  fi
 
   LOOP_ENGINNER_EVENT="$event" \
   LOOP_ENGINNER_EVENT_DETAIL="$detail" \
   LOOP_ENGINNER_LOG_DIR="$LOG_DIR" \
   LOOP_ENGINNER_INPUT_FILE="$INPUT_FILE" \
-    timeout 10 "$HOOK_BIN" "$event" "$detail" >/dev/null 2>&1 \
+    timeout 10 "${hook_command[@]}" >/dev/null 2>&1 \
     || warn "hook: evento '$event' falhou ou expirou (ignorado)"
 
   return 0
@@ -613,6 +617,10 @@ restore_session_defaults() {
 }
 
 preflight_checks() {
+  if [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
+    fail "Existe alerta de isolamento pendente em $STATE_DIR/isolate.alert. Revise os controles Git antes de remover o alerta."
+    exit 3
+  fi
   if ! git rev-parse --is-inside-work-tree &> /dev/null 2>&1; then
     fail "Requer um repositorio git."
     exit 1
@@ -1676,6 +1684,15 @@ isolate_setup() {
   log "Isolamento bwrap ativo: escrita so no worktree e no git-dir; .loop-enginner/, config e hooks do git somente leitura"
 }
 
+# Marca o risco antes de executar codigo; interrupcao preserva a marca.
+isolate_arm() {
+  [ -n "$ISOLATE_MODE" ] || return 0
+  if ! (set -C; printf 'verificacao pendente: %s\n' "$1" > "$STATE_DIR/isolate.alert"); then
+    fail "Nao foi possivel registrar alerta preventivo de isolamento; execucao recusada."
+    exit 3
+  fi
+}
+
 # Depois de cada sessao e de cada gate 2: se os controles do git mudaram, o
 # run para (o operador vai rodar git neste repo fora do loop).
 isolate_guard() {
@@ -1685,6 +1702,10 @@ isolate_guard() {
     fail "Isolamento: os controles do git mudaram durante $1 (config, include, hooks, submodulos ou repositorio aninhado)."
     fail "O run para aqui. Revise .git/config, os hooks e o worktree antes de rodar git neste repositorio."
     emit_hook isolate_alert "$1" 2>/dev/null || true
+    exit 3
+  fi
+  if ! rm "$STATE_DIR/isolate.alert"; then
+    fail "Nao foi possivel liberar o alerta preventivo de isolamento."
     exit 3
   fi
 }
@@ -1740,6 +1761,8 @@ run_engine() {
     [ -n "$eff_verify_model" ] || eff_verify_model="$(fallback_provider_meta_opt "$cur_provider" verify_default_model)"
 
     export LOOP_ENGINNER_PROVIDER="$cur_provider"
+
+    isolate_arm "sessao $mode de $cur_provider"
 
     local rc=0 stalled=0 stamp="" wd_pid="" pid_file="" wd_limit
     if fallback_watchdog_active_for "$cur_provider"; then
@@ -1891,6 +1914,7 @@ gate2_tests_pass() {
   # stream de quem chamou, alem de poder travar esperando input.
   if [ -n "$ISOLATE_MODE" ]; then
     # O teste e codigo escrito pelo modelo: roda no mesmo isolamento da sessao.
+    isolate_arm "gate 2"
     (recovery_close_lock_fd; exec bwrap "${ISOLATE_GIT_ARGS[@]}" bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
     isolate_guard "gate 2"
   else
@@ -2382,7 +2406,9 @@ on_exit() {
     state_flush
     if declare -F recovery_session_write >/dev/null 2>&1 && [ "${#SESSION_META[@]}" -gt 0 ]; then
       SESSION_META[state]="failed"
-      recovery_checkpoint || code=1
+      if [ ! -e "$STATE_DIR/isolate.alert" ] && [ ! -L "$STATE_DIR/isolate.alert" ]; then
+        recovery_checkpoint || code=1
+      fi
       recovery_session_write
     fi
   fi

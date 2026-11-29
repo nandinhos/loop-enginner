@@ -134,6 +134,11 @@ watch_process_count() {
 }
 
 watch_dirty_count() {
+  # Uma sessao isolada pode alterar controles que o git do host executaria.
+  # Nao informe zero: a contagem fica indisponivel ate a revisao do operador.
+  if [ "${META[isolate]:-}" = bwrap ] || [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
+    printf '—'; return
+  fi
   git -C "$REPO" status --porcelain=v1 2>/dev/null | awk 'NF { count++ } END { print count + 0 }'
 }
 

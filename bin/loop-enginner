@@ -92,6 +92,18 @@ Opcoes do run: repassadas ao loop (veja 'loop-enginner run --help').
 EOF
 }
 
+reject_isolate_alert_ancestors() {
+  local dir
+  dir="$(cd "${1:-.}" && pwd -P)" || die "diretorio alvo inacessivel: ${1:-.}"
+  while :; do
+    if [ -e "$dir/.loop-enginner/state/isolate.alert" ] || [ -L "$dir/.loop-enginner/state/isolate.alert" ]; then
+      die "alerta de isolamento pendente em $dir/.loop-enginner/state/isolate.alert; revise os controles Git."
+    fi
+    [ -e "$dir/.git" ] || [ -L "$dir/.git" ] || [ "$dir" = / ] || { dir="${dir%/*}"; [ -n "$dir" ] || dir=/; continue; }
+    break
+  done
+}
+
 target_root() {
   # $1 = dir pedido (pode ser vazio). Resolve a raiz git; falha se nao for repo.
   local dir="${1:-.}"
@@ -759,6 +771,7 @@ cmd_run() {
   if [ "$want_help" -eq 1 ]; then
     exec bash "$LIB_DIR/loop.sh" ${filtered[@]+"${filtered[@]}"}
   fi
+  reject_isolate_alert_ancestors "${target_dir:-.}"
   ROOT="$(target_root "${target_dir:-.}")"
   cd "$ROOT"
   if [ "$want_menu" -eq 1 ]; then
@@ -779,6 +792,7 @@ cmd_run() {
 
 cmd_supervise() {
   [ -x "$LIB_DIR/supervisor.sh" ] || die "lib/supervisor.sh nao encontrado em $HOME_DIR (clone incompleto?)"
+  reject_isolate_alert_ancestors "."
   ROOT="$(target_root ".")"
   cd "$ROOT"
   loop_config_load "$ROOT/.loop-enginner/config.env" || die "falha ao carregar config.env"
@@ -793,6 +807,7 @@ cmd_report() {
 cmd_resume() {
   parse_target "$@"
   if [ -n "$TARGET_ARG" ]; then
+    reject_isolate_alert_ancestors "$TARGET_ARG"
     ROOT="$(target_root "$TARGET_ARG")"
     cd "$ROOT"
   fi

@@ -32,7 +32,12 @@ done
 
 $FORCE_COLOR || [ -t 1 ] || USE_COLOR=false
 
-REPO="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null || true)"
+REPO=""
+if [ -f "$TARGET/.loop-enginner/state/run.tsv" ]; then
+  REPO="$(cd "$TARGET" && pwd -P)"
+else
+  REPO="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null || true)"
+fi
 if [ -z "$REPO" ]; then
   if [ -d "$TARGET/.loop-enginner/state" ]; then
     REPO="$(cd "$TARGET" && pwd)"
@@ -363,10 +368,23 @@ rep_gate_marks() {
 
 rep_phase_diffstat() {
   local hash="$1"
+  if [ "${META[isolate]:-}" = bwrap ] || [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
+    printf '—'; return 0
+  fi
   [ -n "$hash" ] || { printf '—'; return 0; }
   local stat
   stat="$(git -C "$REPO" show --shortstat --format='' "$hash" 2>/dev/null | sed 's/^[[:space:]]*//' | tr '\n' ' ' | sed 's/[[:space:]]*$//' || true)"
   [ -n "$stat" ] && printf '%s' "$stat" || printf 'sem mudancas'
+}
+
+rep_branch() {
+  if [ -n "${META[branch]:-}" ]; then
+    printf '%s' "${META[branch]}"
+  elif [ "${META[isolate]:-}" = bwrap ] || [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
+    printf '—'
+  else
+    git -C "$REPO" branch --show-current 2>/dev/null || printf 'detached'
+  fi
 }
 
 rep_write_markdown() {
@@ -390,7 +408,7 @@ rep_write_markdown() {
   {
     printf '# Relatorio Pos-Execucao — Loop Enginner\n\n'
     printf -- '- **Projeto:** %s\n' "$(rep_md "${META[project]:-$(basename "$REPO")}")"
-    printf -- '- **Branch:** %s\n' "$(rep_md "${META[branch]:-$(git -C "$REPO" branch --show-current 2>/dev/null || printf 'detached')}")"
+    printf -- '- **Branch:** %s\n' "$(rep_md "$(rep_branch)")"
     printf -- '- **Run ID:** `%s`\n' "${META[run]:-?}"
     printf -- '- **Status Final:** `%s` (supervisor: `%s`)\n' "$st" "$sup_st"
     printf -- '- **Documento de Fases:** %s\n\n' "$(rep_md "${META[input]:-?}")"
@@ -543,7 +561,8 @@ rep_render_terminal() {
 
   local sup_st="${RECOVERY[supervisor_state]:-desativado}"
   local retries="${RECOVERY[retries_used]:-0}/${RECOVERY[retries_limit]:-${LOOP_ENGINNER_MAX_RECOVERIES:-3}}"
-  local branch="${META[branch]:-$(git -C "$REPO" branch --show-current 2>/dev/null || printf 'detached')}"
+  local branch
+  branch="$(rep_branch)"
   local eff_prov="${META[provider]:-${META[engine]:-—}}"
   local model_disp="${META[model]:-—}"
 
