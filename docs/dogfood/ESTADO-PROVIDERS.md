@@ -34,8 +34,15 @@ que serão usados fora do sandbox, sem perder uma renovação legítima de login
 - **Origem dos layouts.** Codex e AGY saíram das escritas bem-sucedidas no
   trace A2 de 2026-11-29. Claude e OpenCode saíram de nomes conhecidos, não
   medidos.
+- **Sondas reais no novo layout (2026-11-29, PRE/RES L1–L3):**
+  - Codex 0.172.0: a 1ª sonda falhou na inicialização, antes do modelo, com
+    `Read-only file system` em `installation_id`, aberto `O_RDWR`. Declarado
+    `scratch`, a 2ª retornou exit 0, `TASK 1: DONE` e login preservado.
+  - AGY 1.5.19: exit 0, `TASK 1: DONE`. O rename de `credential-user-scope`
+    funcionou sobre a cópia privada; o conteúdo saiu idêntico, então não
+    houve promoção.
+  - Rotação de token não observada: UNKNOWN.
 - **Pendências:**
-  - sessão real no novo layout;
   - fronteira de IPC/keyring (sockets abstratos, rede);
   - credencial renovada perdida se o próprio loop receber sinal durante a
     sessão;

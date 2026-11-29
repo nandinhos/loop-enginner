@@ -314,10 +314,11 @@ máquina como exposta a tudo que o modelo decidir fazer.
     indisponível; o relatório usa os metadados já registrados pelo motor,
     inclusive quando solicitado a partir de um subdiretório.
   - Limites:
-    - os layouts de Codex e AGY vêm de uma sessão medida com strace; os de
-      Claude e OpenCode não foram medidos. Nenhum foi exercitado por sessão
-      real no novo layout, e um provider que precise gravar numa entrada não
-      declarada pode falhar;
+    - os layouts de Codex e AGY vêm de uma sessão medida com strace e foram
+      exercitados por uma sessão `verify` real cada, no novo layout. Os de
+      Claude e OpenCode não foram medidos nem exercitados. Um provider que
+      precise gravar numa entrada existente não declarada falha: o Codex
+      falhou assim com `installation_id` até ele ser declarado descartável;
     - sockets abstratos, a rede e serviços de keyring por IPC continuam
       alcançáveis;
     - a promoção roda no processo principal depois da sessão, inclusive

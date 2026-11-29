@@ -76,7 +76,8 @@ adapter.
 - [x] Em `bin/loop-enginner doctor`, informar se o isolamento está disponível (sonda real)
 - [x] Criar `tests/test-isolate-run.sh`: run com mock sob `--isolate` termina `finished` com 1 commit; um mock que tenta escrever na `$HOME` não consegue; os cenários de SIGTERM e de trava (vigia de inatividade) continuam matando a árvore de processos
 - [x] Definir e implementar, com mock, a proteção dos diretórios de estado: entradas existentes somente leitura sobre raiz privada, descartáveis por `state_layout`, credencial por promoção condicionada (`tests/test-isolate-state.sh`, seção 7 de `tests/test-isolate-run.sh`; vermelho antes, 3 mutantes pegos).
-- [ ] Comprovar o novo layout com sessão real (Codex e AGY; depois Claude e OpenCode), com autorização de quota: inicialização, login preservado e renovação observada ou registrada como UNKNOWN.
+- [x] Comprovar o novo layout com sessão real de Codex e AGY: inicialização, `TASK 1: DONE` e login preservado; renovação UNKNOWN (sondas L1–L3 em `EXECUTION.md`).
+- [ ] Medir e comprovar os layouts de Claude e OpenCode com sessão real (exige autorização de quota).
 
 ## Phase 4: CI e documentação
 

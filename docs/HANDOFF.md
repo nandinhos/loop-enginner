@@ -22,15 +22,17 @@ conduz.
   Suíte com bwrap obrigatório: exit 0, 39 passaram. Correções da revisão
   (promoção no guard, raiz fora de área gravável, validação de todas as
   credenciais antes de gravar) estão no commit `fix (isolamento)` seguinte.
-- **Pendente do humano:** `~/.gemini/antigravity-cli/plugins` aponta para
-  `/tmp/agy_iso_home/...`, provável resíduo de sonda. Decidir se remove.
-- **Próxima ação:** sessão real no novo layout, uma `verify` de Codex e uma
-  de AGY com PRE/RES, conferindo inicialização e login preservado e
-  registrando a renovação (ou UNKNOWN). **Exige autorização específica do
-  humano:** a autorização de A4/A5 não cobre essas sondas. Se um provider
-  falhar por gravar numa entrada não declarada, acrescente-a como `scratch`
-  no `state_layout` dele, com evidência do trace. Depois, os layouts não
-  medidos de Claude e OpenCode e a fronteira de IPC/keyring. O item 2
+- **Link de plugins do AGY:** movido para `plugins.bak-agy_iso_home`
+  (opção 1 do humano, L0-LINK). O backup é reversível. Apagá-lo cabe ao
+  humano.
+- **Sondas reais feitas (L1–L3):** Codex e AGY passam no novo layout, depois
+  de `installation_id` do Codex virar `scratch`. Login preservado; renovação
+  UNKNOWN.
+- **Próxima ação:** aceites A4/A5 (run real de 2 fases sob `--isolate`, com
+  Codex e AGY), já autorizados. Antes, conferir com o humano o push dos
+  commits locais. Depois vêm os layouts de Claude e OpenCode (medir com
+  strace e sondar, com nova autorização) e a fronteira de IPC/keyring. O
+  item 2
   (git concorrente no host) já foi tratado: painel sem git sob isolamento ou
   com alerta, alerta persistente que bloqueia retomada e CLI que detecta o
   alerta antes do Git. Revisar as demais chamadas Git do supervisor continua

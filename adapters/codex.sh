@@ -42,13 +42,16 @@ adapter_codex_meta() {
     state_dirs)         printf '%s\n' "${CODEX_HOME:-$HOME/.codex}" ;;
     # protecao do estado sob --isolate: o resto do diretorio fica somente
     # leitura (config, skills, plugins, rules). Descartaveis = escritas
-    # observadas no trace A2-CODEX (2026-11-29) + locks e IPC.
+    # observadas no trace A2-CODEX (2026-11-29) + locks e IPC. installation_id
+    # e aberto O_RDWR na inicializacao (sonda L1: EROFS abortou o app-server);
+    # cada sessao isolada recebe um id novo, descartado.
     state_layout)
       local d="${CODEX_HOME:-$HOME/.codex}" n
       printf 'cred\t%s/auth.json\n' "$d"
       for n in tmp .tmp cache log sessions thread-writer-locks ipc 'mcp-oauth-locks' \
                '*.sqlite' '*.sqlite-wal' '*.sqlite-shm' models_cache.json \
-               history.jsonl session_index.jsonl auth.lock auth.json.lock; do
+               history.jsonl session_index.jsonl auth.lock auth.json.lock \
+               installation_id; do
         printf 'scratch\t%s/%s\n' "$d" "$n"
       done ;;
     *)                  printf '—' ;;

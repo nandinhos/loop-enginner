@@ -7,6 +7,15 @@ proteção do conteúdo dos diretórios de estado dos providers e, depois dela,
 os aceites A4/A5. Os parágrafos abaixo são registros cronológicos, do mais
 recente para o mais antigo.
 
+Sondas reais no layout protegido (L1–L3):
+- **Codex:** falhou na 1ª sonda por `installation_id` somente leitura. Com a
+  entrada declarada descartável, passou (exit 0, `TASK 1: DONE`, login
+  preservado).
+- **AGY:** passou, e o rename da credencial funcionou sobre a cópia privada.
+- **Renovação de token:** UNKNOWN.
+- **Claude e OpenCode:** não exercitados.
+- **Suíte:** exit 0, 39 passaram.
+
 Proteção do estado dos providers implementada e comprovada só com mock.
 Entradas existentes ficam somente leitura sobre uma raiz privada, entradas
 novas e descartáveis (`state_layout`) somem com a sessão, e a credencial

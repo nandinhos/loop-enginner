@@ -1,5 +1,47 @@
 # Execução do plano de correções
 
+## Sondas reais no layout protegido — 2026-11-29
+
+Autorização do humano em H2 ("opção 1, pode rodar as sondas"). Auditoria
+`~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`.
+Roteiro `medir-layout.sh` fora do repo: `bash -n` e `shellcheck -S error`
+ok. Ele usa `isolate_args verify` com `state_layout`, `strace -f -e
+trace=%file`, `isolate_state_promote` e registra só se cada credencial mudou,
+sem conteúdo nem hash.
+
+- **L0-LINK:** `~/.gemini/antigravity-cli/plugins` (link quebrado para
+  `/tmp/agy_iso_home/...`, criado em 2026-11-08) foi movido para
+  `plugins.bak-agy_iso_home` (opção 1 do humano). `plugins` ausente.
+- **L1-CODEX: FALHOU, exit 1**, `veredito=ausente`.
+  - O log do provider tem uma linha:
+    `[codex] Error: failed to initialize in-process app-server client: Read-only file system (os error 30)`.
+  - Trace: `open(".../.codex/installation_id", O_RDWR|O_CREAT) = -1 EROFS`.
+  - Causa: entrada existente aberta para escrita e não declarada. Escapou
+    porque a lista do trace A2 tinha sido cortada em 30 linhas.
+  - Credencial inalterada e host igual ao início.
+- **Cruzamento completo** do trace A2 com o layout: no Codex só faltava
+  `installation_id`; no AGY, nada. Correção em `adapters/codex.sh`:
+  `installation_id` como `scratch`.
+- **L2-CODEX: OK.**
+  - exit 0, `TASK 1: DONE`, promoção exit 0.
+  - `auth.json` inalterado na sessão e no host.
+  - 6 `EROFS`, todos do shell (`oh-my-zsh`), nenhum no estado.
+  - L2-CODEX-LOGIN: `codex login status` exit 0, `Logged in`.
+- **L3-AGY: OK.**
+  - exit 0, `TASK 1: DONE`, promoção exit 0.
+  - O rename de `credential-user-scope` sobre a cópia privada retornou 0. O
+    conteúdo saiu idêntico, então nada foi promovido, e a outra credencial
+    também ficou inalterada.
+  - 4 `EROFS` fora do estado: `~/.gemini/config/projects/*.tmp` e
+    `~/.local/bin/.update_test*`.
+  - O link `plugins` não foi recriado: `ENOENT`.
+- **Renovação:** rotação de token não observada em nenhum dos dois
+  (UNKNOWN). O AGY não tem comando de status de login. A preservação dele foi
+  inferida pelo sucesso da sessão e pelas credenciais intactas.
+- **Resultados:** `--verificar` exit 0, 13 logs. Hash do roteiro
+  `4a9527b0889c51d3…`. Suíte `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`
+  exit 0, 39 passaram.
+
 ## Proteção do estado dos providers: correções da revisão — 2026-11-29
 
 A revisão do commit `410f092` apontou quatro problemas:
