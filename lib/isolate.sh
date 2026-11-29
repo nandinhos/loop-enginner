@@ -175,7 +175,15 @@ isolate_git_fingerprint() {
     # a config e os hooks deles. So vale submodulo cujo gitdir fica dentro de
     # <common-dir>/modules/ (somente leitura e ja na impressao); qualquer outro
     # .git aninhado faz a impressao falhar (fail-closed).
-    local alvo
+    local alvo lista err_find rc_find=0
+    lista="$(mktemp)" && err_find="$(mktemp)" || { printf 'FALHA\n'; lista=/dev/null; err_find=/dev/null; }
+    find "$root" -mindepth 1 \( -path "$root/.git" -o -path "$root/.loop-enginner" \) -prune -o -name .git -print0 \
+      > "$lista" 2> "$err_find" || rc_find=$?
+    # erro ou exit != 0 na varredura (diretorio ilegivel) pode esconder repositorio aninhado
+    if [ "$rc_find" -ne 0 ] || [ -s "$err_find" ]; then
+      printf 'isolate: varredura de repositorios aninhados incompleta (exit %s): %s\n' "$rc_find" "$(head -c 300 "$err_find")" >&2
+      printf 'FALHA\n'
+    fi
     while IFS= read -r -d '' n; do
       alvo=""
       if [ -f "$n" ]; then
@@ -190,13 +198,8 @@ isolate_git_fingerprint() {
         printf 'isolate: repositorio aninhado fora de submodulo: %s\n' "$n" >&2
         printf 'FALHA\n'
       fi
-    done < <(find "$root" -mindepth 1 \( -path "$root/.git" -o -path "$root/.loop-enginner" \) -prune -o -name .git -print0 2>"$stream.err" | LC_ALL=C sort -z)
-    # erro na varredura (diretorio ilegivel) pode esconder repositorio aninhado
-    if [ -s "$stream.err" ]; then
-      printf 'isolate: varredura de repositorios aninhados incompleta: %s\n' "$(head -c 300 "$stream.err")" >&2
-      printf 'FALHA\n'
-    fi
-    rm -f "$stream.err"
+    done < <(LC_ALL=C sort -z "$lista")
+    [ "$lista" = /dev/null ] || rm -f "$lista" "$err_find"
   } > "$stream"
   if grep -qx 'FALHA' "$stream"; then
     rm -f "$stream"
