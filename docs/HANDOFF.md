@@ -1,10 +1,45 @@
 # HANDOFF — Loop Enginner
 
-Atualizado em 2026-11-27. Estado: **v0.7.0 e v0.8.0 publicadas**: `main` e
-`dev` no remoto em `5592be7`, tags `v0.7.0` e `v0.8.0` enviadas.
-Destinatário: o próximo agente e o humano que o conduz.
+Atualizado em 2026-11-29. Destinatário: o próximo agente e o humano que o
+conduz.
+
+## Estado atual (leia primeiro)
+
+- **Branch `feat/isolamento`, último código em `6cc06e6`**; este registro
+  está no commit de docs seguinte. Todas as
+  mudanças citadas como "sem commit" nos registros abaixo já estão
+  commitadas (`93c7b13`, `017f33f`, `6cc06e6`).
+- **Push pendente:** a branch está 4 commits à frente de
+  `origin/feat/isolamento`. Push só com o ok do humano.
+- **Linha de base:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0,
+  38 passaram, 0 falharam (conferido em 2026-11-29 sobre `6cc06e6`).
+- **Publicado anteriormente:** v0.7.0 e v0.8.0 (`main` e `dev` no remoto em
+  `5592be7`, tags enviadas).
+- **Próxima ação:** projetar, implementar e testar a proteção do conteúdo dos
+  diretórios de estado dos providers (itens 3/4 da revisão da Phase 3),
+  preservando a autenticação e sem gravar de volta credenciais não
+  verificadas. Alternativas em `docs/dogfood/ESTADO-PROVIDERS.md`. O item 2
+  (git concorrente no host) já foi tratado: painel sem git sob isolamento ou
+  com alerta, alerta persistente que bloqueia retomada e CLI que detecta o
+  alerta antes do Git. Revisar as demais chamadas Git do supervisor continua
+  em aberto.
+- **Depois:** aceites A4/A5 com Codex e AGY. Já autorizados pelo humano em
+  2026-11-29 e ainda não executados. Só rodar depois da proteção do estado.
+  Phase 4: o CI remoto com bwrap ainda não foi observado.
+- **Auditoria dos aceites:**
+  `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`,
+  lacrada (`i` no registrador, `a` nos índices e em `logs/`). Para verificar:
+  `DOGFOOD_EVIDENCE_DIR=~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia ~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/registrar.sh --verificar`
+  → exit 0, 7 logs (sem a variável, retorna exit 2).
+- **`strace` temporário:** está em `/tmp/loop-strace.HwAVkk` (6.8, extraído
+  sem sudo) e some num reboot. Se faltar, prepare de novo antes de novas
+  medições.
 
 ## Ponto de retomada
+
+Registros em ordem cronológica inversa. Menções a "HEAD `017f33f`" e "sem
+commit" refletem o momento de cada registro e foram superadas pelo estado
+atual acima.
 
 - **Adapter indisponível:** `fallback_provider_meta` agora retorna falha para
   `state_dirs` e `env_vars` quando o adapter não pode ser carregado. O teste
@@ -191,7 +226,8 @@ Destinatário: o próximo agente e o humano que o conduz.
     mutantes pegos;
   - **Revisão de segurança da Phase 3 (4 achados):**
     - **item 1, corrigido:** `.loop-enginner/` fica sempre somente leitura;
-    - **item 2, pendente:** git concorrente no host. O `watch` roda
+    - **item 2, tratado em 2026-11-29 (ver "Estado atual"; falta revisar
+      as demais chamadas Git do supervisor):** git concorrente no host. O `watch` roda
       `git status` durante a sessão; o supervisor chama git e retomaria
       depois de um abort por adulteração. Proposta: um shim `git` no `PATH`
       dos processos filhos, `watch` sem git sob isolamento, e alerta
@@ -205,7 +241,7 @@ Destinatário: o próximo agente e o humano que o conduz.
       leitura. Exige nova medição por provider (cota);
   - referência histórica de CI com bwrap; o workflow atual foi ajustado nesta
     retomada, e o resultado remoto dessa alteração ainda não foi observado;
-  - **próxima ação:** item 2; depois os itens 3/4, com ok do humano para o
+  - **próxima ação (superada; ver "Estado atual"):** item 2; depois os itens 3/4, com ok do humano para o
     desenho e a cota; Phase 4 (CI com `bubblewrap`, conferindo que os testes
     de isolamento rodaram e não foram PULADOS) e os aceites A4/A5 (run real
     isolado com agy e codex; logins preservados)

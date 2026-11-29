@@ -1,5 +1,18 @@
 # Execução do plano de correções
 
+## Verificação do handoff — 2026-11-29
+
+Sobre `6cc06e6`, árvore limpa: `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`
+retornou exit 0, 38 passaram, 0 falharam. `lsattr` mostrou `i` em
+`registrar.sh` e `a` em `evidencias.tsv`, `humano.tsv` e `logs/`. O SHA-256
+do registrador confere com o registrado abaixo. `registrar.sh --verificar`
+sem `DOGFOOD_EVIDENCE_DIR` retornou exit 2. Com a variável apontando para
+`evidencia/`, retornou exit 0 e 7 logs verificados. O hash de
+`medir-provider.sh` confere (`b73ec879…26bc`). A branch está 3 commits à
+frente de `origin/feat/isolamento`. O HANDOFF ganhou um bloco "Estado atual"
+que substitui as menções a "sem commit" e a próxima ação já superada. Não
+houve mudança funcional nem sessão real.
+
 ## Adapter indisponível — 2026-11-29
 
 `bash tests/test-isolate-state-metadata.sh` retornou 1 antes da correção,

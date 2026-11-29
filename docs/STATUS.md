@@ -1,5 +1,12 @@
 # STATUS — Loop Enginner
 
+Estado em 2026-11-29: branch `feat/isolamento`, último código em `6cc06e6`,
+4 commits à frente de `origin/feat/isolamento` (push pendente de ok). A
+suíte com bwrap obrigatório retornou exit 0, 38 passaram, 0 falharam. Pendente:
+proteção do conteúdo dos diretórios de estado dos providers e, depois dela,
+os aceites A4/A5. Os parágrafos abaixo são registros cronológicos, do mais
+recente para o mais antigo.
+
 Adapter indisponível agora causa falha ao obter `state_dirs` ou `env_vars`;
 teste específico retornou 1 antes da correção e 0 depois. A suíte com bwrap
 obrigatório retornou 0, 38 passaram; após incluir uma asserção sobre o início
