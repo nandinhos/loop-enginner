@@ -60,8 +60,8 @@ _isolate_ro_dir() {
 #           cima: .loop-enginner/ (estado e ledger do motor), o arquivo .git de
 #           worktree ligado, config e hooks do git (o motor roda git no host).
 #   verify: worktree somente leitura.
-#   DIR:    diretorios ou arquivos de estado do provider, gravaveis (ausentes
-#           ignorados).
+#   DIR:    diretorios ou arquivos de estado do provider, protegidos conforme
+#           ISOLATE_STATE_LAYOUT sobre ISOLATE_STATE_PRIV (ausentes ignorados).
 # /tmp e privado; por isso tudo que a sessao precisa ler e montado de novo.
 isolate_args() {
   local mode="$1" root d hooks canon home runner protected
@@ -135,9 +135,157 @@ isolate_args() {
           return 1 ;;
         esac
     done
-    ISOLATE_ARGS+=(--bind "$d" "$d")
+    _isolate_state_mount "$d" || return 1
   done
+  _isolate_layout_check "$@" || return 1
   return 0
+}
+
+# ---------------------------------------------------------------------------
+# Estado do provider protegido. O adapter declara o layout (state_layout),
+# uma linha por entrada, "TIPO<TAB>CAMINHO":
+#   cred     arquivo de credencial filho direto de um diretorio de estado;
+#            entra como copia regular na raiz privada e volta ao host so por
+#            isolate_state_promote.
+#   scratch  entrada descartavel (o nome final aceita glob) ou o proprio
+#            diretorio de estado: diretorio comeca vazio, arquivo ausente, e o
+#            que a sessao escrever some.
+# Todo o resto que ja existe fica somente leitura; links sao recriados com o
+# mesmo alvo; sockets, FIFOs e dispositivos nao sao expostos. A raiz de cada
+# diretorio de estado e um diretorio privado do host (ISOLATE_STATE_PRIV),
+# entao entradas novas tambem somem. Um arquivo de estado avulso vira copia
+# privada (escrita no lugar vale so para a sessao).
+# ---------------------------------------------------------------------------
+ISOLATE_STATE_PRIV="${ISOLATE_STATE_PRIV:-}"
+ISOLATE_STATE_LAYOUT="${ISOLATE_STATE_LAYOUT:-}"
+
+# Valida o layout contra os diretorios de estado declarados (fail-closed).
+_isolate_layout_check() {
+  local kind path d ok
+  while IFS=$'\t' read -r kind path; do
+    [ -n "$kind$path" ] || continue
+    case "$kind" in cred|scratch) ;; *)
+      printf 'Isolamento recusado: tipo de layout de estado invalido: %s\n' "$kind" >&2
+      return 1 ;;
+    esac
+    ok=0
+    for d in "$@"; do
+      if [ "$path" = "$d" ] && [ "$kind" = scratch ]; then ok=1; break; fi
+      if [ "$(dirname -- "$path")" = "$d" ]; then ok=1; break; fi
+    done
+    if [ "$ok" -ne 1 ]; then
+      printf 'Isolamento recusado: layout fora dos diretorios de estado: %s %s\n' "$kind" "$path" >&2
+      return 1
+    fi
+    if [ "$kind" = cred ] && [[ "$(basename -- "$path")" == *[*?[]* ]]; then
+      printf 'Isolamento recusado: credencial com glob no layout: %s\n' "$path" >&2
+      return 1
+    fi
+  done <<< "$ISOLATE_STATE_LAYOUT"
+}
+
+# Tipo declarado para CAMINHO (cred, scratch ou vazio = somente leitura).
+_isolate_layout_kind() {
+  local alvo="$1" kind path
+  while IFS=$'\t' read -r kind path; do
+    [ -n "$path" ] || continue
+    [ "$(dirname -- "$path")" = "$(dirname -- "$alvo")" ] || [ "$path" = "$alvo" ] || continue
+    # shellcheck disable=SC2053 # glob intencional no nome final
+    if [ "$path" = "$alvo" ] || { [ "$kind" = scratch ] && [[ "$(basename -- "$alvo")" == $(basename -- "$path") ]]; }; then
+      printf '%s' "$kind"
+      return 0
+    fi
+  done <<< "$ISOLATE_STATE_LAYOUT"
+}
+
+_isolate_state_mount() {
+  local d="$1" priv e kind h n
+  if [ -z "$ISOLATE_STATE_PRIV" ] || [ ! -d "$ISOLATE_STATE_PRIV" ] || [ -L "$ISOLATE_STATE_PRIV" ]; then
+    printf 'Isolamento recusado: raiz privada do estado ausente.\n' >&2
+    return 1
+  fi
+  n="$(find "$ISOLATE_STATE_PRIV" -mindepth 1 -maxdepth 1 -name 'd.*' | wc -l)"
+  priv="$ISOLATE_STATE_PRIV/d.$n"
+  mkdir -m 700 "$priv" || return 1
+  if [ ! -d "$d" ]; then
+    # arquivo de estado avulso: copia privada, descartada no fim
+    if [ ! -f "$d" ]; then
+      printf 'Isolamento recusado: estado do provider nao e arquivo nem diretorio: %s\n' "$d" >&2
+      return 1
+    fi
+    cp -- "$d" "$priv/arquivo" || return 1
+    ISOLATE_ARGS+=(--bind "$priv/arquivo" "$d")
+    return 0
+  fi
+  ISOLATE_ARGS+=(--bind "$priv" "$d")
+  [ "$(_isolate_layout_kind "$d")" = scratch ] && return 0
+  : > "$priv.creds" || return 1
+  while IFS= read -r -d '' e; do
+    kind="$(_isolate_layout_kind "$e")"
+    case "$kind" in
+      scratch)
+        # diretorio descartavel comeca vazio e gravavel; arquivo, ausente
+        if [ -d "$e" ] && [ ! -L "$e" ]; then mkdir -m 700 "$priv/$(basename -- "$e")" || return 1; fi
+        continue ;;
+      cred)
+        if [ -L "$e" ] || [ ! -f "$e" ]; then
+          printf 'Isolamento recusado: credencial declarada nao e arquivo regular: %s\n' "$e" >&2
+          return 1
+        fi
+        cp --preserve=mode -- "$e" "$priv/$(basename -- "$e")" || return 1
+        h="$(sha256sum < "$e" | cut -d' ' -f1)" || return 1
+        printf '%s\t%s\t%s\n' "$h" "$priv/$(basename -- "$e")" "$e" >> "$priv.creds"
+        continue ;;
+    esac
+    if [ -L "$e" ]; then
+      ISOLATE_ARGS+=(--symlink "$(readlink -- "$e")" "$e")
+    elif [ -d "$e" ] || [ -f "$e" ]; then
+      ISOLATE_ARGS+=(--ro-bind "$e" "$e")
+    fi
+    # socket, FIFO ou dispositivo: nao exposto
+  done < <(find -H "$d" -mindepth 1 -maxdepth 1 -print0 | LC_ALL=C sort -z)
+}
+
+# Depois da sessao (sandbox encerrado): promove cada credencial trocada se a
+# candidata for arquivo regular pequeno e o original nao tiver mudado desde o
+# inicio; grava por rename atomico no mesmo diretorio, com o modo original.
+# Conflito ou candidata invalida falham explicando, sem tocar o host e sem
+# registrar conteudo. A candidata recusada fica na raiz privada.
+isolate_state_promote() {
+  local f h0 cand orig h1 hc tmp modo rc=0
+  [ -n "$ISOLATE_STATE_PRIV" ] || return 0
+  for f in "$ISOLATE_STATE_PRIV"/d.*.creds; do
+    [ -f "$f" ] || continue
+    while IFS=$'\t' read -r h0 cand orig; do
+      [ -n "$orig" ] || continue
+      if [ -L "$cand" ] || [ ! -f "$cand" ]; then
+        printf 'isolate: credencial candidata invalida (ausente, link ou nao regular) para %s; host preservado.\n' "$orig" >&2
+        rc=1; continue
+      fi
+      h1="$(sha256sum < "$cand" | cut -d' ' -f1)" || { rc=1; continue; }
+      [ "$h1" != "$h0" ] || continue
+      if [ "$(stat -c %s -- "$cand")" -gt 1048576 ]; then
+        printf 'isolate: credencial candidata acima de 1 MiB para %s; host preservado.\n' "$orig" >&2
+        rc=1; continue
+      fi
+      if [ -L "$orig" ] || [ ! -f "$orig" ] || ! hc="$(sha256sum < "$orig" | cut -d' ' -f1)" || [ "$hc" != "$h0" ]; then
+        printf 'isolate: conflito na credencial %s: o original mudou durante a sessao; nada sobrescrito. Candidata mantida em %s.\n' "$orig" "$cand" >&2
+        rc=1; continue
+      fi
+      modo="$(stat -c %a -- "$orig")" || { rc=1; continue; }
+      tmp="$(mktemp "$(dirname -- "$orig")/.loop-enginner-cred.XXXXXX")" || { rc=1; continue; }
+      if cat -- "$cand" > "$tmp" && chmod "$modo" "$tmp" \
+         && hc="$(sha256sum < "$orig" | cut -d' ' -f1)" && [ "$hc" = "$h0" ] \
+         && mv -f -- "$tmp" "$orig"; then
+        printf 'isolate: credencial renovada promovida: %s\n' "$orig" >&2
+      else
+        rm -f -- "$tmp"
+        printf 'isolate: falha ao promover a credencial %s; host preservado.\n' "$orig" >&2
+        rc=1
+      fi
+    done < "$f"
+  done
+  return "$rc"
 }
 
 # Lista e hashes de DIR seguindo links (conteudo e modo do alvo). Com FILTRO

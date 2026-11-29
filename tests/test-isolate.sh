@@ -78,15 +78,19 @@ grep -q ferramenta-ok <<< "$out" || fail "entrada do PATH sob /tmp invisivel: $o
 ! grep -q ESCRITO <<< "$out" && [ ! -e "$TMP/bin-tmp/x" ] || fail 'entrada do PATH sob /tmp gravavel'
 printf 'ok: entradas do PATH sob /tmp visiveis e somente leitura\n'
 
-# 4. diretorio extra (estado do provider) fica gravavel; ausente e ignorado
-mkdir -p "$TMP/estado"
+# 4. estado do provider: a sessao escreve, mas nada persiste sem layout que o
+#    declare (detalhes em test-isolate-state.sh); ausente e ignorado
+mkdir -p "$TMP/estado" "$TMP/estado-priv"
+chmod 700 "$TMP/estado-priv"
+ISOLATE_STATE_PRIV="$TMP/estado-priv"
+ISOLATE_STATE_LAYOUT=""
 printf '{}\n' > "$TMP/estado.json"
 isolate_args impl "$REPO" "$TMP/estado" "$TMP/estado.json" "$TMP/nao-existe"
-bwrap "${ISOLATE_ARGS[@]}" bash -c "touch '$TMP/estado/sessao' && printf '{\"a\":1}\n' > '$TMP/estado.json'" || fail 'estado do provider nao gravavel'
-[ -f "$TMP/estado/sessao" ] || fail 'escrita no diretorio de estado nao chegou ao host'
-grep -q '"a"' "$TMP/estado.json" || fail 'escrita no arquivo de estado nao chegou ao host'
+bwrap "${ISOLATE_ARGS[@]}" bash -c "touch '$TMP/estado/sessao' && printf '{\"a\":1}\n' > '$TMP/estado.json'" || fail 'estado do provider sem escrita na sessao'
+[ ! -e "$TMP/estado/sessao" ] || fail 'entrada nova no diretorio de estado chegou ao host'
+! grep -q '"a"' "$TMP/estado.json" || fail 'escrita no arquivo de estado chegou ao host'
 [ ! -e "$TMP/nao-existe" ] || fail 'estado ausente foi criado'
-printf 'ok: diretorios e arquivos de estado do provider ficam gravaveis\n'
+printf 'ok: estado do provider gravavel so na sessao; nada persiste no host\n'
 
 # Um caminho de estado amplo nao pode sobrepor a HOME ou o worktree protegidos.
 if isolate_args impl "$REPO" "$HOME" 2>/dev/null; then

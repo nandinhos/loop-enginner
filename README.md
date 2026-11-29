@@ -273,10 +273,26 @@ máquina como exposta a tudo que o modelo decidir fazer.
   `bubblewrap`.
   - Sessões, gate 2 e todo git do motor rodam num sandbox. A raiz fica somente
     leitura e o `/tmp` é privado.
-  - Só ficam graváveis o worktree, o git-dir e o estado do provider.
-    Se a leitura dos caminhos de estado ou das variáveis declaradas pelo
-    adapter falhar, ou se o adapter não puder ser carregado, a sessão isolada
-    não inicia.
+  - Só o worktree e o git-dir ficam graváveis no host. O estado do provider
+    é protegido: a raiz de cada diretório de estado vira um diretório privado
+    (0700, removido ao fim). As entradas existentes (config, skills, plugins,
+    executáveis) ficam somente leitura, e entradas novas somem com a sessão.
+    O adapter declara em `state_layout` as entradas descartáveis (bancos,
+    cache, sessões, logs), que começam vazias, e o arquivo de credencial.
+    Links são recriados com o mesmo alvo. Sockets do estado não são expostos.
+  - Credencial renovada na sessão volta ao host só se for arquivo regular
+    (não link) de até 1 MiB e o original não tiver mudado desde o início da
+    sessão. A troca é feita por rename atômico no mesmo diretório, com o modo
+    original, e o conteúdo nunca vai para o log. Em conflito ou com candidata
+    inválida, o host fica intacto e o run para com `isolate.alert`. A
+    candidata fica na raiz privada para revisão.
+  - Histórico, bancos e memórias do provider gerados na sessão isolada são
+    descartados. Um arquivo de estado avulso (`~/.claude.json`) vira cópia
+    privada: a escrita no lugar vale só para a sessão, e rename sobre ele
+    falha.
+    Se a leitura dos caminhos de estado, do layout ou das variáveis
+    declaradas pelo adapter falhar, ou se o adapter não puder ser carregado,
+    a sessão isolada não inicia.
   - Caminhos de estado que sobrepõem a HOME, o worktree ou diretórios Git
     protegidos são recusados, inclusive quando resolvidos por links simbólicos.
     O diretório do runner também é protegido, mesmo fora da HOME.
@@ -295,9 +311,17 @@ máquina como exposta a tudo que o modelo decidir fazer.
   - No relatório de um run isolado ou com alerta pendente, o diffstat fica
     indisponível; o relatório usa os metadados já registrados pelo motor,
     inclusive quando solicitado a partir de um subdiretório.
-  - Limites: os diretórios de estado declarados pelo provider ficam graváveis
-    por inteiro e podem conter configurações, plugins ou executáveis usados
-    depois. O isolamento ainda não protege a integridade desses diretórios.
+  - Limites:
+    - os layouts de Codex e AGY vêm de uma sessão medida com strace; os de
+      Claude e OpenCode não foram medidos. Nenhum foi exercitado por sessão
+      real no novo layout, e um provider que precise gravar numa entrada não
+      declarada pode falhar;
+    - sockets abstratos, a rede e serviços de keyring por IPC continuam
+      alcançáveis;
+    - uma interrupção durante a sessão descarta a credencial renovada, e o
+      alerta fica pendente;
+    - entre a última conferência do original e o rename existe uma janela
+      curta de concorrência com outro processo do host.
     A `$HOME` continua legível e a rede, aberta; não há proteção de
     confidencialidade. O worktree não pode ter repositório aninhado que não
     seja submódulo.

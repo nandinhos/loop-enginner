@@ -60,6 +60,19 @@ adapter_claude_meta() {
       else printf '%s\n' "$HOME/.claude" "$HOME/.claude.json"; fi
       [ -z "${CLAUDE_CODE_TMPDIR:-}" ] || printf '%s\n' "$CLAUDE_CODE_TMPDIR"
       ;;
+    # protecao do estado sob --isolate. NAO MEDIDO por trace: descartaveis
+    # pelos nomes conhecidos; o resto (settings, hooks, plugins, skills,
+    # agents, commands) fica somente leitura e ~/.claude.json vira copia
+    # privada descartada.
+    state_layout)
+      local d="${CLAUDE_CONFIG_DIR:-$HOME/.claude}" n
+      printf 'cred\t%s/.credentials.json\n' "$d"
+      for n in projects todos shell-snapshots statsig session-env debug file-history \
+               logs cache paste-cache telemetry history.jsonl '*.lock'; do
+        printf 'scratch\t%s/%s\n' "$d" "$n"
+      done
+      [ -z "${CLAUDE_CODE_TMPDIR:-}" ] || printf 'scratch\t%s\n' "$CLAUDE_CODE_TMPDIR"
+      ;;
     *)                    printf '—' ;;
   esac
 }

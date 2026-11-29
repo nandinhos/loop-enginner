@@ -75,7 +75,8 @@ adapter.
 - [x] Adicionar `state_dirs` ao `_meta` dos quatro adapters, com os caminhos medidos no critério A2; diretório ausente é ignorado
 - [x] Em `bin/loop-enginner doctor`, informar se o isolamento está disponível (sonda real)
 - [x] Criar `tests/test-isolate-run.sh`: run com mock sob `--isolate` termina `finished` com 1 commit; um mock que tenta escrever na `$HOME` não consegue; os cenários de SIGTERM e de trava (vigia de inatividade) continuam matando a árvore de processos
-- [ ] Definir, implementar e comprovar a proteção dos diretórios legítimos de estado dos providers, inclusive autenticação e renovação, conforme `ESTADO-PROVIDERS.md`; o bind gravável atual não atende esse critério.
+- [x] Definir e implementar, com mock, a proteção dos diretórios de estado: entradas existentes somente leitura sobre raiz privada, descartáveis por `state_layout`, credencial por promoção condicionada (`tests/test-isolate-state.sh`, seção 7 de `tests/test-isolate-run.sh`; vermelho antes, 3 mutantes pegos).
+- [ ] Comprovar o novo layout com sessão real (Codex e AGY; depois Claude e OpenCode), com autorização de quota: inicialização, login preservado e renovação observada ou registrada como UNKNOWN.
 
 ## Phase 4: CI e documentação
 

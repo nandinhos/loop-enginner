@@ -2,13 +2,18 @@
 
 ## Não lançado
 
+- `--isolate` protege o estado dos providers. As entradas existentes ficam
+  somente leitura sobre uma raiz privada, e entradas novas e descartáveis
+  (campo `state_layout` do adapter) somem com a sessão. A credencial renovada
+  volta ao host só por promoção condicionada (arquivo regular, original
+  inalterado, rename atômico); conflito para o run com alerta. Histórico e
+  bancos das sessões isoladas são descartados. Layouts de Claude e OpenCode
+  não foram medidos.
 - Sessões isoladas recusam falha ao obter os diretórios de estado do provider,
   ou as variáveis declaradas pelo adapter, em vez de iniciar com metadados
   incompletos; a indisponibilidade do adapter também é recusada.
 - Relatório encontra o estado em diretório ancestral sem consultar Git quando
   solicitado de subdiretório, respeitando a fronteira de repositório aninhado.
-- Documentado o limite atual de integridade dos diretórios de estado dos
-  providers, que permanecem graváveis por inteiro sob `--isolate`.
 - O isolamento recusa caminhos de estado que sobrepõem HOME, worktree ou
   diretórios Git e runner, inclusive em worktrees ligados e por links simbólicos.
 - CI instala bubblewrap e exige que testes de isolamento não sejam pulados.

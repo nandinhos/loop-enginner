@@ -13,6 +13,8 @@ export PATH="$TMP/bin:$PATH" PROVA_SANDBOX="$TMP/sandbox-iniciado"
 export LOOP_ENGINNER_LIB_ONLY=1
 source "$ROOT/lib/loop.sh"
 ISOLATE_MODE=bwrap
+ISOLATE_STATE_BASE="$TMP/estado-base"
+mkdir -m 700 "$ISOLATE_STATE_BASE"
 fallback_adapter_ready() { return 0; }
 adapter_falso_meta() { printf '/parcial\n'; return 42; }
 if fallback_provider_meta_opt falso state_dirs > "$TMP/out" 2>&1; then
@@ -57,4 +59,15 @@ if _invoke_provider_cmd codex verify "$TMP/prompt" > "$TMP/out" 2>&1; then
   printf 'FAIL: erro em env_vars foi ignorado\n' >&2; exit 1
 fi
 [ ! -e "$PROVA_SANDBOX" ] || { printf 'FAIL: sandbox iniciou sem env_vars\n' >&2; exit 1; }
+fallback_provider_meta_opt() { [ "$2" != state_layout ] || return 42; }
+if _invoke_provider_cmd codex verify "$TMP/prompt" > "$TMP/out" 2>&1; then
+  printf 'FAIL: erro em state_layout foi ignorado\n' >&2; exit 1
+fi
+[ ! -e "$PROVA_SANDBOX" ] || { printf 'FAIL: sandbox iniciou sem state_layout\n' >&2; exit 1; }
+fallback_provider_meta_opt() { return 0; }
+ISOLATE_STATE_BASE=""
+if _invoke_provider_cmd codex verify "$TMP/prompt" > "$TMP/out" 2>&1; then
+  printf 'FAIL: sessao isolada aceita sem raiz privada do estado\n' >&2; exit 1
+fi
+[ ! -e "$PROVA_SANDBOX" ] || { printf 'FAIL: sandbox iniciou sem raiz privada\n' >&2; exit 1; }
 printf 'ok: falha de metadados impede inicio do provider isolado\n'

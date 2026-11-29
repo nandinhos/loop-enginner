@@ -7,6 +7,17 @@ proteção do conteúdo dos diretórios de estado dos providers e, depois dela,
 os aceites A4/A5. Os parágrafos abaixo são registros cronológicos, do mais
 recente para o mais antigo.
 
+Proteção do estado dos providers implementada e comprovada só com mock.
+Entradas existentes ficam somente leitura sobre uma raiz privada, entradas
+novas e descartáveis (`state_layout`) somem com a sessão, e a credencial
+volta ao host por promoção condicionada. Conflito para o run com alerta.
+`tests/test-isolate-state.sh` falhou no código antigo
+(`config-ESCRITO`, `bin-ESCRITO`); a seção 7 de `test-isolate-run.sh` também
+(`config do provider adulterada persistiu`). Três mutantes foram pegos. Suíte
+com bwrap obrigatório: exit 0, 39 passaram. Não houve sessão real no novo
+layout; Claude e OpenCode não foram medidos; a fronteira de IPC/keyring
+continua aberta.
+
 Adapter indisponível agora causa falha ao obter `state_dirs` ou `env_vars`;
 teste específico retornou 1 antes da correção e 0 depois. A suíte com bwrap
 obrigatório retornou 0, 38 passaram; após incluir uma asserção sobre o início

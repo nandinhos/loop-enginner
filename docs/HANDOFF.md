@@ -15,16 +15,25 @@ conduz.
   38 passaram, 0 falharam (conferido em 2026-11-29 sobre `6cc06e6`).
 - **Publicado anteriormente:** v0.7.0 e v0.8.0 (`main` e `dev` no remoto em
   `5592be7`, tags enviadas).
-- **Próxima ação:** projetar, implementar e testar a proteção do conteúdo dos
-  diretórios de estado dos providers (itens 3/4 da revisão da Phase 3),
-  preservando a autenticação e sem gravar de volta credenciais não
-  verificadas. Alternativas em `docs/dogfood/ESTADO-PROVIDERS.md`. O item 2
+- **Proteção do estado dos providers (itens 3/4) implementada e comprovada
+  só com mock** (2026-11-29). O desenho foi aprovado pelo humano: descartar
+  histórico e bancos, credencial por promoção condicionada, testes só com
+  mock. Detalhes em `docs/dogfood/ESTADO-PROVIDERS.md` ("Desenho adotado").
+  Suíte com bwrap obrigatório: exit 0, 39 passaram.
+- **Próxima ação:** sessão real no novo layout, uma `verify` de Codex e uma
+  de AGY com PRE/RES, conferindo inicialização e login preservado e
+  registrando a renovação (ou UNKNOWN). **Exige autorização específica do
+  humano:** a autorização de A4/A5 não cobre essas sondas. Se um provider
+  falhar por gravar numa entrada não declarada, acrescente-a como `scratch`
+  no `state_layout` dele, com evidência do trace. Depois, os layouts não
+  medidos de Claude e OpenCode e a fronteira de IPC/keyring. O item 2
   (git concorrente no host) já foi tratado: painel sem git sob isolamento ou
   com alerta, alerta persistente que bloqueia retomada e CLI que detecta o
   alerta antes do Git. Revisar as demais chamadas Git do supervisor continua
   em aberto.
 - **Depois:** aceites A4/A5 com Codex e AGY. Já autorizados pelo humano em
-  2026-11-29 e ainda não executados. Só rodar depois da proteção do estado.
+  2026-11-29 e ainda não executados. Só rodar depois das sondas do novo
+  layout.
   Phase 4: o CI remoto com bwrap ainda não foi observado.
 - **Auditoria dos aceites:**
   `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`,

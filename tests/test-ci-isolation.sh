@@ -6,7 +6,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
 printf '#!/bin/sh\necho sandbox-indisponivel >&2\nexit 1\n' > "$TMP/bin/bwrap"
 chmod +x "$TMP/bin/bwrap"
-for test_script in test-isolate.sh test-isolate-run.sh; do
+for test_script in test-isolate.sh test-isolate-run.sh test-isolate-state.sh; do
   if PATH="$TMP/bin:/usr/bin:/bin" CI_REQUIRE_BWRAP=1 bash "$ROOT/tests/$test_script" > "$TMP/out" 2>&1; then
     printf 'FAIL: %s aceitou isolamento indisponivel em CI\n' "$test_script" >&2
     exit 1

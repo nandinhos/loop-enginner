@@ -40,6 +40,17 @@ adapter_codex_meta() {
     inactivity_timeout) adapter_codex_duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
     state_dirs)         printf '%s\n' "${CODEX_HOME:-$HOME/.codex}" ;;
+    # protecao do estado sob --isolate: o resto do diretorio fica somente
+    # leitura (config, skills, plugins, rules). Descartaveis = escritas
+    # observadas no trace A2-CODEX (2026-11-29) + locks e IPC.
+    state_layout)
+      local d="${CODEX_HOME:-$HOME/.codex}" n
+      printf 'cred\t%s/auth.json\n' "$d"
+      for n in tmp .tmp cache log sessions thread-writer-locks ipc 'mcp-oauth-locks' \
+               '*.sqlite' '*.sqlite-wal' '*.sqlite-shm' models_cache.json \
+               history.jsonl session_index.jsonl auth.lock auth.json.lock; do
+        printf 'scratch\t%s/%s\n' "$d" "$n"
+      done ;;
     *)                  printf '—' ;;
   esac
 }

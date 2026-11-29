@@ -20,6 +20,12 @@ if ! isolate_check >/dev/null 2>&1; then
 fi
 REAL_BWRAP="$(command -v bwrap)"
 export REAL_BWRAP
+# estado do provider hermetico: nunca o ~/.codex real (credencial do usuario)
+export CODEX_HOME="$TMP/codex-home"
+mkdir -p "$CODEX_HOME"
+printf 'cfg\n' > "$CODEX_HOME/config.toml"
+printf 'cred-0\n' > "$CODEX_HOME/auth.json"
+chmod 600 "$CODEX_HOME/auth.json"
 
 H="$HOME/.loop-enginner-isolate-run-$$"
 rm -f "$H" "$H.gate2"
@@ -39,6 +45,16 @@ touch "$MOCK_HOME_PROBE" 2>/dev/null || true
 if [ "${MOCK_MODE:-ok}" = adultera ]; then
   printf '[core]\n\tfsmonitor = /tmp/pwned\n' >> inc.cfg 2>/dev/null || true
 fi
+case "${MOCK_MODE:-ok}" in
+  rotaciona|conflito)
+    printf 'hack\n' >> "$CODEX_HOME/config.toml" 2>/dev/null || true
+    printf 'cred-sessao\n' > "$CODEX_HOME/auth.json.tmp" && mv "$CODEX_HOME/auth.json.tmp" "$CODEX_HOME/auth.json" || exit 31
+    if [ "$MOCK_MODE" = conflito ]; then
+      touch rotacionou
+      for _ in $(seq 1 100); do [ -e host-mudou ] && break; sleep 0.1; done
+      [ -e host-mudou ] || exit 32
+    fi ;;
+esac
 if [ "${MOCK_MODE:-ok}" = adultera_hook ]; then
   printf '[core]\n\tfsmonitor = ./fsmonitor\n' >> inc.cfg
 fi
@@ -252,3 +268,39 @@ grep -q "export LOOP_ENGINNER_X_TESTE=a\\\\ b;" <<< "$pre" || fail "prelude sem 
 grep -q 'export CLAUDE_MODEL=modelo-iso;' <<< "$pre" || fail "prelude sem env_vars do adapter: $pre"
 ! grep -q OUTRA_VAR <<< "$pre" || fail 'prelude vazou variavel fora do contrato'
 printf 'ok: prelude leva LOOP_ENGINNER_* e env_vars do adapter para a sessao isolada\n'
+
+# 7. estado do provider: config adulterada nao persiste e credencial trocada
+#    por rename e promovida; conflito com o host para o run com alerta
+R7="$TMP/r7"
+init_repo "$R7"
+MOCK_MODE=rotaciona run_isolated "$R7" --no-verify --max-cycles 1 --test-cmd 'test -s result.txt' > "$TMP/run7.log" 2>&1 \
+  || { cat "$TMP/run7.log"; fail 'run com credencial rotacionada falhou'; }
+[ "$(cat "$CODEX_HOME/config.toml")" = cfg ] || fail 'config do provider adulterada persistiu'
+[ "$(cat "$CODEX_HOME/auth.json")" = cred-sessao ] || fail 'credencial rotacionada nao promovida pelo run'
+[ "$(stat -c %a "$CODEX_HOME/auth.json")" = 600 ] || fail 'promocao mudou o modo da credencial'
+grep -q 'credencial renovada promovida' "$TMP/run7.log" || fail 'promocao sem registro no log'
+! grep -q 'cred-sessao' "$TMP/run7.log" || fail 'log do run contem conteudo da credencial'
+! ls -d "${TMPDIR:-/tmp}"/loop-enginner-estado.* 2>/dev/null | grep -q . || fail 'raiz privada do estado nao removida ao fim do run'
+printf 'ok: run isolado descarta config adulterada e promove credencial renovada\n'
+
+printf 'cred-0\n' > "$CODEX_HOME/auth.json"
+R7b="$TMP/r7b"
+init_repo "$R7b"
+printf 'rotacionou\nhost-mudou\n' >> "$R7b/.git/info/exclude"
+rc7=0
+MOCK_MODE=conflito run_isolated "$R7b" --no-verify --max-cycles 1 --test-cmd 'test -s result.txt' > "$TMP/run7b.log" 2>&1 &
+pid7=$!
+for _ in $(seq 1 100); do [ -e "$R7b/rotacionou" ] && break; sleep 0.1; done
+[ -e "$R7b/rotacionou" ] || { kill "$pid7" 2>/dev/null; cat "$TMP/run7b.log"; fail 'sessao de conflito nao rotacionou'; }
+printf 'cred-host\n' > "$CODEX_HOME/auth.json"
+touch "$R7b/host-mudou"
+wait "$pid7" || rc7=$?
+[ "$rc7" -eq 3 ] || { cat "$TMP/run7b.log"; fail "conflito de credencial nao parou o run com exit 3 (exit $rc7)"; }
+[ "$(cat "$CODEX_HOME/auth.json")" = cred-host ] || fail 'conflito sobrescreveu a credencial do host'
+[ -f "$R7b/.loop-enginner/state/isolate.alert" ] || fail 'conflito de credencial sem alerta persistente'
+grep -q 'conflito na credencial' "$TMP/run7b.log" || fail 'conflito sem mensagem explicita'
+keep="$(ls -d "${TMPDIR:-/tmp}"/loop-enginner-estado.* 2>/dev/null | head -1)"
+[ -n "$keep" ] || fail 'candidata do conflito nao foi preservada'
+[ "$(stat -c %a "$keep")" = 700 ] || fail 'raiz preservada sem modo 0700'
+rm -rf -- "${TMPDIR:-/tmp}"/loop-enginner-estado.*
+printf 'ok: conflito de credencial para o run com alerta e preserva o host\n'

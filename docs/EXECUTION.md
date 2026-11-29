@@ -1,5 +1,101 @@
 # Execução do plano de correções
 
+## Proteção do estado dos providers: implementação com mock — 2026-11-29
+
+Decisões do humano: descartar histórico, bancos e memórias; promover a
+credencial só sob condições; implementar e testar só com mock.
+
+- **Mudanças:**
+  - `lib/isolate.sh`: raiz privada, entradas somente leitura, `state_layout`
+    validado e `isolate_state_promote`.
+  - `lib/loop.sh`: `ISOLATE_STATE_BASE` no setup, sessão em `s.*`, falha de
+    promoção parando o run no guard e limpeza no guard e no `on_exit`.
+  - `lib/fallback.sh`: `state_layout` é fail-closed.
+  - Os quatro adapters ganharam `state_layout`.
+- **Vermelho antes:**
+  - `bash tests/test-isolate-state.sh` retornou exit 1 com
+    `FAIL: entrada existente gravavel: config-ESCRITO link-ESCRITO bin-ESCRITO`.
+  - Com `lib/` e `adapters/` antigos (stash),
+    `CI_REQUIRE_BWRAP=1 bash tests/test-isolate-run.sh` retornou exit 1 com
+    `FAIL: config do provider adulterada persistiu`.
+- **Verde depois:**
+  - `test-isolate-state.sh`: 8 cenários, exit 0. Cobrem config, link, `bin/`
+    e entrada nova descartados, credencial por rename promovida com o modo
+    preservado, conflito, candidata por link, credencial declarada como link,
+    layout inválido, socket não exposto, arquivo avulso e diretório
+    descartável.
+  - `test-isolate-run.sh` seção 7, exit 0. Cobre o run que promove a
+    credencial e descarta a config, e o conflito com o host durante a
+    sessão, que para com exit 3 e alerta e preserva o host e a raiz 0700.
+- **Mutantes pegos (exit 1):**
+  - sem a checagem de conflito;
+  - entradas existentes montadas graváveis (diff conferido);
+  - candidata por link aceita.
+- **Ajustes em testes existentes:**
+  - `test-isolate.sh` seção 4 agora espera que nada persista;
+  - `test-isolate-state-metadata.sh` define a raiz privada e cobre falha de
+    `state_layout` e raiz ausente;
+  - `test-isolate-run.sh` usa `CODEX_HOME` hermético, nunca o `~/.codex` real;
+  - `test-ci-isolation.sh` inclui o teste novo.
+- **Layouts reais** montados sem sessão, só os argumentos do bwrap: codex 37
+  entradas somente leitura e 1 credencial; agy 50, 2 links e 2 credenciais;
+  claude 46 e 1; opencode 19 e 1. As credenciais declaradas são arquivos
+  regulares 600. O conteúdo não foi lido.
+- `shellcheck -S error` nos arquivos alterados: exit 0. Suíte
+  `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0, 39 passaram, 0
+  falharam. Nenhuma raiz `loop-enginner-estado.*` sobrou em `/tmp`.
+- **Limites:**
+  - não houve sessão real no novo layout;
+  - Claude e OpenCode não foram medidos;
+  - IPC/keyring, sockets abstratos e rede seguem alcançáveis;
+  - interrupção descarta a credencial renovada;
+  - há uma janela curta de concorrência no rename.
+
+## Proteção do estado dos providers: medições sem quota — 2026-11-29
+
+Sem sessão real. Fontes: os traces A2-CODEX e A2-AGY já registrados, só
+caminhos e retornos de syscall, sem conteúdo de credencial, e testes de
+bwrap com diretórios fictícios no scratchpad.
+
+- **Escritas bem-sucedidas** (open com escrita/criação, rename, unlink,
+  mkdir, symlink, link e chmod com retorno >= 0):
+  - Codex: `tmp/`, `.tmp/`, `cache/`, `thread-writer-locks/`, `sessions/` e
+    os bancos `state_5`, `logs_2`, `queue_1`, `goals_1`, `thread_history_1`
+    e `memories_1` (`.sqlite`, `-wal`, `-shm`). `auth.json` só foi lido.
+  - AGY: `antigravity-cli/` (`conversations/`, `brain/`, `mcp/`, `cache/`,
+    `implicit/`, `crashes/`, `log/`, `presence`, `cli.log*` e os bancos de
+    resumo), `antigravity/` (`cache/` e banco de resumo) e
+    `~/.config/antigravity/credential-user-scope`, escrito por arquivo
+    temporário seguido de rename.
+  - Nenhum dos dois escreveu em config, skills, plugins, `rules/`,
+    `AGENTS.md` ou `bin/` nessa sessão.
+- **Escrita fora dos `state_dirs`:** o AGY tentou gravar em
+  `/mnt/c/Users/.../.gemini/antigravity/` (conversas, brain, anotações e
+  resumos) e em `~/.local/bin/.update_test*`. Recebeu 43 `EROFS` e terminou
+  com `TASK 1: DONE`. É evidência de que tolera somente leitura em parte do
+  estado, não em todo ele.
+- **Tamanho dos diretórios:** `~/.codex` 2,5G, `~/.gemini/antigravity-cli`
+  9,9G, `~/.gemini/antigravity` 1,5G, `~/.claude` 806M e
+  `~/.local/share/opencode` 4,1G. Copiar o estado inteiro por sessão é
+  inviável.
+- **IPC:** existe o socket `~/.codex/ipc/ipc.sock` dentro de um state_dir
+  hoje montado gravável. Montar somente leitura não impede `connect()`.
+  Sockets abstratos e a rede seguem acessíveis. Fronteira não tratada.
+- **Links nos state_dirs:** `~/.codex/skills/*` e `~/.claude/skills/*` apontam
+  para `~/skills/global`; `~/.gemini/antigravity/{brain,conversations,...}`
+  apontam para `antigravity-cli/`; `antigravity-cli/plugins` aponta para
+  `/tmp/agy_iso_home/...`.
+- **Mecânica do bwrap (exit 0, diretórios fictícios):**
+  - Com a raiz do estado em tmpfs e as entradas reaproveitadas somente
+    leitura, escrita em `config.toml` e criação em `bin/` dão `EROFS`.
+    Arquivos novos na raiz caem no tmpfs.
+  - `rename` sobre arquivo montado por bind falha com `EBUSY`. Credencial não
+    pode ser montada arquivo por arquivo.
+  - Com a raiz num diretório privado do host (0700) montado sobre o estado e a
+    credencial como cópia regular, o `rename` da credencial funciona. O
+    original fica intacto, e a candidata fica legível no host para uma
+    promoção condicionada.
+
 ## Verificação do handoff — 2026-11-29
 
 Sobre `6cc06e6`, árvore limpa: `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`

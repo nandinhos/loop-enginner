@@ -54,7 +54,7 @@ fallback_provider_meta() {
     return $?
   fi
   case "$field" in
-    state_dirs|env_vars) return 1 ;;
+    state_dirs|env_vars|state_layout) return 1 ;;
     provider)           printf '%s' "$provider" ;;
     output_mode)        printf 'streaming' ;;
     inactivity_timeout) fallback_provider_inactivity_timeout "$provider" | tr -d '\n' ;;

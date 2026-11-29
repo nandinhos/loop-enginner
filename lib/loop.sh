@@ -1665,6 +1665,11 @@ wait_for_reset() {
 
 ISOLATE_ROOT=""
 ISOLATE_FP0=""
+# Raiz privada do estado dos providers (0700, fora do worktree): cada sessao
+# isolada ganha s.XXXXXX dentro dela. Removida no guard e no on_exit, exceto
+# quando uma credencial nao foi promovida (ISOLATE_STATE_KEEP).
+ISOLATE_STATE_BASE=""
+ISOLATE_STATE_KEEP=""
 ISOLATE_GIT_ARGS=()
 
 # Liga o isolamento: sonda real do bwrap, git-dir resolvido uma vez (antes de
@@ -1678,6 +1683,10 @@ isolate_setup() {
   ISOLATE_GIT_ARGS=("${ISOLATE_ARGS[@]}")
   if ! ISOLATE_FP0="$(isolate_git_fingerprint "$ISOLATE_ROOT")"; then
     fail "Isolamento recusado: nao foi possivel tirar a impressao digital dos controles do git (ver mensagem acima)."
+    return 1
+  fi
+  if ! ISOLATE_STATE_BASE="$(mktemp -d "${TMPDIR:-/tmp}/loop-enginner-estado.XXXXXX")" || ! chmod 700 "$ISOLATE_STATE_BASE"; then
+    fail "Isolamento recusado: nao foi possivel criar a raiz privada do estado dos providers."
     return 1
   fi
   git() { command bwrap "${ISOLATE_GIT_ARGS[@]}" git "$@"; }
@@ -1703,6 +1712,19 @@ isolate_guard() {
     fail "O run para aqui. Revise .git/config, os hooks e o worktree antes de rodar git neste repositorio."
     emit_hook isolate_alert "$1" 2>/dev/null || true
     exit 3
+  fi
+  if [ -n "$ISOLATE_STATE_BASE" ] && [ -e "$ISOLATE_STATE_BASE/falha-estado" ]; then
+    ISOLATE_STATE_KEEP=1
+    fail "Isolamento: a credencial do provider nao foi promovida depois de $1 (conflito ou candidata invalida; ver mensagens acima)."
+    fail "O run para aqui. A credencial do host nao foi alterada; a candidata ficou em $ISOLATE_STATE_BASE (0700). Revise e remova esse diretorio."
+    emit_hook isolate_alert "$1" 2>/dev/null || true
+    exit 3
+  fi
+  if [ -n "$ISOLATE_STATE_BASE" ] && [ -d "$ISOLATE_STATE_BASE" ]; then
+    find "$ISOLATE_STATE_BASE" -mindepth 1 -maxdepth 1 -name 's.*' -exec rm -rf -- {} + || {
+      fail "Nao foi possivel limpar a raiz privada do estado: $ISOLATE_STATE_BASE"
+      exit 3
+    }
   fi
   if ! rm "$STATE_DIR/isolate.alert"; then
     fail "Nao foi possivel liberar o alerta preventivo de isolamento."
@@ -1731,11 +1753,21 @@ _invoke_provider_cmd() {
   # Isolado: o adapter roda num bash novo dentro do bwrap, com o estado
   # gravavel que ele declara (state_dirs) e as variaveis do loop.
   local -a state=()
-  local state_text state_path env_prelude
+  local state_text state_path env_prelude layout rc=0
   if ! state_text="$(fallback_provider_meta_opt "$provider" state_dirs)"; then
     fail "Isolamento: nao foi possivel obter os diretorios de estado de '$provider'."
     return 1
   fi
+  if ! layout="$(fallback_provider_meta_opt "$provider" state_layout)"; then
+    fail "Isolamento: nao foi possivel obter o layout do estado de '$provider'."
+    return 1
+  fi
+  if [ -z "$ISOLATE_STATE_BASE" ] || [ ! -d "$ISOLATE_STATE_BASE" ] \
+     || ! ISOLATE_STATE_PRIV="$(mktemp -d "$ISOLATE_STATE_BASE/s.XXXXXX")"; then
+    fail "Isolamento: raiz privada do estado indisponivel; sessao recusada."
+    return 1
+  fi
+  ISOLATE_STATE_LAYOUT="$layout"
   while IFS= read -r state_path; do
     if [ -n "$state_path" ]; then state+=("$state_path"); fi
   done <<< "$state_text"
@@ -1746,7 +1778,15 @@ _invoke_provider_cmd() {
   isolate_args "$mode" "$PWD" ${state[@]+"${state[@]}"} || return 1
   command bwrap "${ISOLATE_ARGS[@]}" bash -c "$env_prelude"'
     source "$1" || exit 1
-    "adapter_$2_run" "$3" "$4" "$5"' _ "$ADAPTERS_DIR/$provider.sh" "$provider" "$mode" "$prompt_file" "$verify_model"
+    "adapter_$2_run" "$3" "$4" "$5"' _ "$ADAPTERS_DIR/$provider.sh" "$provider" "$mode" "$prompt_file" "$verify_model" || rc=$?
+  # O sandbox ja encerrou: credencial renovada so volta ao host por promocao
+  # condicionada; falha marca a raiz e o guard para o run.
+  if ! isolate_state_promote; then
+    : > "$ISOLATE_STATE_BASE/falha-estado" || true
+    fail "Isolamento: credencial de '$provider' nao promovida; o guard vai interromper o run."
+    return 1
+  fi
+  return "$rc"
 }
 
 _exec_with_pid() {
@@ -2423,6 +2463,9 @@ on_exit() {
       fi
       recovery_session_write
     fi
+  fi
+  if [ -n "${ISOLATE_STATE_BASE:-}" ] && [ -z "${ISOLATE_STATE_KEEP:-}" ] && [ -d "$ISOLATE_STATE_BASE" ]; then
+    rm -rf -- "$ISOLATE_STATE_BASE" 2>/dev/null || true
   fi
   if declare -F recovery_lock_release >/dev/null 2>&1; then
     recovery_lock_release

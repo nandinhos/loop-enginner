@@ -1,8 +1,41 @@
-# Estado dos providers no isolamento — investigação em aberto
+# Estado dos providers no isolamento
 
 O objetivo é impedir que uma sessão altere configuração, plugins ou executáveis
 que serão usados fora do sandbox, sem perder uma renovação legítima de login.
-O desenho final ainda não está aprovado nem comprovado.
+
+## Desenho adotado (aprovado pelo humano em 2026-11-29; comprovado só com mock)
+
+- **Raiz privada.** Cada diretório de estado é montado sobre um diretório
+  privado do host (0700, em `${TMPDIR:-/tmp}/loop-enginner-estado.*`). As
+  entradas existentes são montadas por cima, somente leitura. Entradas novas
+  caem na raiz privada e são descartadas.
+- **Layout no adapter** (`state_layout`, fail-closed como `state_dirs`):
+  - `scratch`: entrada descartável. Diretório começa vazio, arquivo começa
+    ausente.
+  - `cred`: credencial, filho direto do diretório de estado e sem glob. Entra
+    como cópia regular, para que o rename do provider funcione (rename sobre
+    bind dá `EBUSY`).
+- **Links e sockets.** Links são recriados com o mesmo alvo. Sockets, FIFOs e
+  dispositivos não são expostos.
+- **Arquivo avulso.** Um arquivo de estado avulso vira cópia privada
+  descartada.
+- **Decisões do humano:** descartar histórico, bancos e memórias (eles são
+  reaproveitados como contexto pelo host, logo podem carregar prompt
+  injection persistente) e promover a credencial só sob condições.
+- **Promoção da credencial:** depois que o sandbox encerra, a candidata
+  precisa ser arquivo regular de até 1 MiB e o original precisa continuar
+  com o hash do início. A troca usa um temporário no mesmo diretório, o modo
+  original e rename. Conflito ou candidata inválida não tocam o host, marcam
+  a falha, e o guard para o run com `isolate.alert` e mantém a candidata.
+- **Origem dos layouts.** Codex e AGY saíram das escritas bem-sucedidas no
+  trace A2 de 2026-11-29. Claude e OpenCode saíram de nomes conhecidos, não
+  medidos.
+- **Pendências:**
+  - sessão real no novo layout;
+  - fronteira de IPC/keyring (sockets abstratos, rede);
+  - credencial renovada perdida em interrupção;
+  - janela curta de concorrência no rename;
+  - o arquivo `~/.claude.json` não aceita rename.
 
 ## Evidência e limites
 
