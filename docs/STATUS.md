@@ -1,5 +1,62 @@
 # STATUS — Loop Enginner
 
+Adapter indisponível agora causa falha ao obter `state_dirs` ou `env_vars`;
+teste específico retornou 1 antes da correção e 0 depois. A suíte com bwrap
+obrigatório retornou 0, 38 passaram; após incluir uma asserção sobre o início
+do sandbox, teste específico e ShellCheck também retornaram 0. A proteção do
+conteúdo dos diretórios de estado ainda não foi implementada.
+
+Medições reais `verify` sob bwrap e strace: Codex e AGY retornaram 0 e
+`TASK 1: DONE`, com PRE/RES e hashes dos traces. Codex abriu `auth.json` para
+leitura; AGY abriu `antigravity-oauth-token` e substituiu com sucesso o arquivo
+`credential-user-scope`. Não se conclui que houve rotação de token. O login do
+Codex respondeu autenticado após a sonda. A proteção do estado e A4/A5 seguem
+pendentes. Suíte com bwrap obrigatório: exit 0, 38 passaram.
+
+Nova base com bwrap obrigatório: exit 0, 38 passaram. Context7 confirmou que
+`--tmp-overlay` usa camada temporária; essa opção não está disponível no
+executável local observado anteriormente e não comprova renovação de tokens.
+Não houve implementação adicional nem nova sessão real nesta retomada.
+
+Auditoria dos aceites lacrada e conferida: `i` no registrador, `a` nos índices
+e em `logs/`; PRE/RES P0 confirmou inicialização do bwrap, e a verificação de
+um log retornou 0. Suíte de base novamente aprovada: exit 0, 38 passaram.
+
+Usuário autorizou novas sessões reais controladas de Codex e AGY para A4/A5;
+nenhuma foi executada nesta retomada. A base com bwrap obrigatório retornou
+exit 0, 38 passaram. Auditoria nova preparada e lacrada. A proteção do
+conteúdo do estado continua pendente.
+
+Consulta `opencode auth list` sob bwrap com raiz somente leitura encerrou com
+código 1 segundo o trace e tentou abrir seu log para escrita, recebendo EROFS.
+A causa definitiva e o estado do login não foram comprovados; não houve sessão
+de modelo. A proteção do conteúdo do estado e os aceites reais seguem pendentes.
+
+Falha de metadados `env_vars` também impede o início do sandbox; teste
+reproduziu a falha e passou após correção. Suíte com bwrap obrigatório:
+exit 0, 38 passaram. `strace` 6.8 temporário foi preparado sem sudo e observou
+`codex login status` lendo os arquivos de autenticação e configuração; o
+comando retornou 0 sob raiz somente leitura. Renovação não foi testada.
+
+O primeiro teste de metadados simulava o helper intermediário e não detectou
+que ele ignorava falha do adapter. Um novo teste reproduziu o erro real; a
+correção propagou o retorno e a suíte completa passou: exit 0, 38 suítes.
+
+Falha ao obter `state_dirs` impede iniciar o provider isolado; lista vazia
+legítima continua aceita. `tests/test-isolate-state-metadata.sh` falhou antes
+e passou depois; suíte completa com bwrap obrigatório: exit 0, 38 passaram,
+0 falharam. A integridade dos diretórios de estado ainda não está protegida.
+
+Após autorização específica, uma sessão `verify` do Claude sob bwrap retornou
+`exit=0` e `TASK 1: DONE`. Sem PRE/RES ou `strace`, não comprova leitura,
+estado mínimo, renovação ou integridade dos diretórios de autenticação.
+
+Em 2026-11-29, com autorização para uma sessão por provider, Codex, AGY e
+OpenCode retornaram `exit=0` e `TASK 1: DONE` em `verify` sob bwrap com o
+estado amplo atual. A saída foi observada na sessão, sem registro PRE/RES;
+não demonstra arquivos mínimos, renovação, integridade do estado ou A4/A5.
+Claude não foi executado nessa rodada.
+
 Consulta ao PATH não encontrou `strace`, `perf`, `inotifywait`, `bpftrace`
 ou `ltrace`; não se concluiu que estejam ausentes em outros caminhos.
 

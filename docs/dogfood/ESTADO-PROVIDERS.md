@@ -6,6 +6,12 @@ O desenho final ainda não está aprovado nem comprovado.
 
 ## Evidência e limites
 
+Em 2026-11-29, novas sondas autorizadas de Codex e AGY sob bwrap e strace
+retornaram 0 e `TASK 1: DONE`. Codex abriu `auth.json` para leitura; AGY
+abriu `antigravity-oauth-token` para leitura e substituiu por rename o arquivo
+`credential-user-scope`. Isso não comprova rotação de token nem conjunto
+mínimo. PRE/RES, hashes e limites estão em `../EXECUTION.md`.
+
 `lib/isolate.sh` monta os diretórios declarados pelos adapters com `--bind`;
 `tests/test-isolate.sh` confirma que uma escrita neles chega ao host. Isso
 comprova a capacidade de escrita, não que um provider real execute um arquivo

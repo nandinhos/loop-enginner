@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- Sessões isoladas recusam falha ao obter os diretórios de estado do provider,
+  ou as variáveis declaradas pelo adapter, em vez de iniciar com metadados
+  incompletos; a indisponibilidade do adapter também é recusada.
 - Relatório encontra o estado em diretório ancestral sem consultar Git quando
   solicitado de subdiretório, respeitando a fronteira de repositório aninhado.
 - Documentado o limite atual de integridade dos diretórios de estado dos

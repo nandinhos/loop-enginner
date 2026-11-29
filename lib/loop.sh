@@ -1713,9 +1713,10 @@ isolate_guard() {
 # Variaveis do loop para o bash novo dentro do bwrap (nem todas sao
 # exportadas): LOOP_ENGINNER_* e as que o adapter declarar em env_vars.
 isolate_env_prelude() {
-  local provider="$1" v
+  local provider="$1" v declared
+  declared="$(fallback_provider_meta_opt "$provider" env_vars)" || return 1
   for v in $(compgen -v | grep -E '^LOOP_ENGINNER_[A-Z0-9_]+$' || true) \
-           $(fallback_provider_meta_opt "$provider" env_vars); do
+           $declared; do
     [[ "$v" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && [ -n "${!v+x}" ] || continue
     printf 'export %s=%q; ' "$v" "${!v}"
   done
@@ -1730,9 +1731,20 @@ _invoke_provider_cmd() {
   # Isolado: o adapter roda num bash novo dentro do bwrap, com o estado
   # gravavel que ele declara (state_dirs) e as variaveis do loop.
   local -a state=()
-  mapfile -t state < <(fallback_provider_meta_opt "$provider" state_dirs | grep -v '^$' || true)
+  local state_text state_path env_prelude
+  if ! state_text="$(fallback_provider_meta_opt "$provider" state_dirs)"; then
+    fail "Isolamento: nao foi possivel obter os diretorios de estado de '$provider'."
+    return 1
+  fi
+  while IFS= read -r state_path; do
+    if [ -n "$state_path" ]; then state+=("$state_path"); fi
+  done <<< "$state_text"
+  if ! env_prelude="$(isolate_env_prelude "$provider")"; then
+    fail "Isolamento: nao foi possivel obter as variaveis de ambiente de '$provider'."
+    return 1
+  fi
   isolate_args "$mode" "$PWD" ${state[@]+"${state[@]}"} || return 1
-  command bwrap "${ISOLATE_ARGS[@]}" bash -c "$(isolate_env_prelude "$provider")"'
+  command bwrap "${ISOLATE_ARGS[@]}" bash -c "$env_prelude"'
     source "$1" || exit 1
     "adapter_$2_run" "$3" "$4" "$5"' _ "$ADAPTERS_DIR/$provider.sh" "$provider" "$mode" "$prompt_file" "$verify_model"
 }

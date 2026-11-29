@@ -274,6 +274,9 @@ máquina como exposta a tudo que o modelo decidir fazer.
   - Sessões, gate 2 e todo git do motor rodam num sandbox. A raiz fica somente
     leitura e o `/tmp` é privado.
   - Só ficam graváveis o worktree, o git-dir e o estado do provider.
+    Se a leitura dos caminhos de estado ou das variáveis declaradas pelo
+    adapter falhar, ou se o adapter não puder ser carregado, a sessão isolada
+    não inicia.
   - Caminhos de estado que sobrepõem a HOME, o worktree ou diretórios Git
     protegidos são recusados, inclusive quando resolvidos por links simbólicos.
     O diretório do runner também é protegido, mesmo fora da HOME.

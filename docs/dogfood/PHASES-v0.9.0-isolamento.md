@@ -89,10 +89,11 @@ adapter.
   opencode) com a opção candidata. Aceite: o evento `init` ou o log mostra
   zero MCP e zero conectores. Antes da Phase 1.
 - **A2 — diretórios de estado (parcial):** as sondas anteriores observaram
-  funcionamento com diretórios amplos graváveis, sem `strace`; não provaram
-  o conjunto mínimo nem renovação de token. Pendente: 1 sessão curta por provider sob `strace -f
-  -e trace=%file` (o bwrap 0.9.0 não tem overlay). Aceite: lista de caminhos
-  gravados fora do worktree, incluindo a renovação de token. Antes da Phase 3.
+  funcionamento com diretórios amplos graváveis. Novas sessões sob strace
+  observaram acessos de Codex e AGY, conforme `EXECUTION.md`; OpenCode e Claude
+  ainda não foram medidos nessa rodada. Conjunto mínimo e renovação de token
+  permanecem não comprovados. O aceite exige também avaliar operações fora do
+  worktree, inclusive renovação quando observável.
 - **A3 — sandbox aninhado:** o `--sandbox` do agy e o `--sandbox read-only`
   do codex funcionam dentro do bwrap, porque senão o gate 3 fica sempre
   vermelho. Antes da Phase 3.

@@ -6,6 +6,101 @@ Destinatário: o próximo agente e o humano que o conduz.
 
 ## Ponto de retomada
 
+- **Adapter indisponível:** `fallback_provider_meta` agora retorna falha para
+  `state_dirs` e `env_vars` quando o adapter não pode ser carregado. O teste
+  específico retornou 1 antes (`adapter indisponivel foi tratado como estado
+  vazio`) e 0 após a correção. Suíte com bwrap obrigatório: exit 0, 38
+  passaram. Uma asserção adicional confirmou que o sandbox não inicia; teste
+  específico e ShellCheck retornaram 0. A integridade do conteúdo dos
+  diretórios dos providers e A4/A5 continuam pendentes. Branch
+  `feat/isolamento`; alterações integram o checkpoint que contém este registro.
+- **Medições reais com strace em 2026-11-29:** Codex e AGY foram executados
+  uma vez cada, em `verify`, com os diretórios de estado atuais e bwrap; ambos
+  retornaram 0 e `TASK 1: DONE`. PRE/RES A2-CODEX e A2-AGY e hashes dos
+  traces constam em `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`;
+  `--verificar` retornou 0, sete logs. O Codex abriu `auth.json` para leitura;
+  o AGY abriu `antigravity-oauth-token` para leitura e substituiu
+  `credential-user-scope` via rename bem-sucedido. Não se observou rotação de
+  token nem se comprovou estado mínimo. Login do Codex após sonda retornou 0;
+  A4/A5 e proteção do estado continuam pendentes. `CI_REQUIRE_BWRAP=1 bash
+  tests/run-tests.sh`: exit 0, 38 passaram. Branch `feat/isolamento`, HEAD
+  `017f33f`, alterações anteriores e estes registros ainda sem commit.
+- **Retomada de proteção:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`
+  retornou exit 0, 38 passaram. Consulta Context7 ao bubblewrap confirmou que
+  `--tmp-overlay` usa camada superior temporária, indisponível no executável
+  local conforme a verificação anterior; não resolve por si só rotação de
+  credenciais ou acesso a keyring. Nenhuma alteração funcional nem sessão
+  real foi executada nesta retomada. Próxima ação continua sendo projetar e
+  testar a fronteira de estado preservando autenticação; A4/A5 seguem
+  autorizados e pendentes. Branch `feat/isolamento`, HEAD `017f33f`; mudanças
+  permanecem sem commit conforme lista abaixo.
+- **Auditoria dos aceites lacrada:** após comando executado pelo usuário,
+  `lsattr -d` confirmou `i` no registrador e `a` nos dois índices e em
+  `logs/`. O SHA-256 confere com o valor abaixo; H1 registrado no índice
+  humano. PRE/RES P0 comprovou que bwrap inicia (`exit 0`); `--verificar`
+  retornou 0, um log verificado. Nova linha de base com bwrap obrigatório:
+  exit 0, 38 passaram. Nenhuma sessão real foi iniciada nesta retomada; a
+  autorização de Codex e AGY continua válida. Proteção do conteúdo do estado
+  ainda pendente; registrar os aceites finais somente após sua implementação.
+- **Aceites A4/A5 autorizados em 2026-11-29:** usuário autorizou novas
+  sessões reais controladas de Codex e AGY em repositórios descartáveis, com
+  registro de evidências. Nenhuma foi executada nesta retomada. Suíte de base
+  `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0, 38 passaram. Preparada
+  auditoria em `~/projects/loop-enginner-audit/aceites-isolamento-20261129/`;
+  agora lacrada conforme o registro acima. O isolamento do conteúdo do
+  estado dos providers permanece pendente, e o run não deve ser apresentado
+  como comprovação dessa proteção antes de implementada. Branch
+  `feat/isolamento`, HEAD de referência `017f33f`; alterações anteriores e
+  estes registros continuam sem commit.
+- **Consulta OpenCode sob raiz somente leitura:** `opencode auth list` sob
+  `strace`/bwrap encerrou com 1 no trace; a saída do comando não foi preservada.
+  O trace registrou tentativa de abrir o log do OpenCode para escrita com
+  `EROFS`. Isso não estabelece a causa definitiva nem o estado do login.
+  Não houve sessão de modelo. O goal continua bloqueado e as proteções do
+  conteúdo do estado e os aceites reais seguem pendentes.
+- **Retomada de proteção após solicitação de conclusão:** metadados `env_vars`
+  agora também são fail-closed; teste vermelho antes e verde depois; suíte
+  `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` retornou exit 0, 38 passaram.
+  `strace` 6.8 foi obtido e extraído sem sudo em `/tmp/loop-strace.HwAVkk`;
+  smoke com bwrap retornou 0. `codex login status` sob raiz somente leitura
+  retornou 0 e `Logged in using ChatGPT`; trace de arquivos observou abertura
+  de `auth.json` e `config.toml` para leitura, sem conteúdo em logs. Isso não
+  prova renovação nem integridade do estado. Não houve sessão de modelo nova.
+  Próximo passo: projetar e implementar o tratamento do estado sem sobrescrever
+  credenciais não verificadas, com testes adversos e sem presumir acesso a
+  keyring. Mudanças sem commit: os arquivos já listados abaixo, acrescidos
+  desta correção e dos registros desta retomada.
+- **Proteção do estado em andamento:** correção fail-closed impede iniciar
+  provider isolado quando a leitura de `state_dirs` falha; lista vazia válida
+  continua aceita. Teste específico falhou antes e passou depois; suíte com
+  bwrap obrigatório retornou exit 0, 38 passaram, 0 falharam. O conteúdo dos
+  diretórios de estado legítimos ainda é gravável no host: a proteção solicitada
+  não está concluída. Próxima ação: desenhar e validar o isolamento de estado,
+  preservando autenticação e tratando rotação/IPC, sem repetir engines reais
+  além da autorização já usada. Mudanças sem commit: `lib/fallback.sh`,
+  `lib/loop.sh`, `tests/test-isolate-state-metadata.sh`, README, CHANGELOG,
+  HANDOFF, STATUS e EXECUTION.
+  Revisão posterior identificou que o helper intermediário ainda ignorava o
+  erro real do adapter; corrigido com teste vermelho antes e verde depois.
+  Nova suíte completa: exit 0, 38 passaram, 0 falharam. A integridade do
+  conteúdo dos diretórios de estado continua pendente.
+- **Claude autorizado e sondado em 2026-11-29:** uma sessão `verify` sob
+  bwrap com `~/.claude` e `~/.claude.json` retornou `exit=0` e
+  `TASK 1: DONE`. A saída foi observada na conversa, sem PRE/RES; não prova
+  leitura efetiva, conjunto mínimo, renovação ou integridade do estado.
+  A autorização cobriu uma sessão; não repetir sem nova autorização. As
+  três mudanças sem commit estão em HANDOFF, STATUS e EXECUTION.
+- **Sondas reais autorizadas em 2026-11-29:** uma sessão `verify` de cada um
+  de Codex, AGY e OpenCode foi executada com os diretórios amplos de estado
+  atuais; cada engine reportou `exit=0` e `TASK 1: DONE`. Claude não rodou.
+  As saídas foram observadas na sessão, mas não registradas pelo protocolo
+  PRE/RES; o roteiro não fornece seu diretório temporário e sempre retorna 0
+  depois da chamada. Sem `strace`, não há lista de arquivos acessados, mínimo
+  de estado, prova de renovação ou validação de integridade. Essas sondas não
+  concluem A2/A4/A5. A autorização cobriu uma chamada por provider; não repetir
+  sem nova autorização. Próxima ação: definir uma medição auditável e segura,
+  e tratar o estado gravável dos providers. Mudanças sem commit: HANDOFF,
+  STATUS e EXECUTION.
 - **Retomada após `93c7b13`:** branch `feat/isolamento`, árvore inicialmente
   limpa e um commit à frente da referência remota local. Base
   `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0, 37 passaram, nenhuma

@@ -51,9 +51,10 @@ fallback_provider_meta() {
   local provider="${1:-}" field="${2:-}"
   if fallback_adapter_ready "$provider"; then
     "adapter_${provider}_meta" "$field"
-    return 0
+    return $?
   fi
   case "$field" in
+    state_dirs|env_vars) return 1 ;;
     provider)           printf '%s' "$provider" ;;
     output_mode)        printf 'streaming' ;;
     inactivity_timeout) fallback_provider_inactivity_timeout "$provider" | tr -d '\n' ;;
@@ -64,7 +65,7 @@ fallback_provider_meta() {
 # Campo opcional do contrato do adapter; vazio quando ausente ('—').
 fallback_provider_meta_opt() {
   local value
-  value="$(fallback_provider_meta "${1:-}" "${2:-}")"
+  value="$(fallback_provider_meta "${1:-}" "${2:-}")" || return $?
   [ "$value" = '—' ] || printf '%s' "$value"
 }
 

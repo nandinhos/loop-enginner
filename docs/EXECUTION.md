@@ -1,5 +1,151 @@
 # Execução do plano de correções
 
+## Adapter indisponível — 2026-11-29
+
+`bash tests/test-isolate-state-metadata.sh` retornou 1 antes da correção,
+`FAIL: adapter indisponivel foi tratado como estado vazio`, e 0 depois. O
+teste também cobre `env_vars`. A correção impede tratar a falha de carga do
+adapter como campo opcional vazio para esses metadados; não protege os
+arquivos de estado que são montados com sucesso. `CI_REQUIRE_BWRAP=1 bash
+tests/run-tests.sh`: exit 0, 38 passaram, 0 falharam. Após inclusão de uma
+asserção de que o sandbox não inicia, o teste específico e `shellcheck -S
+error tests/test-isolate-state-metadata.sh lib/fallback.sh` retornaram 0.
+
+## Medições autorizadas com strace — 2026-11-29
+
+- A2-CODEX e A2-AGY: uma sessão `verify` por provider, cada qual em repo
+  descartável, sob bwrap com os diretórios de estado atuais e
+  `strace -f -e trace=%file`. Ambas retornaram exit 0 e `TASK 1: DONE`.
+  As saídas completas e traces ficaram em diretórios privados da auditoria;
+  PRE/RES e hashes estão em
+  `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`.
+  O roteiro `medir-provider.sh` teve `bash -n` e `shellcheck -S error`
+  aprovados, hash `b73ec8794c1e490882b76cd1ece9f01f79e0b5f8c8644478c0a231b7972e26bc`
+  observado antes e registrado após as sondas; o próprio roteiro não está
+  lacrado. `--verificar` retornou 0 e sete logs verificados.
+- Trace do Codex registrou abertura de `~/.codex/auth.json` com `O_RDONLY` e
+  abertura para escrita de outros arquivos sob `.codex`. `codex login status`
+  após a sonda retornou 0 e indicação de login, registrado em A2-CODEX-LOGIN.
+- Trace do AGY registrou abertura para leitura de
+  `~/.gemini/antigravity-cli/antigravity-oauth-token`, abertura para escrita
+  de logs e bancos de estado e criação de arquivo temporário em
+  `~/.config/antigravity/`, seguido por `renameat` bem-sucedido para
+  `credential-user-scope`. O conteúdo não foi lido nem registrado; a troca
+  desse arquivo não comprova rotação de token. A lista de arquivos acessados
+  numa sessão não demonstra conjunto mínimo ou comportamento de todas as
+  sessões; IPC/keyring e renovação permanecem desconhecidos.
+- Não são os runs A4 de duas fases nem comprovam A5 após A4. O conteúdo dos
+  diretórios continua gravável e requer proteção. `CI_REQUIRE_BWRAP=1 bash
+  tests/run-tests.sh`: exit 0, 38 passaram, 0 falharam.
+
+## Nova retomada da proteção
+
+- `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0, 38 passaram,
+  0 falharam. Nenhuma alteração funcional nem sessão real nesta retomada.
+- Context7 `/containers/bubblewrap`, consulta a opções de overlay: o retorno
+  descreve `--overlay-src` seguido de `--tmp-overlay` como camada superior
+  temporária em tmpfs. Fonte indicada:
+  https://github.com/containers/bubblewrap. O executável local examinado
+  anteriormente não oferecia a opção; a consulta não demonstra segurança de
+  renovação de credenciais, persistência ou IPC de keyring.
+
+## Preparação dos aceites autorizados — 2026-11-29
+
+- O usuário informou a execução de `chattr`; `lsattr -d` confirmou `i` no
+  registrador e `a` nos índices e em `logs/`. O SHA-256 permaneceu igual ao
+  informado abaixo; confirmação registrada como H1. O registrador executou
+  P0 com PRE/RES para `bwrap --ro-bind / / --dev /dev --proc /proc
+  /usr/bin/true`: exit 0, OK; `--verificar` retornou exit 0, um log
+  verificado. Nova execução de `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`
+  retornou exit 0, 38 passaram, 0 falharam. Nenhuma sessão real foi executada.
+- Usuário autorizou sessões reais controladas de Codex e AGY para A4/A5.
+  Não foram executadas nesta retomada. `CI_REQUIRE_BWRAP=1 bash
+  tests/run-tests.sh`: exit 0, `RESULT: 38 passaram, 0 falharam`.
+- `lsattr -d` mostrou ausência de atributos de lacre no diretório de
+  evidências anterior. `findmnt -T ~/projects/loop-enginner-audit` mostrou
+  filesystem ext4. Criada auditoria separada
+  `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`,
+  com `logs/`, índices e cópia do registrador. SHA-256 da cópia:
+  `8b5d00178decdf4a2519a0d732c9739ad15788487f66f7d05631f74d02d4f535`.
+  O lacre e o primeiro PRE/RES foram verificados posteriormente, acima.
+- O teste `test-isolate.sh` confirmou que o estado dos providers ainda é
+  gravável no host. A execução A4 antes de corrigir essa lacuna não prova a
+  proteção final. Autenticação, rotação e IPC permanecem pendentes.
+
+## Continuidade da proteção — metadados e instrumento
+
+- `strace -f -e trace=%file ... bwrap --ro-bind / / ... opencode auth list`
+  teve stdout redirecionado para `/dev/null`; a saída da ferramenta foi
+  truncada. O trace `/tmp/loop-strace.HwAVkk/opencode-auth.log` registra
+  encerramento do processo principal com código 1 e tentativa de abrir
+  `opencode.log` para escrita que retornou EROFS. Não se concluiu que esse
+  erro causou a falha, nem que a autenticação estava preservada. Após a
+  execução não havia processo correspondente ativo. Nenhuma sessão de modelo
+  foi iniciada nessa consulta.
+- `bash tests/test-isolate-state-metadata.sh` retornou 1 antes da correção,
+  `FAIL: erro em env_vars foi ignorado`, e 0 depois. O prelude agora obtém as
+  variáveis antes de iniciar bwrap e propaga falha. Teste de integração de
+  isolamento retornou 0; `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0,
+  38 passaram, 0 falharam.
+- Sem sudo ou instalação global: `apt-get download strace` obteve pacote
+  Ubuntu 6.8-0ubuntu2; `dpkg-deb --extract` colocou os arquivos em
+  `/tmp/loop-strace.HwAVkk/extract`; `strace -V` retornou 0, versão 6.8.
+  Smoke `strace -f ... bwrap --ro-bind / / --dev /dev --proc /proc true`
+  retornou 0 e registrou encerramento bem-sucedido dos processos.
+- `strace -f -e trace=%file ... bwrap --ro-bind / / ... codex login status`
+  retornou 0 e `Logged in using ChatGPT`. O trace em
+  `/tmp/loop-strace.HwAVkk/codex-status.log` mostra `auth.json` e
+  `config.toml` abertos com `O_RDONLY`; tentativa de `chmod` sob HOME foi
+  negada por EROFS. O trace registra caminhos, não conteúdo de credenciais.
+  É consulta de status, não sessão de modelo, e não prova renovação ou
+  preservação após rotação. O diretório temporário não foi removido.
+
+## Proteção do estado: metadados fail-closed
+
+- Revisão posterior: `fallback_provider_meta` ainda convertia em sucesso o
+  erro do adapter. O teste anterior substituía esse helper e não cobria o
+  caminho real. `bash tests/test-isolate-state-metadata.sh` retornou 1 com
+  `FAIL: erro real do adapter foi convertido em sucesso`; após propagar o
+  retorno do adapter, o teste passou. Suíte completa com bwrap obrigatório:
+  exit 0, 38 passaram, 0 falharam. A correção anterior era incompleta.
+- Base `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0, 37 passaram,
+  0 falharam. `bash tests/test-isolate-state-metadata.sh`: exit 1 antes,
+  `FAIL: metadados de estado indisponiveis foram aceitos`; exit 0 depois,
+  cobrindo propagação da falha, ausência de início e lista vazia válida.
+- Correção: `fallback_provider_meta_opt` propaga erros e
+  `_invoke_provider_cmd` não inicia o sandbox após erro de `state_dirs`.
+  Suíte posterior com bwrap obrigatório: exit 0, 38 passaram, 0 falharam.
+- Limite: não há isolamento do conteúdo de diretórios de estado legítimos;
+  renovação de credenciais e keyring seguem sem desenho validado. Nenhum
+  provider real foi executado nesta etapa.
+
+## Sondas autorizadas de providers — 2026-11-29
+
+- Posteriormente, o usuário autorizou uma sessão curta do Claude. Roteiro
+  `a2a3.sh`, provider `claude`, modo `verify`, com `~/.claude` e
+  `~/.claude.json`: linha de resultado da engine `exit=0`, marcador
+  `TASK 1: DONE`, sem erro de escrita exibido. A saída foi observada na
+  conversa; não houve PRE/RES nem `strace`. O marcador não comprova leitura
+  efetiva, renovação de token, estado mínimo ou integridade. Não se trata do
+  aceite A4/A5. O diretório temporário do roteiro não foi removido nesta etapa.
+- Autorização do usuário: até uma sessão curta de Codex, AGY e OpenCode em
+  repositórios descartáveis, sem Claude. Nenhum conteúdo de credencial foi
+  impresso. O roteiro existente criou um repo temporário e executou o adapter
+  `verify` sob `isolate_args`, com diretórios amplos de estado dos adapters.
+- Roteiro: `bash ~/projects/loop-enginner-audit/fase-e/scripts/a2a3.sh
+  ~/projects/loop-enginner PROVIDER verify DIR...`. Resultados observados na
+  saída: Codex `exit=0`, `TASK 1: DONE`; AGY `exit=0`, `TASK 1: DONE`;
+  OpenCode `exit=0`, `Read README.md` e `TASK 1: DONE`. O `exit=0` é a linha
+  impressa pelo roteiro para o processo da engine; o roteiro em si termina
+  com exit 0 independentemente desse resultado. O Codex reportou 15.756 tokens.
+- Limites: não houve registro PRE/RES nem arquivo de saída indicado pelo
+  roteiro; evidência da saída permanece na conversa. Sem `strace`, não foi
+  observada a lista de arquivos, o conjunto mínimo, renovação ou rotação de
+  token. O marcador sozinho não prova leitura do arquivo em Codex ou AGY.
+  OpenCode indicou `Read README.md`, sem auditoria independente da ferramenta.
+  Não são os runs de duas fases A4 nem a verificação de login A5. Os diretórios
+  temporários do roteiro não foram removidos por esta execução.
+
 ## Retomada após o checkpoint `93c7b13`
 
 - Novo checkpoint de versionamento registra correção do relatório em
