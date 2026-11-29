@@ -256,3 +256,23 @@ isolate_args impl "$R6"
 bwrap "${ISOLATE_ARGS[@]}" bash -c "printf x >> '$R6/.git/modules/sub/config' 2>/dev/null && echo MODULO-ESCRITO" > "$TMP/mod.out" 2>&1 || true
 ! grep -q MODULO-ESCRITO "$TMP/mod.out" && [ "$(cat "$R6/.git/modules/sub/config")" = '[core]' ] || fail 'sessao escreveu em modules/'
 printf 'ok: modules/ somente leitura na sessao\n'
+
+# 16. gitdir com link simbolico + '..': resolvido fisicamente, como o git faz
+R7="$TMP/fp-link"
+mkdir -p "$R7/sub" "$TMP/longe/fundo" "$TMP/.git/modules/sub"
+git -C "$R7" init -q
+mkdir -p "$R7/.git/modules/sub"
+ln -s "$TMP/longe/fundo" "$R7/sub/l"
+# logicamente: sub/l/.. = sub -> R7/.git/modules/sub ; fisicamente: $TMP/longe/../.git/modules/sub
+printf 'gitdir: l/../../.git/modules/sub\n' > "$R7/sub/.git"
+if isolate_git_fingerprint "$R7" >/dev/null 2>&1; then fail 'gitdir com link + .. aceito pela resolucao logica'; fi
+rm -f "$R7/sub/.git"
+printf 'ok: gitdir aninhado resolvido fisicamente (link + ..)\n'
+
+# 17. diretorio ilegivel na varredura de repositorios aninhados: fail-closed
+mkdir -p "$R7/fechado/repo"
+git -C "$R7/fechado/repo" init -q
+chmod 000 "$R7/fechado"
+if isolate_git_fingerprint "$R7" >/dev/null 2>&1; then chmod 755 "$R7/fechado"; fail 'diretorio ilegivel escondeu repositorio aninhado'; fi
+chmod 755 "$R7/fechado"
+printf 'ok: varredura de repositorios aninhados falha com diretorio ilegivel\n'

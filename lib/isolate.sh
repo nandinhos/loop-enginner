@@ -181,15 +181,22 @@ isolate_git_fingerprint() {
       if [ -f "$n" ]; then
         alvo="$(sed -n 's/^gitdir: //p' "$n" | head -1)"
         [[ "$alvo" = /* ]] || alvo="$(dirname "$n")/$alvo"
-        alvo="$(cd "$alvo" 2>/dev/null && pwd -P)" || alvo=""
+        # cd -P: links resolvidos antes do '..', como o git resolve.
+        alvo="$(cd -P -- "$alvo" 2>/dev/null && pwd -P)" || alvo=""
       fi
-      if [ -n "$alvo" ] && [[ "$alvo" = "$(cd "$cd" 2>/dev/null && pwd -P)/modules/"* ]]; then
+      if [ -n "$alvo" ] && [[ "$alvo" = "$(cd -P -- "$cd" 2>/dev/null && pwd -P)/modules/"* ]]; then
         printf 'submodulo %s -> %s\n' "$n" "$alvo"
       else
         printf 'isolate: repositorio aninhado fora de submodulo: %s\n' "$n" >&2
         printf 'FALHA\n'
       fi
-    done < <(find "$root" -mindepth 1 \( -path "$root/.git" -o -path "$root/.loop-enginner" \) -prune -o -name .git -print0 2>/dev/null | LC_ALL=C sort -z)
+    done < <(find "$root" -mindepth 1 \( -path "$root/.git" -o -path "$root/.loop-enginner" \) -prune -o -name .git -print0 2>"$stream.err" | LC_ALL=C sort -z)
+    # erro na varredura (diretorio ilegivel) pode esconder repositorio aninhado
+    if [ -s "$stream.err" ]; then
+      printf 'isolate: varredura de repositorios aninhados incompleta: %s\n' "$(head -c 300 "$stream.err")" >&2
+      printf 'FALHA\n'
+    fi
+    rm -f "$stream.err"
   } > "$stream"
   if grep -qx 'FALHA' "$stream"; then
     rm -f "$stream"
