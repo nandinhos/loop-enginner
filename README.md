@@ -290,10 +290,14 @@ máquina como exposta a tudo que o modelo decidir fazer.
   - No painel de runs isolados ou com alerta pendente, a contagem `dirty` fica indisponível (`—`),
     pois consultar o Git no host pode executar controles adulterados.
   - No relatório de um run isolado ou com alerta pendente, o diffstat fica
-    indisponível; o relatório usa os metadados já registrados pelo motor.
-  - Limites: protege integridade, não confidencialidade (a `$HOME` continua
-    legível, e a rede, aberta). O worktree não pode ter repositório aninhado
-    que não seja submódulo.
+    indisponível; o relatório usa os metadados já registrados pelo motor,
+    inclusive quando solicitado a partir de um subdiretório.
+  - Limites: os diretórios de estado declarados pelo provider ficam graváveis
+    por inteiro e podem conter configurações, plugins ou executáveis usados
+    depois. O isolamento ainda não protege a integridade desses diretórios.
+    A `$HOME` continua legível e a rede, aberta; não há proteção de
+    confidencialidade. O worktree não pode ter repositório aninhado que não
+    seja submódulo.
 
 ## Desenvolvimento
 

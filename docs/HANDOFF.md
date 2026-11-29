@@ -6,6 +6,35 @@ Destinatário: o próximo agente e o humano que o conduz.
 
 ## Ponto de retomada
 
+- **Retomada após `93c7b13`:** branch `feat/isolamento`, árvore inicialmente
+  limpa e um commit à frente da referência remota local. Base
+  `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0, 37 passaram, nenhuma
+  falha. O gate CEH bloqueou antes da execução uma prova com diretório e
+  provider fictícios por sintaxe composta não homologada, classificando o
+  ambiente como `STAGING`; não contornar o bloqueio. Próxima ação: revisar os
+  controles necessários para uma prova autorizada e o estado dos providers;
+  nenhum provider real foi executado nesta retomada. README e CHANGELOG
+  explicitam que o estado gravável do provider não tem integridade protegida.
+  Alternativas, riscos e critérios a comprovar estão em
+  `docs/dogfood/ESTADO-PROVIDERS.md`. Esse documento e as correções do
+  relatório integram o checkpoint que contém este handoff.
+  Revisão upstream de `rev-parse` e `core.fsmonitor` registrada em EXECUTION;
+  não comprova todas as chamadas indiretas. Gate CEH bloqueou `git --version`
+  por opção global não homologada; não contornar.
+  Relatório chamado de subdiretório agora encontra estado ancestral antes de
+  consultar Git, sem atravessar `.git` aninhado; teste vermelho antes e verde
+  depois. Suíte local com bwrap obrigatório: exit 0, 37 passaram, 0 falharam.
+  Checagem apenas de existência encontrou os caminhos padrão de auth do Codex
+  e de auth e banco do OpenCode; isso não identifica o backend ativo. O socket
+  `/run/user/1000/bus` não foi encontrado. Nenhum conteúdo de credencial foi
+  lido. Sondas reais continuam exigindo autorização explícita e ambiente seguro.
+  `bwrap --help` confirma ausência de opções de overlay no executável atual;
+  alternativas nativas e seus limites estão em `ESTADO-PROVIDERS.md`.
+  `strace`, `perf`, `inotifywait`, `bpftrace` e `ltrace` não foram encontrados
+  no PATH. Nenhuma ferramenta de rastreamento foi instalada nesta retomada.
+  `PHASES-v0.9.0-isolamento.md` foi reconciliado: A2 parcial, proteção do
+  estado e Git fora do processo principal pendentes, CI remoto não comprovado.
+  Esse plano integra o mesmo checkpoint.
 - **Retomada da conclusão do isolamento (2026-11-29):** branch
   `feat/isolamento`, HEAD de referência `86c9998`. Linha de base executada:
   `bash tests/run-tests.sh`, exit 0, 33 suítes passaram; os testes de bwrap

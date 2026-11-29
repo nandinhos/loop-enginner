@@ -1,5 +1,41 @@
 # STATUS — Loop Enginner
 
+Consulta ao PATH não encontrou `strace`, `perf`, `inotifywait`, `bpftrace`
+ou `ltrace`; não se concluiu que estejam ausentes em outros caminhos.
+
+O plano de fases distingue tarefas já implementadas de A2 parcial, proteção
+do estado pendente, revisão de Git fora do processo principal e CI remoto
+ainda não comprovado.
+
+O `bwrap --help` local lista tmpfs e cópia por descritor, sem opções de overlay;
+a documentação upstream situa overlays a partir de 0.11.0. Nenhuma solução de
+estado temporário ou persistência de tokens foi validada com essas opções.
+
+Verificação de existência encontrou os caminhos padrão de auth do Codex e de
+auth e banco do OpenCode; conteúdo não foi lido e backend ativo não foi
+identificado. O socket `/run/user/1000/bus` não foi encontrado como socket.
+
+Relatório solicitado de subdiretório localiza estado ancestral sem consultar
+Git e respeita a fronteira de repositório aninhado. Teste específico falhou
+antes e passou depois; suíte com bwrap obrigatório: exit 0, 37 passaram.
+
+Revisão upstream do Git associa `fsmonitor` à atualização do índice; o trecho
+consultado de `rev-parse --absolute-git-dir` resolve o caminho. Não há prova
+completa contra execução indireta nem versão local observada nesta revisão.
+
+O levantamento das alternativas e critérios pendentes para o estado dos
+providers está em `docs/dogfood/ESTADO-PROVIDERS.md`; não é desenho aceito nem
+comprovação de proteção ou de renovação de autenticação.
+
+O README explicita que os diretórios de estado dos providers permanecem
+graváveis por inteiro e podem conter configuração ou código usado depois; a
+integridade desses diretórios ainda não é protegida pelo isolamento.
+
+Após o checkpoint `93c7b13`, a base com bwrap obrigatório retornou exit 0:
+37 suítes passaram, nenhuma falhou. Uma prova com estado fictício foi
+bloqueada antes da execução pelo gate CEH; a proteção do estado dos providers
+continua pendente de implementação e comprovação.
+
 Painel com alerta pendente não chama Git mesmo com estado de isolamento
 desligado; teste específico falhou antes e passou depois. Suíte local com
 `CI_REQUIRE_BWRAP=1`: exit 0, 37 passaram, 0 falharam.

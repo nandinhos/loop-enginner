@@ -1,5 +1,61 @@
 # Execução do plano de correções
 
+## Retomada após o checkpoint `93c7b13`
+
+- Novo checkpoint de versionamento registra correção do relatório em
+  subdiretório, plano reconciliado e limites de estado dos providers. Não
+  representa aceite da Fase E nem autoriza as sondas reais pendentes.
+- Consulta de ferramentas de observação: `command -v` retornou exit 1 para
+  `strace`, `perf`, `inotifywait`, `bpftrace` e `ltrace`. Não foram encontrados
+  no PATH; isso não prova ausência em outros caminhos nem compara suas
+  capacidades. Nenhuma ferramenta foi instalada ou executada para rastreamento.
+- Plano `PHASES-v0.9.0-isolamento.md` reconciliado com código e evidências:
+  A2 sem `strace` não comprova mínimo nem renovação; sombreamento Git do loop
+  não comprova processos separados; CI local não comprova execução remota.
+- `bwrap --help`: exit 0; lista `--tmpfs`, `--file`, `--bind-data` e
+  `--ro-bind-data`, sem opções `--overlay` ou `--tmp-overlay`. Context7 aponta
+  que overlays foram adicionados no upstream 0.11.0 e não estão disponíveis
+  quando instalado setuid (`https://github.com/containers/bubblewrap/blob/main/NEWS.md`).
+  Nenhuma camada de overlay foi executada ou validada nesta máquina.
+- Verificação somente de existência, sem abrir ou ler conteúdo: `test -f`
+  para `~/.codex/auth.json`, `~/.local/share/opencode/auth.json` e
+  `~/.local/share/opencode/opencode.db` retornou exit 0 nos três casos.
+  `test -S /run/user/1000/bus` retornou exit 1. Presença não identifica o
+  backend ativo nem confirma autenticação; a ausência desse socket específico
+  não exclui outro caminho de IPC ou outro keyring.
+- `bash tests/test-report-isolate.sh`: exit 1 antes, `FAIL: relatorio de
+  subdiretorio com alerta falhou`; exit 0 após localizar estado ancestral sem
+  consultar Git, com teste de fronteira de `.git` aninhado. Suíte
+  `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0, 37 passaram, 0 falharam.
+- Revisão documental Git via Context7: o trecho upstream de
+  `builtin/rev-parse.c` consultado resolve e imprime `--absolute-git-dir`;
+  `Documentation/config/core.adoc` associa `core.fsmonitor` a comandos que
+  atualizam o índice, como `git status`. Fontes:
+  `https://github.com/git/git/blob/master/builtin/rev-parse.c` e
+  `https://github.com/git/git/blob/master/Documentation/config/core.adoc`.
+  Isso não prova a ausência de execução indireta em toda configuração ou na
+  versão instalada; os dois `rev-parse` iniciais seguem sem prova adversa.
+  Tentativa de `git --version` bloqueada pelo gate CEH como opção global Git
+  não homologada; nenhuma versão local foi inferida a partir disso.
+- `docs/dogfood/ESTADO-PROVIDERS.md` consolida alternativas, limites e
+  critérios observáveis. Não houve nova sonda, leitura de credencial ou
+  implementação da persistência de autenticação.
+- Revisão documental: `README.md` deixou de afirmar proteção genérica de
+  integridade e passou a explicitar que os diretórios de estado do provider
+  são graváveis por inteiro. Evidência de código: laço final de `isolate_args`
+  usa `--bind`; `tests/test-isolate.sh` observa escrita chegando ao host.
+- `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`: exit 0, 37 passaram,
+  0 falharam, com execução dos testes de isolamento.
+- Uma tentativa de prova de modificação de estado fictício foi bloqueada
+  antes da execução pelo PreToolUse CEH por sintaxe composta não homologada;
+  o gate classificou o ambiente como STAGING. Não houve resultado da prova.
+- Inspeção: o supervisor consulta `git rev-parse` para o lock e o HEAD antes
+  de iniciar o filho; depois que o filho termina, testa o alerta antes de
+  retomar. Não foi demonstrado se os comandos iniciais executam controles
+  maliciosos; esse risco continua UNKNOWN. O teste já existente de
+  `isolate_args` comprova que estado permitido pode ser alterado no host, mas
+  não comprova execução posterior por provider real.
+
 ## Retomada da conclusão do isolamento — 2026-11-29
 
 - Checkpoint de versionamento autorizado pelo usuário: registra as correções

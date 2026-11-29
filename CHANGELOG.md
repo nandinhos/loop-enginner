@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- Relatório encontra o estado em diretório ancestral sem consultar Git quando
+  solicitado de subdiretório, respeitando a fronteira de repositório aninhado.
+- Documentado o limite atual de integridade dos diretórios de estado dos
+  providers, que permanecem graváveis por inteiro sob `--isolate`.
 - O isolamento recusa caminhos de estado que sobrepõem HOME, worktree ou
   diretórios Git e runner, inclusive em worktrees ligados e por links simbólicos.
 - CI instala bubblewrap e exige que testes de isolamento não sejam pulados.

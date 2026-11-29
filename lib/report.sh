@@ -33,9 +33,19 @@ done
 $FORCE_COLOR || [ -t 1 ] || USE_COLOR=false
 
 REPO=""
-if [ -f "$TARGET/.loop-enginner/state/run.tsv" ]; then
-  REPO="$(cd "$TARGET" && pwd -P)"
-else
+candidate="$(cd "$TARGET" 2>/dev/null && pwd -P)" || candidate=""
+while [ -n "$candidate" ]; do
+  if [ -f "$candidate/.loop-enginner/state/run.tsv" ]; then
+    REPO="$candidate"
+    break
+  fi
+  if [ -e "$candidate/.git" ] || [ -L "$candidate/.git" ] || [ "$candidate" = / ]; then
+    break
+  fi
+  candidate="${candidate%/*}"
+  [ -n "$candidate" ] || candidate=/
+done
+if [ -z "$REPO" ]; then
   REPO="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null || true)"
 fi
 if [ -z "$REPO" ]; then
