@@ -13,6 +13,9 @@ frente de `origin/feat/isolamento`. O HANDOFF ganhou um bloco "Estado atual"
 que substitui as menções a "sem commit" e a próxima ação já superada. Não
 houve mudança funcional nem sessão real.
 
+Push com ok do humano: `git push origin feat/isolamento` retornou exit 0,
+`86c9998..8ebe08d`. Após `git fetch`, a contagem local/remoto deu `0 0`.
+
 ## Adapter indisponível — 2026-11-29
 
 `bash tests/test-isolate-state-metadata.sh` retornou 1 antes da correção,

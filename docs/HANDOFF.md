@@ -9,8 +9,8 @@ conduz.
   está no commit de docs seguinte. Todas as
   mudanças citadas como "sem commit" nos registros abaixo já estão
   commitadas (`93c7b13`, `017f33f`, `6cc06e6`).
-- **Push pendente:** a branch está 4 commits à frente de
-  `origin/feat/isolamento`. Push só com o ok do humano.
+- **Remoto:** push feito em 2026-11-29 com ok do humano (`86c9998..8ebe08d`);
+  `origin/feat/isolamento` sincronizada. Novos pushes só com o ok do humano.
 - **Linha de base:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0,
   38 passaram, 0 falharam (conferido em 2026-11-29 sobre `6cc06e6`).
 - **Publicado anteriormente:** v0.7.0 e v0.8.0 (`main` e `dev` no remoto em

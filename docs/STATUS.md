@@ -1,7 +1,7 @@
 # STATUS — Loop Enginner
 
 Estado em 2026-11-29: branch `feat/isolamento`, último código em `6cc06e6`,
-4 commits à frente de `origin/feat/isolamento` (push pendente de ok). A
+sincronizada com `origin/feat/isolamento` (push de 2026-11-29 até `8ebe08d`). A
 suíte com bwrap obrigatório retornou exit 0, 38 passaram, 0 falharam. Pendente:
 proteção do conteúdo dos diretórios de estado dos providers e, depois dela,
 os aceites A4/A5. Os parágrafos abaixo são registros cronológicos, do mais
