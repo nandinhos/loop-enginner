@@ -329,9 +329,10 @@ atual acima.
   ser apagado.
 - Feito pelo humano em 2026-11-27: runner lacrado `/tmp/le-runner-7018f8f`
   apagado (conferido: o caminho não existe mais).
-- **Achado para a próxima fase:** com provider único, um 429 `retryable` gasta
-  3 ciclos × 4 runs em cerca de 4 min, e o prompt de Debug Sistemático pede
-  que a sessão "corrija" a cota. Candidato para `PHASES-v0.8.x`.
+- **Achado do 429 com provider único: corrigido em 2026-11-29** (ver
+  `EXECUTION.md`, "Cota sem desperdício de ciclos"). Cota com reset distante
+  agora para o run com exit 4, sem ciclos de correção nem sessão de Debug
+  Sistemático.
 - **Achado de segurança (revisão automática do push, 2026-11-27; sonda real em
   2026-11-28):** o verificador da agy roda com `command(*)` (decisão de
   `b47a7fd`).
