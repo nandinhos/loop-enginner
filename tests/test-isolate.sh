@@ -70,3 +70,69 @@ isolate_args impl "$REPO" "$TMP/estado" "$TMP/nao-existe"
 bwrap "${ISOLATE_ARGS[@]}" bash -c "touch '$TMP/estado/sessao'" || fail 'diretorio de estado nao gravavel'
 [ -f "$TMP/estado/sessao" ] || fail 'escrita no diretorio de estado nao chegou ao host'
 printf 'ok: diretorios de estado do provider ficam gravaveis\n'
+
+# 5. a sessao nao planta codigo que o motor executa no host: hooks e config do
+#    git ficam somente leitura (o index continua gravavel)
+isolate_args impl "$REPO"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "
+  touch '$REPO/.git/hooks/pre-commit' 2>/dev/null && echo HOOK-ESCRITO
+  printf '[core]\\n\\thooksPath = /tmp\\n' >> '$REPO/.git/config' 2>/dev/null && echo CONFIG-ESCRITA
+  git -C '$REPO' add dentro.txt && echo index-ok
+" > "$TMP/git.out" 2>&1 || true
+! grep -q HOOK-ESCRITO "$TMP/git.out" && [ ! -e "$REPO/.git/hooks/pre-commit" ] || fail 'sessao plantou hook do git'
+! grep -q CONFIG-ESCRITA "$TMP/git.out" && ! grep -q hooksPath "$REPO/.git/config" || fail 'sessao alterou .git/config'
+grep -q index-ok "$TMP/git.out" || { cat "$TMP/git.out"; fail 'sessao perdeu o git add'; }
+printf 'ok: hooks e config do git somente leitura; index gravavel\n'
+
+# 6. sem terminal de controle: a sessao vira lider de uma sessao nova (TIOCSTI)
+isolate_args impl "$REPO"
+# Com --unshare-pid, a sessao herdada do host aparece como sid 0; a criada por
+# --new-session pertence ao namespace (sid != 0).
+lider="$(bwrap "${ISOLATE_ARGS[@]}" bash -c 'read -r -a st < /proc/$$/stat; [ "${st[5]}" != 0 ] && echo lider || echo herdada')"
+[ "$lider" = lider ] || fail "sessao isolada herdou a sessao do terminal ($lider)"
+printf 'ok: sessao isolada sem terminal de controle (--new-session)\n'
+
+# 7. worktree ligado: o arquivo .git nao pode ser reapontado, e um gitdir fora
+#    do repositorio conhecido e recusado
+git -C "$REPO" -c user.email=t@x.invalid -c user.name=t commit -q -m base
+git -C "$REPO" worktree add -q "$TMP/wt" 2>/dev/null
+isolate_args impl "$TMP/wt" || fail 'worktree ligado legitimo recusado'
+bwrap "${ISOLATE_ARGS[@]}" bash -c "printf 'gitdir: $TMP/fora\\n' > '$TMP/wt/.git' 2>/dev/null && echo GITFILE-ESCRITO" > "$TMP/wt.out" 2>&1 || true
+! grep -q GITFILE-ESCRITO "$TMP/wt.out" && grep -q "gitdir: $REPO/.git/worktrees" "$TMP/wt/.git" || fail 'sessao reapontou o .git do worktree'
+mkdir -p "$TMP/falso/worktrees/x" "$TMP/wt2"
+printf 'ref: refs/heads/main\n' > "$TMP/falso/worktrees/x/HEAD"
+printf '%s\n' "$HOME" > "$TMP/falso/worktrees/x/commondir"
+printf 'gitdir: %s\n' "$TMP/falso/worktrees/x" > "$TMP/wt2/.git"
+if isolate_args impl "$TMP/wt2" 2>"$TMP/falso.err"; then
+  fail "gitdir forjado aceito (montaria: ${ISOLATE_ARGS[*]})"
+fi
+printf 'ok: .git do worktree somente leitura e gitdir forjado recusado\n'
+
+# 8. hooks versionados no worktree (core.hooksPath relativo, ex.: husky) tambem
+#    ficam somente leitura: o motor os rodaria no host no commit da fase
+git -C "$REPO" config core.hooksPath .githooks
+mkdir -p "$REPO/.githooks"
+isolate_args impl "$REPO"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "touch '$REPO/.githooks/pre-commit' 2>/dev/null && echo HOOK-ESCRITO; touch '$REPO/outro.txt' && echo worktree-ok" > "$TMP/hp.out" 2>&1 || true
+! grep -q HOOK-ESCRITO "$TMP/hp.out" && [ ! -e "$REPO/.githooks/pre-commit" ] || fail 'sessao escreveu no core.hooksPath do worktree'
+grep -q worktree-ok "$TMP/hp.out" || fail 'worktree deixou de ser gravavel'
+printf 'ok: core.hooksPath dentro do worktree tambem somente leitura\n'
+
+# 9. gitdir forjado que aponta para um repositorio real (com HEAD), mas fora
+#    de <common-dir>/worktrees/, tambem e recusado
+mkdir -p "$TMP/falso2/x" "$TMP/wt3"
+printf 'ref: refs/heads/main\n' > "$TMP/falso2/x/HEAD"
+printf '%s\n' "$REPO/.git" > "$TMP/falso2/x/commondir"
+printf 'gitdir: %s\n' "$TMP/falso2/x" > "$TMP/wt3/.git"
+if isolate_args impl "$TMP/wt3" 2>/dev/null; then fail 'gitdir fora de worktrees/ aceito'; fi
+printf 'ok: gitdir fora de <common-dir>/worktrees/ recusado\n'
+
+# 10. repositorio sem diretorio de hooks: a sessao nao consegue cria-lo
+R2="$TMP/sem-hooks"
+mkdir -p "$R2"
+git -C "$R2" init -q
+rm -rf "$R2/.git/hooks"
+isolate_args impl "$R2"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "mkdir -p '$R2/.git/hooks' 2>/dev/null; touch '$R2/.git/hooks/pre-commit' 2>/dev/null && echo HOOK-ESCRITO" > "$TMP/sh.out" 2>&1 || true
+! grep -q HOOK-ESCRITO "$TMP/sh.out" && [ ! -e "$R2/.git/hooks/pre-commit" ] || fail 'sessao criou hook num repo sem diretorio de hooks'
+printf 'ok: repositorio sem hooks nao ganha hook criado pela sessao\n'

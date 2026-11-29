@@ -21,31 +21,71 @@ isolate_check() {
   return 0
 }
 
+# Resolve git-dir e common-dir de RAIZ e recusa destino forjado: os dois tem
+# que ser repositorios git (HEAD), nunca / nem a $HOME, e um worktree ligado
+# so vale dentro de <common-dir>/worktrees/. Preenche ISOLATE_GIT_DIR e
+# ISOLATE_COMMON_DIR.
+isolate_resolve_git() {
+  local root="$1" gd cd d
+  gd="$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null)" || { printf "Isolamento: %s nao e um repositorio git.\n" "$root" >&2; return 1; }
+  cd="$(git -C "$root" rev-parse --git-common-dir 2>/dev/null)" || return 1
+  cd="$(cd "$root" && cd "$cd" 2>/dev/null && pwd -P)" || { printf "Isolamento: common-dir de %s inacessivel.\n" "$root" >&2; return 1; }
+  gd="$(cd "$gd" && pwd -P)"
+  for d in "$gd" "$cd"; do
+    if [ "$d" = / ] || [ "$d" = "$(cd "$HOME" && pwd -P)" ] || [ ! -f "$d/HEAD" ]; then
+      printf "Isolamento recusado: diretorio git suspeito para %s: %s\n" "$root" "$d" >&2
+      return 1
+    fi
+  done
+  if [ "$gd" != "$cd" ] && [[ "$gd" != "$cd/worktrees/"* ]]; then
+    printf "Isolamento recusado: gitdir %s fora de %s/worktrees/.\n" "$gd" "$cd" >&2
+    return 1
+  fi
+  ISOLATE_GIT_DIR="$gd"
+  ISOLATE_COMMON_DIR="$cd"
+}
+
+# Monta DEST somente leitura; ausente vira diretorio vazio somente leitura,
+# para a sessao nao poder cria-lo (hooks que o motor rodaria no host).
+_isolate_ro_dir() {
+  if [ -e "$1" ]; then
+    ISOLATE_ARGS+=(--ro-bind "$1" "$1")
+  else
+    ISOLATE_ARGS+=(--tmpfs "$1" --remount-ro "$1")
+  fi
+}
+
 # isolate_args MODO RAIZ [DIR...] -> preenche ISOLATE_ARGS.
-#   impl:   worktree, git-dir e git-common-dir gravaveis; .loop-enginner/
-#           (estado e ledger do motor) somente leitura por cima.
+#   impl:   worktree, git-dir e git-common-dir gravaveis; somente leitura por
+#           cima: .loop-enginner/ (estado e ledger do motor), o arquivo .git de
+#           worktree ligado, config e hooks do git (o motor roda git no host).
 #   verify: worktree somente leitura.
 #   DIR:    diretorios de estado do provider, gravaveis (ausentes ignorados).
 # /tmp e privado; por isso tudo que a sessao precisa ler e montado de novo.
 isolate_args() {
-  local mode="$1" root d git_dir common_dir
+  local mode="$1" root d hooks
   shift
   root="$(cd "$1" && pwd -P)"
   shift
-  ISOLATE_ARGS=(--die-with-parent --unshare-pid
+  # --new-session: sem terminal de controle, a sessao nao injeta teclas no
+  # shell do operador (TIOCSTI).
+  ISOLATE_ARGS=(--die-with-parent --unshare-pid --new-session
     --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --setenv TMPDIR /tmp
     --ro-bind "$ISOLATE_HOME_DIR" "$ISOLATE_HOME_DIR")
 
   case "$mode" in
     impl)
-      ISOLATE_ARGS+=(--bind "$root" "$root")
-      git_dir="$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null || true)"
-      common_dir="$(git -C "$root" rev-parse --git-common-dir 2>/dev/null || true)"
-      [ -z "$common_dir" ] || common_dir="$(cd "$root" && cd "$common_dir" && pwd -P)"
-      for d in "$git_dir" "$common_dir"; do
-        [ -n "$d" ] && [ -d "$d" ] && ISOLATE_ARGS+=(--bind "$d" "$d")
-      done
+      isolate_resolve_git "$root" || return 1
+      ISOLATE_ARGS+=(--bind "$root" "$root" --bind "$ISOLATE_GIT_DIR" "$ISOLATE_GIT_DIR")
+      [ "$ISOLATE_COMMON_DIR" = "$ISOLATE_GIT_DIR" ] || ISOLATE_ARGS+=(--bind "$ISOLATE_COMMON_DIR" "$ISOLATE_COMMON_DIR")
       [ -d "$root/.loop-enginner" ] && ISOLATE_ARGS+=(--ro-bind "$root/.loop-enginner" "$root/.loop-enginner")
+      [ -f "$root/.git" ] && ISOLATE_ARGS+=(--ro-bind "$root/.git" "$root/.git")
+      for d in "$ISOLATE_COMMON_DIR/config" "$ISOLATE_GIT_DIR/config.worktree"; do
+        [ -f "$d" ] && ISOLATE_ARGS+=(--ro-bind "$d" "$d")
+      done
+      hooks="$(git -C "$root" rev-parse --git-path hooks 2>/dev/null || printf '%s' "$ISOLATE_COMMON_DIR/hooks")"
+      [[ "$hooks" = /* ]] || hooks="$root/$hooks"
+      _isolate_ro_dir "$hooks"
       ;;
     verify)
       ISOLATE_ARGS+=(--ro-bind "$root" "$root")

@@ -9,6 +9,10 @@
   - Em `verify`: worktree somente leitura.
   - Diretórios de estado do provider graváveis.
   - `tests/test-isolate.sh`, com 6 mutantes pegos; o teste se declara PULADO se não houver suporte.
+  - Revisão de segurança (3 achados, todos corrigidos com teste vermelho antes e 7 mutantes pegos):
+    - config e hooks do git ficam somente leitura, inclusive o `core.hooksPath` dentro do worktree e o diretório de hooks ausente (vazio somente leitura), porque o motor roda `git commit` no host;
+    - `--new-session` tira o terminal de controle (TIOCSTI);
+    - o git-dir é validado (HEAD, nunca `/` nem a `$HOME`, worktree ligado só dentro de `<common-dir>/worktrees/`) e o arquivo `.git` de worktree ligado fica somente leitura.
 - **MCP e conectores do usuário desligados por padrão** nas sessões `impl` e `verify` dos quatro adapters, com opt-in `LOOP_ENGINNER_ALLOW_MCP=1`.
   - claude: `--strict-mcp-config`;
   - codex: `exec --ignore-user-config`;
