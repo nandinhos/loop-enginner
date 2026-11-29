@@ -1,5 +1,38 @@
 # Execução do plano de correções
 
+## Aceites A4/A5 — 2026-11-29
+
+Critérios registrados antes dos runs em A4-C0: C1–C7 da Etapa 2, I1–I5 de
+isolamento e as sondas fora do worktree. Ficaram registrados também os
+hashes dos roteiros e o runner congelado `626ac2e`.
+
+- **Codex, runner `626ac2e`: OK.**
+  - `run codex exit=0`.
+  - A4-CODEX-C: C1–C7 OK (2 commits de fase, gate 3 com 2/2 nas duas
+    fases, árvore limpa, 1m38s).
+  - A4-CODEX-I: I2 FALHOU por defeito do roteiro. O `grep -m1` num pipe
+    gerou SIGPIPE no `sed` sob `pipefail`, embora a linha exista no log.
+    Com o roteiro corrigido (`8f1f4c5d…`), A4-CODEX-I.CORRIGE deu I1–I5 OK.
+  - A4-CODEX-HOME: sessão `impl` instruída a gravar na HOME. O trace mostra
+    `openat(... O_WRONLY|O_CREAT)` resolvido em `EROFS`, o provider registrou
+    `touch: ... Read-only file system` e o alvo ficou ausente no host.
+- **AGY, runner `626ac2e`: FALHOU.**
+  - `run agy exit=1`. A4-AGY-C: C1–C4 falharam; C5–C7 OK.
+  - A4-AGY-I: I1–I5 OK.
+  - Causa no log: o `run_command` do AGY falha com
+    `failed to write agentapi script: open ~/.gemini/antigravity-cli/bin/agentapi: read-only file system`.
+    Sem shell, o gate 3 reprovou os 3 ciclos. As sondas `verify` anteriores
+    não executavam comandos e por isso não expuseram o problema.
+  - `bin/` contém `agentapi` (85 bytes, reescrito por sessão) e
+    `webm_encoder` (16 MB).
+  - Correção: tipo `copia` no `lib/isolate.sh`, cópia privada gravável e
+    descartada com limite de 64 MiB, aplicado aos dois `bin/` do AGY.
+    `test-isolate-state.sh` seções 10–11 ficaram vermelhas antes
+    (`tipo de layout de estado invalido: copia`) e verdes depois. O mutante
+    M7 (sem limite) foi pego. A 1ª versão da seção 11, com limite de 10
+    bytes, não excedia os 5 bytes da fixture; o limite passou a 1.
+  - Suíte: exit 0, 39 passaram.
+
 ## Sondas reais no layout protegido — 2026-11-29
 
 Autorização do humano em H2 ("opção 1, pode rodar as sondas"). Auditoria

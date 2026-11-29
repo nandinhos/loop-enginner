@@ -179,3 +179,26 @@ fi
 [ "$(cat "$S/auth.json")" = token-antigo ] || fail 'credencial gravada apesar do conflito na outra'
 [ "$(cat "$S/par.json")" = par-host ] || fail 'conflito sobrescreveu a segunda credencial'
 printf 'ok: conflito numa credencial impede gravar qualquer outra\n'
+
+# 10. copia: entrada existente vira copia privada gravavel, descartada (ex.:
+#     bin/ do provider, que reescreve um script a cada sessao)
+novo_estado
+LAYOUT="$(printf 'copia\t%s\n' "$S/bin")"
+sessao '
+  S="$1"
+  grep -q tool "$S/bin/tool" || exit 41
+  printf "script\n" > "$S/bin/agentapi" || exit 42
+  printf "hack\n" >> "$S/bin/tool" || exit 43
+' > "$TMP/s10.out" 2>&1 || { cat "$TMP/s10.out" >&2; fail 'entrada copia nao gravavel na sessao'; }
+[ ! -e "$S/bin/agentapi" ] || fail 'arquivo novo em entrada copia persistiu'
+[ "$(cat "$S/bin/tool")" = tool ] || fail 'alteracao em entrada copia persistiu'
+printf 'ok: entrada copia gravavel na sessao e descartada no host\n'
+
+# 11. copia acima do limite e recusada (fail-closed, sem copiar)
+novo_estado
+LAYOUT="$(printf 'copia\t%s\n' "$S/bin")"
+if ISOLATE_STATE_COPY_MAX=1 sessao 'true' > "$TMP/s11.out" 2>&1; then
+  fail 'copia acima do limite foi aceita'
+fi
+grep -q 'limite' "$TMP/s11.out" || fail "recusa de copia sem citar o limite: $(cat "$TMP/s11.out")"
+printf 'ok: copia acima do limite recusada\n'

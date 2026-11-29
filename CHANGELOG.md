@@ -8,7 +8,9 @@
   volta ao host só por promoção condicionada (arquivo regular, original
   inalterado, rename atômico); conflito para o run com alerta. Histórico e
   bancos das sessões isoladas são descartados. O `installation_id` do Codex é
-  descartável, então cada sessão isolada recebe um novo. Layouts de Claude e
+  descartável, então cada sessão isolada recebe um novo. O tipo `copia` dá ao
+  `bin/` do AGY uma cópia privada gravável, porque o `run_command` reescreve
+  `bin/agentapi` a cada sessão. Layouts de Claude e
   OpenCode não foram medidos.
 - Sessões isoladas recusam falha ao obter os diretórios de estado do provider,
   ou as variáveis declaradas pelo adapter, em vez de iniciar com metadados

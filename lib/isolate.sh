@@ -147,6 +147,9 @@ isolate_args() {
 #   cred     arquivo de credencial filho direto de um diretorio de estado;
 #            entra como copia regular na raiz privada e volta ao host so por
 #            isolate_state_promote.
+#   copia    entrada existente que o provider reescreve (ex.: script em bin/):
+#            copia privada gravavel, descartada; recusada acima de
+#            ISOLATE_STATE_COPY_MAX bytes (64 MiB).
 #   scratch  entrada descartavel (o nome final aceita glob) ou o proprio
 #            diretorio de estado: diretorio comeca vazio, arquivo ausente, e o
 #            que a sessao escrever some.
@@ -158,13 +161,14 @@ isolate_args() {
 # ---------------------------------------------------------------------------
 ISOLATE_STATE_PRIV="${ISOLATE_STATE_PRIV:-}"
 ISOLATE_STATE_LAYOUT="${ISOLATE_STATE_LAYOUT:-}"
+ISOLATE_STATE_COPY_MAX="${ISOLATE_STATE_COPY_MAX:-67108864}"
 
 # Valida o layout contra os diretorios de estado declarados (fail-closed).
 _isolate_layout_check() {
   local kind path d ok
   while IFS=$'\t' read -r kind path; do
     [ -n "$kind$path" ] || continue
-    case "$kind" in cred|scratch) ;; *)
+    case "$kind" in cred|scratch|copia) ;; *)
       printf 'Isolamento recusado: tipo de layout de estado invalido: %s\n' "$kind" >&2
       return 1 ;;
     esac
@@ -177,8 +181,8 @@ _isolate_layout_check() {
       printf 'Isolamento recusado: layout fora dos diretorios de estado: %s %s\n' "$kind" "$path" >&2
       return 1
     fi
-    if [ "$kind" = cred ] && [[ "$(basename -- "$path")" == *[*?[]* ]]; then
-      printf 'Isolamento recusado: credencial com glob no layout: %s\n' "$path" >&2
+    if [ "$kind" != scratch ] && [[ "$(basename -- "$path")" == *[*?[]* ]]; then
+      printf 'Isolamento recusado: %s com glob no layout: %s\n' "$kind" "$path" >&2
       return 1
     fi
   done <<< "$ISOLATE_STATE_LAYOUT"
@@ -226,6 +230,18 @@ _isolate_state_mount() {
       scratch)
         # diretorio descartavel comeca vazio e gravavel; arquivo, ausente
         if [ -d "$e" ] && [ ! -L "$e" ]; then mkdir -m 700 "$priv/$(basename -- "$e")" || return 1; fi
+        continue ;;
+      copia)
+        if [ -L "$e" ]; then
+          printf 'Isolamento recusado: entrada copia e link: %s\n' "$e" >&2
+          return 1
+        fi
+        h="$(du -sb -- "$e" | cut -f1)" || return 1
+        if [ "$h" -gt "$ISOLATE_STATE_COPY_MAX" ]; then
+          printf 'Isolamento recusado: entrada copia %s tem %s bytes, acima do limite de %s.\n' "$e" "$h" "$ISOLATE_STATE_COPY_MAX" >&2
+          return 1
+        fi
+        cp -a -- "$e" "$priv/$(basename -- "$e")" || return 1
         continue ;;
       cred)
         if [ -L "$e" ] || [ ! -f "$e" ]; then

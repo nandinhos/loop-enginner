@@ -278,7 +278,9 @@ máquina como exposta a tudo que o modelo decidir fazer.
     (0700, removido ao fim). As entradas existentes (config, skills, plugins,
     executáveis) ficam somente leitura, e entradas novas somem com a sessão.
     O adapter declara em `state_layout` as entradas descartáveis (bancos,
-    cache, sessões, logs), que começam vazias, e o arquivo de credencial.
+    cache, sessões, logs), que começam vazias, as entradas que ele reescreve
+    a cada sessão (`copia`: cópia privada gravável, descartada, até 64 MiB;
+    ex.: `bin/` do AGY) e o arquivo de credencial.
     Links são recriados com o mesmo alvo. Sockets do estado não são expostos.
   - Credenciais renovadas na sessão voltam ao host juntas, e só se cada uma
     for arquivo regular

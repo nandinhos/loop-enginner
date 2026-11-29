@@ -12,6 +12,10 @@ que serão usados fora do sandbox, sem perder uma renovação legítima de login
 - **Layout no adapter** (`state_layout`, fail-closed como `state_dirs`):
   - `scratch`: entrada descartável. Diretório começa vazio, arquivo começa
     ausente.
+  - `copia`: entrada que o provider reescreve a cada sessão. Vira cópia
+    privada gravável e descartada; acima de 64 MiB é recusada. O `bin/` do
+    AGY entrou aqui depois que o 1º run A4 falhou: o `run_command` grava
+    `bin/agentapi` e recebia `read-only file system`.
   - `cred`: credencial, filho direto do diretório de estado e sem glob. Entra
     como cópia regular, para que o rename do provider funcione (rename sobre
     bind dá `EBUSY`).

@@ -100,7 +100,11 @@ adapter_agy_meta() {
       for n in cache conversations brain annotations '*.db' '*.db-wal' '*.db-shm' '*.pb' '*.tmp' 'cli.log*'; do
         printf 'scratch\t%s/%s\n' "$a" "$n"
       done
-      printf 'scratch\t%s\n' "$HOME/.config/antigravity/.credential-user-scope-*" ;;
+      printf 'scratch\t%s\n' "$HOME/.config/antigravity/.credential-user-scope-*"
+      # bin/agentapi e reescrito a cada sessao para o run_command (run A4 de
+      # 2026-11-29: read-only file system); bin/ inteiro vira copia privada
+      # descartada, com os executaveis do host intactos.
+      printf 'copia\t%s\n' "$c/bin" "$a/bin" ;;
     *)                  printf '—' ;;
   esac
 }
