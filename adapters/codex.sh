@@ -54,7 +54,11 @@ adapter_codex_set_effort() {
 
 adapter_codex_run() {
   local mode="$1" prompt_file="$2" verify_model="${3:-}"
-  local -a args=()
+  local -a args=() user_cfg=()
+  # Sem humano no meio, a sessao nao carrega o config.toml do usuario (MCP,
+  # plugins, hooks); a autenticacao continua em CODEX_HOME. O modelo vem de
+  # LOOP_ENGINNER_CODEX_MODEL. LOOP_ENGINNER_ALLOW_MCP=1 devolve a config.
+  [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ] || user_cfg=(--ignore-user-config)
 
   case "$mode" in
     verify)
@@ -77,8 +81,8 @@ adapter_codex_run() {
     # mensagem final ao stdout. Sem o prefixo, o gate 3 contava cada veredito
     # duas vezes ("cobriu 4 de 2 tasks") e nunca passava. O transcript fica no
     # log (depuracao e vigia de inatividade), prefixado para nao ser veredito.
-    { codex exec "${args[@]}" - < "$prompt_file" 2>&1 1>&3 3>&- | sed -u 's/^/[codex] /'; } 3>&1
+    { codex exec "${user_cfg[@]}" "${args[@]}" - < "$prompt_file" 2>&1 1>&3 3>&- | sed -u 's/^/[codex] /'; } 3>&1
     return "${PIPESTATUS[0]}"
   fi
-  codex exec "${args[@]}" - < "$prompt_file" 2>&1
+  codex exec "${user_cfg[@]}" "${args[@]}" - < "$prompt_file" 2>&1
 }

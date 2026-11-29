@@ -63,9 +63,9 @@ args_line() { sed -n "${2}p" "$TMP/mock-$1/args" | cut -f3; }
 
 # 1. codex: impl com modelo/esforco via stdin, verify read-only
 run_case codex codex --model cx-model --effort high || { cat "$TMP/run-codex.log"; fail 'run codex falhou'; }
-[ "$(args_line codex 1)" = '<exec><--sandbox><danger-full-access><--model><cx-model><-c><model_reasoning_effort=high><->' ] \
+[ "$(args_line codex 1)" = '<exec><--ignore-user-config><--sandbox><danger-full-access><--model><cx-model><-c><model_reasoning_effort=high><->' ] \
   || fail "codex impl argv: $(args_line codex 1)"
-[ "$(args_line codex 2)" = '<exec><--sandbox><read-only><->' ] || fail "codex verify argv: $(args_line codex 2)"
+[ "$(args_line codex 2)" = '<exec><--ignore-user-config><--sandbox><read-only><->' ] || fail "codex verify argv: $(args_line codex 2)"
 grep -q 'Criar resultado' "$TMP/mock-codex/prompt-1" || fail 'codex impl sem prompt no stdin'
 ! grep -q 'Protocolo de progresso' "$TMP/mock-codex/prompt-1" || fail 'codex recebeu protocolo LOOP-TASK'
 [ "$(git -C "$TMP/repo-codex" rev-list --count HEAD)" -eq 2 ] || fail 'codex sem commit de fase'
@@ -73,7 +73,7 @@ printf 'ok: codex impl/verify com argumentos, stdin e sem protocolo LOOP-TASK\n'
 
 # 2. codex: modelo do verificador so quando pedido
 LOOP_ENGINNER_VERIFY_MODEL=cx-verify run_case codex-vm codex || { cat "$TMP/run-codex-vm.log"; fail 'run codex-vm falhou'; }
-[ "$(args_line codex-vm 2)" = '<exec><--sandbox><read-only><--model><cx-verify><->' ] \
+[ "$(args_line codex-vm 2)" = '<exec><--ignore-user-config><--sandbox><read-only><--model><cx-verify><->' ] \
   || fail "codex verify com modelo: $(args_line codex-vm 2)"
 printf 'ok: codex verify recebe LOOP_ENGINNER_VERIFY_MODEL\n'
 
@@ -91,9 +91,9 @@ printf 'ok: codex verify mantem o transcript no log sem duplicar o veredito\n'
 
 # 3. claude: impl em stream-json, verify com sonnet por default e so leitura
 run_case claude claude --model cl-model --effort high || { cat "$TMP/run-claude.log"; fail 'run claude falhou'; }
-[ "$(args_line claude 1)" = '<--dangerously-skip-permissions><--model><cl-model><--effort><high><-p><PROMPT><--output-format><stream-json><--verbose>' ] \
+[ "$(args_line claude 1)" = '<--dangerously-skip-permissions><--strict-mcp-config><--model><cl-model><--effort><high><-p><PROMPT><--output-format><stream-json><--verbose>' ] \
   || fail "claude impl argv: $(args_line claude 1)"
-[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--model><sonnet><-p><PROMPT><--allowedTools><Read,Glob,Grep><--output-format><text>' ] \
+[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--strict-mcp-config><--model><sonnet><-p><PROMPT><--allowedTools><Read,Glob,Grep><--output-format><text>' ] \
   || fail "claude verify argv: $(args_line claude 2)"
 ! grep -q $'^claude\tclaudecode=1' "$TMP/mock-claude/args" || fail 'claude herdou CLAUDECODE'
 grep -q 'Protocolo de progresso' "$TMP/mock-claude/prompt-1" || fail 'claude impl sem protocolo LOOP-TASK'

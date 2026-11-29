@@ -68,6 +68,10 @@ adapter_claude_set_effort() {
 adapter_claude_run() {
   local mode="$1" prompt_file="$2" verify_model="${3:-}"
   local -a args=()
+  # Sem humano no meio, a sessao nao recebe MCP nem conectores do claude.ai do
+  # usuario (e-mail, drive, sistemas externos): so servidores de --mcp-config,
+  # e nenhum e passado. LOOP_ENGINNER_ALLOW_MCP=1 devolve a config do usuario.
+  [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ] || args+=(--strict-mcp-config)
 
   case "$mode" in
     verify)

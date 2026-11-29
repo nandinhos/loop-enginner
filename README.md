@@ -248,6 +248,21 @@ máquina como exposta a tudo que o modelo decidir fazer.
 
   Mas um comando com `BypassSandbox=true` é aprovado sozinho e sai do
   sandbox. Detalhes em [docs/EXECUTION.md](docs/EXECUTION.md).
+- **MCP e conectores do usuário ficam desligados** nas sessões do loop, nos
+  dois modos. Num run real de 2026-11-28, a sessão `impl` do claude recebeu
+  Gmail, Drive e ClickUp. Como cada provider desliga:
+
+  | Provider | Como desliga |
+  |---|---|
+  | claude | `--strict-mcp-config`, sem nenhum `--mcp-config` |
+  | codex | `exec --ignore-user-config` (a autenticação continua) |
+  | agy | `--settings` com `"deny":["mcp(*)"]` |
+  | opencode | `XDG_CONFIG_HOME` próprio e vazio (a config do projeto continua) |
+
+  - Efeito colateral: o codex e o opencode não leem mais a sua configuração
+    pessoal nessas sessões. Defina o modelo em `.loop-enginner/config.env` ou
+    com `--model`.
+  - `LOOP_ENGINNER_ALLOW_MCP=1` volta ao comportamento anterior.
 - **Na prática:**
   - rode em branch descartável (ou num `git worktree`);
   - não deixe credenciais que o modelo não deva ver no alcance do seu

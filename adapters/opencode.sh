@@ -108,7 +108,19 @@ adapter_opencode_run() {
     args+=(--variant "$LOOP_ENGINNER_OPENCODE_VARIANT")
   fi
 
-  "$bin" "${args[@]}" < "$prompt_file" 2>&1
+  if [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ]; then
+    "$bin" "${args[@]}" < "$prompt_file" 2>&1
+    return
+  fi
+  # Sem humano no meio, a sessao nao carrega a config global do usuario (MCP,
+  # plugins): XDG_CONFIG_HOME proprio e vazio. A autenticacao fica no diretorio
+  # de dados; a config do projeto continua valendo. O modelo vem de
+  # LOOP_ENGINNER_OPENCODE_MODEL. LOOP_ENGINNER_ALLOW_MCP=1 devolve a config.
+  local xdg rc=0
+  xdg="$(mktemp -d "${TMPDIR:-/tmp}/loop-enginner-opencode-xdg.XXXXXX")" || return 1
+  XDG_CONFIG_HOME="$xdg" "$bin" "${args[@]}" < "$prompt_file" 2>&1 || rc=$?
+  rm -rf -- "$xdg"
+  return "$rc"
 }
 
 adapter_opencode_gate0() {

@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+- **MCP e conectores do usuário desligados por padrão** nas sessões `impl` e `verify` dos quatro adapters, com opt-in `LOOP_ENGINNER_ALLOW_MCP=1`.
+  - claude: `--strict-mcp-config`;
+  - codex: `exec --ignore-user-config`;
+  - agy: `"deny":["mcp(*)"]` no `--settings` (a `impl` passa a receber `--settings`);
+  - opencode: `XDG_CONFIG_HOME` temporário vazio, removido ao fim.
+  - Motivo: o run real do claude (Etapa 2) recebeu Gmail, Drive, Calendar e ClickUp na sessão `impl`, e o codex declarava o MCP `events-control`.
+  - Prova real por provider (aceite A1) em `docs/EXECUTION.md`.
+  - **Mudança de comportamento:** codex e opencode não usam o modelo padrão da configuração pessoal; defina o modelo no `config.env`.
+  - `tests/test-adapters-mcp.sh`, com 5 mutantes pegos.
 - `adapters/codex.sh` e `adapters/claude.sh`: `codex` e `claude` saem do núcleo e viram adapters no mesmo contrato de `agy`/`opencode`. Argumentos de CLI, variáveis (`CLAUDE_MODEL`, `LOOP_ENGINNER_CODEX_*`, `LOOP_ENGINNER_CLAUDE_*`), gate 0 do Claude por evento de resultado, 429 estruturado e `sonnet` como verificador default seguem iguais.
 - Contrato de adapter ampliado, com ganchos opcionais (sem eles o núcleo usa o caminho genérico):
   - `adapter_<nome>_set_model` / `_set_effort` (`--model`/`--effort`), agora nos quatro adapters;

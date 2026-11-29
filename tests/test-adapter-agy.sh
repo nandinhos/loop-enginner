@@ -141,10 +141,12 @@ fi
 settings="$(grep -xF -A1 -- "--settings" "$VERIFY_ARGS" | tail -n 1 || true)"
 [ -n "$settings" ] && [ "$settings" != "--settings" ] || fail "verify sem --settings de permissoes"
 case "$settings" in
-  '{"permissions":{"allow":["command(*)"]}}') ;;
+  '{"permissions":{"allow":["command(*)"],"deny":["mcp(*)"]}}') ;;
   *) fail "verify --settings sem allow-list valida: $settings" ;;
 esac
-grep -qxF -- "--settings" "$IMPL_ARGS" && fail "impl nao deveria receber --settings (ja usa skip-permissions)"
+# impl so recebe --settings para negar MCP (skip-permissions ja libera o resto)
+impl_settings="$(grep -xF -A1 -- "--settings" "$IMPL_ARGS" | tail -n 1 || true)"
+[ "$impl_settings" = '{"permissions":{"deny":["mcp(*)"]}}' ] || fail "impl com --settings inesperado: $impl_settings"
 printf 'ok: verify recebe allow-list de sessao (--settings) para nao ser negado em headless\n'
 
 grep -q $'META\tstatus\tfinished' "$REPO/.loop-enginner/state/run.tsv" || fail "run.tsv sem status=finished"

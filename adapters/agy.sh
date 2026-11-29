@@ -100,8 +100,16 @@ adapter_agy_meta() {
 # continua gravavel para as suites (mktemp). Ferramentas de escrita de
 # arquivo seguem fora da allow-list (modo plan).
 adapter_agy_verify_settings() {
-  printf '%s' '{"permissions":{"allow":["command(*)"]}}'
+  if [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ]; then
+    printf '%s' '{"permissions":{"allow":["command(*)"]}}'
+  else
+    printf '%s' '{"permissions":{"allow":["command(*)"],"deny":["mcp(*)"]}}'
+  fi
 }
+
+# Sessao impl: --dangerously-skip-permissions libera tambem as ferramentas MCP
+# do usuario (conectores, sistemas externos). Sem humano no meio, o loop nega
+# MCP por padrao; LOOP_ENGINNER_ALLOW_MCP=1 devolve o comportamento anterior.
 
 adapter_agy_set_model() {
   LOOP_ENGINNER_AGY_MODEL="$1"
@@ -136,6 +144,7 @@ adapter_agy_run() {
       ;;
     impl)
       args+=(--dangerously-skip-permissions)
+      [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ] || args+=(--settings '{"permissions":{"deny":["mcp(*)"]}}')
       if [ -n "${LOOP_ENGINNER_AGY_MODEL:-}" ]; then
         args+=(--model "$LOOP_ENGINNER_AGY_MODEL")
       fi

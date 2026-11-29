@@ -1,5 +1,37 @@
 # Execução do plano de correções
 
+## Fase E, Phase 1: MCP e conectores desligados — 2026-11-28
+
+Ok do humano em `H1`. Evidências em
+`~/projects/loop-enginner-audit/fase-e/evidencia/`.
+
+- **Aceite A1** (1 sessão curta por provider, prova estruturada, nunca a
+  resposta do modelo):
+
+| ID | Prova |
+|---|---|
+| A1-claude-base / off | evento `init`: 18 servidores e 8 grupos de ferramentas MCP (inclui `claude.ai Gmail`, `Google Drive`, `ClickUp`, `Events Prod`) → com `--strict-mcp-config`, 0 e 0 |
+| A1-codex-base2 / off2 / ignore | `RUST_LOG=codex_mcp=debug`: sem opção, tenta subir `events-control`. Com `enabled=false` por servidor, ou com `--ignore-user-config`, 0 linhas `codex_mcp`, e a sessão responde |
+| A1-agy-deny-base | no verify, o headless já nega MCP: `a tool required the "mcp" permission ... auto-denied` |
+| A1-agy-impl-base / off(.CORRIGE) | `impl` com skip-permissions: chama `context-mode/ctx_stats` com sucesso; com `deny mcp(*)`, `Permission denied for mcp(context-mode/ctx_stats)` |
+| A1-opencode-base3 / off3 / ignore | evento JSON: chama `context7_resolve-library-id`; com `enabled=false` por servidor, ou com `XDG_CONFIG_HOME` vazio, 0 chamadas e `MCP-INDISPONIVEL` |
+
+- **Erros do roteiro, registrados sem reescrever:**
+  - `A1-codex.ANULA`: grep final sem match e stderr sem MCP;
+  - `A1-agy-impl-off.CORRIGE`: a negação aparece na saída, não no log da
+    agy;
+  - `A1-opencode-base`/`base2`: sem stdin e com o modelo padrão recusado por
+    cobrança;
+  - `A1-agy-off`: a chave `mcpAllowlist` não existe. O agy valida as chaves
+    do `--settings` antes de chamar o modelo.
+- **Escolha:** os mecanismos que não listam servidores (`--ignore-user-config`
+  e `XDG_CONFIG_HOME` vazio) cobrem também servidores adicionados depois e não
+  dependem de chamada extra à CLI.
+- **Teste:** `tests/test-adapters-mcp.sh` ficou vermelho antes da mudança
+  (`f430cf6`) e verde depois; 5 mutantes pegos. `test-adapter-agy.sh` e
+  `test-adapters-codex-claude.sh` foram atualizados para os novos argv
+  padrão.
+
 ## Etapa 2: runs reais com os adapters codex e claude — 2026-11-28
 
 Ok do humano em `H1`.
