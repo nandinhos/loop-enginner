@@ -17,9 +17,14 @@ Destinatário: o próximo agente e o humano que o conduz.
     - todos com opt-in `LOOP_ENGINNER_ALLOW_MCP=1`;
   - **Phase 1 concluída:** MCP desligado nos quatro adapters, 30/30 e 5
     mutantes pegos;
-  - **Phase 2 concluída:** `lib/isolate.sh` + `tests/test-isolate.sh`, 6
-    mutantes pegos; ainda não ligado ao run;
-  - **próxima ação:** aceites A2/A3
+  - **Phase 2 concluída:** `lib/isolate.sh` + `tests/test-isolate.sh`, com
+    15 casos; ainda não ligado ao run. Passou por 4 rodadas da revisão de
+    segurança (11 achados corrigidos);
+  - **A2/A3 concluídos:** diretórios de estado medidos e sandboxes aninhados
+    funcionando nos quatro providers (tabela em `EXECUTION.md`);
+  - **próxima ação:** Phase 3 com o desenho novo (todo `git` do motor e o
+    gate 2 dentro do sandbox, mais impressão digital antes e depois de cada
+    sessão). Depois as Phases 3–4 e os aceites A4/A5
     (cota), as Phases 3–4 e os aceites A4/A5 de
     `docs/dogfood/PHASES-v0.9.0-isolamento.md`.
 - **Etapas 1 e 2, adapters codex/claude (2026-11-28): concluídas.**

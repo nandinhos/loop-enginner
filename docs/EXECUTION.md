@@ -1,5 +1,46 @@
 # Execução do plano de correções
 
+## Fase E, Phase 2 e aceites A2/A3: isolamento com bwrap — 2026-11-28
+
+- **Phase 2:** `lib/isolate.sh` com `isolate_check`, `isolate_args`,
+  `isolate_resolve_git` e `isolate_git_fingerprint`; `tests/test-isolate.sh`
+  com 15 casos. Ainda não está ligado ao run (Phase 3).
+- **Revisão de segurança automática em 4 rodadas** (11 achados, todos
+  corrigidos com teste vermelho antes e mutantes pegos):
+  - hooks e config do git graváveis pela sessão e executados pelo `git` do
+    motor no host;
+  - TIOCSTI (`--new-session`);
+  - gitdir forjado e `commondir` redirecionado;
+  - rename do pai do `core.hooksPath`;
+  - `config.worktree` criável;
+  - submódulos, `include.path` e hooks simbólicos;
+  - repositórios aninhados;
+  - varredura que falhava em silêncio.
+
+  Conclusão: proteger caminho por caminho não termina. A Phase 3 passa a rodar
+  todo `git` do motor dentro do sandbox, e a impressão digital (fail-closed)
+  vira a detecção para o git que o operador roda depois.
+- **A2/A3** (`scripts/a2a3.sh`): cada provider roda dentro de `isolate_args`,
+  como a integração vai rodar, primeiro sem estado; as escritas negadas
+  apontam o que liberar. O `strace` não está instalado, e o bwrap 0.9.0 não
+  tem overlay.
+
+| Provider | Estado gravável medido | impl (A2) | verify (A3) |
+|---|---|---|---|
+| codex | `~/.codex` (sem ele: `failed to initialize in-process app-server client: Read-only file system`) | `ok.txt` criado | `TASK 1: DONE` com `--sandbox read-only` aninhado |
+| claude | `~/.claude`, `~/.claude.json`, mais `CLAUDE_CODE_TMPDIR` quando definido | `ok.txt`, 0 escritas negadas | `TASK 1: DONE` |
+| agy | `~/.gemini/antigravity-cli`, `~/.gemini/antigravity`, `~/.config/antigravity` | `ok.txt` | `TASK 1: DONE` com `--sandbox` aninhado |
+| opencode | `~/.local/share/opencode`, `~/.cache/opencode`, `~/.local/state/opencode` (sem eles, falha ao abrir `opencode.log`) | `ok.txt` | `TASK 1: DONE` |
+
+- **Achados nas sondas:**
+  - os hooks de usuário do claude rodavam nas sessões do loop: um hook de
+    Stop bloqueou o fim do turno 9 vezes. Corrigido com
+    `--setting-sources project,local`;
+  - o agy não tem como desligar hooks pela sessão. O hook de usuário
+    `antigravity-windows-sync` tentou gravar em `/mnt/c/Users/.../.gemini`, e
+    sob o bwrap essa escrita é negada (as submontagens também ficam somente
+    leitura).
+
 ## Fase E, Phase 1: MCP e conectores desligados — 2026-11-28
 
 Ok do humano em `H1`. Evidências em
