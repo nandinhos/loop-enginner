@@ -104,6 +104,8 @@
 #   LOOP_ENGINNER_MAX_LIMIT_WAITS    esperas consecutivas por limite, por fase (default: 20)
 #   LOOP_ENGINNER_LIMIT_WAIT_DEFAULT fallback de espera em segundos (default: 1800)
 #   LOOP_ENGINNER_LIMIT_BUFFER       segundos extras apos o reset (default: 60)
+#   LOOP_ENGINNER_LIMIT_MAX_WAIT     espera maxima por um reset conhecido; alem
+#                                    dela o run para com exit 4 (default: 21600)
 #   LOOP_ENGINNER_AGY_BIN            binario/comando do Antigravity (default: agy)
 #   LOOP_ENGINNER_AGY_MODEL          modelo opcional para --engine agy
 #   LOOP_ENGINNER_AGY_EFFORT         esforco opcional: low|medium|high|xhigh|max
@@ -272,6 +274,7 @@ PAUSED_RUN=0
 MAX_LIMIT_WAITS="${LOOP_ENGINNER_MAX_LIMIT_WAITS:-20}"
 LIMIT_WAIT_DEFAULT="${LOOP_ENGINNER_LIMIT_WAIT_DEFAULT:-1800}"
 LIMIT_BUFFER="${LOOP_ENGINNER_LIMIT_BUFFER:-60}"
+LIMIT_MAX_WAIT="${LOOP_ENGINNER_LIMIT_MAX_WAIT:-21600}"
 
 TEST_CMD=""
 SAIL_BIN=""
@@ -1591,6 +1594,25 @@ detect_usage_limit() {
       | grep -oE '[0-9]{10,13}' | tail -1 || true)
   fi
 
+  # Reset relativo ("Resets in 118h44m9s", "resets in 2h 5m"): agora + duracao.
+  if [ -z "$epoch" ]; then
+    local rel part n secs=0
+    rel=$(grep -oiE 'resets?[[:space:]]+in[[:space:]]+([0-9]+[[:space:]]*[dhms][[:space:]]*)+' <<< "$tail_txt" | tail -1 || true)
+    if [ -n "$rel" ]; then
+      while read -r part; do
+        [ -n "$part" ] || continue
+        n="${part//[!0-9]/}"
+        case "${part: -1}" in
+          d|D) secs=$((secs + n * 86400)) ;;
+          h|H) secs=$((secs + n * 3600)) ;;
+          m|M) secs=$((secs + n * 60)) ;;
+          s|S) secs=$((secs + n)) ;;
+        esac
+      done < <(grep -oiE '[0-9]+[[:space:]]*[dhms]' <<< "${rel#*[iI][nN]}")
+      [ "$secs" -gt 0 ] && epoch=$(( $(date +%s) + secs ))
+    fi
+  fi
+
   # Horario humano ("resets 11:10am", "resets at 3pm"): resolve para a proxima
   # ocorrencia. Sem isso o run cai no fallback de 30min mesmo sabendo a hora.
   if [ -z "$epoch" ]; then
@@ -1618,7 +1640,8 @@ wait_for_reset() {
     fail "Limite de uso atingido $LIMIT_WAITS vezes seguidas nesta fase (cap: $MAX_LIMIT_WAITS)."
     fail "Abortando em vez de dormir indefinidamente."
       emit_hook run_end "ABORTADO — limite de uso atingido $LIMIT_WAITS vezes na mesma fase"
-    exit 1
+    # exit 4: limite de uso; o supervisor nao retoma (repetir so gasta ciclos)
+    exit 4
   fi
 
   emit_hook limit_wait "espera $LIMIT_WAITS/$MAX_LIMIT_WAITS por reset de limite em '${LOOP_ENGINNER_PHASE_TITLE:-fase}'"
@@ -1630,6 +1653,13 @@ wait_for_reset() {
     wait_secs=$((epoch - now + LIMIT_BUFFER))
     if [ "$wait_secs" -lt "$LIMIT_BUFFER" ]; then
       wait_secs=$LIMIT_BUFFER
+    fi
+    if [[ "$LIMIT_MAX_WAIT" =~ ^[0-9]+$ ]] && [ "$wait_secs" -gt "$LIMIT_MAX_WAIT" ]; then
+      fail "Cota do provider '${ACTIVE_PROVIDER:-$ENGINE}' esgotada: reset previsto para $(date -d "@$epoch" '+%d/%m %H:%M:%S') (em $(format_duration "$wait_secs")), alem da espera maxima de $(format_duration "$LIMIT_MAX_WAIT") (LOOP_ENGINNER_LIMIT_MAX_WAIT)."
+      fail "O run para aqui sem gastar ciclos de correcao. Depois do reset, retome com: loop-enginner resume (ou configure outro provider na cadeia de fallback)."
+      state_meta activity "cota esgotada — reset previsto para $(date -d "@$epoch" '+%d/%m %H:%M')"
+      emit_hook run_end "ABORTADO — cota do provider esgotada ate $(date -d "@$epoch" '+%d/%m %H:%M')"
+      exit 4
     fi
     warn "Limite de uso atingido. Reset previsto para $(date -d "@$epoch" '+%d/%m %H:%M:%S')."
   else

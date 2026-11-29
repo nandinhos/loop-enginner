@@ -83,6 +83,9 @@ adapter_agy_meta() {
     model)              printf '%s' "${LOOP_ENGINNER_AGY_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_AGY_EFFORT:-—}" ;;
     profile)            printf '—' ;;
+    # cota esgotada (run A4 de 2026-11-29): "Individual quota reached ...
+    # Resets in 118h44m9s" e AGY_ERROR RESOURCE_EXHAUSTED / error_code 429
+    limit_pattern)      printf '%s' 'Individual quota reached|RESOURCE_EXHAUSTED|"error_code"[[:space:]]*:[[:space:]]*429' ;;
     print_timeout)      printf '%s' "$timeout" ;;
     inactivity_timeout) adapter_agy_duration_to_seconds "$inactivity" | tr -d '\n' || printf '1800' ;;
     # estado gravavel sob --isolate (medido no aceite A2)

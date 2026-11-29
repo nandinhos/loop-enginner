@@ -258,6 +258,14 @@ main() {
       exit 130
     fi
 
+    # exit 4: limite de uso do provider. Retomar agora so repete o 429 e gasta
+    # as retomadas; o operador retoma depois do reset.
+    if [ "$child_rc" -eq 4 ]; then
+      sup_write_recovery limit_wait "$retries_used" "$MAX_RECOVERIES" "limite de uso do provider; retomar depois do reset"
+      sup_warn "Limite de uso do provider: retomada automatica suspensa ate o reset."
+      return 4
+    fi
+
     run_id_after="$(sup_meta_from_run run)"
     status_after="$(sup_meta_from_run status)"
     phase_cur="$(sup_meta_from_run phase_cur)"

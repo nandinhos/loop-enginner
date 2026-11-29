@@ -36,6 +36,9 @@ conduz.
     esgotada (429, reabre por volta de 2026-12-04 19:20 -03).
   - Evidências em `~/projects/loop-enginner-audit/aceites-isolamento-20261129/`
     (`a4/`, `evidencia/`).
+- **Cota sem desperdício (2026-11-29):** corrigido o achado do 429. O run
+  para com exit 4 e o horário do reset, sem ciclos nem retomadas. Suíte:
+  exit 0, 40 passaram.
 - **Próxima ação, quando houver cota do AGY:**
   - criar `repo-agy-3` com `RUNNER=8e84033 bash a4/scripts/preparar.sh agy 3`
     (ou com o runner do HEAD da época);

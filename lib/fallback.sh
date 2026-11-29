@@ -3,7 +3,7 @@
 # Carregado via `source` por lib/loop.sh.
 
 FALLBACK_KNOWN_ORDER=(codex claude agy opencode)
-FALLBACK_DEFAULT_PATTERN='rate limit reached|quota exceeded|usage limit|hit your (session|usage|[0-9]+-hour) limit|[0-9]+-hour limit reached|insufficient[_ -]quota|too many requests|authentication failed|unauthorized|invalid (api )?key|service unavailable|upgrade to pro|purchase more credits|failed to refresh available models|turn\.failed'
+FALLBACK_DEFAULT_PATTERN='rate limit reached|quota exceeded|quota reached|RESOURCE_EXHAUSTED|usage limit|hit your (session|usage|[0-9]+-hour) limit|[0-9]+-hour limit reached|insufficient[_ -]quota|too many requests|authentication failed|unauthorized|invalid (api )?key|service unavailable|upgrade to pro|purchase more credits|failed to refresh available models|turn\.failed'
 FALLBACK_NOISE_PATTERN='retrying .*(stream|model)|^[[:space:]]*$'
 
 fallback_duration_to_seconds() {

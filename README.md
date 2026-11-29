@@ -174,7 +174,10 @@ em [templates/PHASES.example.md](templates/PHASES.example.md).
 
 Gate vermelho → ciclo de correção com a causa (default: 3). Limite de uso
 da engine → espera o reset e re-executa a **mesma** fase, sem consumir
-ciclo. Tudo verde → commit `feat(phase-N): <titulo>`; falha final →
+ciclo. O reset pode vir como horário, epoch ou duração (`Resets in
+118h44m9s`). Se ele estiver além de `LOOP_ENGINNER_LIMIT_MAX_WAIT` (default:
+6h), o run para na hora com exit 4 e o horário previsto, e o supervisor não
+retoma: depois do reset, use `loop-enginner resume`. Tudo verde → commit `feat(phase-N): <titulo>`; falha final →
 `wip(phase-N): incomplete` (formato herdado do loop original).
 
 O gate 2 detecta o comando pelo manifest (Sail, composer, artisan,

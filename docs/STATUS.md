@@ -7,6 +7,11 @@ proteção do conteúdo dos diretórios de estado dos providers e, depois dela,
 os aceites A4/A5. Os parágrafos abaixo são registros cronológicos, do mais
 recente para o mais antigo.
 
+Cota esgotada agora para o run com exit 4 e o horário do reset, sem gastar
+ciclos nem retomadas do supervisor. Um reset curto espera e repete a mesma
+fase. `tests/test-usage-limit.sh` falhou no código antigo nos três cenários.
+Suíte: exit 0, 40 passaram.
+
 Aceites em 2026-11-29:
 - **A4 Codex:** aprovado sob `--isolate`. C1–C7, I1–I5 e a sonda da HOME
   (tentativa vista no trace e negada com `EROFS`).

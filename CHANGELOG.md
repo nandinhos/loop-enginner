@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- Cota esgotada não gasta mais ciclos nem retomadas.
+  - O AGY declara `limit_pattern` (`Individual quota reached`,
+    `RESOURCE_EXHAUSTED`, `error_code` 429), e o padrão de fallback também
+    reconhece esses textos.
+  - O reset relativo (`Resets in 118h44m9s`) é interpretado.
+  - Reset além de `LOOP_ENGINNER_LIMIT_MAX_WAIT` (6h) para o run com exit 4
+    e o horário previsto; o supervisor não retoma com exit 4.
+  - O teto de esperas por fase também passa a sair com 4.
 - `--isolate` protege o estado dos providers. As entradas existentes ficam
   somente leitura sobre uma raiz privada, e entradas novas e descartáveis
   (campo `state_layout` do adapter) somem com a sessão. A credencial renovada

@@ -1,5 +1,34 @@
 # Execução do plano de correções
 
+## Cota sem desperdício de ciclos — 2026-11-29
+
+Pedido do humano: "corrija e continue".
+
+- **Causa:** o AGY não declarava `limit_pattern`, e o padrão genérico não
+  casa com `Individual quota reached`. O 429 virava falha comum: 3 ciclos de
+  correção por tentativa e mais as retomadas do supervisor, como no run
+  `repo-agy-2`. O reset relativo `Resets in XhYmZs` não era interpretado.
+- **Correção:**
+  - `limit_pattern` no AGY;
+  - parse do reset relativo em `detect_usage_limit`;
+  - `LOOP_ENGINNER_LIMIT_MAX_WAIT` (21600 s): reset além disso sai com exit
+    4 e mensagem com o horário;
+  - teto de esperas também com exit 4;
+  - supervisor não retoma com exit 4 (estado `limit_wait`);
+  - padrão de fallback com `quota reached|RESOURCE_EXHAUSTED`.
+- **`tests/test-usage-limit.sh`** (mock do AGY com a mensagem real), no
+  código antigo (stash de `lib/` e `adapters/`), um cenário por vez:
+  - (a) exit 1, `cota do agy nao detectada como limite (exit 9)`;
+  - (b) exit 1, `cota com reset distante nao saiu com exit 4 (exit 1)`;
+  - (c) exit 1, `espera por reset consumiu ciclo de correcao`.
+  - Depois da correção, os três cenários deram OK. O mutante M8 (supervisor
+    retoma sob exit 4) foi pego: `nao saiu com exit 4 (exit 1)`.
+  - Ajustes do próprio teste: o log passou a ir por variável de ambiente (o
+    `source` com `LIB_ONLY` lê o 2º argumento como plano) e o grep da
+    mensagem passou a incluir o nome do provider.
+- **Resultado:** `shellcheck -S error` exit 0. Suíte com bwrap obrigatório:
+  exit 0, 40 passaram.
+
 ## Aceites A4/A5 — 2026-11-29
 
 Critérios registrados antes dos runs em A4-C0: C1–C7 da Etapa 2, I1–I5 de
