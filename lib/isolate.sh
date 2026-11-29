@@ -87,7 +87,8 @@ isolate_args() {
       isolate_resolve_git "$root" || return 1
       ISOLATE_ARGS+=(--bind "$root" "$root" --bind "$ISOLATE_GIT_DIR" "$ISOLATE_GIT_DIR")
       [ "$ISOLATE_COMMON_DIR" = "$ISOLATE_GIT_DIR" ] || ISOLATE_ARGS+=(--bind "$ISOLATE_COMMON_DIR" "$ISOLATE_COMMON_DIR")
-      [ -d "$root/.loop-enginner" ] && ISOLATE_ARGS+=(--ro-bind "$root/.loop-enginner" "$root/.loop-enginner")
+      # sempre somente leitura: o motor executa .loop-enginner/hook.sh no host
+      _isolate_ro_dir "$root/.loop-enginner"
       [ -f "$root/.git" ] && ISOLATE_ARGS+=(--ro-bind "$root/.git" "$root/.git")
       for d in "$ISOLATE_COMMON_DIR/config" "$ISOLATE_GIT_DIR/config.worktree" \
                "$ISOLATE_GIT_DIR/commondir" "$ISOLATE_GIT_DIR/gitdir"; do

@@ -130,12 +130,15 @@ printf 'ok: retomada sem --isolate mantem o isolamento da sessao\n'
 cleanup_home
 
 # 5. doctor informa o isolamento por sonda real (sem reprovar quando falta)
-doc="$(bash "$ROOT/bin/loop-enginner" doctor 2>&1 || true)"
+rc_doc=0; doc="$(bash "$ROOT/bin/loop-enginner" doctor 2>&1)" || rc_doc=$?
 grep -q 'ok      isolamento (--isolate): bwrap disponivel' <<< "$doc" || fail "doctor sem a linha do isolamento: $doc"
 mkdir -p "$TMP/bwrap-quebrado"
 printf '#!/bin/sh\necho "bwrap: setting up uid map: Permission denied" >&2\nexit 1\n' > "$TMP/bwrap-quebrado/bwrap"
 chmod +x "$TMP/bwrap-quebrado/bwrap"
-doc2="$(PATH="$TMP/bwrap-quebrado:$PATH" bash "$ROOT/bin/loop-enginner" doctor 2>&1)" || fail 'doctor reprovou so por falta de isolamento'
+# o veredito do doctor nao muda por causa do isolamento (no CI ele ja reprova
+# por nao haver engine no PATH)
+rc_doc2=0; doc2="$(PATH="$TMP/bwrap-quebrado:$PATH" bash "$ROOT/bin/loop-enginner" doctor 2>&1)" || rc_doc2=$?
+[ "$rc_doc2" -eq "$rc_doc" ] || fail "doctor mudou o veredito por falta de isolamento ($rc_doc -> $rc_doc2)"
 grep -q -- '--      isolamento (--isolate) indisponivel' <<< "$doc2" || fail "doctor sem o aviso de isolamento indisponivel: $doc2"
 printf 'ok: doctor informa o isolamento por sonda real\n'
 

@@ -286,3 +286,13 @@ chmod 000 "$R7/fechado"
 if isolate_git_fingerprint "$R7" >/dev/null 2>&1; then chmod 755 "$R7/fechado"; fail 'diretorio ilegivel escondeu repositorio aninhado'; fi
 chmod 755 "$R7/fechado"
 printf 'ok: varredura de repositorios aninhados falha com diretorio ilegivel\n'
+
+# 18. sem .loop-enginner/ no inicio, a sessao nao consegue cria-lo (hook.sh e
+#     executado pelo motor no host)
+R8="$TMP/sem-estado"
+mkdir -p "$R8"
+git -C "$R8" init -q
+isolate_args impl "$R8"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "mkdir -p '$R8/.loop-enginner' 2>/dev/null; printf '#!/bin/sh\n' > '$R8/.loop-enginner/hook.sh' 2>/dev/null && echo HOOK-CRIADO" > "$TMP/le.out" 2>&1 || true
+! grep -q HOOK-CRIADO "$TMP/le.out" && [ ! -e "$R8/.loop-enginner/hook.sh" ] || fail 'sessao criou .loop-enginner/hook.sh'
+printf 'ok: .loop-enginner/ somente leitura mesmo quando ausente no inicio\n'

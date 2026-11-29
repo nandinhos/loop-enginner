@@ -25,7 +25,24 @@ Destinatário: o próximo agente e o humano que o conduz.
   - **Phase 3 concluída:** `--isolate` com sessões, gate 2 e todo git do
     motor no sandbox, além do guard de impressão digital; 33/33 e 9
     mutantes pegos;
-  - **próxima ação:** Phase 4 (CI com `bubblewrap`, conferindo que os testes
+  - **Revisão de segurança da Phase 3 (4 achados):**
+    - **item 1, corrigido:** `.loop-enginner/` fica sempre somente leitura;
+    - **item 2, pendente:** git concorrente no host. O `watch` roda
+      `git status` durante a sessão; o supervisor chama git e retomaria
+      depois de um abort por adulteração. Proposta: um shim `git` no `PATH`
+      dos processos filhos, `watch` sem git sob isolamento, e alerta
+      persistente que bloqueia a retomada até o humano revisar;
+    - **itens 3 e 4, pendentes (mudança de desenho):** os diretórios de
+      estado dos providers ficam graváveis inteiros e contêm config e
+      binários que executam depois, no uso normal do provider (hooks e MCPs
+      em `~/.claude.json`, `config.toml`, `~/.gemini/antigravity/bin`, plugins
+      no cache do opencode). Proposta: estado em tmpfs, só os arquivos de
+      autenticação gravados de volta e o restante necessário montado somente
+      leitura. Exige nova medição por provider (cota);
+  - o CI do branch já tem bwrap funcionando: os cenários de isolamento rodam
+    lá, não são PULADOS;
+  - **próxima ação:** item 2; depois os itens 3/4, com ok do humano para o
+    desenho e a cota; Phase 4 (CI com `bubblewrap`, conferindo que os testes
     de isolamento rodaram e não foram PULADOS) e os aceites A4/A5 (run real
     isolado com agy e codex; logins preservados)
     (cota), as Phases 3–4 e os aceites A4/A5 de
