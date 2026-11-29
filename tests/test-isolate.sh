@@ -220,3 +220,29 @@ git -C "$R5/aninhado" init -q
 rm -rf "$R5/aninhado"
 [ "$(fp "$R5")" = "$b5" ] || fail 'impressao digital nao volta ao estado limpo'
 printf 'ok: impressao digital cobre hook simbolico, modo, include.path, submodulos e .git aninhado\n'
+
+# 13. repositorio aninhado ja existente: mudar a config dele muda a impressao
+R6="$TMP/fp-aninhado"
+mkdir -p "$R6"
+git -C "$R6" init -q
+mkdir -p "$R6/vendor/lib"
+git -C "$R6/vendor/lib" init -q
+b6="$(fp "$R6")"
+git -C "$R6/vendor/lib" config core.fsmonitor /tmp/x
+[ "$(fp "$R6")" != "$b6" ] || fail 'config de repositorio aninhado alterada sem mudar a impressao digital'
+git -C "$R6/vendor/lib" config --unset core.fsmonitor
+printf 'ok: conteudo de repositorio aninhado entra na impressao digital\n'
+
+# 14. fail-closed: diretorio ilegivel na varredura faz a impressao falhar
+mkdir -p "$R6/.git/modules/sub"
+printf '[core]\n' > "$R6/.git/modules/sub/config"
+chmod 000 "$R6/.git/modules/sub"
+if isolate_git_fingerprint "$R6" >/dev/null 2>&1; then chmod 755 "$R6/.git/modules/sub"; fail 'impressao digital passou com diretorio ilegivel'; fi
+chmod 755 "$R6/.git/modules/sub"
+printf 'ok: impressao digital falha (fail-closed) com diretorio ilegivel\n'
+
+# 15. modules/ somente leitura na sessao
+isolate_args impl "$R6"
+bwrap "${ISOLATE_ARGS[@]}" bash -c "printf x >> '$R6/.git/modules/sub/config' 2>/dev/null && echo MODULO-ESCRITO" > "$TMP/mod.out" 2>&1 || true
+! grep -q MODULO-ESCRITO "$TMP/mod.out" && [ "$(cat "$R6/.git/modules/sub/config")" = '[core]' ] || fail 'sessao escreveu em modules/'
+printf 'ok: modules/ somente leitura na sessao\n'

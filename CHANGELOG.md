@@ -18,7 +18,9 @@
     - `isolate_git_fingerprint` gera a impressão digital dos arquivos de controle do git (git-dir e common-dir resolvidos, `config`, `config.worktree`, `commondir`, `gitdir`, arquivo `.git` e conteúdo inteiro dos hooks efetivos). A Phase 3 a compara antes e depois de cada sessão e aborta antes de qualquer git no host;
     - 3 mutantes pegos; uma entrada redundante (`$gd/commondir`, coberta pela resolução do common-dir) fica de propósito.
   - 3ª rodada (2 achados): a impressão digital passa a seguir links dos hooks (conteúdo e modo do alvo) e a incluir a config efetiva com origem (`include.path`), config e hooks de submódulos (`modules/`) e repositórios `.git` aninhados no worktree; 5 mutantes pegos.
+  - 4ª rodada (2 achados): `modules/` montado somente leitura; `_isolate_hash_tree` (links seguidos, modos) cobre hooks, `modules/` e cada `.git` aninhado; qualquer erro de leitura faz a impressão falhar (fail-closed); 4 mutantes pegos.
   - O plano da Phase 3 muda: todo `git` do motor roda dentro do sandbox, e a impressão fica como detecção para o git que o operador roda depois.
+- claude: as sessões do loop também usam `--setting-sources project,local`, sem hooks e plugins do usuário. A sonda real mostrou um hook de Stop do usuário bloqueando o fim do turno 9 vezes. O `--bare` não serve, porque exige `ANTHROPIC_API_KEY`.
 - **MCP e conectores do usuário desligados por padrão** nas sessões `impl` e `verify` dos quatro adapters, com opt-in `LOOP_ENGINNER_ALLOW_MCP=1`.
   - claude: `--strict-mcp-config`;
   - codex: `exec --ignore-user-config`;

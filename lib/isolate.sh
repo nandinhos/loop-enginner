@@ -88,6 +88,7 @@ isolate_args() {
       hooks="$(git -C "$root" rev-parse --git-path hooks 2>/dev/null || printf '%s' "$ISOLATE_COMMON_DIR/hooks")"
       [[ "$hooks" = /* ]] || hooks="$root/$hooks"
       _isolate_ro_dir "$hooks"
+      _isolate_ro_dir "$ISOLATE_COMMON_DIR/modules"
       ;;
     verify)
       ISOLATE_ARGS+=(--ro-bind "$root" "$root")
@@ -104,19 +105,46 @@ isolate_args() {
   return 0
 }
 
-# Impressao digital dos arquivos de controle do git que decidem o que o motor
-# executa no host (config, hooks, redirecionamentos do worktree). As montagens
-# somente leitura nao cobrem tudo (renomear o pai do hooksPath, criar
-# config.worktree): o motor compara a impressao antes e depois de cada sessao
-# e aborta antes de rodar git no host se ela mudou.
+# Lista e hashes de DIR seguindo links (conteudo e modo do alvo). Com FILTRO
+# = controle, so config, config.worktree e hooks. Qualquer erro de leitura
+# (diretorio ilegivel, link quebrado) faz a funcao falhar: impressao
+# incompleta nao pode passar por igual.
+_isolate_hash_tree() {
+  local dir="$1" filtro="${2:-}" err
+  err="$(mktemp)" || return 1
+  (
+    set -o pipefail
+    cd "$dir" || exit 1
+    local -a sel=()
+    [ "$filtro" = controle ] && sel=(\( -type d -o -name config -o -name config.worktree -o -path '*/hooks/*' \))
+    find . "${sel[@]}" -printf '%p %y %l\n' 2>>"$err" | LC_ALL=C sort
+    find -L . "${sel[@]}" -printf '%p %y %m\n' 2>>"$err" | LC_ALL=C sort
+    find -L . "${sel[@]}" -type f -print0 2>>"$err" | LC_ALL=C sort -z | xargs -0 -r sha256sum 2>>"$err"
+  )
+  local rc=$?
+  if [ "$rc" -ne 0 ] || [ -s "$err" ]; then
+    printf 'isolate: impressao digital incompleta em %s: %s\n' "$dir" "$(head -c 300 "$err")" >&2
+    rm -f "$err"
+    return 1
+  fi
+  rm -f "$err"
+}
+
+# Impressao digital dos arquivos de controle do git que decidem o que o git
+# executa no host (config, hooks, redirecionamentos, submodulos, repositorios
+# aninhados). As montagens somente leitura nao cobrem tudo: o motor compara a
+# impressao antes e depois de cada sessao e aborta se ela mudou ou se a
+# varredura falhou (retorno != 0, fail-closed).
 isolate_git_fingerprint() {
-  local root gd cd hooks f
-  root="$(cd "$1" && pwd -P)" || { printf 'raiz-inacessivel\n'; return 0; }
+  local root gd cd hooks f n
+  root="$(cd "$1" && pwd -P)" || return 1
   gd="$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null || printf 'erro')"
   cd="$(git -C "$root" rev-parse --git-common-dir 2>/dev/null || printf 'erro')"
   [[ "$cd" = /* ]] || cd="$root/$cd"
   hooks="$(git -C "$root" rev-parse --git-path hooks 2>/dev/null || printf 'erro')"
   [[ "$hooks" = /* ]] || hooks="$root/$hooks"
+  local stream
+  stream="$(mktemp)" || return 1
   {
     printf 'git-dir %s\ncommon-dir %s\nhooks %s\n' "$gd" "$cd" "$hooks"
     for f in "$root/.git" "$cd/config" "$cd/config.worktree" "$gd/config.worktree" "$gd/commondir" "$gd/gitdir"; do
@@ -130,11 +158,8 @@ isolate_git_fingerprint() {
     done
     # Diretorio de hooks vazio equivale a ausente (o ponto de montagem vazio
     # criado por _isolate_ro_dir nao e mudanca).
-    # Links sao seguidos (-L): um hook simbolico vale pelo conteudo e modo do alvo.
     if [ -d "$hooks" ] && [ -n "$(ls -A "$hooks" 2>/dev/null)" ]; then
-      (cd "$hooks" && find . -printf '%p %y %l\n' | LC_ALL=C sort \
-        && find -L . -printf '%p %y %m\n' 2>/dev/null | LC_ALL=C sort \
-        && find -L . -type f -print0 2>/dev/null | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+      _isolate_hash_tree "$hooks" || printf 'FALHA\n'
     elif [ -e "$hooks" ] && [ ! -d "$hooks" ]; then
       printf 'hooks nao-diretorio %s\n' "$(readlink "$hooks" 2>/dev/null)"
     else
@@ -142,12 +167,25 @@ isolate_git_fingerprint() {
     fi
     # Config efetiva com a origem de cada valor: cobre include.path/includeIf.
     git -C "$root" config --list --show-origin --show-scope 2>&1 || true
-    # Submodulos: config e hooks em <common-dir>/modules/.
-    if [ -d "$cd/modules" ]; then
-      (cd "$cd/modules" && find -L . \( -name config -o -name config.worktree -o -path '*/hooks/*' \) -type f -print0 2>/dev/null \
-        | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+    # Submodulos: config e hooks em <common-dir>/modules/ (vazio = ausente).
+    if [ -d "$cd/modules" ] && [ -n "$(ls -A "$cd/modules" 2>/dev/null || printf x)" ]; then
+      _isolate_hash_tree "$cd/modules" controle || printf 'FALHA\n'
     fi
-    # Repositorios aninhados no worktree (git status recursivo leria a config deles).
-    find "$root" -mindepth 1 \( -path "$root/.git" -o -path "$root/.loop-enginner" \) -prune -o -name .git -print 2>/dev/null | LC_ALL=C sort
-  } | sha256sum | cut -d' ' -f1
+    # Repositorios aninhados no worktree: o git status recursivo leria a config
+    # e os hooks deles.
+    while IFS= read -r -d '' n; do
+      printf 'aninhado %s\n' "$n"
+      if [ -d "$n" ]; then
+        _isolate_hash_tree "$n" controle || printf 'FALHA\n'
+      else
+        sha256sum < "$n" 2>/dev/null || printf 'FALHA\n'
+      fi
+    done < <(find "$root" -mindepth 1 \( -path "$root/.git" -o -path "$root/.loop-enginner" \) -prune -o -name .git -print0 2>/dev/null | LC_ALL=C sort -z)
+  } > "$stream"
+  if grep -qx 'FALHA' "$stream"; then
+    rm -f "$stream"
+    return 1
+  fi
+  sha256sum < "$stream" | cut -d' ' -f1
+  rm -f "$stream"
 }
