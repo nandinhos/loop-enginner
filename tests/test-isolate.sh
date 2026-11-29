@@ -64,6 +64,16 @@ grep -q leitura-ok "$TMP/verify.out" || { cat "$TMP/verify.out"; fail 'verify na
 ! grep -q ESCRITO "$TMP/verify.out" && [ ! -e "$REPO/verify.txt" ] || fail 'verify escreveu no worktree'
 printf 'ok: verify le o worktree sem poder escrever\n'
 
+# 3b. entradas do PATH sob /tmp continuam visiveis (somente leitura) com /tmp privado
+mkdir -p "$TMP/bin-tmp"
+printf '#!/bin/sh\necho ferramenta-ok\n' > "$TMP/bin-tmp/ferramenta"
+chmod +x "$TMP/bin-tmp/ferramenta"
+PATH="$TMP/bin-tmp:$PATH" isolate_args impl "$REPO"
+out="$(PATH="$TMP/bin-tmp:$PATH" bwrap "${ISOLATE_ARGS[@]}" bash -c "ferramenta; touch '$TMP/bin-tmp/x' 2>/dev/null && echo ESCRITO" 2>&1 || true)"
+grep -q ferramenta-ok <<< "$out" || fail "entrada do PATH sob /tmp invisivel: $out"
+! grep -q ESCRITO <<< "$out" && [ ! -e "$TMP/bin-tmp/x" ] || fail 'entrada do PATH sob /tmp gravavel'
+printf 'ok: entradas do PATH sob /tmp visiveis e somente leitura\n'
+
 # 4. diretorio extra (estado do provider) fica gravavel; ausente e ignorado
 mkdir -p "$TMP/estado"
 printf '{}\n' > "$TMP/estado.json"

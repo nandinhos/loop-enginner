@@ -269,8 +269,16 @@ máquina como exposta a tudo que o modelo decidir fazer.
     usuário;
   - revise o diff antes do merge.
 
-  O isolamento do loop no nível do sistema está planejado em
-  [docs/ROADMAP.md](docs/ROADMAP.md).
+  Para isolar o run, use `--isolate`, ou `LOOP_ENGINNER_ISOLATE=bwrap`; ele exige o
+  `bubblewrap`.
+  - Sessões, gate 2 e todo git do motor rodam num sandbox. A raiz fica somente
+    leitura e o `/tmp` é privado.
+  - Só ficam graváveis o worktree, o git-dir e o estado do provider.
+  - `.loop-enginner/`, config e hooks do git ficam somente leitura.
+  - Se a sessão alterar os controles do git, o run para.
+  - Limites: protege integridade, não confidencialidade (a `$HOME` continua
+    legível, e a rede, aberta). O worktree não pode ter repositório aninhado
+    que não seja submódulo.
 
 ## Desenvolvimento
 

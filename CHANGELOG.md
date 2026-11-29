@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+- **`--isolate` / `LOOP_ENGINNER_ISOLATE=bwrap`** (Fase E, Phase 3): o run isola as sessões do provider, o gate 2 e **todo git do motor** com bwrap.
+  - Uma função `git` sombreia o comando real. Hook, filtro ou fsmonitor plantado pela sessão executa dentro do sandbox, nunca no host.
+  - No preflight: sonda real do bwrap, git-dir resolvido uma vez e impressão digital de base dos controles do git.
+  - Depois de cada sessão e de cada gate 2, a impressão é comparada. Se mudou, o run para (exit 3) com alerta para revisar `.git/config` e os hooks antes de usar git no repo.
+  - Os adapters declaram o estado gravável (`state_dirs`, medido no aceite A2) e as variáveis extras (`env_vars`).
+  - O isolamento fica na sessão: `resume` não o perde.
+  - `status` mostra `isolamento=`; `doctor` informa a disponibilidade por sonda real, sem reprovar.
+  - Entradas do `PATH` sob `/tmp` são montadas somente leitura (o `/tmp` da sessão é privado).
+  - `tests/test-isolate-run.sh` (8 cenários de ponta a ponta), `tests/test-adapters-state.sh`; 9 mutantes pegos.
 - `lib/isolate.sh` (Fase E, Phase 2; ainda não ligado ao run): `isolate_check` e `isolate_args` montam o sandbox bwrap.
   - O check é fail-closed por sonda real (`bwrap --ro-bind / / … true`).
   - Raiz somente leitura, `/tmp` privado e rede aberta.

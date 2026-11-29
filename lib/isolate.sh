@@ -74,6 +74,14 @@ isolate_args() {
     --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --setenv TMPDIR /tmp
     --ro-bind "$ISOLATE_HOME_DIR" "$ISOLATE_HOME_DIR")
 
+  # Ferramentas no PATH que moram em /tmp somem com o /tmp privado: monta de
+  # novo, somente leitura.
+  local -a path_dirs=()
+  IFS=: read -r -a path_dirs <<< "${PATH:-}"
+  for d in ${path_dirs[@]+"${path_dirs[@]}"}; do
+    [[ "$d" = /tmp/* ]] && [ -d "$d" ] && ISOLATE_ARGS+=(--ro-bind "$d" "$d")
+  done
+
   case "$mode" in
     impl)
       isolate_resolve_git "$root" || return 1

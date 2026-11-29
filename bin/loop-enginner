@@ -896,12 +896,13 @@ cmd_status() {
   fi
   local run_tsv="$dir/state/run.tsv"
   if [ -f "$run_tsv" ]; then
-    local st ph eng prov
+    local st ph eng prov iso
+    iso="$(awk -F'\t' '$1=="META" && $2=="isolate" {v=$3} END {print v}' "$run_tsv")"
     st="$(awk -F'\t' '$1=="META" && $2=="status" {v=$3} END {print v}' "$run_tsv")"
     ph="$(awk -F'\t' '$1=="META" && $2=="phase_cur" {v=$3} END {print v}' "$run_tsv")"
     eng="$(awk -F'\t' '$1=="META" && $2=="engine" {v=$3} END {print v}' "$run_tsv")"
     prov="$(awk -F'\t' '$1=="META" && $2=="provider" {p=$3} $1=="META" && $2=="engine" {e=$3} END {print (p != "" ? p : e)}' "$run_tsv")"
-    printf 'ultimo run: status=%s fase=%s engine=%s provider=%s (detalhe: loop-enginner watch --once)\n' "${st:-?}" "${ph:-?}" "${eng:-?}" "${prov:-?}"
+    printf 'ultimo run: status=%s fase=%s engine=%s provider=%s isolamento=%s (detalhe: loop-enginner watch --once)\n' "${st:-?}" "${ph:-?}" "${eng:-?}" "${prov:-?}" "${iso:-off}"
   else
     printf 'ultimo run: nenhum estado em .loop-enginner/state/\n'
   fi
@@ -937,6 +938,13 @@ cmd_doctor() {
     [ -f "$ADAPTERS_DIR/$adapter.sh" ] && printf '  ok      adapters/%s.sh presente\n' "$adapter" \
       || { printf '  FALTA   adapters/%s.sh presente\n' "$adapter"; fails=$((fails + 1)); }
   done
+  # Isolamento e opcional: informa por sonda real, sem reprovar o doctor.
+  local iso_err
+  if iso_err="$(bash -c 'source "$1/isolate.sh"; isolate_check' _ "$LIB_DIR" 2>&1)"; then
+    printf '  ok      isolamento (--isolate): bwrap disponivel\n'
+  else
+    printf '  --      isolamento (--isolate) indisponivel: %s\n' "$(head -1 <<< "$iso_err")"
+  fi
   local -a found_engines=()
   local agy_bin="${LOOP_ENGINNER_AGY_BIN:-agy}"
   local opencode_bin="${LOOP_ENGINNER_OPENCODE_BIN:-opencode}"

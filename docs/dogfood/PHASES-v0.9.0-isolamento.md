@@ -37,7 +37,7 @@ Regras comuns (cada fase roda em sessão nova — releia):
 - Registre cada mudança de comportamento em `CHANGELOG.md`, na seção
   `## Não lançado`.
 
-## Phase 1: Sessões do loop sem MCP e conectores do usuário
+## Phase 1: Sessões do loop sem MCP e conectores do usuário (concluída)
 
 Contexto: os adapters herdam toda a configuração global do usuário. Sem
 humano no meio, conectores de e-mail, drive e sistemas de produção não
@@ -66,13 +66,13 @@ mudar os adapters. Os diretórios que o provider precisa gravar (sessões,
 cache, renovação de login) vêm de um campo novo `state_dirs` no `_meta` do
 adapter.
 
-- [ ] Em `lib/loop.sh`, aceitar `--isolate` / `LOOP_ENGINNER_ISOLATE=bwrap`, chamar `isolate_check` no preflight e, em `_invoke_provider_cmd`, rodar `bwrap $(isolate_args ...) bash -c 'source adapter; adapter_<nome>_run "$@"'`; o estado do run registra `isolate` em `run.tsv` e o `status`/`report` mostram
-- [ ] Rodar também o gate 2 (`--test-cmd`) dentro do mesmo isolamento de `impl`. O teste é código escrito pelo modelo: rodá-lo no host anula o isolamento da sessão (achado da revisão de segurança de 2026-11-28)
-- [ ] Todo `git` do motor sobre o repo isolado roda dentro do mesmo sandbox: com o isolamento ligado, uma função `git` sombreia o comando e chama `bwrap … git`. São cerca de 64 chamadas em `lib/`, e o sombreamento cobre todas num ponto só. Motivo: três rodadas da revisão de segurança mostraram que proteger caminho por caminho (hooks, `commondir`, `config.worktree`, submódulos, include, links) não termina; um hook ou filtro plantado pela sessão tem que executar isolado
-- [ ] Comparar `isolate_git_fingerprint` antes e depois de cada sessão e do gate 2. Se mudar, abortar o run com alerta claro, porque depois do run o próprio operador roda `git` naquele repo no terminal dele
-- [ ] Adicionar `state_dirs` ao `_meta` dos quatro adapters, com os caminhos medidos no critério A2; diretório ausente é ignorado
-- [ ] Em `bin/loop-enginner doctor`, informar se o isolamento está disponível (sonda real)
-- [ ] Criar `tests/test-isolate-run.sh`: run com mock sob `--isolate` termina `finished` com 1 commit; um mock que tenta escrever na `$HOME` não consegue; os cenários de SIGTERM e de trava (vigia de inatividade) continuam matando a árvore de processos
+- [x] Em `lib/loop.sh`, aceitar `--isolate` / `LOOP_ENGINNER_ISOLATE=bwrap`, chamar `isolate_check` no preflight e, em `_invoke_provider_cmd`, rodar `bwrap $(isolate_args ...) bash -c 'source adapter; adapter_<nome>_run "$@"'`; o estado do run registra `isolate` em `run.tsv` e o `status`/`report` mostram
+- [x] Rodar também o gate 2 (`--test-cmd`) dentro do mesmo isolamento de `impl`. O teste é código escrito pelo modelo: rodá-lo no host anula o isolamento da sessão (achado da revisão de segurança de 2026-11-28)
+- [x] Todo `git` do motor sobre o repo isolado roda dentro do mesmo sandbox: com o isolamento ligado, uma função `git` sombreia o comando e chama `bwrap … git`. São cerca de 64 chamadas em `lib/`, e o sombreamento cobre todas num ponto só. Motivo: três rodadas da revisão de segurança mostraram que proteger caminho por caminho (hooks, `commondir`, `config.worktree`, submódulos, include, links) não termina; um hook ou filtro plantado pela sessão tem que executar isolado
+- [x] Comparar `isolate_git_fingerprint` antes e depois de cada sessão e do gate 2. Se mudar, abortar o run com alerta claro, porque depois do run o próprio operador roda `git` naquele repo no terminal dele
+- [x] Adicionar `state_dirs` ao `_meta` dos quatro adapters, com os caminhos medidos no critério A2; diretório ausente é ignorado
+- [x] Em `bin/loop-enginner doctor`, informar se o isolamento está disponível (sonda real)
+- [x] Criar `tests/test-isolate-run.sh`: run com mock sob `--isolate` termina `finished` com 1 commit; um mock que tenta escrever na `$HOME` não consegue; os cenários de SIGTERM e de trava (vigia de inatividade) continuam matando a árvore de processos
 
 ## Phase 4: CI e documentação
 

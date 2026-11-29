@@ -55,6 +55,8 @@ adapter_opencode_meta() {
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_OPENCODE_VARIANT:-—}" ;;
     profile)            printf '%s' "${LOOP_ENGINNER_OPENCODE_AGENT:-—}" ;;
     inactivity_timeout) adapter_opencode_duration_to_seconds "$inactivity" | tr -d '\n' || printf '900' ;;
+    # estado gravavel sob --isolate (medido no aceite A2)
+    state_dirs)         printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/opencode" "${XDG_CACHE_HOME:-$HOME/.cache}/opencode" "${XDG_STATE_HOME:-$HOME/.local/state}/opencode" ;;
     *)                  printf '—' ;;
   esac
 }

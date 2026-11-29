@@ -51,6 +51,15 @@ adapter_claude_meta() {
     # a frase deixa o limite passar por gate 0 e queima todos os ciclos de
     # correcao em segundos, que e exatamente o que o invariante 4 evita.
     limit_pattern)        printf '%s' 'usage limit reached|hit your (session|usage|[0-9]+-hour) limit|[0-9]+-hour limit reached|"api_error_status"[[:space:]]*:[[:space:]]*429' ;;
+    # estado gravavel sob --isolate (medido no aceite A2); com CLAUDE_CONFIG_DIR
+    # o .claude.json fica dentro dele
+    # variaveis fora de LOOP_ENGINNER_* que a sessao isolada precisa receber
+    env_vars)             printf '%s' 'CLAUDE_MODEL CLAUDE_CODE_TMPDIR CLAUDE_CONFIG_DIR' ;;
+    state_dirs)
+      if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then printf '%s\n' "$CLAUDE_CONFIG_DIR"
+      else printf '%s\n' "$HOME/.claude" "$HOME/.claude.json"; fi
+      [ -z "${CLAUDE_CODE_TMPDIR:-}" ] || printf '%s\n' "$CLAUDE_CODE_TMPDIR"
+      ;;
     *)                    printf '—' ;;
   esac
 }

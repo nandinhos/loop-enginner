@@ -38,6 +38,8 @@ adapter_codex_meta() {
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-—}" ;;
     profile)            printf '%s' "${LOOP_ENGINNER_CODEX_PROFILE:-—}" ;;
     inactivity_timeout) adapter_codex_duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
+    # estado gravavel sob --isolate (medido no aceite A2)
+    state_dirs)         printf '%s\n' "${CODEX_HOME:-$HOME/.codex}" ;;
     *)                  printf '—' ;;
   esac
 }

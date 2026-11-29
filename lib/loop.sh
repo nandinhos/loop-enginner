@@ -34,6 +34,8 @@
 #   --fallback-chain LIST    cadeia de fallback (ex: "auto" ou "codex agy")
 #   --resume                 retoma run pausado ou falho com limpeza segura
 #   --no-supervise           desativa o monitor automatico pos-falha (supervisor)
+#   --isolate                isola sessoes, gate 2 e git do motor com bwrap
+#                            (equivale a LOOP_ENGINNER_ISOLATE=bwrap; fail-closed)
 #   --dashboard              painel ao vivo no terminal (requer loop-watch.sh;
 #                            logs em .loop-enginner/logs/loop.log)
 #
@@ -170,6 +172,9 @@ source "$LOOP_HOME_DIR/lib/fallback.sh"
 
 # shellcheck source=/dev/null
 source "$LOOP_HOME_DIR/lib/config.sh"
+
+# shellcheck source=/dev/null
+source "$LOOP_HOME_DIR/lib/isolate.sh"
 loop_config_load "$PWD/.loop-enginner/config.env"
 
 ENGINE="${LOOP_ENGINNER_ENGINE:-codex}"
@@ -186,6 +191,8 @@ VERIFY_MODE="${LOOP_ENGINNER_VERIFY:-always}"
 VERIFY_MODEL=""
 DASHBOARD=false
 RESUME=false
+ISOLATE_MODE="${LOOP_ENGINNER_ISOLATE:-}"
+CLI_SET_ISOLATE=0
 CLI_SET_ENGINE=0
 CLI_SET_FALLBACK=0
 CLI_SET_INPUT=0
@@ -223,6 +230,7 @@ while [[ $# -gt 0 ]]; do
     --resume)           RESUME=true; shift ;;
     --no-supervise)     shift ;;
     --dashboard)        DASHBOARD=true; shift ;;
+    --isolate)          ISOLATE_MODE=bwrap; CLI_SET_ISOLATE=1; shift ;;
     -h|--help)          sed -n '2,89p' "$0"; exit 0 ;;
     -*)                 printf 'loop-enginner: erro: opcao desconhecida: %s\n' "$1" >&2; exit 1 ;;
     *)                  [ "$CLI_SET_INPUT" -eq 0 ] || { printf 'loop-enginner: erro: informe apenas um plano\n' >&2; exit 1; }
@@ -595,6 +603,10 @@ restore_session_defaults() {
   if [ "$CLI_SET_VERIFY" -eq 0 ] && [ -z "${LOOP_ENGINNER_VERIFY+x}" ] && [ -n "${SESSION_META[verify_mode]:-}" ]; then
     VERIFY_MODE="${SESSION_META[verify_mode]}"
   fi
+  # A retomada nunca perde o isolamento da sessao original.
+  if [ "$CLI_SET_ISOLATE" -eq 0 ] && [ "${SESSION_META[isolate]:-}" = bwrap ]; then
+    ISOLATE_MODE=bwrap
+  fi
   if [ "$CLI_SET_MAX_CYCLES" -eq 0 ] && [ -z "${LOOP_ENGINNER_MAX_CYCLES+x}" ] && [ -n "${SESSION_META[max_cycles]:-}" ]; then
     MAX_CYCLES="${SESSION_META[max_cycles]}"
   fi
@@ -629,6 +641,15 @@ preflight_checks() {
     auto|always|off) ;;
     *)
       fail "Valor invalido para LOOP_ENGINNER_VERIFY: '$VERIFY_MODE'. Use auto, always ou off."
+      exit 1
+      ;;
+  esac
+
+  case "${ISOLATE_MODE:-off}" in
+    off|"") ISOLATE_MODE="" ;;
+    bwrap) isolate_setup || exit 1 ;;
+    *)
+      fail "Valor invalido para LOOP_ENGINNER_ISOLATE: '$ISOLATE_MODE'. Use bwrap ou off."
       exit 1
       ;;
   esac
@@ -940,6 +961,7 @@ state_init() {
     [reasoning_effort]="$(fallback_provider_meta "$cur" reasoning_effort)"
     [fallback_chain]="$fb_chain"
     [verify_model]="${VERIFY_MODEL:-—}"
+    [isolate]="${ISOLATE_MODE:-off}"
     [input]="$INPUT_FILE"
     [status]="running"
     [started]="$started"
@@ -1629,9 +1651,69 @@ wait_for_reset() {
 # Engine
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Isolamento (--isolate): sessao, gate 2 e todo git do motor dentro do bwrap
+# ---------------------------------------------------------------------------
+
+ISOLATE_ROOT=""
+ISOLATE_FP0=""
+ISOLATE_GIT_ARGS=()
+
+# Liga o isolamento: sonda real do bwrap, git-dir resolvido uma vez (antes de
+# qualquer sessao) e impressao digital de base dos controles do git. A partir
+# daqui, todo `git` do motor roda no sandbox: hook, filtro ou fsmonitor que a
+# sessao plantar executa isolado, nunca no host.
+isolate_setup() {
+  isolate_check || return 1
+  ISOLATE_ROOT="$(command git rev-parse --show-toplevel)" || return 1
+  isolate_args impl "$ISOLATE_ROOT" || return 1
+  ISOLATE_GIT_ARGS=("${ISOLATE_ARGS[@]}")
+  if ! ISOLATE_FP0="$(isolate_git_fingerprint "$ISOLATE_ROOT")"; then
+    fail "Isolamento recusado: nao foi possivel tirar a impressao digital dos controles do git (ver mensagem acima)."
+    return 1
+  fi
+  git() { command bwrap "${ISOLATE_GIT_ARGS[@]}" git "$@"; }
+  log "Isolamento bwrap ativo: escrita so no worktree e no git-dir; .loop-enginner/, config e hooks do git somente leitura"
+}
+
+# Depois de cada sessao e de cada gate 2: se os controles do git mudaram, o
+# run para (o operador vai rodar git neste repo fora do loop).
+isolate_guard() {
+  [ -n "$ISOLATE_MODE" ] || return 0
+  local fp
+  if ! fp="$(isolate_git_fingerprint "$ISOLATE_ROOT")" || [ "$fp" != "$ISOLATE_FP0" ]; then
+    fail "Isolamento: os controles do git mudaram durante $1 (config, include, hooks, submodulos ou repositorio aninhado)."
+    fail "O run para aqui. Revise .git/config, os hooks e o worktree antes de rodar git neste repositorio."
+    emit_hook isolate_alert "$1" 2>/dev/null || true
+    exit 3
+  fi
+}
+
+# Variaveis do loop para o bash novo dentro do bwrap (nem todas sao
+# exportadas): LOOP_ENGINNER_* e as que o adapter declarar em env_vars.
+isolate_env_prelude() {
+  local provider="$1" v
+  for v in $(compgen -v | grep -E '^LOOP_ENGINNER_[A-Z0-9_]+$' || true) \
+           $(fallback_provider_meta_opt "$provider" env_vars); do
+    [[ "$v" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && [ -n "${!v+x}" ] || continue
+    printf 'export %s=%q; ' "$v" "${!v}"
+  done
+}
+
 _invoke_provider_cmd() {
   local provider="$1" mode="$2" prompt_file="$3" verify_model="${4:-}"
-  "adapter_${provider}_run" "$mode" "$prompt_file" "$verify_model"
+  if [ -z "$ISOLATE_MODE" ]; then
+    "adapter_${provider}_run" "$mode" "$prompt_file" "$verify_model"
+    return
+  fi
+  # Isolado: o adapter roda num bash novo dentro do bwrap, com o estado
+  # gravavel que ele declara (state_dirs) e as variaveis do loop.
+  local -a state=()
+  mapfile -t state < <(fallback_provider_meta_opt "$provider" state_dirs | grep -v '^$' || true)
+  isolate_args "$mode" "$PWD" ${state[@]+"${state[@]}"} || return 1
+  command bwrap "${ISOLATE_ARGS[@]}" bash -c "$(isolate_env_prelude "$provider")"'
+    source "$1" || exit 1
+    "adapter_$2_run" "$3" "$4" "$5"' _ "$ADAPTERS_DIR/$provider.sh" "$provider" "$mode" "$prompt_file" "$verify_model"
 }
 
 _exec_with_pid() {
@@ -1692,6 +1774,8 @@ run_engine() {
       if wait "$ACTIVE_CHILD_PID"; then rc=0; else rc=$?; fi
       ACTIVE_CHILD_PID=""
     fi
+
+    isolate_guard "sessao $mode de $cur_provider"
 
     if [ -n "$wd_pid" ]; then
       fallback_watchdog_stop "$wd_pid" "$stamp"
@@ -1805,7 +1889,13 @@ gate2_tests_pass() {
   local rc=0
   # < /dev/null: sail test (docker compose exec) anexa stdin e consumiria o
   # stream de quem chamou, alem de poder travar esperando input.
-  (recovery_close_lock_fd; exec bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
+  if [ -n "$ISOLATE_MODE" ]; then
+    # O teste e codigo escrito pelo modelo: roda no mesmo isolamento da sessao.
+    (recovery_close_lock_fd; exec bwrap "${ISOLATE_GIT_ARGS[@]}" bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
+    isolate_guard "gate 2"
+  else
+    (recovery_close_lock_fd; exec bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
+  fi
   printf '\nLOOP-ENGINNER-GATE2 exit=%s\n' "$rc" >> "$test_log" || {
     GATE_CAUSE="Nao foi possivel registrar o resultado do Gate 2 em $test_log."
     return 1
@@ -2005,6 +2095,7 @@ run_phase() {
     [active_provider]="${ACTIVE_PROVIDER:-$ENGINE}"
     [test_cmd]="$TEST_CMD"
     [verify_mode]="$VERIFY_MODE"
+    [isolate]="${ISOLATE_MODE:-off}"
     [max_cycles]="$MAX_CYCLES"
     [last_gate]="$resume_gate"
     [last_cause_file]="${RESUME_LAST_CAUSE_FILE:-}"

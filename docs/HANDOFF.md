@@ -22,9 +22,12 @@ Destinatário: o próximo agente e o humano que o conduz.
     segurança (11 achados corrigidos);
   - **A2/A3 concluídos:** diretórios de estado medidos e sandboxes aninhados
     funcionando nos quatro providers (tabela em `EXECUTION.md`);
-  - **próxima ação:** Phase 3 com o desenho novo (todo `git` do motor e o
-    gate 2 dentro do sandbox, mais impressão digital antes e depois de cada
-    sessão). Depois as Phases 3–4 e os aceites A4/A5
+  - **Phase 3 concluída:** `--isolate` com sessões, gate 2 e todo git do
+    motor no sandbox, além do guard de impressão digital; 33/33 e 9
+    mutantes pegos;
+  - **próxima ação:** Phase 4 (CI com `bubblewrap`, conferindo que os testes
+    de isolamento rodaram e não foram PULADOS) e os aceites A4/A5 (run real
+    isolado com agy e codex; logins preservados)
     (cota), as Phases 3–4 e os aceites A4/A5 de
     `docs/dogfood/PHASES-v0.9.0-isolamento.md`.
 - **Etapas 1 e 2, adapters codex/claude (2026-11-28): concluídas.**

@@ -85,6 +85,8 @@ adapter_agy_meta() {
     profile)            printf '—' ;;
     print_timeout)      printf '%s' "$timeout" ;;
     inactivity_timeout) adapter_agy_duration_to_seconds "$inactivity" | tr -d '\n' || printf '1800' ;;
+    # estado gravavel sob --isolate (medido no aceite A2)
+    state_dirs)         printf '%s\n' "$HOME/.gemini/antigravity-cli" "$HOME/.gemini/antigravity" "$HOME/.config/antigravity" ;;
     *)                  printf '—' ;;
   esac
 }
