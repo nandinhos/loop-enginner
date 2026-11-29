@@ -28,11 +28,27 @@ conduz.
 - **Sondas reais feitas (L1–L3):** Codex e AGY passam no novo layout, depois
   de `installation_id` do Codex virar `scratch`. Login preservado; renovação
   UNKNOWN.
-- **Próxima ação:** aceites A4/A5 (run real de 2 fases sob `--isolate`, com
-  Codex e AGY), já autorizados. Antes, conferir com o humano o push dos
-  commits locais. Depois vêm os layouts de Claude e OpenCode (medir com
-  strace e sondar, com nova autorização) e a fronteira de IPC/keyring. O
-  item 2
+- **Aceites em 2026-11-29:**
+  - A4 Codex: aprovado.
+  - A5: aprovado.
+  - A4 AGY: pendente. O 1º run expôs `bin/agentapi` somente leitura, e o
+    commit `8e84033` adicionou o tipo `copia`. O 2º run caiu em cota
+    esgotada (429, reabre por volta de 2026-12-04 19:20 -03).
+  - Evidências em `~/projects/loop-enginner-audit/aceites-isolamento-20261129/`
+    (`a4/`, `evidencia/`).
+- **Próxima ação, quando houver cota do AGY:**
+  - criar `repo-agy-3` com `RUNNER=8e84033 bash a4/scripts/preparar.sh agy 3`
+    (ou com o runner do HEAD da época);
+  - fazer o run com `TMPDIR=a4/tmp ... run --engine agy --isolate --test-cmd 'bash tests/test-calc.sh'`;
+  - conferir com `pos-run.sh` e `pos-isolate.sh`;
+  - rodar `sonda-fora.sh agy impl agy-home` e `sonda-fora.sh agy verify agy-bypass`;
+  - registrar tudo PRE/RES. A autorização do humano já cobre os aceites.
+- **Depois:**
+  - versionamento e push, quando o humano disser que está tudo ok (decisão
+    dele em 2026-11-29: tornar funcional primeiro);
+  - layouts de Claude e OpenCode, medidos com strace e sondados, com nova
+    autorização;
+  - fronteira de IPC/keyring. O item 2
   (git concorrente no host) já foi tratado: painel sem git sob isolamento ou
   com alerta, alerta persistente que bloqueia retomada e CLI que detecta o
   alerta antes do Git. Revisar as demais chamadas Git do supervisor continua

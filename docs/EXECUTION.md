@@ -32,6 +32,27 @@ hashes dos roteiros e o runner congelado `626ac2e`.
     M7 (sem limite) foi pego. A 1ª versão da seção 11, com limite de 10
     bytes, não excedia os 5 bytes da fixture; o limite passou a 1.
   - Suíte: exit 0, 39 passaram.
+- **AGY, 2ª tentativa, runner `8e84033`, repo `repo-agy-2`: FALHOU por cota.**
+  - `run agy-2 exit=1`. A4-AGY2-C: C1–C4 falharam; C5–C7 OK. A4-AGY2-I: I1–I5
+    OK.
+  - A4-AGY2-QUOTA: todas as chamadas retornaram
+    `RESOURCE_EXHAUSTED (code 429): Individual quota reached ... Resets in 118h44m`.
+    Nenhuma sessão chegou ao modelo, então a correção `copia` não foi
+    exercitada por run real.
+  - Achado conhecido, repetido: com provider único, o 429 `retryable`
+    consumiu os 3 ciclos e as retomadas do supervisor em poucos segundos.
+- **A5: OK.** A5-CODEX `codex login status` exit 0, `Logged in`. A5-CLAUDE
+  `claude auth status` exit 0, `loggedIn: true`.
+  - A linha de base antes do A4 (A5-PRE-*) também estava autenticada.
+  - O Claude não rodou sob isolamento no A4. Para ele, o A5 mostra apenas que
+    o login continua válido.
+- `--verificar`: exit 0, 28 logs.
+- **Pendente:**
+  - A4 do AGY (run de 2 fases, C1–C7) com a correção `copia`;
+  - sonda da HOME com o AGY;
+  - sonda de bypass do sandbox do AGY (`verify`).
+  Exigem cota do AGY, que reabre por volta de 2026-12-04 19:20 (-03), ou outra
+  conta.
 
 ## Sondas reais no layout protegido — 2026-11-29
 

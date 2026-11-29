@@ -105,3 +105,8 @@ adapter.
   porque o bwrap fica por fora). Registro PRE/RES no `dogfood-evidence.sh`.
 - **A5 — login preservado:** depois de A4, `codex login status` e
   `claude auth status` continuam autenticados.
+- **Estado em 2026-11-29:**
+  - A4 Codex aprovado (C1–C7, I1–I5, sonda da HOME).
+  - A4 AGY pendente: o 1º run expôs `bin/agentapi` somente leitura, corrigido
+    com o tipo `copia`; o 2º esbarrou na cota esgotada.
+  - A5 aprovado.

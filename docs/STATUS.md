@@ -7,6 +7,14 @@ proteção do conteúdo dos diretórios de estado dos providers e, depois dela,
 os aceites A4/A5. Os parágrafos abaixo são registros cronológicos, do mais
 recente para o mais antigo.
 
+Aceites em 2026-11-29:
+- **A4 Codex:** aprovado sob `--isolate`. C1–C7, I1–I5 e a sonda da HOME
+  (tentativa vista no trace e negada com `EROFS`).
+- **A4 AGY:** pendente. O 1º run falhou porque `bin/agentapi` era somente
+  leitura; o tipo `copia` corrige isso, com teste vermelho antes. O 2º run
+  esbarrou em cota esgotada (429, reabre em cerca de 5 dias).
+- **A5:** aprovado (Codex e Claude autenticados).
+
 Sondas reais no layout protegido (L1–L3):
 - **Codex:** falhou na 1ª sonda por `installation_id` somente leitura. Com a
   entrada declarada descartável, passou (exit 0, `TASK 1: DONE`, login
