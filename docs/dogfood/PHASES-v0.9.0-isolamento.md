@@ -17,6 +17,10 @@ Por que esta fase existe (evidências de 2026-11-28, `docs/EXECUTION.md`):
 - `bubblewrap 0.9.0` roda sem privilégio nesta máquina, mas não tem
   `--overlay`.
 
+Limite declarado: com `--isolate`, o worktree não pode ter repositório git
+aninhado que não seja submódulo (gitdir em `<common-dir>/modules/`); a
+impressão digital falha e o run aborta.
+
 Limite declarado: com `--ro-bind / /`, a `$HOME` continua **legível**
 (`~/.ssh`, settings, outros projetos). A Fase E protege **integridade**, não
 confidencialidade. Mascarar a `$HOME` (tmpfs + binds seletivos) é um nível 2,

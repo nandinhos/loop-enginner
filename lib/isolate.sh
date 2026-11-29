@@ -171,14 +171,23 @@ isolate_git_fingerprint() {
     if [ -d "$cd/modules" ] && [ -n "$(ls -A "$cd/modules" 2>/dev/null || printf x)" ]; then
       _isolate_hash_tree "$cd/modules" controle || printf 'FALHA\n'
     fi
-    # Repositorios aninhados no worktree: o git status recursivo leria a config
-    # e os hooks deles.
+    # Repositorios aninhados: o git do host (status recursivo, submodulos) leria
+    # a config e os hooks deles. So vale submodulo cujo gitdir fica dentro de
+    # <common-dir>/modules/ (somente leitura e ja na impressao); qualquer outro
+    # .git aninhado faz a impressao falhar (fail-closed).
+    local alvo
     while IFS= read -r -d '' n; do
-      printf 'aninhado %s\n' "$n"
-      if [ -d "$n" ]; then
-        _isolate_hash_tree "$n" controle || printf 'FALHA\n'
+      alvo=""
+      if [ -f "$n" ]; then
+        alvo="$(sed -n 's/^gitdir: //p' "$n" | head -1)"
+        [[ "$alvo" = /* ]] || alvo="$(dirname "$n")/$alvo"
+        alvo="$(cd "$alvo" 2>/dev/null && pwd -P)" || alvo=""
+      fi
+      if [ -n "$alvo" ] && [[ "$alvo" = "$(cd "$cd" 2>/dev/null && pwd -P)/modules/"* ]]; then
+        printf 'submodulo %s -> %s\n' "$n" "$alvo"
       else
-        sha256sum < "$n" 2>/dev/null || printf 'FALHA\n'
+        printf 'isolate: repositorio aninhado fora de submodulo: %s\n' "$n" >&2
+        printf 'FALHA\n'
       fi
     done < <(find "$root" -mindepth 1 \( -path "$root/.git" -o -path "$root/.loop-enginner" \) -prune -o -name .git -print0 2>/dev/null | LC_ALL=C sort -z)
   } > "$stream"

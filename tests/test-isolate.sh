@@ -216,7 +216,7 @@ rm -rf "$R5/.git/modules"
 # (e) repositorio .git aninhado no worktree (git status recursivo leria a config dele)
 mkdir -p "$R5/aninhado"
 git -C "$R5/aninhado" init -q
-[ "$(fp "$R5")" != "$b5" ] || fail '.git aninhado criado sem mudar a impressao digital'
+if isolate_git_fingerprint "$R5" >/dev/null 2>&1; then fail '.git aninhado criado e a impressao digital passou'; fi
 rm -rf "$R5/aninhado"
 [ "$(fp "$R5")" = "$b5" ] || fail 'impressao digital nao volta ao estado limpo'
 printf 'ok: impressao digital cobre hook simbolico, modo, include.path, submodulos e .git aninhado\n'
@@ -225,13 +225,23 @@ printf 'ok: impressao digital cobre hook simbolico, modo, include.path, submodul
 R6="$TMP/fp-aninhado"
 mkdir -p "$R6"
 git -C "$R6" init -q
+# (a) repositorio aninhado comum (diretorio .git): fail-closed
 mkdir -p "$R6/vendor/lib"
 git -C "$R6/vendor/lib" init -q
-b6="$(fp "$R6")"
-git -C "$R6/vendor/lib" config core.fsmonitor /tmp/x
-[ "$(fp "$R6")" != "$b6" ] || fail 'config de repositorio aninhado alterada sem mudar a impressao digital'
-git -C "$R6/vendor/lib" config --unset core.fsmonitor
-printf 'ok: conteudo de repositorio aninhado entra na impressao digital\n'
+if isolate_git_fingerprint "$R6" >/dev/null 2>&1; then fail 'repositorio aninhado (.git diretorio) aceito'; fi
+rm -rf "$R6/vendor"
+# (b) apontador .git para fora de <common-dir>/modules/: fail-closed
+mkdir -p "$R6/sub" "$TMP/gitdir-fora"
+printf 'gitdir: %s\n' "$TMP/gitdir-fora" > "$R6/sub/.git"
+if isolate_git_fingerprint "$R6" >/dev/null 2>&1; then fail 'apontador .git para fora de modules/ aceito'; fi
+# (c) submodulo (apontador dentro de <common-dir>/modules/): aceito
+mkdir -p "$R6/.git/modules/sub"
+printf 'gitdir: ../.git/modules/sub\n' > "$R6/sub/.git"
+b6="$(fp "$R6")" || fail 'submodulo legitimo recusado'
+printf '[core]\n\tfsmonitor = /tmp/x\n' > "$R6/.git/modules/sub/config"
+[ "$(fp "$R6")" != "$b6" ] || fail 'config de submodulo alterada sem mudar a impressao digital'
+rm -f "$R6/.git/modules/sub/config"
+printf 'ok: repositorio aninhado so como submodulo em modules/; os demais fazem a impressao falhar\n'
 
 # 14. fail-closed: diretorio ilegivel na varredura faz a impressao falhar
 mkdir -p "$R6/.git/modules/sub"
