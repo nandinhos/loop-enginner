@@ -31,10 +31,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Apagar o backup `plugins.bak-agy_iso_home` do AGY.
 - Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
   [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
-- **Segurança, fora deste repo:** duas credenciais de uma configuração local
-  do OpenCode apareceram na saída de uma ferramenta em 22/11 e não foram
-  comprovadamente rotacionadas. Roteiro em
-  [arquivo/HANDOFF-VARREDURA-SEGREDOS.md](arquivo/HANDOFF-VARREDURA-SEGREDOS.md).
+- **Segurança, fora deste repo:** as duas credenciais do OpenCode expostas
+  em 22/11 foram trocadas em 2026-11-30. Elas agora ficam em arquivos
+  privados (pasta 700, arquivos 600) e o `opencode.json` guarda só
+  referências `{file:...}`. Os backups com as chaves antigas foram apagados.
+  Falta o humano confirmar a chamada real ao Context7 e ao Nexusyn e a
+  revogação das chaves antigas nos painéis.
 
 ## Regras que não mudam
 
@@ -44,5 +46,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Evidência antes de afirmar. Um critério tem que provar que a ação
   aconteceu: ausência de efeito não prova nada.
 - Não contornar o hook do CEH nem os bloqueios de segurança.
+- Segredo nunca aparece no chat, em log, em commit ou em argumento de
+  comando. Conferência só por metadado (caminho, tamanho, modo, igual ou
+  diferente). Entrada de segredo só no terminal do humano, sem eco, para um
+  arquivo privado referenciado pela configuração.
 - Comandos `sudo` vão para o terminal do humano, sem `!` na frente.
 - O `strace` temporário fica em `/tmp/loop-strace.HwAVkk` e some num reboot.
