@@ -1,11 +1,18 @@
 # STATUS — Loop Enginner
 
-Estado em 2026-11-29: branch `feat/isolamento`, último código em `6cc06e6`,
-sincronizada com `origin/feat/isolamento` (push de 2026-11-29 até `8ebe08d`). A
-suíte com bwrap obrigatório retornou exit 0, 38 passaram, 0 falharam. Pendente:
-proteção do conteúdo dos diretórios de estado dos providers e, depois dela,
-os aceites A4/A5. Os parágrafos abaixo são registros cronológicos, do mais
-recente para o mais antigo.
+Estado em 2026-11-29, fim da sessão: branch `feat/isolamento`, último código
+`602bbd4`, árvore limpa, 10 commits à frente do remoto (sem push até o
+versionamento, por decisão do humano). Suíte com bwrap obrigatório: exit 0,
+40 passaram.
+- **Proteção do estado dos providers:** implementada.
+- **Aceites:** A4 Codex e A5 aprovados; A4 AGY pendente de cota (reabre por
+  volta de 2026-12-04). O A4 do Codex precisa ser refeito no runner do HEAD
+  atual.
+- **Ainda sem prova:** Claude e OpenCode no layout, fronteira de
+  IPC/keyring e CI remoto.
+
+Os parágrafos abaixo são registros cronológicos, do mais recente para o mais
+antigo.
 
 Cota esgotada agora para o run com exit 4 e o horário do reset, sem gastar
 ciclos nem retomadas do supervisor. Um reset curto espera e repete a mesma

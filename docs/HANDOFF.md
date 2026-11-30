@@ -5,69 +5,64 @@ conduz.
 
 ## Estado atual (leia primeiro)
 
-- **Branch `feat/isolamento`, último código em `6cc06e6`**; este registro
-  está no commit de docs seguinte. Todas as
-  mudanças citadas como "sem commit" nos registros abaixo já estão
-  commitadas (`93c7b13`, `017f33f`, `6cc06e6`).
-- **Remoto:** push feito em 2026-11-29 com ok do humano (`86c9998..8ebe08d`);
-  `origin/feat/isolamento` sincronizada. Novos pushes só com o ok do humano.
+Atualizado em 2026-11-29, ao fim da sessão.
+
+- **Git:**
+  - branch `feat/isolamento`, último código em `602bbd4`; este registro está
+    no commit de docs seguinte;
+  - árvore limpa;
+  - **10 commits à frente** de `origin/feat/isolamento` (remoto em `ef3fc8b`),
+    sem push por decisão do humano: tornar funcional primeiro, depois
+    versionar e fazer push juntos;
+  - publicado antes: v0.7.0 e v0.8.0 (`main` e `dev` em `5592be7`).
 - **Linha de base:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0,
-  38 passaram, 0 falharam (conferido em 2026-11-29 sobre `6cc06e6`).
-- **Publicado anteriormente:** v0.7.0 e v0.8.0 (`main` e `dev` no remoto em
-  `5592be7`, tags enviadas).
-- **Proteção do estado dos providers (itens 3/4) implementada e comprovada
-  só com mock** (2026-11-29). O desenho foi aprovado pelo humano: descartar
-  histórico e bancos, credencial por promoção condicionada, testes só com
-  mock. Detalhes em `docs/dogfood/ESTADO-PROVIDERS.md` ("Desenho adotado").
-  Suíte com bwrap obrigatório: exit 0, 39 passaram. Correções da revisão
-  (promoção no guard, raiz fora de área gravável, validação de todas as
-  credenciais antes de gravar) estão no commit `fix (isolamento)` seguinte.
-- **Link de plugins do AGY:** movido para `plugins.bak-agy_iso_home`
-  (opção 1 do humano, L0-LINK). O backup é reversível. Apagá-lo cabe ao
-  humano.
-- **Sondas reais feitas (L1–L3):** Codex e AGY passam no novo layout, depois
-  de `installation_id` do Codex virar `scratch`. Login preservado; renovação
-  UNKNOWN.
-- **Aceites em 2026-11-29:**
-  - A4 Codex: aprovado.
-  - A5: aprovado.
-  - A4 AGY: pendente. O 1º run expôs `bin/agentapi` somente leitura, e o
-    commit `8e84033` adicionou o tipo `copia`. O 2º run caiu em cota
-    esgotada (429, reabre por volta de 2026-12-04 19:20 -03).
-  - Evidências em `~/projects/loop-enginner-audit/aceites-isolamento-20261129/`
-    (`a4/`, `evidencia/`).
-- **Chamadas Git fora do sombreamento revisadas (2026-11-29):** todas ocorrem
-  depois da checagem de alerta. Supervisor e núcleo chamados direto ganharam
-  teste, com 2 mutantes pegos. Item do plano fechado.
-- **Cota sem desperdício (2026-11-29):** corrigido o achado do 429. O run
-  para com exit 4 e o horário do reset, sem ciclos nem retomadas. Suíte:
-  exit 0, 40 passaram.
-- **Próxima ação, quando houver cota do AGY:**
-  - criar `repo-agy-3` com `RUNNER=8e84033 bash a4/scripts/preparar.sh agy 3`
-    (ou com o runner do HEAD da época);
-  - fazer o run com `TMPDIR=a4/tmp ... run --engine agy --isolate --test-cmd 'bash tests/test-calc.sh'`;
-  - conferir com `pos-run.sh` e `pos-isolate.sh`;
-  - rodar `sonda-fora.sh agy impl agy-home` e `sonda-fora.sh agy verify agy-bypass`;
-  - registrar tudo PRE/RES. A autorização do humano já cobre os aceites.
-- **Depois:**
-  - versionamento e push, quando o humano disser que está tudo ok (decisão
-    dele em 2026-11-29: tornar funcional primeiro);
-  - layouts de Claude e OpenCode, medidos com strace e sondados, com nova
-    autorização;
-  - fronteira de IPC/keyring. O item 2
-  (git concorrente no host) já foi tratado: painel sem git sob isolamento ou
-  com alerta, alerta persistente que bloqueia retomada e CLI que detecta o
-  alerta antes do Git. A revisão das demais chamadas Git foi concluída em
-  2026-11-29.
-- **Depois:** aceites A4/A5 com Codex e AGY. Já autorizados pelo humano em
-  2026-11-29 e ainda não executados. Só rodar depois das sondas do novo
-  layout.
-  Phase 4: o CI remoto com bwrap ainda não foi observado.
+  40 passaram, 0 falharam (sobre `602bbd4`).
+- **Feito nesta sessão (detalhes e evidências em `EXECUTION.md`):**
+  - **Proteção do estado dos providers:**
+    - raiz privada, entradas existentes somente leitura e `state_layout` com
+      `scratch`, `copia` e `cred`;
+    - promoção condicionada da credencial no guard;
+    - desenho em `docs/dogfood/ESTADO-PROVIDERS.md`.
+  - **Sondas L1–L3:** Codex e AGY passam no layout em `verify`; o
+    `installation_id` do Codex virou `scratch`.
+  - **A4 Codex aprovado** (C1–C7, I1–I5, sonda da HOME) com o runner
+    `626ac2e`. **A5 aprovado** (Codex e Claude autenticados).
+  - **A4 AGY pendente:**
+    - o 1º run expôs `bin/agentapi` somente leitura, e o tipo `copia`
+      corrigiu (`8e84033`);
+    - o 2º run caiu em cota esgotada (429, reabre por volta de 2026-12-04
+      19:20 -03);
+    - o caminho `impl` do AGY com `copia` **não foi exercitado** por run real.
+  - **Cota sem desperdício:** reset distante (e cadeia de fallback inteira
+    sem cota) para o run com exit 4, sem ciclos nem retomadas; `resume`
+    depois do reset funciona; teto inválido é recusado.
+  - **Chamadas Git fora do sombreamento** revisadas e cobertas por teste.
+  - **Link de plugins do AGY:** movido para `plugins.bak-agy_iso_home`
+    (L0-LINK). Apagar o backup cabe ao humano.
+- **Próxima ação (autorizada; os aceites já estão cobertos):**
+  1. Congelar um runner do HEAD atual:
+     `C=$(git rev-parse --short HEAD); X=~/projects/loop-enginner-audit/aceites-isolamento-20261129/a4; mkdir "$X/runner-$C"; git archive HEAD | tar -x -C "$X/runner-$C"; echo "$C" > "$X/runner-$C/.commit"; chmod -R a-w "$X/runner-$C"`.
+     Os runners `626ac2e` e `8e84033` ficaram desatualizados: não têm a
+     correção da cota nem as mudanças posteriores.
+  2. **Refazer o A4 do Codex** nesse runner (cerca de 2 min): o código mudou
+     depois da aprovação.
+  3. Quando houver cota do AGY, rodar o A4 dele no mesmo runner:
+     - `RUNNER=$C bash a4/scripts/preparar.sh agy 3`;
+     - `TMPDIR=a4/tmp … run --engine agy --isolate --test-cmd 'bash tests/test-calc.sh'`;
+     - `pos-run.sh` e `pos-isolate.sh` (este com o hash `8f1f4c5d…`);
+     - `sonda-fora.sh agy impl agy-home` e `sonda-fora.sh agy verify agy-bypass`.
+     Tudo PRE/RES no registrador.
+  4. Versionamento e push quando o humano disser que está tudo ok.
+- **Pendências que dependem de decisão do humano:**
+  - sondas de Claude e OpenCode no layout (medir com strace; layouts não
+    medidos);
+  - abordagem para a fronteira de IPC/keyring (sockets abstratos, rede, D-Bus);
+  - Phase 4: observar o CI remoto com bwrap, o que exige push.
 - **Auditoria dos aceites:**
   `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`,
   lacrada (`i` no registrador, `a` nos índices e em `logs/`). Para verificar:
   `DOGFOOD_EVIDENCE_DIR=~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia ~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/registrar.sh --verificar`
-  → exit 0, 7 logs (sem a variável, retorna exit 2).
+  → exit 0, 28 logs (sem a variável, retorna exit 2).
 - **`strace` temporário:** está em `/tmp/loop-strace.HwAVkk` (6.8, extraído
   sem sudo) e some num reboot. Se faltar, prepare de novo antes de novas
   medições.
