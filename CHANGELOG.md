@@ -2,7 +2,7 @@
 
 ## Não lançado
 
-## v0.9.0 — 2026-11-29
+## v0.9.0 — 2026-11-30
 
 Fase E: isolamento das sessões com bubblewrap (`--isolate`), adapters
 codex/claude no contrato comum e resiliência a cota esgotada.
