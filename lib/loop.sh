@@ -643,6 +643,11 @@ preflight_checks() {
     exit 1
   fi
 
+  if ! [[ "$LIMIT_MAX_WAIT" =~ ^[0-9]+$ ]]; then
+    fail "Valor invalido para LOOP_ENGINNER_LIMIT_MAX_WAIT: '$LIMIT_MAX_WAIT'. Use segundos (inteiro, ex: 21600)."
+    exit 1
+  fi
+
   if ! [[ "$MAX_CYCLES" =~ ^[0-9]+$ ]] || [ "$MAX_CYCLES" -lt 1 ]; then
     fail "Valor invalido para --max-cycles: '$MAX_CYCLES'. Use um inteiro >= 1."
     exit 1
@@ -1922,6 +1927,15 @@ run_engine() {
           warn "Provider '$cur_provider' indisponivel ($fb_reason); escalando para '$ACTIVE_PROVIDER'."
           emit_hook provider_fallback "$cur_provider -> $ACTIVE_PROVIDER ($fb_reason)"
           history_record provider_fallback "${LOOP_ENGINNER_PHASE_NUM:-0}" "$cur_provider -> $ACTIVE_PROVIDER ($fb_reason)"
+          continue
+        fi
+        # Cadeia inteira sem cota: mesmo tratamento do provider unico (espera
+        # um reset curto no ultimo provider ou para com exit 4), em vez de
+        # gastar ciclos de correcao e retomadas repetindo o 429.
+        local chain_reset
+        if [ "$stalled" -eq 0 ] && chain_reset=$(detect_usage_limit "$log_file"); then
+          warn "Cadeia de fallback esgotada (${FALLBACK_PROVIDERS[*]}) por limite de uso em '$cur_provider'."
+          wait_for_reset "$chain_reset"
           continue
         fi
         fail "Cadeia de fallback esgotada (${FALLBACK_PROVIDERS[*]}) apos falha em '$cur_provider' ($fb_reason)."

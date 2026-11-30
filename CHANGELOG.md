@@ -10,6 +10,8 @@
   - Reset além de `LOOP_ENGINNER_LIMIT_MAX_WAIT` (6h) para o run com exit 4
     e o horário previsto; o supervisor não retoma com exit 4.
   - O teto de esperas por fase também passa a sair com 4.
+  - Cadeia de fallback esgotada por cota recebe o mesmo tratamento.
+  - `LOOP_ENGINNER_LIMIT_MAX_WAIT` inválido é recusado no preflight.
 - `--isolate` protege o estado dos providers. As entradas existentes ficam
   somente leitura sobre uma raiz privada, e entradas novas e descartáveis
   (campo `state_layout` do adapter) somem com a sessão. A credencial renovada

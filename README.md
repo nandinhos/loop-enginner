@@ -177,7 +177,9 @@ da engine → espera o reset e re-executa a **mesma** fase, sem consumir
 ciclo. O reset pode vir como horário, epoch ou duração (`Resets in
 118h44m9s`). Se ele estiver além de `LOOP_ENGINNER_LIMIT_MAX_WAIT` (default:
 6h), o run para na hora com exit 4 e o horário previsto, e o supervisor não
-retoma: depois do reset, use `loop-enginner resume`. Tudo verde → commit `feat(phase-N): <titulo>`; falha final →
+retoma: depois do reset, use `loop-enginner resume`. O mesmo vale quando a
+cadeia de fallback inteira esgota por cota. Valor não numérico em
+`LOOP_ENGINNER_LIMIT_MAX_WAIT` é recusado no preflight. Tudo verde → commit `feat(phase-N): <titulo>`; falha final →
 `wip(phase-N): incomplete` (formato herdado do loop original).
 
 O gate 2 detecta o comando pelo manifest (Sail, composer, artisan,

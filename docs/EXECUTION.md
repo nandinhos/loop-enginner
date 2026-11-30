@@ -1,5 +1,27 @@
 # Execução do plano de correções
 
+## Cota: resume, cadeia esgotada e teto inválido — 2026-11-29
+
+Três pontos levantados na revisão, todos testados em `test-usage-limit.sh`:
+
+- **(b2) resume depois do exit 4:** com o mock liberado, `loop-enginner
+  resume` concluiu a fase (status `finished`, 2 commits). A instrução dada
+  ao operador funciona.
+- **(d) cadeia `codex agy` com os dois sem cota:**
+  - Antes: exit 1, `cadeia sem cota nao saiu com exit 4`, pelo caminho
+    antigo do ramo de escalonamento.
+  - Correção: na cadeia esgotada, `detect_usage_limit` e `wait_for_reset`.
+  - Depois: exit 4, 1 chamada por provider, sem ciclos nem retomadas.
+- **(e) `LOOP_ENGINNER_LIMIT_MAX_WAIT=6h`:**
+  - Antes: o teto era ignorado sem aviso e o run esperou o reset de 1h até o
+    `timeout 600` do teste (exit 124).
+  - Correção: validação no preflight.
+  - Depois: recusado antes de chamar o provider.
+- **Colisão do exit 4:** só os caminhos novos saem com 4. O retorno do
+  provider fica capturado (`run_engine ... || rc=$?`, linhas 2079 e 2257) e
+  não vaza como código do loop.
+- **Resultado:** `shellcheck -S error` exit 0; suíte exit 0, 40 passaram.
+
 ## Revisão das chamadas Git fora do sombreamento — 2026-11-29
 
 Inspeção de `grep -n '\bgit\b'` em `lib/supervisor.sh`, `lib/recovery.sh`,
