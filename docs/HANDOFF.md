@@ -6,17 +6,20 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-11-30)
 
-- v0.9.0 publicada: `main`, `feat/isolamento` e a tag `v0.9.0` em `2b69234`.
-  O CI remoto passou nas três refs, com bwrap e sem testes pulados.
-- Antes da tag entraram dois ajustes aprovados pelo humano: `--isolate`
-  recusa Claude e OpenCode (layout não medido) e a documentação foi
-  consolidada, com um papel por arquivo.
+- v0.9.0 publicada (`main` e tag `v0.9.0` em `2b69234`).
+- Branch `fix/isolate-sockets`, a partir da `main`: v0.9.1 pronta para
+  revisão. Fecha o furo de integridade do `--isolate` (sockets de arquivo do
+  host alcançáveis; o Docker respondia de dentro do sandbox). Suíte 41 de 41
+  local.
+- A esteira `dev` → `main` (modelo clássico) está na `dev`, que já foi
+  enviada ao GitHub.
 
 ## Próxima ação
 
-- v0.10.0 (simplificação do código), numa branch própria a partir da `main`,
-  conforme o plano no [ROADMAP](ROADMAP.md). Inclui enxugar o README
-  (367 linhas), que ficou para depois por decisão do humano.
+1. O humano revisa a v0.9.1 e autoriza push, CI e tag.
+2. Promover `fix/isolate-sockets` para a `main` (fast-forward), criar a tag
+   `v0.9.1` e levar a `main` para a `dev` (merge).
+3. Seguir com a v0.10.0 na `dev`, conforme o [ROADMAP](ROADMAP.md).
 
 ## Decisões pendentes do humano
 

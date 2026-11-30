@@ -327,8 +327,11 @@ máquina como exposta a tudo que o modelo decidir fazer.
       exercitados por uma sessão `verify` real cada, no novo layout. Um provider que
       precise gravar numa entrada existente não declarada falha: o Codex
       falhou assim com `installation_id` até ele ser declarado descartável;
-    - sockets abstratos, a rede e serviços de keyring por IPC continuam
-      alcançáveis;
+    - os sockets de arquivo do host em `/run`, `/var/run`, `/mnt/wsl`,
+      `/mnt/wslg` e `$XDG_RUNTIME_DIR` ficam mascarados, e as variáveis que
+      apontam para sockets saem do ambiente (v0.9.1). Sockets dentro da
+      `$HOME`, sockets abstratos (inclusive X11), a rede e o keyring por
+      IPC continuam alcançáveis;
     - a promoção roda no processo principal depois da sessão, inclusive
       quando o vigia mata o provider. Um sinal no próprio loop durante a
       sessão descarta a credencial renovada, e o alerta fica pendente;

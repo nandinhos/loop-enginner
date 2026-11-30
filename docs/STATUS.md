@@ -4,10 +4,10 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.9.0 publicada em 2026-11-30 (`main`, `feat/isolamento` e tag
-  `v0.9.0` em `2b69234`).
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 40 de 40,
-  local e no CI remoto (run `46355433844`, sem testes pulados).
+- **Versão:** 0.9.1 (correção de segurança do `--isolate`), sobre a 0.9.0
+  publicada em 2026-11-30.
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 41 de 41
+  local.
 
 ## O que funciona e a prova
 
@@ -22,7 +22,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | — |
 | Supervisor e relatório | `test-supervisor-report`, `test-report-isolate` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate` | — |
-| `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c` |
+| `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c` |
 | Estado dos providers sob `--isolate` (`state_layout`, promoção da credencial) | `test-isolate-state`, `test-isolate-run` §7 | sondas L1–L3 e A4 em Codex e AGY; A5 (logins preservados) |
 | Juiz, hook auditor e registrador do dogfood | `test-dogfood-judge`, `test-dogfood-audit`, `test-dogfood-evidence` | run v0.7.0-fix aprovado (C1–C7, R1–R5) |
 | Suíte hermética e desacoplamento do upstream | `test-hermetic*`, `test-syntax` | — |
@@ -34,8 +34,13 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 ## Não provado ou fora da proteção
 
 - Claude e OpenCode não têm layout de estado medido: `--isolate` os recusa.
-- Keyring por IPC, sockets abstratos e rede continuam alcançáveis no sandbox.
-  O isolamento protege integridade, não confidencialidade.
+- Sockets dentro da `$HOME`, sockets abstratos (inclusive X11), keyring por
+  IPC e rede continuam alcançáveis no sandbox. O isolamento não protege
+  confidencialidade, e a integridade só vale contra escrita direta e contra
+  os daemons cujos sockets ficam nos diretórios de runtime mascarados.
+- Até a v0.9.0, os sockets de arquivo do host eram alcançáveis: o Docker
+  respondia de dentro do sandbox. Corrigido na v0.9.1
+  (`test-isolate-sockets`).
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).

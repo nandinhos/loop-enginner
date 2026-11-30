@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Isolamento das sessoes do provider com bubblewrap (opt-in, --isolate).
-# Protege integridade, nao confidencialidade: a raiz fica legivel e a rede
-# aberta (o provider precisa da API). Carregado via `source` por lib/loop.sh.
+# Protege integridade contra escrita direta e contra os daemons do host com
+# socket nos diretorios de runtime (mascarados), nao confidencialidade: a
+# raiz fica legivel e a rede aberta (o provider precisa da API).
+# Carregado via `source` por lib/loop.sh.
 
 ISOLATE_HOME_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 ISOLATE_ARGS=()
@@ -55,6 +57,40 @@ _isolate_ro_dir() {
   fi
 }
 
+# Sockets de arquivo do host: o bind de / e somente leitura, mas connect()
+# nao e escrita, e um daemon (Docker, D-Bus, interop do WSL, IPC do editor)
+# executaria no host a pedido da sessao. Mascara os diretorios de runtime,
+# remonta os arquivos que o /etc aponta para dentro deles (resolv.conf) e
+# tira do ambiente as variaveis que apontam para sockets. Sockets dentro da
+# $HOME e sockets abstratos continuam fora desta protecao.
+_isolate_mask_sockets() {
+  local d l t v val home
+  local -a masks=() fixed=(DBUS_SESSION_BUS_ADDRESS DOCKER_HOST SSH_AUTH_SOCK
+    GPG_AGENT_INFO WSL_INTEROP DISPLAY WAYLAND_DISPLAY PULSE_SERVER
+    VSCODE_IPC_HOOK_CLI VSCODE_GIT_IPC_HANDLE)
+  home="$(cd "$HOME" 2>/dev/null && pwd -P)" || home="$HOME"
+  for d in /run /var/run /mnt/wsl /mnt/wslg "${XDG_RUNTIME_DIR:-}"; do
+    [ -n "$d" ] && [ -d "$d" ] && [ ! -L "$d" ] || continue
+    d="$(cd "$d" && pwd -P)"
+    # nunca esconder / nem a $HOME (o provider mora la)
+    [ "$d" != / ] && [[ "$home/" != "$d/"* ]] || continue
+    masks+=("$d")
+    ISOLATE_ARGS+=(--tmpfs "$d")
+  done
+  while IFS= read -r -d '' l; do
+    t="$(readlink -f -- "$l" 2>/dev/null)" && [ -f "$t" ] || continue
+    for d in ${masks[@]+"${masks[@]}"}; do
+      [[ "$t" = "$d/"* ]] && ISOLATE_ARGS+=(--ro-bind "$t" "$t") && break
+    done
+  done < <(find /etc -maxdepth 2 -type l -print0 2>/dev/null)
+  for v in "${fixed[@]}"; do ISOLATE_ARGS+=(--unsetenv "$v"); done
+  while IFS= read -r v; do
+    val="${!v-}"; val="${val#unix:path=}"; val="${val#unix://}"; val="${val%%[,;]*}"
+    [ -n "$val" ] && [ -S "$val" ] && ISOLATE_ARGS+=(--unsetenv "$v")
+  done < <(compgen -e)
+  return 0
+}
+
 # isolate_args MODO RAIZ [DIR...] -> preenche ISOLATE_ARGS.
 #   impl:   worktree, git-dir e git-common-dir gravaveis; somente leitura por
 #           cima: .loop-enginner/ (estado e ledger do motor), o arquivo .git de
@@ -73,6 +109,7 @@ isolate_args() {
   ISOLATE_ARGS=(--die-with-parent --unshare-pid --new-session
     --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --setenv TMPDIR /tmp
     --ro-bind "$ISOLATE_HOME_DIR" "$ISOLATE_HOME_DIR")
+  _isolate_mask_sockets
 
   # Ferramentas no PATH que moram em /tmp somem com o /tmp privado: monta de
   # novo, somente leitura.
