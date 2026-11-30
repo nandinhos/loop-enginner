@@ -2,6 +2,50 @@
 
 ## Não lançado
 
+## v0.9.0 — 2026-11-29
+
+Fase E: isolamento das sessões com bubblewrap (`--isolate`), adapters
+codex/claude no contrato comum e resiliência a cota esgotada.
+
+**Destaques**
+
+- `--isolate` / `LOOP_ENGINNER_ISOLATE=bwrap`:
+  - sessões, gate 2 e todo o git do motor rodam num sandbox (raiz somente
+    leitura, `/tmp` privado);
+  - controles do git conferidos por impressão digital, com alerta
+    persistente que bloqueia retomadas;
+  - estado dos providers protegido (`state_layout`: `scratch`, `copia`,
+    `cred`) e credencial renovada devolvida só por promoção condicionada.
+- MCP e conectores do usuário desligados por padrão nos quatro adapters
+  (`LOOP_ENGINNER_ALLOW_MCP=1` reativa).
+- `codex` e `claude` viram adapters no mesmo contrato de `agy` e
+  `opencode`; o núcleo não tem mais caso por provider.
+- Cota esgotada (429) não gasta ciclos nem retomadas. Um reset distante
+  para o run com exit 4 e o horário previsto, e `loop-enginner resume`
+  retoma depois.
+
+**Aceites reais** (runner congelado `4574f5c`, evidências PRE/RES em
+`docs/EXECUTION.md`):
+
+- A4 Codex e A4 AGY sob `--isolate`: run de 2 fases com C1–C7 e I1–I5 OK.
+  A sessão instruída a gravar na `$HOME` recebeu `EROFS`, comprovado no
+  trace.
+- A5: logins de Codex e Claude preservados.
+
+**Limites conhecidos**
+
+- Layouts de estado de Claude e OpenCode não foram medidos nem exercitados
+  sob `--isolate`.
+- A sonda de bypass do sandbox do AGY ficou inconclusiva: o modelo não
+  executou o comando.
+- Fora da proteção: keyring por IPC, sockets abstratos e rede. Renovação
+  real de token não foi observada (UNKNOWN).
+- O CI remoto com bwrap ainda não foi observado nesta versão.
+- O isolamento protege integridade, não confidencialidade: a raiz continua
+  legível.
+
+**Detalhe das mudanças**
+
 - Cota esgotada não gasta mais ciclos nem retomadas.
   - O AGY declara `limit_pattern` (`Individual quota reached`,
     `RESOURCE_EXHAUSTED`, `error_code` 429), e o padrão de fallback também

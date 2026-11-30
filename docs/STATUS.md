@@ -1,5 +1,8 @@
 # STATUS — Loop Enginner
 
+**v0.9.0 preparada para revisão** (`VERSION` 0.9.0 e seção no CHANGELOG):
+sem tag, sem merge na `main` e sem push até o ok do humano.
+
 Estado em 2026-11-29, fim da sessão: branch `feat/isolamento`, último código
 `602bbd4`, árvore limpa, 10 commits à frente do remoto (sem push até o
 versionamento, por decisão do humano). Suíte com bwrap obrigatório: exit 0,
@@ -197,7 +200,7 @@ O teste específico confirmou falha de criação e presença durante o início d
 gate 2 no host. Interrupção por SIGTERM durante sessão com mock preservou o
 alerta e bloqueou retomada. Suíte completa: exit 0, 34 passaram, 0 falharam.
 
-Atualizado em 2026-11-28 · Versão: **0.8.0** + não lançado (adapters codex/claude) · Branches: `main` à frente da v0.8.0; `dev` atrás da `main`
+Atualizado em 2026-11-29 · Versão: **0.9.0** preparada em `feat/isolamento` (aguarda revisão do humano antes de tag, merge na `main` e push) · Seções abaixo deste cabeçalho são o retrato da v0.8.x
 
 ## Feito e provado (evidência: `bash tests/run-tests.sh` → 29/29)
 

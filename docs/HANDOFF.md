@@ -41,8 +41,15 @@ Atualizado em 2026-11-29, ao fim da sessão.
   - A5 aprovado.
   - A sonda de bypass do AGY ficou **inconclusiva**: o modelo não executou o
     comando em `verify`, e o hook do CEH barrou o plano. Não foi contornada.
-- **Próxima ação:** versionamento e push, quando o humano disser que está
-  tudo ok.
+- **v0.9.0 preparada para revisão:** `VERSION` 0.9.0 e seção `v0.9.0` no
+  CHANGELOG (destaques, aceites, limites e detalhe), no commit de release
+  em `feat/isolamento`.
+- **Próxima ação, depois do ok do humano:**
+  - `git checkout main && git merge --ff-only feat/isolamento`;
+  - suíte na `main`;
+  - `git tag -a v0.9.0 -m v0.9.0`;
+  - push de `main`, `feat/isolamento` e `v0.9.0`;
+  - observar o CI remoto (Phase 4).
 - **Pendências que dependem de decisão do humano:**
   - sondas de Claude e OpenCode no layout (medir com strace; layouts não
     medidos);
