@@ -299,7 +299,8 @@ máquina como exposta a tudo que o modelo decidir fazer.
     descartados.
   - Só roda isolado o provider cujo layout foi medido por trace (Codex e
     AGY). Claude e OpenCode são recusados no preflight, como engine ou na
-    cadeia de fallback, antes de qualquer sessão.
+    cadeia de fallback explícita, antes de qualquer sessão; a cadeia `auto`
+    apenas os deixa de fora, com aviso no log.
     Se a leitura dos caminhos de estado, do layout ou das variáveis
     declaradas pelo adapter falhar, ou se o adapter não puder ser carregado,
     a sessão isolada não inicia.

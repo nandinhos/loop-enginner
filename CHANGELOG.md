@@ -34,8 +34,9 @@ codex/claude no contrato comum e resiliência a cota esgotada.
 
 **Limites conhecidos**
 
-- `--isolate` recusa Claude e OpenCode no preflight (engine ou cadeia):
-  seus layouts de estado não foram medidos por trace.
+- `--isolate` recusa Claude e OpenCode no preflight (engine ou cadeia
+  explícita; a cadeia `auto` só os deixa de fora): seus layouts de estado
+  não foram medidos por trace.
 - A sonda de bypass do sandbox do AGY ficou inconclusiva: o modelo não
   executou o comando.
 - Fora da proteção: keyring por IPC, sockets abstratos e rede. Renovação
@@ -51,6 +52,8 @@ codex/claude no contrato comum e resiliência a cota esgotada.
   ROADMAP só com a direção. O log de execução, os handoffs e status
   cronológicos e a auditoria de 21/11 foram movidos sem alteração para
   `docs/arquivo/`.
+- Uma recusa do preflight sob `--isolate` não deixa mais a raiz privada do
+  estado em `TMPDIR` (vazava antes do trap de saída).
 - Cota esgotada não gasta mais ciclos nem retomadas.
   - O AGY declara `limit_pattern` (`Individual quota reached`,
     `RESOURCE_EXHAUSTED`, `error_code` 429), e o padrão de fallback também

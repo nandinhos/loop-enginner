@@ -355,5 +355,28 @@ for caso in "claude|" "opencode|" "codex|codex claude"; do
     || { cat "$TMP/run8.log"; fail "recusa sem citar o provider sem layout ($caso)"; }
   [ ! -s "$TMP/chamadas8" ] || fail "provider chamado antes da recusa ($caso): $(cat "$TMP/chamadas8")"
   [ "$(git -C "$R8" rev-list --count HEAD)" -eq 1 ] || fail "sessao rodou apesar da recusa ($caso)"
+  [ -z "$(find "$TMPDIR" -maxdepth 1 -name 'loop-enginner-estado.*')" ] || fail "raiz privada sobrou apos a recusa ($caso)"
 done
+# supervisionado (padrao): a recusa nao vira retomadas automaticas
+R8s="$TMP/r8-sup"
+init_repo "$R8s"
+( cd "$R8s" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_CHAMADAS="$TMP/chamadas8" \
+    bash "$ROOT/bin/loop-enginner" run --engine claude --isolate --no-verify \
+    --test-cmd 'test -s result.txt' PHASES.md ) > "$TMP/run8s.log" 2>&1 && fail 'run supervisionado aceitou claude isolado'
+! grep -q 'Acionando retomada automatica' "$TMP/run8s.log" || { cat "$TMP/run8s.log"; fail 'supervisor retomou apos a recusa'; }
 printf 'ok: --isolate recusa claude e opencode (engine ou cadeia) antes de qualquer sessao\n'
+
+# 8b. cadeia auto sob --isolate pula quem nao tem layout medido e segue
+R8a="$TMP/r8-auto"
+init_repo "$R8a"
+rm -f "$TMP/chamadas8"
+( cd "$R8a" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" MOCK_CHAMADAS="$TMP/chamadas8" \
+    LOOP_ENGINNER_FALLBACK_CHAIN=auto \
+    bash "$ROOT/bin/loop-enginner" run --no-supervise --engine codex --isolate --no-verify \
+    --test-cmd 'test -s result.txt' PHASES.md ) > "$TMP/run8a.log" 2>&1 \
+  || { cat "$TMP/run8a.log"; fail 'cadeia auto recusou o run isolado com codex'; }
+grep -q 'fora da cadeia auto' "$TMP/run8a.log" || { cat "$TMP/run8a.log"; fail 'cadeia auto sem aviso dos providers pulados'; }
+! grep -q 'Isolamento recusado' "$TMP/run8a.log" || fail 'cadeia auto imprimiu recusa falsa'
+[ ! -s "$TMP/chamadas8" ] || fail "provider sem layout chamado na cadeia auto: $(cat "$TMP/chamadas8")"
+grep -q $'META\tstatus\tfinished' "$R8a/.loop-enginner/state/run.tsv" || fail 'cadeia auto: run isolado nao concluiu'
+printf 'ok: cadeia auto sob --isolate pula claude e opencode e segue com codex\n'

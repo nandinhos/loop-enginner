@@ -23,20 +23,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
    - `git tag -a v0.9.0 -m v0.9.0`;
    - push de `main`, `feat/isolamento` e `v0.9.0`;
    - observar o CI remoto com bwrap.
-3. Depois disso, a v0.10.0 (simplificação do código), numa branch própria.
-   O plano aprovado:
-   - linha de base congelada: suíte, shellcheck e snapshots de `--help`,
-     `config --check`, `report.md` e de um frame do painel;
-   - remover as funções mortas (`recovery_session_get`, `rep_mtime`,
-     `sup_log`, `adapter_agy_efforts`);
-   - um helper único de duração para os adapters, visível dentro do bwrap;
-   - o que a CLI sabe de cada provider passa para os metadados do adapter;
-   - eliminar as repetições na CLI, no kill-tree, na formatação do
-     painel/relatório e no desenho das caixas;
-   - aposentar `tools/fork-from-upstream.py` e o invariante dele no AGENTS.md;
-   - por último, um `tests/lib.sh` comum, com os mutantes conhecidos
-     reaplicados;
-   - fora do escopo: os corpos protegidos pelo J2 e os layouts medidos.
+3. Depois disso, a v0.10.0 (simplificação do código), numa branch própria,
+   conforme o plano no [ROADMAP](ROADMAP.md).
 
 ## Decisões pendentes do humano
 

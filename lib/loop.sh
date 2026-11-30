@@ -663,7 +663,9 @@ preflight_checks() {
 
   case "${ISOLATE_MODE:-off}" in
     off|"") ISOLATE_MODE="" ;;
-    bwrap) isolate_setup || exit 1 ;;
+    # ate o trap de on_exit, uma recusa do preflight nao deixa a raiz privada
+    bwrap) trap '[ -z "${ISOLATE_STATE_BASE:-}" ] || rm -rf -- "$ISOLATE_STATE_BASE"' EXIT
+           isolate_setup || exit 1 ;;
     *)
       fail "Valor invalido para LOOP_ENGINNER_ISOLATE: '$ISOLATE_MODE'. Use bwrap ou off."
       exit 1
@@ -690,11 +692,23 @@ preflight_checks() {
     exit 1
   fi
 
+  # Sob --isolate: engine ou lista explicita sem layout medido recusa o run;
+  # a cadeia "auto" ("o que der para usar") so deixa esses de fora.
   if [ -n "$ISOLATE_MODE" ]; then
     local p
+    local -a kept=()
     for p in "${FALLBACK_PROVIDERS[@]}"; do
-      isolate_provider_measured "$p" || exit 1
+      if [ "$p" != "$ENGINE" ] && [ "$FALLBACK_CHAIN_SPEC" = auto ]; then
+        if isolate_provider_measured "$p"; then kept+=("$p")
+        else log "Isolamento: '$p' fora da cadeia auto (sem layout de estado medido)."; fi
+      elif isolate_provider_measured "$p"; then
+        kept+=("$p")
+      else
+        fail "Isolamento recusado: '$p' nao tem layout de estado medido (state_layout); rode-o sem --isolate ou meça o layout antes."
+        exit 1
+      fi
     done
+    FALLBACK_PROVIDERS=("${kept[@]}")
   fi
 
   resolve_input_file
@@ -1813,9 +1827,7 @@ isolate_provider_measured() {
   local dirs layout
   dirs="$(fallback_provider_meta_opt "$1" state_dirs)" || dirs=x
   layout="$(fallback_provider_meta_opt "$1" state_layout)" || layout=""
-  [ -z "$dirs" ] || [ -n "$layout" ] && return 0
-  fail "Isolamento recusado: '$1' nao tem layout de estado medido (state_layout); rode-o sem --isolate ou meça o layout antes."
-  return 1
+  [ -z "$dirs" ] || [ -n "$layout" ]
 }
 
 _invoke_provider_cmd() {

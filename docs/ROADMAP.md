@@ -5,9 +5,21 @@ e as provas, no [STATUS](STATUS.md).
 
 ## v0.10.0 — simplificação sem perda de efetividade
 
-Plano aprovado em 2026-11-30, detalhado no [HANDOFF](HANDOFF.md). Os
-critérios são suíte verde e diff vazio nos snapshots de saída a cada
-commit, e os mutantes conhecidos continuam pegos.
+Plano aprovado em 2026-11-30, em branch própria, um commit por item, com a
+suíte verde e diff vazio nos snapshots de saída em cada um:
+
+- linha de base congelada: suíte, shellcheck e snapshots de `--help`,
+  `config --check`, `report.md` e de um frame do painel;
+- remover as funções mortas (`recovery_session_get`, `rep_mtime`,
+  `sup_log`, `adapter_agy_efforts`);
+- um helper único de duração para os adapters, visível dentro do bwrap;
+- o que a CLI sabe de cada provider passa para os metadados do adapter;
+- eliminar as repetições na CLI, no kill-tree, na formatação do
+  painel/relatório e no desenho das caixas;
+- aposentar `tools/fork-from-upstream.py` e o invariante dele no AGENTS.md;
+- por último, um `tests/lib.sh` comum, com os mutantes conhecidos
+  reaplicados;
+- fora do escopo: os corpos protegidos pelo J2 e os layouts medidos.
 
 ## Isolamento (continuação da Fase E)
 
