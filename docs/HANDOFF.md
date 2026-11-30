@@ -14,6 +14,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
+- **P0, antes da v0.10.0:** fechar o furo de integridade do `--isolate`
+  (sockets do host alcançáveis, Docker confirmado; ver STATUS). Fazer com
+  teste vermelho primeiro.
+
 - v0.10.0 (simplificação do código) na esteira `dev` (já alinhada à `main`
   em `073ea53`), conforme o plano no [ROADMAP](ROADMAP.md) e a esteira
   `dev` → `main` do `AGENTS.md`. Inclui enxugar o README

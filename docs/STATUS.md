@@ -35,7 +35,14 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 
 - Claude e OpenCode não têm layout de estado medido: `--isolate` os recusa.
 - Keyring por IPC, sockets abstratos e rede continuam alcançáveis no sandbox.
-  O isolamento protege integridade, não confidencialidade.
+  O isolamento não protege confidencialidade.
+- **Furo de integridade confirmado (2026-11-30):** os sockets de arquivo do
+  host continuam alcançáveis, porque o bind de `/` é somente leitura, mas o
+  `connect()` funciona. Nesta máquina, de dentro do bwrap com os argumentos
+  do `--isolate`, o `/_ping` do `/var/run/docker.sock` respondeu `OK`, e o
+  usuário está no grupo `docker`. Pelo daemon do Docker, um provider pode
+  gravar no host. Os sockets de IPC do VS Code em `$XDG_RUNTIME_DIR` também
+  ficam visíveis. Correção pendente (P0 no HANDOFF).
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).
