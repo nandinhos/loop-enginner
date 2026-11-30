@@ -274,3 +274,16 @@ O `report.md`, o ledger, as lições do Debug Sistemático e os achados do juiz
 de review alimentam o `PHASES-v0.8.0.md`. Candidatos já conhecidos: validação
 ao vivo de `codex`/`claude` (progresso por task em stream-json), fallback real
 e o `--sandbox` do `agy` no modo impl (avaliar se restringe a escrita ao workspace).
+
+## Lições acumuladas
+
+- `phase_already_done` sem número de fase (skip de `resume`/`--from`) não
+  grava no ledger: o hook só confere se a consolidação já existe.
+- `resume` com árvore suja arquiva o trabalho e o descarta, e exige
+  HEAD == base_head. Não dá para carregar trabalho da engine por stash.
+- Uma sonda só prova o que aparece no trace inteiro: cortar a lista de
+  escritas escondeu o `installation_id` do Codex na v0.9.0.
+- Critério de sonda exige a tentativa observada **e** o efeito ausente; sem
+  tentativa, o resultado é inconclusivo (sonda de bypass do AGY).
+- Scripts de auditoria sob `pipefail` não usam `| head` nem `grep -m1` em
+  pipe: o SIGPIPE vira falha falsa (dois `.CORRIGE` na v0.9.0).

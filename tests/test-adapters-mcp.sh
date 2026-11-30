@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sessoes do loop sem MCP e conectores do usuario por padrao (opt-in com
-# LOOP_ENGINNER_ALLOW_MCP=1). Prova real por provider: docs/EXECUTION.md (A1).
+# LOOP_ENGINNER_ALLOW_MCP=1). Prova real por provider: docs/arquivo/EXECUTION.md (A1).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"

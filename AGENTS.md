@@ -2,25 +2,40 @@
 
 ## Comece por aqui
 
-1. Leia [docs/HANDOFF.md](docs/HANDOFF.md) — estado atual, decisões fechadas
-   e a próxima tarefa detalhada.
-2. Leia [docs/STATUS.md](docs/STATUS.md) — o que está feito e provado.
-3. Consulte [docs/EXECUTION.md](docs/EXECUTION.md) e confira branch, HEAD e
-   árvore de trabalho atual.
+1. Leia [docs/HANDOFF.md](docs/HANDOFF.md) — onde estamos e a próxima ação.
+2. Leia [docs/STATUS.md](docs/STATUS.md) — o que funciona, com que prova, e
+   o que não está provado.
+3. Confira branch, HEAD e árvore de trabalho contra o handoff.
 4. Rode `bash tests/run-tests.sh` antes de mudar qualquer coisa: a linha de
    base tem que estar verde (todas as suítes). Se não estiver, pare e reporte.
+
+## Documentos canônicos (um papel por arquivo)
+
+| Arquivo | Papel |
+|---|---|
+| `README.md` | Uso e modelo de ameaça |
+| `docs/GUIA-USO-PORTATIL.md` | Checklist para agentes e contrato do plano |
+| `docs/STATUS.md` | Estado atual e provas, sem histórico |
+| `docs/HANDOFF.md` | Só o delta e a próxima ação |
+| `CHANGELOG.md` | Histórico de versões |
+| `docs/ROADMAP.md` | Direção |
+| `docs/dogfood/README.md` | Protocolo do dogfood, juiz, evidências e lições |
+| `docs/arquivo/` | Histórico congelado; nunca é fonte do estado atual |
+
+Um fato vive num arquivo só; os outros apontam para ele.
 
 ## Rotina de encerramento e retomada
 
 Antes de encerrar, pausar ou repassar trabalho que alterou o projeto ou
 produziu evidência relevante:
 
-1. Atualize `docs/HANDOFF.md` com última ação, branch, commit de referência,
-   mudanças ainda sem commit, próxima ação executável e bloqueios.
-2. Atualize `docs/STATUS.md` com o estado atual e as validações comprovadas.
-3. Registre em `docs/EXECUTION.md` os comandos, resultados, limites e
-   validações pendentes. Preserve as evidências anteriores.
-4. Confira se os três arquivos concordam com o Git e as saídas observadas.
+1. Reescreva `docs/HANDOFF.md` com branch, commit de referência, mudanças
+   sem commit, próxima ação executável e bloqueios. Substitua, não acumule.
+2. Atualize `docs/STATUS.md` se mudou o que funciona ou a prova.
+3. Mudança de comportamento entra em `CHANGELOG.md` ("Não lançado").
+4. Evidência de run real (PRE/RES, logs, traces) fica na pasta de auditoria
+   lacrada, fora do repo; o STATUS cita a pasta e o resultado.
+5. Confira se os arquivos concordam com o Git e as saídas observadas.
    Mantenha credenciais fora dos registros.
 
 Na próxima sessão, confronte o handoff com o estado real. Para retomar um
@@ -91,4 +106,4 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `tools/dogfood-evidence.sh` | Registrador de evidências (PRE antes de RES, só-acréscimo, `--verificar`) |
 | `docs/dogfood/` | Protocolo e fases do auto-aperfeiçoamento (o loop rodando sobre este repo) |
 | `tools/fork-from-upstream.py` | Re-sincroniza a lib com as fontes originais |
-| `docs/ROADMAP.md` | Direção futura (adapters Antigravity/OpenCode) |
+| `docs/ROADMAP.md` | Direção futura |

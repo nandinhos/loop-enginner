@@ -252,7 +252,7 @@ máquina como exposta a tudo que o modelo decidir fazer.
   - `/tmp` continua gravável.
 
   Mas um comando com `BypassSandbox=true` é aprovado sozinho e sai do
-  sandbox. Detalhes em [docs/EXECUTION.md](docs/EXECUTION.md).
+  sandbox. Detalhes em [docs/arquivo/EXECUTION.md](docs/arquivo/EXECUTION.md).
 - **MCP e conectores do usuário ficam desligados** nas sessões do loop, nos
   dois modos. Num run real de 2026-11-28, a sessão `impl` do claude recebeu
   Gmail, Drive e ClickUp. Como cada provider desliga:

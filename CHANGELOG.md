@@ -25,7 +25,7 @@ codex/claude no contrato comum e resiliência a cota esgotada.
   retoma depois.
 
 **Aceites reais** (runner congelado `4574f5c`, evidências PRE/RES em
-`docs/EXECUTION.md`):
+`docs/arquivo/EXECUTION.md`):
 
 - A4 Codex e A4 AGY sob `--isolate`: run de 2 fases com C1–C7 e I1–I5 OK.
   A sessão instruída a gravar na `$HOME` recebeu `EROFS`, comprovado no
@@ -46,6 +46,11 @@ codex/claude no contrato comum e resiliência a cota esgotada.
 
 **Detalhe das mudanças**
 
+- Documentação consolidada, com um papel por arquivo (tabela no
+  `AGENTS.md`): STATUS só com o estado atual, HANDOFF só com o delta e
+  ROADMAP só com a direção. O log de execução, os handoffs e status
+  cronológicos e a auditoria de 21/11 foram movidos sem alteração para
+  `docs/arquivo/`.
 - Cota esgotada não gasta mais ciclos nem retomadas.
   - O AGY declara `limit_pattern` (`Individual quota reached`,
     `RESOURCE_EXHAUSTED`, `error_code` 429), e o padrão de fallback também
@@ -123,7 +128,7 @@ codex/claude no contrato comum e resiliência a cota esgotada.
   - agy: `"deny":["mcp(*)"]` no `--settings` (a `impl` passa a receber `--settings`);
   - opencode: `XDG_CONFIG_HOME` temporário vazio, removido ao fim.
   - Motivo: o run real do claude (Etapa 2) recebeu Gmail, Drive, Calendar e ClickUp na sessão `impl`, e o codex declarava o MCP `events-control`.
-  - Prova real por provider (aceite A1) em `docs/EXECUTION.md`.
+  - Prova real por provider (aceite A1) em `docs/arquivo/EXECUTION.md`.
   - **Mudança de comportamento:** codex e opencode não usam o modelo padrão da configuração pessoal; defina o modelo no `config.env`.
   - `tests/test-adapters-mcp.sh`, com 5 mutantes pegos.
 - `adapters/codex.sh` e `adapters/claude.sh`: `codex` e `claude` saem do núcleo e viram adapters no mesmo contrato de `agy`/`opencode`. Argumentos de CLI, variáveis (`CLAUDE_MODEL`, `LOOP_ENGINNER_CODEX_*`, `LOOP_ENGINNER_CLAUDE_*`), gate 0 do Claude por evento de resultado, 429 estruturado e `sonnet` como verificador default seguem iguais.

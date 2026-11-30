@@ -1,0 +1,15 @@
+# Arquivo
+
+Registros históricos, guardados sem alteração de conteúdo. Não são fonte do
+estado atual (ver [STATUS](../STATUS.md)). Os links internos refletem o local
+original dos arquivos.
+
+| Arquivo | O que é |
+|---|---|
+| `EXECUTION.md` | Log de comandos, resultados e limites até a v0.9.0 (PRE/RES citados pelos aceites) |
+| `HANDOFF-ate-v0.9.0.md` | Handoff cronológico até a v0.9.0, com o roteiro R0–R3 do dogfood v0.7.0-fix |
+| `STATUS-ate-v0.9.0.md` | Status cronológico até a v0.9.0 |
+| `ESTADO-PROVIDERS.md` | Alternativas e desenho do estado dos providers (o adotado está no README) |
+| `deep-analysis/` | Auditoria de 21/11 sobre `67d21fb` (achados F01–F18, integrados na v0.8.0) |
+| `PLANO-CONTEXT-MODE.md` | Investigação adiada de OpenCode com Context Mode |
+| `HANDOFF-VARREDURA-SEGREDOS.md` | Roteiro de varredura de segredos (pendente, fora deste repo) |

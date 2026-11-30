@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Diretorios de estado que cada provider precisa gravar sob --isolate
-# (medidos com o provider real dentro do bwrap: aceite A2, docs/EXECUTION.md).
+# (medidos com o provider real dentro do bwrap: aceite A2, docs/arquivo/EXECUTION.md).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }

@@ -5,7 +5,7 @@ O humano decidiu concluir diretamente os achados atuais de isolamento e,
 depois, preparar o ciclo seguinte para o próprio loop, com BASE nova, selo e
 juiz. Os critérios de aceite com engine real exigem ok explícito de quota.
 
-Por que esta fase existe (evidências de 2026-11-28, `docs/EXECUTION.md`):
+Por que esta fase existe (evidências de 2026-11-28, `docs/arquivo/EXECUTION.md`):
 
 - a sonda do agy mostrou que `BypassSandbox=true` escapa do sandbox do
   verificador. A sessão `impl` de todos os providers roda sem sandbox;
@@ -24,7 +24,7 @@ impressão digital falha e o run aborta.
 Limite declarado: com `--ro-bind / /`, a `$HOME` continua **legível**
 (`~/.ssh`, settings, outros projetos). A Fase E não protege confidencialidade.
 Os diretórios de estado dos providers ficam graváveis por inteiro, de modo que
-sua integridade ainda não está protegida; veja `ESTADO-PROVIDERS.md`. Mascarar
+sua integridade ainda não está protegida; veja `docs/arquivo/ESTADO-PROVIDERS.md`. Mascarar
 a `$HOME` inteira é um nível 2, fora deste plano.
 
 Regras comuns (cada fase roda em sessão nova — releia):
@@ -70,13 +70,13 @@ adapter.
 - [x] Em `lib/loop.sh`, aceitar `--isolate` / `LOOP_ENGINNER_ISOLATE=bwrap`, chamar `isolate_check` no preflight e, em `_invoke_provider_cmd`, rodar `bwrap $(isolate_args ...) bash -c 'source adapter; adapter_<nome>_run "$@"'`; o estado do run registra `isolate` em `run.tsv` e o `status`/`report` mostram
 - [x] Rodar também o gate 2 (`--test-cmd`) dentro do mesmo isolamento de `impl`. O teste é código escrito pelo modelo: rodá-lo no host anula o isolamento da sessão (achado da revisão de segurança de 2026-11-28)
 - [x] Após `isolate_setup`, as chamadas `git` do processo `loop.sh` usam uma função que chama `bwrap … git`, incluindo os comandos do motor carregados no mesmo shell.
-- [x] Revisar as chamadas Git anteriores ao setup e nos outros processos, incluindo a inicialização do supervisor (revisão de 2026-11-29 em `EXECUTION.md`). Toda chamada no host ocorre depois da checagem de alerta e antes de qualquer sessão isolada daquele processo, ou depois de um guard que confirmou os controles. `test-cli-isolate-alert.sh` cobre CLI, supervisor e núcleo chamados direto (mutantes M9/M10 pegos). Fora do escopo: Git que o operador roda por conta própria durante o run.
+- [x] Revisar as chamadas Git anteriores ao setup e nos outros processos, incluindo a inicialização do supervisor (revisão de 2026-11-29 em `docs/arquivo/EXECUTION.md`). Toda chamada no host ocorre depois da checagem de alerta e antes de qualquer sessão isolada daquele processo, ou depois de um guard que confirmou os controles. `test-cli-isolate-alert.sh` cobre CLI, supervisor e núcleo chamados direto (mutantes M9/M10 pegos). Fora do escopo: Git que o operador roda por conta própria durante o run.
 - [x] Comparar `isolate_git_fingerprint` antes e depois de cada sessão e do gate 2. Se mudar, abortar o run com alerta claro, porque depois do run o próprio operador roda `git` naquele repo no terminal dele
 - [x] Adicionar `state_dirs` ao `_meta` dos quatro adapters, com os caminhos medidos no critério A2; diretório ausente é ignorado
 - [x] Em `bin/loop-enginner doctor`, informar se o isolamento está disponível (sonda real)
 - [x] Criar `tests/test-isolate-run.sh`: run com mock sob `--isolate` termina `finished` com 1 commit; um mock que tenta escrever na `$HOME` não consegue; os cenários de SIGTERM e de trava (vigia de inatividade) continuam matando a árvore de processos
 - [x] Definir e implementar, com mock, a proteção dos diretórios de estado: entradas existentes somente leitura sobre raiz privada, descartáveis por `state_layout`, credencial por promoção condicionada (`tests/test-isolate-state.sh`, seção 7 de `tests/test-isolate-run.sh`; vermelho antes, 3 mutantes pegos).
-- [x] Comprovar o novo layout com sessão real de Codex e AGY: inicialização, `TASK 1: DONE` e login preservado; renovação UNKNOWN (sondas L1–L3 em `EXECUTION.md`).
+- [x] Comprovar o novo layout com sessão real de Codex e AGY: inicialização, `TASK 1: DONE` e login preservado; renovação UNKNOWN (sondas L1–L3 em `docs/arquivo/EXECUTION.md`).
 - [ ] Medir e comprovar os layouts de Claude e OpenCode com sessão real (exige autorização de quota).
 
 ## Phase 4: CI e documentação
@@ -92,7 +92,7 @@ adapter.
   zero MCP e zero conectores. Antes da Phase 1.
 - **A2 — diretórios de estado (parcial):** as sondas anteriores observaram
   funcionamento com diretórios amplos graváveis. Novas sessões sob strace
-  observaram acessos de Codex e AGY, conforme `EXECUTION.md`; OpenCode e Claude
+  observaram acessos de Codex e AGY, conforme `docs/arquivo/EXECUTION.md`; OpenCode e Claude
   ainda não foram medidos nessa rodada. Conjunto mínimo e renovação de token
   permanecem não comprovados. O aceite exige também avaliar operações fora do
   worktree, inclusive renovação quando observável.
