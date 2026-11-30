@@ -24,6 +24,18 @@
 
 Um fato vive num arquivo só; os outros apontam para ele.
 
+## Esteira de branches (modelo clássico: `dev` → `main`)
+
+- `dev` é a esteira de desenvolvimento: todo trabalho parte dela e volta
+  para ela. Trabalho longo usa uma branch de tópico (`feat/…`, `fix/…`)
+  criada a partir da `dev` e integrada de volta nela.
+- `main` é produção: só recebe a `dev` validada, por fast-forward
+  (`git merge --ff-only dev`), com a suíte verde local e o CI remoto verde
+  na `dev`. A tag de versão sai na `main`. Nunca se commita direto na `main`.
+- Correção urgente sobre uma versão publicada: `fix/…` a partir da `main`,
+  promovida e depois levada também para a `dev`.
+- Push, promoção para a `main` e tags só com o ok do humano.
+
 ## Rotina de encerramento e retomada
 
 Antes de encerrar, pausar ou repassar trabalho que alterou o projeto ou

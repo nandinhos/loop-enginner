@@ -14,8 +14,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- v0.10.0 (simplificação do código), numa branch própria a partir da `main`,
-  conforme o plano no [ROADMAP](ROADMAP.md). Inclui enxugar o README
+- v0.10.0 (simplificação do código) na esteira `dev` (já alinhada à `main`
+  em `073ea53`), conforme o plano no [ROADMAP](ROADMAP.md) e a esteira
+  `dev` → `main` do `AGENTS.md`. Inclui enxugar o README
   (367 linhas), que ficou para depois por decisão do humano.
 
 ## Decisões pendentes do humano
@@ -26,6 +27,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Repetir a sonda de bypass do AGY: exige aprovação no AGY ou desligar o
   hook do CEH. Não contornar.
 - Apagar o backup `plugins.bak-agy_iso_home` do AGY.
+- Apagar as branches já integradas (`feat/isolamento`, `integra/v0.8.0`,
+  `dev-fase-*`).
 - Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
   [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
 - **Segurança, fora deste repo:** duas credenciais de uma configuração local

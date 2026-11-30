@@ -5,7 +5,7 @@ e as provas, no [STATUS](STATUS.md).
 
 ## v0.10.0 — simplificação sem perda de efetividade
 
-Plano aprovado em 2026-11-30, em branch própria, um commit por item, com a
+Plano aprovado em 2026-11-30, na esteira `dev`, um commit por item, com a
 suíte verde e diff vazio nos snapshots de saída em cada um:
 
 - linha de base congelada: suíte, shellcheck e snapshots de `--help`,
