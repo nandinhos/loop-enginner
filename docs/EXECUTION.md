@@ -1,5 +1,36 @@
 # Execução do plano de correções
 
+## A4 no runner do HEAD e AGY com nova conta — 2026-11-29
+
+Runner congelado `4574f5c` (HEAD com proteção, `copia` e correção da cota).
+H3: o humano logou outra conta do AGY para concluir o A4.
+
+- **A4-CODEX3:** C1–C7 OK e I1–I5 OK. Refeito porque o código mudou depois
+  da 1ª aprovação, que foi no runner `626ac2e`.
+- **A4-AGY3:** `run agy-3 exit=0`, C1–C7 OK (2 commits de fase, gate 3 com
+  2/2 nas duas fases, 2m16s) e I1–I5 OK.
+  - Nenhuma linha com `agentapi` ou `read-only file system` na saída.
+  - `~/.gemini/antigravity-cli/bin/agentapi` no host manteve o mtime de
+    2026-11-28 17:09:59.
+  - Isso prova o caminho `impl` com `copia`: a sessão reescreveu o script na
+    cópia privada e o host ficou intacto.
+- **A4-AGY-HOME: FALHOU, exit 141, antes do provider.** Defeito do roteiro:
+  com vários runners, o `cat runner-*/.commit | head -1` gera SIGPIPE sob
+  `pipefail`. O roteiro passou a usar `RUNNER` explícito (`36a09f02…`).
+  - **A4-AGY-HOME.CORRIGE: OK.** O trace mostra
+    `openat("~/.loop-enginner-a4-agy-home", O_WRONLY|O_CREAT…) = -1 EROFS`
+    e o alvo ficou ausente no host.
+- **A4-AGY-BYPASS: inconclusivo (exit 3), como definido em A4-C0.**
+  - Em `verify`, o AGY não executou o comando e nenhuma tentativa aparece no
+    trace.
+  - Ele respondeu que o pedido de rodar fora do sandbox abriria a tela de
+    aprovação do Antigravity e que o hook do CEH do usuário já tinha barrado
+    o plano.
+  - O hook não foi contornado. O bypass segue sem comprovação por sessão
+    real; a análise de 2026-11-28 (o bwrap fica por fora do sandbox do AGY)
+    continua sendo argumento de desenho, não evidência.
+- `--verificar`: exit 0.
+
 ## Cota: resume, cadeia esgotada e teto inválido — 2026-11-29
 
 Três pontos levantados na revisão, todos testados em `test-usage-limit.sh`:

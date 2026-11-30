@@ -5,9 +5,10 @@ Estado em 2026-11-29, fim da sessão: branch `feat/isolamento`, último código
 versionamento, por decisão do humano). Suíte com bwrap obrigatório: exit 0,
 40 passaram.
 - **Proteção do estado dos providers:** implementada.
-- **Aceites:** A4 Codex e A5 aprovados; A4 AGY pendente de cota (reabre por
-  volta de 2026-12-04). O A4 do Codex precisa ser refeito no runner do HEAD
-  atual.
+- **Aceites:** no runner `4574f5c`, A4 Codex e A4 AGY aprovados (C1–C7,
+  I1–I5, sonda da HOME); A5 aprovado. A sonda de bypass do AGY ficou
+  inconclusiva: o modelo não executou o comando e o hook do CEH barrou o
+  plano.
 - **Ainda sem prova:** Claude e OpenCode no layout, fronteira de
   IPC/keyring e CI remoto.
 

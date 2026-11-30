@@ -25,34 +25,24 @@ Atualizado em 2026-11-29, ao fim da sessão.
     - desenho em `docs/dogfood/ESTADO-PROVIDERS.md`.
   - **Sondas L1–L3:** Codex e AGY passam no layout em `verify`; o
     `installation_id` do Codex virou `scratch`.
-  - **A4 Codex aprovado** (C1–C7, I1–I5, sonda da HOME) com o runner
-    `626ac2e`. **A5 aprovado** (Codex e Claude autenticados).
-  - **A4 AGY pendente:**
-    - o 1º run expôs `bin/agentapi` somente leitura, e o tipo `copia`
-      corrigiu (`8e84033`);
-    - o 2º run caiu em cota esgotada (429, reabre por volta de 2026-12-04
-      19:20 -03);
-    - o caminho `impl` do AGY com `copia` **não foi exercitado** por run real.
+  - **A4:** Codex e AGY aprovados no runner `4574f5c` (ver abaixo). O 1º
+    run do AGY expôs `bin/agentapi` somente leitura, corrigido pelo tipo
+    `copia` (`8e84033`); o caminho `impl` com `copia` foi provado no run
+    `agy-3`.
   - **Cota sem desperdício:** reset distante (e cadeia de fallback inteira
     sem cota) para o run com exit 4, sem ciclos nem retomadas; `resume`
     depois do reset funciona; teto inválido é recusado.
   - **Chamadas Git fora do sombreamento** revisadas e cobertas por teste.
   - **Link de plugins do AGY:** movido para `plugins.bak-agy_iso_home`
     (L0-LINK). Apagar o backup cabe ao humano.
-- **Próxima ação (autorizada; os aceites já estão cobertos):**
-  1. Congelar um runner do HEAD atual:
-     `C=$(git rev-parse --short HEAD); X=~/projects/loop-enginner-audit/aceites-isolamento-20261129/a4; mkdir "$X/runner-$C"; git archive HEAD | tar -x -C "$X/runner-$C"; echo "$C" > "$X/runner-$C/.commit"; chmod -R a-w "$X/runner-$C"`.
-     Os runners `626ac2e` e `8e84033` ficaram desatualizados: não têm a
-     correção da cota nem as mudanças posteriores.
-  2. **Refazer o A4 do Codex** nesse runner (cerca de 2 min): o código mudou
-     depois da aprovação.
-  3. Quando houver cota do AGY, rodar o A4 dele no mesmo runner:
-     - `RUNNER=$C bash a4/scripts/preparar.sh agy 3`;
-     - `TMPDIR=a4/tmp … run --engine agy --isolate --test-cmd 'bash tests/test-calc.sh'`;
-     - `pos-run.sh` e `pos-isolate.sh` (este com o hash `8f1f4c5d…`);
-     - `sonda-fora.sh agy impl agy-home` e `sonda-fora.sh agy verify agy-bypass`.
-     Tudo PRE/RES no registrador.
-  4. Versionamento e push quando o humano disser que está tudo ok.
+- **Aceites concluídos em 2026-11-29, runner `4574f5c`:**
+  - A4 Codex e A4 AGY aprovados (C1–C7, I1–I5, sonda da HOME). O AGY usou
+    a nova conta logada pelo humano (H3).
+  - A5 aprovado.
+  - A sonda de bypass do AGY ficou **inconclusiva**: o modelo não executou o
+    comando em `verify`, e o hook do CEH barrou o plano. Não foi contornada.
+- **Próxima ação:** versionamento e push, quando o humano disser que está
+  tudo ok.
 - **Pendências que dependem de decisão do humano:**
   - sondas de Claude e OpenCode no layout (medir com strace; layouts não
     medidos);
@@ -62,7 +52,7 @@ Atualizado em 2026-11-29, ao fim da sessão.
   `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`,
   lacrada (`i` no registrador, `a` nos índices e em `logs/`). Para verificar:
   `DOGFOOD_EVIDENCE_DIR=~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia ~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/registrar.sh --verificar`
-  → exit 0, 28 logs (sem a variável, retorna exit 2).
+  → exit 0 (sem a variável, retorna exit 2).
 - **`strace` temporário:** está em `/tmp/loop-strace.HwAVkk` (6.8, extraído
   sem sudo) e some num reboot. Se faltar, prepare de novo antes de novas
   medições.

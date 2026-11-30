@@ -107,6 +107,10 @@ adapter.
   `claude auth status` continuam autenticados.
 - **Estado em 2026-11-29:**
   - A4 Codex aprovado (C1–C7, I1–I5, sonda da HOME).
-  - A4 AGY pendente: o 1º run expôs `bin/agentapi` somente leitura, corrigido
-    com o tipo `copia`; o 2º esbarrou na cota esgotada.
+  - A4 AGY: o 1º run expôs `bin/agentapi` somente leitura, corrigido com o
+    tipo `copia`, e o 2º esbarrou na cota. No runner `4574f5c`, com nova
+    conta, foi **aprovado** (C1–C7, I1–I5, sonda da HOME). A sonda de bypass
+    ficou **inconclusiva**: o modelo não executou o comando em `verify`, e o
+    hook do CEH barrou o plano.
+  - A4 Codex refeito no runner `4574f5c`: aprovado.
   - A5 aprovado.
