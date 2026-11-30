@@ -1,5 +1,32 @@
 # Execução do plano de correções
 
+## Revisão das chamadas Git fora do sombreamento — 2026-11-29
+
+Inspeção de `grep -n '\bgit\b'` em `lib/supervisor.sh`, `lib/recovery.sh`,
+`lib/report.sh`, `lib/loop-watch.sh` e `bin/loop-enginner`, e da ordem de
+chamada no `main` de `lib/loop.sh`.
+
+- **Supervisor.** O único Git é `git rev-parse HEAD` (`supervisor.sh:174`),
+  uma vez, no início do `main`, depois da checagem de `isolate.alert` (linha
+  164) e antes de qualquer sessão. Entre tentativas, o alerta ou o exit 3
+  bloqueia a retomada antes de uma nova chamada. Do `recovery.sh`, o
+  supervisor só usa o lock, que não chama Git.
+- **Núcleo.** `preflight_checks` confere o alerta (linha 623) antes do
+  primeiro Git e é a primeira chamada do `main`. Depois do `isolate_setup`,
+  o Git do processo roda pela função sombreada (`bwrap … git`). As funções
+  de `recovery.sh` usadas no `main` rodam no mesmo shell, então também
+  passam pelo sombreamento após o setup.
+- **CLI, relatório e painel:** a proteção que já existia (alerta antes do
+  Git; sem Git sob isolamento) foi mantida.
+- **Teste:** `test-cli-isolate-alert.sh` ganhou `lib/supervisor.sh` e
+  `lib/loop.sh` chamados direto, sem a CLI, com um `git` falso que registra
+  chamadas. É cobertura de comportamento existente, verde de primeira.
+  - M9 (supervisor sem a checagem):
+    `FAIL: lib/supervisor.sh PHASES.md chamou Git antes de verificar alerta`.
+  - M10 (núcleo sem a checagem): falha equivalente para `lib/loop.sh`.
+- **Limite:** Git rodado pelo operador ou por outra ferramenta no host durante
+  o run fica fora do controle do loop. Suíte: exit 0, 40 passaram.
+
 ## Cota sem desperdício de ciclos — 2026-11-29
 
 Pedido do humano: "corrija e continue".
