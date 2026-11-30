@@ -690,6 +690,13 @@ preflight_checks() {
     exit 1
   fi
 
+  if [ -n "$ISOLATE_MODE" ]; then
+    local p
+    for p in "${FALLBACK_PROVIDERS[@]}"; do
+      isolate_provider_measured "$p" || exit 1
+    done
+  fi
+
   resolve_input_file
 
   if [ ! -f "$INPUT_FILE" ]; then
@@ -1798,6 +1805,17 @@ isolate_env_prelude() {
     [[ "$v" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && [ -n "${!v+x}" ] || continue
     printf 'export %s=%q; ' "$v" "${!v}"
   done
+}
+
+# Provider com estado gravavel e sem layout medido por trace (state_layout
+# vazio) nao roda isolado: sem a medicao, a protecao seria um palpite.
+isolate_provider_measured() {
+  local dirs layout
+  dirs="$(fallback_provider_meta_opt "$1" state_dirs)" || dirs=x
+  layout="$(fallback_provider_meta_opt "$1" state_layout)" || layout=""
+  [ -z "$dirs" ] || [ -n "$layout" ] && return 0
+  fail "Isolamento recusado: '$1' nao tem layout de estado medido (state_layout); rode-o sem --isolate ou meça o layout antes."
+  return 1
 }
 
 _invoke_provider_cmd() {

@@ -296,9 +296,10 @@ máquina como exposta a tudo que o modelo decidir fazer.
     inválida, o host fica intacto e o run para com `isolate.alert`. A
     candidata fica na raiz privada para revisão.
   - Histórico, bancos e memórias do provider gerados na sessão isolada são
-    descartados. Um arquivo de estado avulso (`~/.claude.json`) vira cópia
-    privada: a escrita no lugar vale só para a sessão, e rename sobre ele
-    falha.
+    descartados.
+  - Só roda isolado o provider cujo layout foi medido por trace (Codex e
+    AGY). Claude e OpenCode são recusados no preflight, como engine ou na
+    cadeia de fallback, antes de qualquer sessão.
     Se a leitura dos caminhos de estado, do layout ou das variáveis
     declaradas pelo adapter falhar, ou se o adapter não puder ser carregado,
     a sessão isolada não inicia.
@@ -322,8 +323,7 @@ máquina como exposta a tudo que o modelo decidir fazer.
     inclusive quando solicitado a partir de um subdiretório.
   - Limites:
     - os layouts de Codex e AGY vêm de uma sessão medida com strace e foram
-      exercitados por uma sessão `verify` real cada, no novo layout. Os de
-      Claude e OpenCode não foram medidos nem exercitados. Um provider que
+      exercitados por uma sessão `verify` real cada, no novo layout. Um provider que
       precise gravar numa entrada existente não declarada falha: o Codex
       falhou assim com `installation_id` até ele ser declarado descartável;
     - sockets abstratos, a rede e serviços de keyring por IPC continuam

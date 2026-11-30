@@ -34,8 +34,8 @@ codex/claude no contrato comum e resiliência a cota esgotada.
 
 **Limites conhecidos**
 
-- Layouts de estado de Claude e OpenCode não foram medidos nem exercitados
-  sob `--isolate`.
+- `--isolate` recusa Claude e OpenCode no preflight (engine ou cadeia):
+  seus layouts de estado não foram medidos por trace.
 - A sonda de bypass do sandbox do AGY ficou inconclusiva: o modelo não
   executou o comando.
 - Fora da proteção: keyring por IPC, sockets abstratos e rede. Renovação
@@ -64,8 +64,8 @@ codex/claude no contrato comum e resiliência a cota esgotada.
   bancos das sessões isoladas são descartados. O `installation_id` do Codex é
   descartável, então cada sessão isolada recebe um novo. O tipo `copia` dá ao
   `bin/` do AGY uma cópia privada gravável, porque o `run_command` reescreve
-  `bin/agentapi` a cada sessão. Layouts de Claude e
-  OpenCode não foram medidos.
+  `bin/agentapi` a cada sessão. Claude e OpenCode, sem layout medido,
+  são recusados sob `--isolate` no preflight.
 - Sessões isoladas recusam falha ao obter os diretórios de estado do provider,
   ou as variáveis declaradas pelo adapter, em vez de iniciar com metadados
   incompletos; a indisponibilidade do adapter também é recusada.

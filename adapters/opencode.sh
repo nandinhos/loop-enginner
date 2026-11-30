@@ -57,16 +57,7 @@ adapter_opencode_meta() {
     inactivity_timeout) adapter_opencode_duration_to_seconds "$inactivity" | tr -d '\n' || printf '900' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
     state_dirs)         printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/opencode" "${XDG_CACHE_HOME:-$HOME/.cache}/opencode" "${XDG_STATE_HOME:-$HOME/.local/state}/opencode" ;;
-    # protecao do estado sob --isolate. NAO MEDIDO por trace: o cache
-    # (node_modules de plugins) fica somente leitura; dados de sessao, log e
-    # estado sao descartaveis.
-    state_layout)
-      local d="${XDG_DATA_HOME:-$HOME/.local/share}/opencode" n
-      printf 'cred\t%s/auth.json\n' "$d"
-      for n in storage log snapshot project '*.db' '*.db-wal' '*.db-shm' '*.json.tmp'; do
-        printf 'scratch\t%s/%s\n' "$d" "$n"
-      done
-      printf 'scratch\t%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/opencode" ;;
+    # sem state_layout: layout nao medido por trace, --isolate recusa opencode
     *)                  printf '—' ;;
   esac
 }

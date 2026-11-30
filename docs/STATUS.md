@@ -12,7 +12,8 @@ versionamento, por decisão do humano). Suíte com bwrap obrigatório: exit 0,
   I1–I5, sonda da HOME); A5 aprovado. A sonda de bypass do AGY ficou
   inconclusiva: o modelo não executou o comando e o hook do CEH barrou o
   plano.
-- **Ainda sem prova:** Claude e OpenCode no layout, fronteira de
+- **Recusados sob `--isolate`:** Claude e OpenCode (layout não medido).
+- **Ainda sem prova:** fronteira de
   IPC/keyring e CI remoto.
 
 Os parágrafos abaixo são registros cronológicos, do mais recente para o mais
