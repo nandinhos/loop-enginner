@@ -19,6 +19,7 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
 - aposentar `tools/fork-from-upstream.py` e o invariante dele no AGENTS.md;
 - por último, um `tests/lib.sh` comum, com os mutantes conhecidos
   reaplicados;
+- enxugar o README;
 - fora do escopo: os corpos protegidos pelo J2 e os layouts medidos.
 
 ## Isolamento (continuação da Fase E)
@@ -29,7 +30,6 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
   versão e o diff contra o layout declarado.
 - Fronteira de IPC/keyring, sockets abstratos e rede (filtro por destino é
   uma fase própria).
-- Observar o CI remoto com bwrap.
 
 ## Validação ao vivo ainda pendente
 

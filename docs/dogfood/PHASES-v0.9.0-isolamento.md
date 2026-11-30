@@ -77,13 +77,13 @@ adapter.
 - [x] Criar `tests/test-isolate-run.sh`: run com mock sob `--isolate` termina `finished` com 1 commit; um mock que tenta escrever na `$HOME` não consegue; os cenários de SIGTERM e de trava (vigia de inatividade) continuam matando a árvore de processos
 - [x] Definir e implementar, com mock, a proteção dos diretórios de estado: entradas existentes somente leitura sobre raiz privada, descartáveis por `state_layout`, credencial por promoção condicionada (`tests/test-isolate-state.sh`, seção 7 de `tests/test-isolate-run.sh`; vermelho antes, 3 mutantes pegos).
 - [x] Comprovar o novo layout com sessão real de Codex e AGY: inicialização, `TASK 1: DONE` e login preservado; renovação UNKNOWN (sondas L1–L3 em `docs/arquivo/EXECUTION.md`).
-- [ ] Medir e comprovar os layouts de Claude e OpenCode com sessão real (exige autorização de quota).
+- [ ] Medir e comprovar os layouts de Claude e OpenCode com sessão real (exige autorização de quota). Até lá, `--isolate` os recusa.
 
 ## Phase 4: CI e documentação
 
 - [x] Em `.github/workflows/ci.yml`, instalar `bubblewrap` e exigir que os testes não sejam pulados; verificação negativa e suíte local passaram.
-- [ ] Conferir o resultado do workflow remoto para esta alteração e comprovar que os testes de isolamento rodaram. Se user namespace estiver bloqueado, o workflow atual deve falhar, não passar como PULADO.
-- [ ] Atualizar `README.md` (uso de `--isolate`, limite de confidencialidade), `docs/STATUS.md` e `CHANGELOG.md`
+- [x] Conferir o resultado do workflow remoto para esta alteração e comprovar que os testes de isolamento rodaram. Se user namespace estiver bloqueado, o workflow atual deve falhar, não passar como PULADO. Observado em 2026-11-30: run `46355433844` (main), 40 de 40, sem PULADO.
+- [x] Atualizar `README.md` (uso de `--isolate`, limite de confidencialidade), `docs/STATUS.md` e `CHANGELOG.md`
 
 ## Critérios de aceite fora das fases (engine real, com ok de quota)
 

@@ -6,25 +6,17 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-11-30)
 
-- Branch `feat/isolamento`, à frente de `origin/feat/isolamento` e sem push,
-  por decisão do humano.
-- v0.9.0 preparada (`11b44dd`), com dois ajustes aprovados pelo humano em
-  2026-11-30:
-  - `--isolate` recusa Claude e OpenCode, que não têm layout medido;
-  - a documentação foi consolidada: um papel por arquivo e o histórico em
-    `docs/arquivo/`.
+- v0.9.0 publicada: `main`, `feat/isolamento` e a tag `v0.9.0` em `2b69234`.
+  O CI remoto passou nas três refs, com bwrap e sem testes pulados.
+- Antes da tag entraram dois ajustes aprovados pelo humano: `--isolate`
+  recusa Claude e OpenCode (layout não medido) e a documentação foi
+  consolidada, com um papel por arquivo.
 
 ## Próxima ação
 
-1. O humano revisa a v0.9.0.
-2. Com o ok dele:
-   - `git checkout main && git merge --ff-only feat/isolamento`;
-   - a suíte na `main`;
-   - `git tag -a v0.9.0 -m v0.9.0`;
-   - push de `main`, `feat/isolamento` e `v0.9.0`;
-   - observar o CI remoto com bwrap.
-3. Depois disso, a v0.10.0 (simplificação do código), numa branch própria,
-   conforme o plano no [ROADMAP](ROADMAP.md).
+- v0.10.0 (simplificação do código), numa branch própria a partir da `main`,
+  conforme o plano no [ROADMAP](ROADMAP.md). Inclui enxugar o README
+  (367 linhas), que ficou para depois por decisão do humano.
 
 ## Decisões pendentes do humano
 

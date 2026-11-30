@@ -4,9 +4,10 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.9.0 preparada em `feat/isolamento`, sem tag, merge na `main`
-  ou push até o ok do humano. Publicadas: v0.7.0 e v0.8.0.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 40 de 40.
+- **Versão:** 0.9.0 publicada em 2026-11-30 (`main`, `feat/isolamento` e tag
+  `v0.9.0` em `2b69234`).
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 40 de 40,
+  local e no CI remoto (run `46355433844`, sem testes pulados).
 
 ## O que funciona e a prova
 
@@ -38,7 +39,6 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).
-- CI remoto com bwrap ainda não foi observado nesta versão.
 - Fallback real entre providers, só com mock.
 - Install global nesta máquina (`./install-global.sh`) não foi feito.
 
