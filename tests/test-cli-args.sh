@@ -174,8 +174,17 @@ assert grep -q "Nenhum documento de fases encontrado" <<< "$err_resume"
 printf 'ok: resume --target roda no repositorio alvo\n'
 
 # run --menu abre o menu do config antes do run (sem terminal, so o cabecalho).
+# O menu detecta engines e lista o catalogo: mocks no PATH sombreiam os
+# binarios reais, que nunca podem ser chamados por teste.
+MENU_BIN="$TMP/menu-bin"
+mkdir -p "$MENU_BIN"
+for b in codex claude agy opencode; do
+  printf '#!/bin/sh\nprintf "%%s\\n" "$0 $*" >> "%s/menu-chamadas"\n' "$TMP" > "$MENU_BIN/$b"
+  chmod +x "$MENU_BIN/$b"
+done
 set +e
-out_menu="$(cd "$REPO" && timeout 20 bash "$CLI" run --menu </dev/null 2>&1)"
+out_menu="$(cd "$REPO" && PATH="$MENU_BIN:$PATH" timeout 20 bash "$CLI" run --menu </dev/null 2>&1)"
 set -e
 assert grep -q "CONFIGURAÇÃO PRÉVIA DO LOOP ENGINNER" <<< "$out_menu"
+[ -s "$TMP/menu-chamadas" ] || fail "run --menu nao consultou o catalogo pelo mock"
 printf 'ok: run --menu abre o config interativo\n'

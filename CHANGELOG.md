@@ -43,7 +43,8 @@
     virou `kill_tree` em `lib/proc.sh`. Antes, o cenário de trava silenciosa
     de `test-supervisor-report` passou a exigir que o supervisor mate a
     tentativa: o mutante que não envia o sinal passava, porque o mock saía
-    sozinho depois de 20 s.
+    sozinho depois de 20 s. Na função única, os mutantes sem recursão e sem
+    sinal foram pegos (`test-config` e `test-supervisor-report`).
   - Painel e relatório passam a usar `lib/term.sh`: limpeza de ANSI
     (`term_plain`), `pad_v`, `repeat_v`, `fmt_duration` e o desenho das
     bordas das caixas, com as cores passadas por argumento. Os snapshots
