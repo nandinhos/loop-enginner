@@ -18,8 +18,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
   sem diff.
 - CI da `dev` estava vermelho só no caso 7c de `test-isolate-run` (runs
   #35, #37 e #38). Causa: corrida no teste (vigia de 2 s matava a sessão
-  antes da rotação em runner lento). Corrigido no teste; falta ver o CI
-  verde depois do push desta correção.
+  antes da rotação em runner lento). Corrigido no teste em `6ac04e6`; CI
+  da `dev` verde, 42 de 42 (run `46596607073`).
 
 ## Próxima ação
 
