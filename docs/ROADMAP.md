@@ -16,8 +16,9 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
   feito;
 - ~~o que a CLI sabe de cada provider passa para os metadados do adapter~~
   feito;
-- eliminar as repetições na CLI, no kill-tree, na formatação do
-  painel/relatório e no desenho das caixas;
+- ~~eliminar as repetições na CLI, no kill-tree, na formatação do
+  painel/relatório e no desenho das caixas~~ feito (`lib/proc.sh`,
+  `lib/term.sh`; 74 avisos de estilo, a não aumentar);
 - aposentar `tools/fork-from-upstream.py` e o invariante dele no AGENTS.md;
 - ~~estabilizar o caso 7c de `test-isolate-run`~~ feito;
 - por último, um `tests/lib.sh` comum, com os mutantes conhecidos

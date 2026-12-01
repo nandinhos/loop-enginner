@@ -28,8 +28,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real: não provado |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | — |
-| Supervisor e relatório | `test-supervisor-report`, `test-report-isolate` | supervisor fez 3 retomadas num run real do codex |
-| Painel (`watch`) | `test-watch-gates`, `test-watch-isolate` | — |
+| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-report-isolate`, `test-term` | supervisor fez 3 retomadas num run real do codex |
+| Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI) | — |
 | `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c`; refeito na v0.9.1 (`662c890`) |
 | Estado dos providers sob `--isolate` (`state_layout`, promoção da credencial) | `test-isolate-state`, `test-isolate-run` §7 | sondas L1–L3 e A4 em Codex e AGY; A5 (logins preservados) |
 | Juiz, hook auditor e registrador do dogfood | `test-dogfood-judge`, `test-dogfood-audit`, `test-dogfood-evidence` | run v0.7.0-fix aprovado (C1–C7, R1–R5) |

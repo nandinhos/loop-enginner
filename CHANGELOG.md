@@ -36,7 +36,30 @@
   diferença visível: no bloco gravado do `config.env`, as chaves seguem a
   ordem `codex claude agy opencode`, modelo antes de esforço (antes: agy,
   codex, opencode e, no claude, esforço antes de modelo). O valor das chaves
-  não muda.
+  não muda. A nova ordem foi aprovada pelo humano.
+- **Repetições eliminadas na CLI, no kill-tree, no painel e no relatório.**
+  Sem mudança de saída (snapshots sem diff).
+  - O kill-tree, que existia duas vezes (vigia do fallback e supervisor),
+    virou `kill_tree` em `lib/proc.sh`. Antes, o cenário de trava silenciosa
+    de `test-supervisor-report` passou a exigir que o supervisor mate a
+    tentativa: o mutante que não envia o sinal passava, porque o mock saía
+    sozinho depois de 20 s.
+  - Painel e relatório passam a usar `lib/term.sh`: limpeza de ANSI
+    (`term_plain`), `pad_v`, `repeat_v`, `fmt_duration` e o desenho das
+    bordas das caixas, com as cores passadas por argumento. Os snapshots
+    ganharam versões com ANSI do painel e do relatório, e o teste novo
+    `test-term` cobre duração em horas e entrada não numérica. Dos 14
+    mutantes de `lib/term.sh`, 12 foram pegos de saída; os 2 restantes,
+    descobertos ainda sem cobertura também no código antigo, passaram a ser
+    pegos pelo `test-term`. O `format_duration` do `loop.sh` (sem zeros à
+    esquerda, vai para logs e hooks) ficou como está.
+  - Na CLI: `require_lib` (scripts da lib ausentes ou sem `+x`),
+    `enter_target` (alerta de isolamento, raiz Git e `cd`), o `run` usa
+    `parse_target` e as checagens do `doctor` viraram um laço. Antes, o
+    `test-cli-args` caracterizou `--target=` vazio, lib incompleta,
+    `resume --target` de fora do repo, `run --menu` e as linhas do `doctor`.
+    Os 12 mutantes da versão nova foram pegos. Avisos de `shellcheck -S
+    style` caíram de 82 para 74.
 
 ## v0.9.1 — 2026-11-30
 

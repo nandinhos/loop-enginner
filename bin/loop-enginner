@@ -133,6 +133,18 @@ parse_target() {
   done
 }
 
+enter_target() {
+  # $1 = dir pedido. Recusa alerta de isolamento pendente, resolve a raiz git
+  # em ROOT e entra nela.
+  reject_isolate_alert_ancestors "$1"
+  ROOT="$(target_root "$1")"
+  cd "$ROOT"
+}
+
+require_lib() {
+  [ -x "$LIB_DIR/$1" ] || die "lib/$1 nao encontrado em $HOME_DIR (clone incompleto?)"
+}
+
 MANIFEST_NAME="install.manifest"
 EXCLUDE_LINE='/.loop-enginner/'
 CREATED_FILES=()
@@ -746,31 +758,22 @@ cmd_config() {
 }
 
 cmd_run() {
-  [ -x "$LIB_DIR/loop.sh" ] || die "lib/loop.sh nao encontrado em $HOME_DIR (clone incompleto?)"
-  local supervise=1 want_help=0 want_menu=0 no_supervise=0
+  require_lib loop.sh
+  local supervise=1 want_help=0 want_menu=0 no_supervise=0 arg
   local -a filtered=()
-  local target_dir=""
-  while [ "$#" -gt 0 ]; do
-    case "$1" in
-      --target)
-        [ "$#" -ge 2 ] && [[ "$2" != --* ]] || die "$1 exige um valor"
-        target_dir="$2"; shift 2 ;;
-      --target=*)
-        target_dir="${1#*=}"
-        [ -n "$target_dir" ] || die "${1%%=*} exige um valor"
-        shift ;;
-      --menu|-i|--config) want_menu=1; shift ;;
-      --no-supervise)     no_supervise=1; shift ;;
-      -h|--help)          want_help=1; filtered+=("$1"); shift ;;
-      *)                  filtered+=("$1"); shift ;;
+  parse_target "$@"
+  for arg in ${REST_ARGS[@]+"${REST_ARGS[@]}"}; do
+    case "$arg" in
+      --menu|-i|--config) want_menu=1 ;;
+      --no-supervise)     no_supervise=1 ;;
+      -h|--help)          want_help=1; filtered+=("$arg") ;;
+      *)                  filtered+=("$arg") ;;
     esac
   done
   if [ "$want_help" -eq 1 ]; then
     exec bash "$LIB_DIR/loop.sh" ${filtered[@]+"${filtered[@]}"}
   fi
-  reject_isolate_alert_ancestors "${target_dir:-.}"
-  ROOT="$(target_root "${target_dir:-.}")"
-  cd "$ROOT"
+  enter_target "${TARGET_ARG:-.}"
   if [ "$want_menu" -eq 1 ]; then
     cmd_config
   fi
@@ -788,26 +791,20 @@ cmd_run() {
 }
 
 cmd_supervise() {
-  [ -x "$LIB_DIR/supervisor.sh" ] || die "lib/supervisor.sh nao encontrado em $HOME_DIR (clone incompleto?)"
-  reject_isolate_alert_ancestors "."
-  ROOT="$(target_root ".")"
-  cd "$ROOT"
+  require_lib supervisor.sh
+  enter_target .
   loop_config_load "$ROOT/.loop-enginner/config.env" || die "falha ao carregar config.env"
   exec bash "$LIB_DIR/supervisor.sh" "$@"
 }
 
 cmd_report() {
-  [ -x "$LIB_DIR/report.sh" ] || die "lib/report.sh nao encontrado em $HOME_DIR (clone incompleto?)"
+  require_lib report.sh
   exec bash "$LIB_DIR/report.sh" "$@"
 }
 
 cmd_resume() {
   parse_target "$@"
-  if [ -n "$TARGET_ARG" ]; then
-    reject_isolate_alert_ancestors "$TARGET_ARG"
-    ROOT="$(target_root "$TARGET_ARG")"
-    cd "$ROOT"
-  fi
+  [ -z "$TARGET_ARG" ] || enter_target "$TARGET_ARG"
   if [ "${#REST_ARGS[@]}" -gt 0 ]; then
     cmd_run --resume "${REST_ARGS[@]}"
   else
@@ -824,12 +821,7 @@ cmd_pause() {
       *)        args+=("$1"); shift ;;
     esac
   done
-  if [ "${#args[@]}" -gt 0 ]; then
-    parse_target "${args[@]}"
-  else
-    TARGET_ARG=""
-    REST_ARGS=()
-  fi
+  parse_target ${args[@]+"${args[@]}"}
   [ "${#REST_ARGS[@]}" -eq 0 ] || die "argumentos nao reconhecidos em pause: ${REST_ARGS[*]}"
   ROOT="$(target_root "$TARGET_ARG")"
   local state_dir="$ROOT/.loop-enginner/state"
@@ -866,7 +858,7 @@ cmd_pause() {
 }
 
 cmd_watch() {
-  [ -x "$LIB_DIR/loop-watch.sh" ] || die "lib/loop-watch.sh nao encontrado em $HOME_DIR (clone incompleto?)"
+  require_lib loop-watch.sh
   # Sem caminho posicional, o painel le o repo atual.
   exec bash "$LIB_DIR/loop-watch.sh" "$@"
 }
@@ -919,33 +911,27 @@ cmd_status() {
 
 cmd_doctor() {
   local fails=0
-  check() {
+  check() { # rotulo comando...
+    local label="$1"; shift
     if "$@" >/dev/null 2>&1; then
-      printf '  ok      %s\n' "$1"
+      printf '  ok      %s\n' "$label"
     else
-      printf '  FALTA   %s\n' "$1"
+      printf '  FALTA   %s\n' "$label"
       fails=$((fails + 1))
     fi
   }
   printf 'loop-enginner %s — home: %s\n' "$(loop_version)" "$HOME_DIR"
-  check bash --version
-  check git --version
-  [ -x "$LIB_DIR/loop.sh" ] && printf '  ok      lib/loop.sh executavel\n' \
-    || { printf '  FALTA   lib/loop.sh executavel\n'; fails=$((fails + 1)); }
-  [ -f "$LIB_DIR/fallback.sh" ] && printf '  ok      lib/fallback.sh presente\n' \
-    || { printf '  FALTA   lib/fallback.sh presente\n'; fails=$((fails + 1)); }
-  [ -f "$LIB_DIR/recovery.sh" ] && printf '  ok      lib/recovery.sh presente\n' \
-    || { printf '  FALTA   lib/recovery.sh presente\n'; fails=$((fails + 1)); }
-  [ -x "$LIB_DIR/supervisor.sh" ] && printf '  ok      lib/supervisor.sh executavel\n' \
-    || { printf '  FALTA   lib/supervisor.sh executavel\n'; fails=$((fails + 1)); }
-  [ -x "$LIB_DIR/report.sh" ] && printf '  ok      lib/report.sh executavel\n' \
-    || { printf '  FALTA   lib/report.sh executavel\n'; fails=$((fails + 1)); }
-  [ -x "$LIB_DIR/loop-watch.sh" ] && printf '  ok      lib/loop-watch.sh executavel\n' \
-    || { printf '  FALTA   lib/loop-watch.sh executavel\n'; fails=$((fails + 1)); }
-  local adapter
+  check bash bash --version
+  check git git --version
+  local f adapter
+  for f in loop.sh fallback.sh recovery.sh supervisor.sh report.sh loop-watch.sh; do
+    case "$f" in
+      fallback.sh|recovery.sh) check "lib/$f presente" test -f "$LIB_DIR/$f" ;;
+      *)                       check "lib/$f executavel" test -x "$LIB_DIR/$f" ;;
+    esac
+  done
   for adapter in "${CLI_PROVIDERS[@]}"; do
-    [ -f "$ADAPTERS_DIR/$adapter.sh" ] && printf '  ok      adapters/%s.sh presente\n' "$adapter" \
-      || { printf '  FALTA   adapters/%s.sh presente\n' "$adapter"; fails=$((fails + 1)); }
+    check "adapters/$adapter.sh presente" test -f "$ADAPTERS_DIR/$adapter.sh"
   done
   # Isolamento e opcional: informa por sonda real, sem reprovar o doctor.
   local iso_err

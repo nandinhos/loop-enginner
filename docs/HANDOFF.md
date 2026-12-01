@@ -11,25 +11,28 @@ retomada, confronte este arquivo com `git status` e `git log`.
   verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
   v0.9.1.
-- v0.10.0 em andamento na `dev` (helper de duração, caso 7c estável,
-  fatos de provider nos adapters). `dev` = `origin/dev` em `f8c073e`, CI
-  verde (run `46695260535`, 43 de 43; a seção interativa de
-  `test-cli-provider-facts` rodou no runner). `shellcheck -S error` limpo,
-  82 avisos em `shellcheck -S style` sobre bin, lib, adapters e
-  `install-global.sh` (não deixar subir), snapshots sem diff.
+- v0.10.0 em andamento na `dev`. Feitos e com CI verde até `f8c073e` (run
+  `46695260535`): helper de duração, caso 7c estável, fatos de provider nos
+  adapters. Feito depois, sem push: repetições eliminadas (`lib/proc.sh`,
+  `lib/term.sh`, helpers da CLI). Suíte 44 de 44, `shellcheck -S error`
+  limpo, 74 avisos em `shellcheck -S style` sobre bin, lib, adapters e
+  `install-global.sh` (não deixar subir), 12 snapshots sem diff.
 - A nova ordem das chaves no `config.env` (codex, claude, agy, opencode;
   modelo antes de esforço) foi aprovada pelo humano em 2026-12-01.
-- Observado em 2026-12-01: com três suítes em paralelo na mesma máquina,
-  um caso de `test-isolate-run` falhou uma vez ("processo do provider
-  sobreviveu ao vigia sob o sandbox"); sozinho e no CI, passa. Vigiar.
+- Instabilidades observadas em 2026-12-01, uma vez cada, que passam ao
+  repetir: um caso de `test-isolate-run` ("processo do provider sobreviveu
+  ao vigia sob o sandbox") com três suítes em paralelo; e
+  `test-watch-pty.py`, chamado por `test-observability-safety` ("tecla p
+  nao criou pedido de pausa"). Vigiar no CI.
 
 ## Próxima ação
 
 - v0.10.0 (simplificação) na `dev`, item a item, conforme o
   [ROADMAP](ROADMAP.md). Feitos: linha de base, funções mortas, helper
-  único de duração, caso 7c estável e fatos de provider nos adapters
-  (`test-cli-provider-facts`). Próximo item: eliminar as repetições na CLI,
-  no kill-tree, na formatação do painel/relatório e no desenho das caixas.
+  único de duração, caso 7c estável, fatos de provider nos adapters e
+  repetições (CLI, kill-tree, painel/relatório, caixas). Pendente: push da
+  `dev` e CI verde. Próximo item: aposentar `tools/fork-from-upstream.py` e
+  o invariante dele no AGENTS.md.
 - Em todo item: suíte verde, `shellcheck -S error` limpo e
   `bash tests/test-snapshots.sh` sem diff.
 
