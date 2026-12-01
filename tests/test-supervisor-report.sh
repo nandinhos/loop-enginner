@@ -56,6 +56,7 @@ case "${MOCK_SCENARIO:-normal}" in
   stall_once_then_ok)
     if [ ! -f "$MOCK_FLAG" ]; then
       : > "$MOCK_FLAG"
+      [ -z "${MOCK_PID_FILE:-}" ] || printf '%s\n' "$$" > "$MOCK_PID_FILE"
       sleep 20
       exit 0
     fi
@@ -173,10 +174,12 @@ init_repo "$REPO2" "# Plano trava silenciosa
 ## Phase 1: Destravar e entregar
 - [ ] Criar stall-ok.txt"
 
+inicio2="$(date +%s)"
 (
   cd "$REPO2"
   MOCK_SCENARIO="stall_once_then_ok" \
   MOCK_FLAG="$TMP/flag-2" \
+  MOCK_PID_FILE="$TMP/mock-pid-2" \
   LOOP_ENGINNER_SUPERVISOR_INTERVAL=1 \
   LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT=2 \
   PATH="$BIN:$PATH" \
@@ -187,6 +190,14 @@ init_repo "$REPO2" "# Plano trava silenciosa
 [ -f "$REPO2/stall-ok.txt" ] || fail "cenario 2: stall-ok.txt ausente"
 grep -q $'META\tretries_used\t1' "$REPO2/.loop-enginner/state/recovery.tsv" || fail "cenario 2: retries_used != 1"
 grep -q 'trava silenciosa' "$REPO2/.loop-enginner/state/history.tsv" || fail "cenario 2: history.tsv nao registrou trava silenciosa"
+# A tentativa travada tem que morrer pelo supervisor, inclusive o provider
+# (neto do loop), e nao por sair sozinha depois do sleep de 20s.
+mock2="$(cat "$TMP/mock-pid-2")"
+if kill -0 "$mock2" 2>/dev/null; then
+  kill "$mock2" 2>/dev/null || true
+  fail "cenario 2: provider da tentativa travada sobreviveu ao supervisor"
+fi
+[ $(( $(date +%s) - inicio2 )) -lt 15 ] || fail "cenario 2: supervisor nao encerrou a tentativa travada (run levou 15s ou mais)"
 printf 'ok: supervisor detecta trava silenciosa, encerra processo e retoma com sucesso\n'
 
 # 3. Limite de 3 tentativas esgotado -> recovery_required
