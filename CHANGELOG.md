@@ -25,6 +25,18 @@
   conclusiva é falha. Mutantes: atraso de 3 s passa na repetição; sessão que
   nunca rotaciona falha alto; promoção movida para o subshell morto pelo
   vigia é pega.
+- **O que a CLI sabia de cada provider passou para os adapters.** Binário,
+  variáveis de modelo e esforço, tipo de esforço (níveis ou variante), a
+  chamada do `config --check` (`_probe_args`) e a autenticação do `doctor`
+  (`_auth_args`) agora vêm do `_meta` e de funções do adapter; `config`,
+  `status` e `doctor` não têm mais caso por provider. Antes, o teste novo
+  `test-cli-provider-facts` caracterizou o comportamento (5 mutantes que a
+  suíte deixava passar, entre eles a autenticação do claude e o esforço da
+  verificação do codex) e depois matou os 13 mutantes da versão nova. Única
+  diferença visível: no bloco gravado do `config.env`, as chaves seguem a
+  ordem `codex claude agy opencode`, modelo antes de esforço (antes: agy,
+  codex, opencode e, no claude, esforço antes de modelo). O valor das chaves
+  não muda.
 
 ## v0.9.1 — 2026-11-30
 

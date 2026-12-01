@@ -70,6 +70,11 @@ adapter_agy_meta() {
     output_mode)        printf 'batch' ;;
     model)              printf '%s' "${LOOP_ENGINNER_AGY_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_AGY_EFFORT:-—}" ;;
+    # fatos lidos pela CLI (config, status, doctor)
+    bin)                adapter_agy_bin ;;
+    model_var)          printf 'LOOP_ENGINNER_AGY_MODEL' ;;
+    effort_var)         printf 'LOOP_ENGINNER_AGY_EFFORT' ;;
+    effort_kind)        printf 'levels' ;;
     profile)            printf '—' ;;
     # cota esgotada (run A4 de 2026-11-29): "Individual quota reached ...
     # Resets in 118h44m9s" e AGY_ERROR RESOURCE_EXHAUSTED / error_code 429
@@ -121,6 +126,16 @@ adapter_agy_verify_settings() {
 # Sessao impl: --dangerously-skip-permissions libera tambem as ferramentas MCP
 # do usuario (conectores, sistemas externos). Sem humano no meio, o loop nega
 # MCP por padrao; LOOP_ENGINNER_ALLOW_MCP=1 devolve o comportamento anterior.
+
+# Chamada de verificacao do `config --check` (somente leitura, sem
+# ferramentas): argv em ADAPTER_ARGS, executado pela CLI sob timeout.
+adapter_agy_probe_args() {
+  local model="${1:-}" effort="${2:-}" prompt="${3:-}"
+  ADAPTER_ARGS=("$(adapter_agy_bin)" --mode plan --sandbox --output-format text)
+  [ -z "$model" ] || ADAPTER_ARGS+=(--model "$model")
+  [ -z "$effort" ] || ADAPTER_ARGS+=(--effort "$effort")
+  ADAPTER_ARGS+=("--print=$prompt")
+}
 
 adapter_agy_set_model() {
   LOOP_ENGINNER_AGY_MODEL="$1"

@@ -11,22 +11,27 @@ retomada, confronte este arquivo com `git status` e `git log`.
   verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
   v0.9.1.
-- v0.10.0 em andamento na `dev` (helper único de duração em
-  `lib/duration.sh` e caso 7c estabilizado). Suíte 42 de
+- v0.10.0 em andamento na `dev` (helper de duração, caso 7c estável,
+  fatos de provider nos adapters). A `dev` está 2 commits à frente da
+  `origin/dev`, sem push: `41acde8` (teste de caracterização) e o commit
+  da refatoração. CI desses commits pendente; conferir no log que a seção
+  interativa de `test-cli-provider-facts` rodou (não `PULADO`). Suíte 42 de
   42, `shellcheck -S error` limpo, 82 avisos em `shellcheck -S style` sobre
   bin, lib, adapters e `install-global.sh` (não deixar subir), snapshots
   sem diff.
-- CI da `dev` estava vermelho só no caso 7c de `test-isolate-run` (runs
-  #35, #37 e #38). Causa: corrida no teste (vigia de 2 s matava a sessão
-  antes da rotação em runner lento). Corrigido no teste em `6ac04e6`; CI
-  da `dev` verde, 42 de 42 (run `46596607073`).
+- CI da `dev` verde em `6ac04e6` (run `46596607073`) depois de estabilizar
+  o 7c. Observado em 2026-12-01: com três suítes em paralelo na mesma
+  máquina, outro caso de `test-isolate-run` falhou uma vez ("processo do
+  provider sobreviveu ao vigia sob o sandbox"); sozinho, passa. Vigiar no
+  CI antes de tratar.
 
 ## Próxima ação
 
 - v0.10.0 (simplificação) na `dev`, item a item, conforme o
   [ROADMAP](ROADMAP.md). Feitos: linha de base, funções mortas, helper
-  único de duração e caso 7c estável. Próximo item: o que a CLI sabe de
-  cada provider passa para os metadados do adapter.
+  único de duração, caso 7c estável e fatos de provider nos adapters
+  (`test-cli-provider-facts`). Próximo item: eliminar as repetições na CLI,
+  no kill-tree, na formatação do painel/relatório e no desenho das caixas.
 - Em todo item: suíte verde, `shellcheck -S error` limpo e
   `bash tests/test-snapshots.sh` sem diff.
 

@@ -32,6 +32,11 @@ adapter_claude_meta() {
     output_mode)          printf 'streaming' ;;
     model)                printf '%s' "${CLAUDE_MODEL:-—}" ;;
     reasoning_effort)     printf '%s' "${LOOP_ENGINNER_CLAUDE_EFFORT:-—}" ;;
+    # fatos lidos pela CLI (config, status, doctor)
+    bin)                  printf 'claude' ;;
+    model_var)            printf 'CLAUDE_MODEL' ;;
+    effort_var)           printf 'LOOP_ENGINNER_CLAUDE_EFFORT' ;;
+    effort_kind)          printf 'levels' ;;
     inactivity_timeout)   duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
     verify_default_model) printf 'sonnet' ;;
     task_protocol)        printf 'on' ;;
@@ -55,6 +60,21 @@ adapter_claude_meta() {
     # sem state_layout: layout nao medido por trace, --isolate recusa claude
     *)                    printf '—' ;;
   esac
+}
+
+# Chamada de verificacao do `config --check` (somente leitura, sem
+# ferramentas): argv em ADAPTER_ARGS, executado pela CLI sob timeout.
+adapter_claude_probe_args() {
+  local model="${1:-}" effort="${2:-}" prompt="${3:-}"
+  ADAPTER_ARGS=(env -u CLAUDECODE claude --no-session-persistence --tools "")
+  [ -z "$model" ] || ADAPTER_ARGS+=(--model "$model")
+  [ -z "$effort" ] || ADAPTER_ARGS+=(--effort "$effort")
+  ADAPTER_ARGS+=(--print "$prompt")
+}
+
+# Autenticacao informada pela propria CLI (doctor): argv em ADAPTER_ARGS.
+adapter_claude_auth_args() {
+  ADAPTER_ARGS=(claude auth status)
 }
 
 adapter_claude_set_model() {

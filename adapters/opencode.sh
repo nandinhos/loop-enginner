@@ -45,6 +45,11 @@ adapter_opencode_meta() {
     output_mode)        printf 'batch' ;;
     model)              printf '%s' "${LOOP_ENGINNER_OPENCODE_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_OPENCODE_VARIANT:-—}" ;;
+    # fatos lidos pela CLI (config, status, doctor)
+    bin)                adapter_opencode_bin ;;
+    model_var)          printf 'LOOP_ENGINNER_OPENCODE_MODEL' ;;
+    effort_var)         printf 'LOOP_ENGINNER_OPENCODE_VARIANT' ;;
+    effort_kind)        printf 'variant' ;;
     profile)            printf '%s' "${LOOP_ENGINNER_OPENCODE_AGENT:-—}" ;;
     inactivity_timeout) duration_to_seconds "$inactivity" | tr -d '\n' || printf '900' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
@@ -52,6 +57,16 @@ adapter_opencode_meta() {
     # sem state_layout: layout nao medido por trace, --isolate recusa opencode
     *)                  printf '—' ;;
   esac
+}
+
+# Chamada de verificacao do `config --check` (somente leitura, sem
+# ferramentas): argv em ADAPTER_ARGS, executado pela CLI sob timeout.
+adapter_opencode_probe_args() {
+  local model="${1:-}" effort="${2:-}" prompt="${3:-}"
+  ADAPTER_ARGS=("$(adapter_opencode_bin)" run --agent plan --format default)
+  [ -z "$model" ] || ADAPTER_ARGS+=(--model "$model")
+  [ -z "$effort" ] || ADAPTER_ARGS+=(--variant "$effort")
+  ADAPTER_ARGS+=("$prompt")
 }
 
 adapter_opencode_set_model() {

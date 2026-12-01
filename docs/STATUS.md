@@ -23,7 +23,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 |---|---|---|
 | Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety`, `test-runtime-safety` | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
 | Install/uninstall reversível, exclude entre worktrees | `test-install`, `test-install-worktree`, `test-install-exclude-manual` | — |
-| CLI e `config` fail-closed | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader` | `doctor`, `status`, `version` |
+| CLI e `config` fail-closed | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader`, `test-cli-provider-facts` | `doctor`, `status`, `version` |
 | Adapters (codex, claude, agy, opencode) no contrato comum | `test-adapters-codex-claude`, `test-adapter-agy`, `test-adapter-opencode`, `test-provider-*` | runs de 2 fases com os quatro (Etapa 2 e 22/11) |
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real: não provado |

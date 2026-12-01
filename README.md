@@ -356,11 +356,19 @@ bash tests/run-tests.sh   # sintaxe+shellcheck, install/uninstall, watch, recove
   originais quando eles evoluírem (falha alto se um padrão sumir).
 - `adapters/` concentra os adapters de provider por contrato de sessão, um
   arquivo por `--engine` (`codex.sh`, `claude.sh`, `agy.sh`, `opencode.sh`).
-  - Obrigatórias: `adapter_<nome>_check`, `_meta`, `_run`, `_set_model` e
-    `_set_effort`.
-  - Opcionais: `_gate0`, `_result_failed`, `_escalate`, além dos campos
-    `verify_default_model`, `task_protocol` e `limit_pattern` do `_meta`.
-  - O núcleo não tem caso por provider.
+  - Obrigatórias: `adapter_<nome>_check`, `_meta`, `_run`, `_set_model`,
+    `_set_effort` e `_probe_args` (a chamada do `config --check`, em
+    `ADAPTER_ARGS`), além dos campos `bin`, `model_var`, `effort_var` e
+    `effort_kind` (`levels` ou `variant`) do `_meta`, que a CLI lê em
+    `config`, `status` e `doctor`.
+  - Opcionais: `_gate0`, `_result_failed`, `_escalate`, `_models` (catálogo
+    do menu do `config`), `_auth_args` (autenticação no `doctor`), além dos
+    campos `verify_default_model`, `task_protocol` e `limit_pattern` do
+    `_meta`.
+  - Nem o núcleo nem a CLI têm caso por provider. A CLI guarda só listas de
+    ordem (`CLI_PROVIDERS`, menu do `config`, autenticação do `doctor`) e
+    textos de ajuda e de menu que citam providers. `test-cli-provider-facts`
+    cobra o contrato de todo arquivo em `adapters/`.
 - CI no GitHub Actions roda a mesma suíte.
 - Agentes (Antigravity e outros): comecem por [AGENTS.md](AGENTS.md) e
   [docs/HANDOFF.md](docs/HANDOFF.md); estado atual em

@@ -148,3 +148,22 @@ if command -v script >/dev/null 2>&1; then
 else
   printf 'PULADO: script (util-linux) ausente; menu interativo nao testado\n'
 fi
+
+# 6. contrato: todo adapter publica os fatos que a CLI le e esta na lista de
+#    providers da CLI (um quinto adapter nao esquece nenhum)
+provs="$(sed -n 's/^CLI_PROVIDERS=(\(.*\))$/\1/p' "$CLI")"
+[ -n "$provs" ] || fail 'CLI_PROVIDERS nao encontrado na CLI'
+for f in "$ROOT"/adapters/*.sh; do
+  p="$(basename "$f" .sh)"
+  grep -qw -- "$p" <<< "$provs" || fail "adapter $p fora de CLI_PROVIDERS ($provs)"
+  out="$(bash -c 'source "$1" || exit 1
+    for c in bin model_var effort_var effort_kind; do printf "%s=%s\n" "$c" "$("adapter_$2_meta" "$c")"; done
+    declare -F "adapter_$2_probe_args" >/dev/null && echo probe=ok' _ "$f" "$p")" || fail "adapter $p nao carrega"
+  for c in bin model_var effort_var; do
+    v="$(sed -n "s/^$c=//p" <<< "$out")"
+    [ -n "$v" ] && [ "$v" != '—' ] || fail "adapter $p sem o campo $c no meta"
+  done
+  grep -qxE 'effort_kind=(levels|variant)' <<< "$out" || fail "adapter $p com effort_kind invalido: $out"
+  grep -qx 'probe=ok' <<< "$out" || fail "adapter $p sem adapter_${p}_probe_args"
+done
+printf 'ok: todo adapter publica bin, model_var, effort_var, effort_kind e probe_args\n'

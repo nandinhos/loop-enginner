@@ -28,6 +28,11 @@ adapter_codex_meta() {
     output_mode)        printf 'streaming' ;;
     model)              printf '%s' "${LOOP_ENGINNER_CODEX_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-—}" ;;
+    # fatos lidos pela CLI (config, status, doctor)
+    bin)                printf 'codex' ;;
+    model_var)          printf 'LOOP_ENGINNER_CODEX_MODEL' ;;
+    effort_var)         printf 'LOOP_ENGINNER_CODEX_REASONING_EFFORT' ;;
+    effort_kind)        printf 'levels' ;;
     profile)            printf '%s' "${LOOP_ENGINNER_CODEX_PROFILE:-—}" ;;
     inactivity_timeout) duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
@@ -48,6 +53,21 @@ adapter_codex_meta() {
       done ;;
     *)                  printf '—' ;;
   esac
+}
+
+# Chamada de verificacao do `config --check` (somente leitura, sem
+# ferramentas): argv em ADAPTER_ARGS, executado pela CLI sob timeout.
+adapter_codex_probe_args() {
+  local model="${1:-}" effort="${2:-}" prompt="${3:-}"
+  ADAPTER_ARGS=(codex exec --sandbox read-only --skip-git-repo-check --ephemeral)
+  [ -z "$model" ] || ADAPTER_ARGS+=(--model "$model")
+  [ -z "$effort" ] || ADAPTER_ARGS+=(-c "model_reasoning_effort=$effort")
+  ADAPTER_ARGS+=("$prompt")
+}
+
+# Autenticacao informada pela propria CLI (doctor): argv em ADAPTER_ARGS.
+adapter_codex_auth_args() {
+  ADAPTER_ARGS=(codex login status)
 }
 
 adapter_codex_set_model() {
