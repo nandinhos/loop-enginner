@@ -34,9 +34,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - **Segurança, fora deste repo:** as duas credenciais do OpenCode expostas
   em 22/11 foram trocadas em 2026-11-30. Elas agora ficam em arquivos
   privados (pasta 700, arquivos 600) e o `opencode.json` guarda só
-  referências `{file:...}`. Os backups com as chaves antigas foram apagados.
-  Falta o humano confirmar a chamada real ao Context7 e ao Nexusyn e a
-  revogação das chaves antigas nos painéis.
+  referências `{file:...}`, no WSL e no Windows. Os backups com as chaves
+  antigas foram apagados. O humano testou e confirmou o Context7 e o Nexusyn
+  nos dois ambientes. Falta confirmar a revogação das chaves antigas nos
+  painéis.
 
 ## Regras que não mudam
 
