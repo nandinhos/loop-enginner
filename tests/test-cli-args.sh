@@ -98,3 +98,84 @@ set -e
 assert grep -q -- "--target exige um valor" <<< "$err_run_next"
 assert_not grep -q "unbound variable" <<< "$err_run_next"
 printf 'ok: run --target exige valor e nao quebra com unbound variable\n'
+
+set +e
+err_run_eq="$(cd "$REPO" && bash "$CLI" run --target= 2>&1)"
+rc_run_eq="$?"
+set -e
+[ "$rc_run_eq" -ne 0 ] || fail "run --target= vazio deveria ter falhado"
+assert grep -q -- "--target exige um valor" <<< "$err_run_eq"
+printf 'ok: run --target= vazio exige valor\n'
+
+# Instalacao incompleta: cada comando que delega a um script da lib recusa
+# com a mesma mensagem quando o script falta.
+HOME_COPY="$TMP/home-copia"
+mkdir -p "$HOME_COPY"
+cp -r "$ROOT/bin" "$ROOT/lib" "$ROOT/adapters" "$ROOT/templates" "$ROOT/VERSION" "$HOME_COPY/"
+for par in run:loop.sh supervise:supervisor.sh report:report.sh watch:loop-watch.sh; do
+  cmd="${par%%:*}" script="${par#*:}"
+  mv "$HOME_COPY/lib/$script" "$HOME_COPY/lib/$script.fora"
+  set +e
+  err_lib="$(cd "$REPO" && LOOP_ENGINNER_HOME="$HOME_COPY" bash "$CLI" "$cmd" 2>&1)"
+  rc_lib="$?"
+  set -e
+  mv "$HOME_COPY/lib/$script.fora" "$HOME_COPY/lib/$script"
+  [ "$rc_lib" -ne 0 ] || fail "$cmd sem lib/$script deveria ter falhado"
+  assert grep -qF "lib/$script nao encontrado em $HOME_COPY (clone incompleto?)" <<< "$err_lib"
+done
+printf 'ok: run, supervise, report e watch recusam instalacao sem o script da lib\n'
+
+# doctor: uma linha por script da lib e por adapter, ok ou FALTA, na ordem.
+mv "$HOME_COPY/lib/fallback.sh" "$HOME_COPY/lib/fallback.sh.fora"
+chmod -x "$HOME_COPY/lib/report.sh"
+set +e
+doc_out="$(LOOP_ENGINNER_HOME="$HOME_COPY" bash "$CLI" doctor 2>&1)"
+rc_doc="$?"
+set -e
+mv "$HOME_COPY/lib/fallback.sh.fora" "$HOME_COPY/lib/fallback.sh"
+chmod +x "$HOME_COPY/lib/report.sh"
+[ "$rc_doc" -ne 0 ] || fail "doctor sem lib/fallback.sh deveria ter falhado"
+esperado_doc='  ok      bash
+  ok      git
+  ok      lib/loop.sh executavel
+  FALTA   lib/fallback.sh presente
+  ok      lib/recovery.sh presente
+  ok      lib/supervisor.sh executavel
+  FALTA   lib/report.sh executavel
+  ok      lib/loop-watch.sh executavel
+  ok      adapters/codex.sh presente
+  ok      adapters/claude.sh presente
+  ok      adapters/agy.sh presente
+  ok      adapters/opencode.sh presente'
+obtido_doc="$(sed -n '2,13p' <<< "$doc_out")"
+[ "$obtido_doc" = "$esperado_doc" ] || fail "doctor mudou as linhas da lib/adapters:
+$obtido_doc"
+printf 'ok: doctor lista lib e adapters com ok/FALTA na ordem\n'
+
+# Script da lib presente mas sem permissao de execucao tambem e recusado.
+chmod -x "$HOME_COPY/lib/report.sh"
+set +e
+err_x="$(cd "$REPO" && LOOP_ENGINNER_HOME="$HOME_COPY" bash "$CLI" report 2>&1)"
+rc_x="$?"
+set -e
+chmod +x "$HOME_COPY/lib/report.sh"
+[ "$rc_x" -ne 0 ] || fail "report com lib/report.sh sem +x deveria ter falhado"
+assert grep -qF "lib/report.sh nao encontrado em $HOME_COPY (clone incompleto?)" <<< "$err_x"
+printf 'ok: script da lib sem permissao de execucao e recusado\n'
+
+# resume --target vale de fora do repositorio: o run roda no alvo (aqui para
+# por falta de plano), nao no diretorio atual.
+mkdir -p "$TMP/fora"
+set +e
+err_resume="$(cd "$TMP/fora" && bash "$CLI" resume --target "$REPO" </dev/null 2>&1)"
+set -e
+assert_not grep -q "nao esta dentro de um repositorio Git" <<< "$err_resume"
+assert grep -q "Nenhum documento de fases encontrado" <<< "$err_resume"
+printf 'ok: resume --target roda no repositorio alvo\n'
+
+# run --menu abre o menu do config antes do run (sem terminal, so o cabecalho).
+set +e
+out_menu="$(cd "$REPO" && timeout 20 bash "$CLI" run --menu </dev/null 2>&1)"
+set -e
+assert grep -q "CONFIGURAÇÃO PRÉVIA DO LOOP ENGINNER" <<< "$out_menu"
+printf 'ok: run --menu abre o config interativo\n'
