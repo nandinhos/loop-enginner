@@ -338,3 +338,14 @@ isolate_args impl "$R8"
 bwrap "${ISOLATE_ARGS[@]}" bash -c "mkdir -p '$R8/.loop-enginner' 2>/dev/null; printf '#!/bin/sh\n' > '$R8/.loop-enginner/hook.sh' 2>/dev/null && echo HOOK-CRIADO" > "$TMP/le.out" 2>&1 || true
 ! grep -q HOOK-CRIADO "$TMP/le.out" && [ ! -e "$R8/.loop-enginner/hook.sh" ] || fail 'sessao criou .loop-enginner/hook.sh'
 printf 'ok: .loop-enginner/ somente leitura mesmo quando ausente no inicio\n'
+
+# 11. Duracao compartilhada: o adapter roda num bash novo dentro do bwrap (como
+# _invoke_provider_cmd) e precisa enxergar duration_to_seconds sozinho.
+isolate_args verify "$REPO"
+for a in "$ROOT"/adapters/*.sh; do
+  out="$(bwrap "${ISOLATE_ARGS[@]}" bash -c 'source "$1" || exit 1
+    duration_to_seconds 2m && duration_to_seconds 1h && ! duration_to_seconds 5x' _ "$a" 2>&1)" \
+    || fail "adapter $(basename "$a") sem duration_to_seconds no bwrap: $out"
+  [ "$out" = $'120\n3600' ] || fail "duracao errada no bwrap ($(basename "$a")): $out"
+done
+printf 'ok: adapters carregam duration_to_seconds dentro do bwrap\n'

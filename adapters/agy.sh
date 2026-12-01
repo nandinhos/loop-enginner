@@ -3,16 +3,8 @@
 # Contrato de sessao: impl (autonomo) e verify (somente-leitura).
 # Este arquivo e carregado via `source` por lib/loop.sh.
 
-adapter_agy_duration_to_seconds() {
-  local raw="${1:-}"
-  [[ "$raw" =~ ^[0-9]+(s|m|h)?$ ]] || return 1
-  case "$raw" in
-    *h) printf '%d\n' $(( 10#${raw%h} * 3600 )) ;;
-    *m) printf '%d\n' $(( 10#${raw%m} * 60 )) ;;
-    *s) printf '%d\n' $(( 10#${raw%s} )) ;;
-    *)  printf '%d\n' $(( 10#$raw )) ;;
-  esac
-}
+# shellcheck source=lib/duration.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/duration.sh" || return 1
 
 adapter_agy_bin() {
   printf '%s' "${LOOP_ENGINNER_AGY_BIN:-agy}"
@@ -40,14 +32,14 @@ adapter_agy_check() {
   fi
 
   timeout="${LOOP_ENGINNER_AGY_PRINT_TIMEOUT:-30m}"
-  if ! adapter_agy_duration_to_seconds "$timeout" >/dev/null; then
+  if ! duration_to_seconds "$timeout" >/dev/null; then
     printf "Valor invalido para LOOP_ENGINNER_AGY_PRINT_TIMEOUT: '%s'. Use inteiro com sufixo s, m ou h (ex: 30m).\n" "$timeout" >&2
     return 1
   fi
 
   if [ -n "${LOOP_ENGINNER_AGY_INACTIVITY_TIMEOUT:-}" ]; then
     inactivity="$LOOP_ENGINNER_AGY_INACTIVITY_TIMEOUT"
-    if ! adapter_agy_duration_to_seconds "$inactivity" >/dev/null; then
+    if ! duration_to_seconds "$inactivity" >/dev/null; then
       printf "Valor invalido para LOOP_ENGINNER_AGY_INACTIVITY_TIMEOUT: '%s'. Use inteiro com sufixo s, m ou h (ex: 30m).\n" "$inactivity" >&2
       return 1
     fi
@@ -83,7 +75,7 @@ adapter_agy_meta() {
     # Resets in 118h44m9s" e AGY_ERROR RESOURCE_EXHAUSTED / error_code 429
     limit_pattern)      printf '%s' 'Individual quota reached|RESOURCE_EXHAUSTED|"error_code"[[:space:]]*:[[:space:]]*429' ;;
     print_timeout)      printf '%s' "$timeout" ;;
-    inactivity_timeout) adapter_agy_duration_to_seconds "$inactivity" | tr -d '\n' || printf '1800' ;;
+    inactivity_timeout) duration_to_seconds "$inactivity" | tr -d '\n' || printf '1800' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
     state_dirs)         printf '%s\n' "$HOME/.gemini/antigravity-cli" "$HOME/.gemini/antigravity" "$HOME/.config/antigravity" ;;
     # protecao do estado sob --isolate: o resto fica somente leitura (bin,

@@ -6,16 +6,8 @@ FALLBACK_KNOWN_ORDER=(codex claude agy opencode)
 FALLBACK_DEFAULT_PATTERN='rate limit reached|quota exceeded|quota reached|RESOURCE_EXHAUSTED|usage limit|hit your (session|usage|[0-9]+-hour) limit|[0-9]+-hour limit reached|insufficient[_ -]quota|too many requests|authentication failed|unauthorized|invalid (api )?key|service unavailable|upgrade to pro|purchase more credits|failed to refresh available models|turn\.failed'
 FALLBACK_NOISE_PATTERN='retrying .*(stream|model)|^[[:space:]]*$'
 
-fallback_duration_to_seconds() {
-  local raw="${1:-}"
-  [[ "$raw" =~ ^[0-9]+(s|m|h)?$ ]] || return 1
-  case "$raw" in
-    *h) printf '%d\n' $(( 10#${raw%h} * 3600 )) ;;
-    *m) printf '%d\n' $(( 10#${raw%m} * 60 )) ;;
-    *s) printf '%d\n' $(( 10#${raw%s} )) ;;
-    *)  printf '%d\n' $(( 10#$raw )) ;;
-  esac
-}
+# shellcheck source=lib/duration.sh
+source "$(dirname "${BASH_SOURCE[0]}")/duration.sh"
 
 fallback_provider_exists() {
   is_adapter_engine "${1:-}"
@@ -44,7 +36,7 @@ fallback_provider_inactivity_timeout() {
     "adapter_${provider}_meta" inactivity_timeout
     return 0
   fi
-  fallback_duration_to_seconds "${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-300}" || printf '300\n'
+  duration_to_seconds "${LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT:-300}" || printf '300\n'
 }
 
 fallback_provider_meta() {
@@ -90,7 +82,7 @@ fallback_validate_timeouts() {
   # O timeout proprio de cada provider e validado no adapter_<nome>_check.
   for name in LOOP_ENGINNER_PROVIDER_INACTIVITY_TIMEOUT; do
     val="${!name:-}"
-    if [ -n "$val" ] && ! fallback_duration_to_seconds "$val" >/dev/null; then
+    if [ -n "$val" ] && ! duration_to_seconds "$val" >/dev/null; then
       printf "Valor invalido para %s: '%s'. Use inteiro com sufixo s, m ou h (ex: 300s).\n" "$name" "$val" >&2
       return 1
     fi

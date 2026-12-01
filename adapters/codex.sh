@@ -3,16 +3,8 @@
 # Contrato de sessao: impl (autonomo) e verify (somente-leitura).
 # Este arquivo e carregado via `source` por lib/loop.sh.
 
-adapter_codex_duration_to_seconds() {
-  local raw="${1:-}"
-  [[ "$raw" =~ ^[0-9]+(s|m|h)?$ ]] || return 1
-  case "$raw" in
-    *h) printf '%d\n' $(( 10#${raw%h} * 3600 )) ;;
-    *m) printf '%d\n' $(( 10#${raw%m} * 60 )) ;;
-    *s) printf '%d\n' $(( 10#${raw%s} )) ;;
-    *)  printf '%d\n' $(( 10#$raw )) ;;
-  esac
-}
+# shellcheck source=lib/duration.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/duration.sh" || return 1
 
 adapter_codex_check() {
   local inactivity="${LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT:-}"
@@ -20,7 +12,7 @@ adapter_codex_check() {
     printf "codex CLI nao encontrado. Instale com: npm install -g @openai/codex\n" >&2
     return 1
   fi
-  if [ -n "$inactivity" ] && ! adapter_codex_duration_to_seconds "$inactivity" >/dev/null; then
+  if [ -n "$inactivity" ] && ! duration_to_seconds "$inactivity" >/dev/null; then
     printf "Valor invalido para LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT: '%s'. Use inteiro com sufixo s, m ou h (ex: 300s).\n" "$inactivity" >&2
     return 1
   fi
@@ -37,7 +29,7 @@ adapter_codex_meta() {
     model)              printf '%s' "${LOOP_ENGINNER_CODEX_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-—}" ;;
     profile)            printf '%s' "${LOOP_ENGINNER_CODEX_PROFILE:-—}" ;;
-    inactivity_timeout) adapter_codex_duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
+    inactivity_timeout) duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
     state_dirs)         printf '%s\n' "${CODEX_HOME:-$HOME/.codex}" ;;
     # protecao do estado sob --isolate: o resto do diretorio fica somente

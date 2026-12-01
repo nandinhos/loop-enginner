@@ -12,7 +12,8 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
   `shellcheck -S error` limpo; 82 avisos de severidade menor, a não
   aumentar);
 - ~~remover as funções mortas~~ feito;
-- um helper único de duração para os adapters, visível dentro do bwrap;
+- ~~um helper único de duração para os adapters, visível dentro do bwrap~~
+  feito;
 - o que a CLI sabe de cada provider passa para os metadados do adapter;
 - eliminar as repetições na CLI, no kill-tree, na formatação do
   painel/relatório e no desenho das caixas;

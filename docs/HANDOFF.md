@@ -11,19 +11,20 @@ retomada, confronte este arquivo com `git status` e `git log`.
   verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
   v0.9.1.
-- v0.10.0 em andamento na `dev`, que está **2 commits à frente da
-  `origin/dev`, sem push** (push só com o ok do humano):
-  `7dc2b2b` (linha de base `test-snapshots`) e `021cb9a` (funções mortas
-  removidas). Árvore limpa. Suíte 42 de 42, `shellcheck -S error` limpo,
-  82 avisos de severidade menor (não deixar subir), snapshots sem diff.
-- Sessão encerrada para atualizar o harness (Claude Code).
+- v0.10.0 em andamento na `dev`, que está **4 commits à frente da
+  `origin/dev`, sem push** (push só com o ok do humano): `7dc2b2b`
+  (linha de base `test-snapshots`), `021cb9a` (funções mortas removidas),
+  `1860ecf` (handoff) e o commit do helper único de duração
+  (`lib/duration.sh`). Árvore limpa. Suíte 42 de 42, `shellcheck -S error`
+  limpo, 82 avisos em `shellcheck -S style` sobre bin, lib, adapters e
+  `install-global.sh` (não deixar subir), snapshots sem diff.
 
 ## Próxima ação
 
 - v0.10.0 (simplificação) na `dev`, item a item, conforme o
-  [ROADMAP](ROADMAP.md). A linha de base está feita (`test-snapshots`,
-  suíte 42 de 42). Funções mortas removidas. Próximo item: um
-  helper único de duração para os adapters, visível dentro do bwrap.
+  [ROADMAP](ROADMAP.md). Feitos: linha de base, funções mortas e helper
+  único de duração. Próximo item: o que a CLI sabe de cada provider passa
+  para os metadados do adapter.
 - Em todo item: suíte verde, `shellcheck -S error` limpo e
   `bash tests/test-snapshots.sh` sem diff.
 

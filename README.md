@@ -349,8 +349,9 @@ máquina como exposta a tudo que o modelo decidir fazer.
 bash tests/run-tests.sh   # sintaxe+shellcheck, install/uninstall, watch, recovery, supervisor/report
 ```
 
-- `lib/loop.sh`, `lib/fallback.sh`, `lib/recovery.sh`, `lib/supervisor.sh`,
-  `lib/report.sh` e `lib/loop-watch.sh` são a fonte canônica;
+- `lib/loop.sh`, `lib/fallback.sh`, `lib/duration.sh`, `lib/recovery.sh`,
+  `lib/supervisor.sh`, `lib/report.sh` e `lib/loop-watch.sh` são a fonte
+  canônica;
   `tools/fork-from-upstream.py` reproduz o fork a partir dos scripts
   originais quando eles evoluírem (falha alto se um padrão sumir).
 - `adapters/` concentra os adapters de provider por contrato de sessão, um

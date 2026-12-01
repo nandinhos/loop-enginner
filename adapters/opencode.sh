@@ -3,16 +3,8 @@
 # Contrato de sessao: impl (autonomo) e verify (somente-leitura).
 # Este arquivo e carregado via `source` por lib/loop.sh.
 
-adapter_opencode_duration_to_seconds() {
-  local raw="${1:-}"
-  [[ "$raw" =~ ^[0-9]+(s|m|h)?$ ]] || return 1
-  case "$raw" in
-    *h) printf '%d\n' $(( 10#${raw%h} * 3600 )) ;;
-    *m) printf '%d\n' $(( 10#${raw%m} * 60 )) ;;
-    *s) printf '%d\n' $(( 10#${raw%s} )) ;;
-    *)  printf '%d\n' $(( 10#$raw )) ;;
-  esac
-}
+# shellcheck source=lib/duration.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/duration.sh" || return 1
 
 adapter_opencode_bin() {
   printf '%s' "${LOOP_ENGINNER_OPENCODE_BIN:-opencode}"
@@ -35,7 +27,7 @@ adapter_opencode_check() {
   fi
 
   inactivity="${LOOP_ENGINNER_OPENCODE_INACTIVITY_TIMEOUT:-900s}"
-  if ! adapter_opencode_duration_to_seconds "$inactivity" >/dev/null; then
+  if ! duration_to_seconds "$inactivity" >/dev/null; then
     printf "Valor invalido para LOOP_ENGINNER_OPENCODE_INACTIVITY_TIMEOUT: '%s'. Use inteiro com sufixo s, m ou h (ex: 900s).\n" "$inactivity" >&2
     return 1
   fi
@@ -54,7 +46,7 @@ adapter_opencode_meta() {
     model)              printf '%s' "${LOOP_ENGINNER_OPENCODE_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_OPENCODE_VARIANT:-—}" ;;
     profile)            printf '%s' "${LOOP_ENGINNER_OPENCODE_AGENT:-—}" ;;
-    inactivity_timeout) adapter_opencode_duration_to_seconds "$inactivity" | tr -d '\n' || printf '900' ;;
+    inactivity_timeout) duration_to_seconds "$inactivity" | tr -d '\n' || printf '900' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
     state_dirs)         printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/opencode" "${XDG_CACHE_HOME:-$HOME/.cache}/opencode" "${XDG_STATE_HOME:-$HOME/.local/state}/opencode" ;;
     # sem state_layout: layout nao medido por trace, --isolate recusa opencode

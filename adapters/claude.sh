@@ -3,16 +3,8 @@
 # Contrato de sessao: impl (autonomo, stream-json) e verify (somente-leitura).
 # Este arquivo e carregado via `source` por lib/loop.sh.
 
-adapter_claude_duration_to_seconds() {
-  local raw="${1:-}"
-  [[ "$raw" =~ ^[0-9]+(s|m|h)?$ ]] || return 1
-  case "$raw" in
-    *h) printf '%d\n' $(( 10#${raw%h} * 3600 )) ;;
-    *m) printf '%d\n' $(( 10#${raw%m} * 60 )) ;;
-    *s) printf '%d\n' $(( 10#${raw%s} )) ;;
-    *)  printf '%d\n' $(( 10#$raw )) ;;
-  esac
-}
+# shellcheck source=lib/duration.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/duration.sh" || return 1
 
 adapter_claude_check() {
   local inactivity="${LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT:-}"
@@ -20,7 +12,7 @@ adapter_claude_check() {
     printf "Claude Code CLI nao encontrado. Instale com: npm install -g @anthropic-ai/claude-code\n" >&2
     return 1
   fi
-  if [ -n "$inactivity" ] && ! adapter_claude_duration_to_seconds "$inactivity" >/dev/null; then
+  if [ -n "$inactivity" ] && ! duration_to_seconds "$inactivity" >/dev/null; then
     printf "Valor invalido para LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT: '%s'. Use inteiro com sufixo s, m ou h (ex: 300s).\n" "$inactivity" >&2
     return 1
   fi
@@ -40,7 +32,7 @@ adapter_claude_meta() {
     output_mode)          printf 'streaming' ;;
     model)                printf '%s' "${CLAUDE_MODEL:-—}" ;;
     reasoning_effort)     printf '%s' "${LOOP_ENGINNER_CLAUDE_EFFORT:-—}" ;;
-    inactivity_timeout)   adapter_claude_duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
+    inactivity_timeout)   duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
     verify_default_model) printf 'sonnet' ;;
     task_protocol)        printf 'on' ;;
     # O Claude Code nao tem UMA mensagem de limite. Ja foram vistas:

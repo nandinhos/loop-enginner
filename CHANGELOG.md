@@ -11,6 +11,11 @@
   foram mortos.
 - Removidas quatro funções sem nenhum chamador: `recovery_session_get`,
   `rep_mtime`, `sup_log` e `adapter_agy_efforts`.
+- As cinco cópias da conversão de duração (uma por adapter e uma no
+  fallback) viraram uma só, `duration_to_seconds` em `lib/duration.sh`. Cada
+  adapter carrega o arquivo pelo próprio caminho, então a função também
+  existe no bash novo que roda o adapter dentro do bwrap. O `test-isolate`
+  prova isso nos quatro adapters, e o mutante sem o `source` foi pego.
 
 ## v0.9.1 — 2026-11-30
 
