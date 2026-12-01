@@ -11,20 +11,25 @@ retomada, confronte este arquivo com `git status` e `git log`.
   verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
   v0.9.1.
-- v0.10.0 em andamento na `dev`, que está **4 commits à frente da
-  `origin/dev`, sem push** (push só com o ok do humano): `7dc2b2b`
-  (linha de base `test-snapshots`), `021cb9a` (funções mortas removidas),
-  `1860ecf` (handoff) e o commit do helper único de duração
-  (`lib/duration.sh`). Árvore limpa. Suíte 42 de 42, `shellcheck -S error`
-  limpo, 82 avisos em `shellcheck -S style` sobre bin, lib, adapters e
-  `install-global.sh` (não deixar subir), snapshots sem diff.
+- v0.10.0 em andamento na `dev`, sincronizada com a `origin/dev` em
+  `840f21c` (helper único de duração em `lib/duration.sh`). Suíte 42 de
+  42, `shellcheck -S error` limpo, 82 avisos em `shellcheck -S style` sobre
+  bin, lib, adapters e `install-global.sh` (não deixar subir), snapshots
+  sem diff.
+- **CI da `dev` vermelho:** os runs de `5dcc8a0` e de `840f21c` falharam
+  só no caso 7c de `test-isolate-run` ("credencial rotacionada perdida
+  quando o vigia matou a sessao"); 41 de 42 no CI, 42 de 42 local. A falha
+  existe antes do helper de duração. Sem CI verde, a `dev` não vai para a
+  `main`.
 
 ## Próxima ação
 
 - v0.10.0 (simplificação) na `dev`, item a item, conforme o
   [ROADMAP](ROADMAP.md). Feitos: linha de base, funções mortas e helper
-  único de duração. Próximo item: o que a CLI sabe de cada provider passa
-  para os metadados do adapter.
+  único de duração. **Próximo item, antecipado:** estabilizar o caso 7c de
+  `test-isolate-run` (dependência de tempo do vigia de 2 s), porque deixou
+  o CI vermelho duas vezes seguidas. Depois: o que a CLI sabe de cada
+  provider passa para os metadados do adapter.
 - Em todo item: suíte verde, `shellcheck -S error` limpo e
   `bash tests/test-snapshots.sh` sem diff.
 
@@ -40,19 +45,15 @@ retomada, confronte este arquivo com `git status` e `git log`.
   `dev-fase-*`).
 - Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
   [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
-- **Segurança, fora deste repo:** as duas credenciais do OpenCode expostas
-  em 22/11 foram trocadas em 2026-11-30. Elas agora ficam em arquivos
-  privados (pasta 700, arquivos 600) e o `opencode.json` guarda só
-  referências `{file:...}`, no WSL e no Windows. Os backups com as chaves
-  antigas foram apagados. O humano testou e confirmou o Context7 e o Nexusyn
-  nos dois ambientes. Em 2026-12-01 a chave antiga do Context7 (que estava
-  em 4 repos públicos no GitHub) foi revogada e trocada em todas as configs
-  do WSL; os backups e as linhas do histórico do zsh com ela foram
-  apagados. O Nexusyn foi trocado pelo humano nos Hermes local e da VPS.
-  Pendentes do humano: confirmar a revogação do token antigo do Nexusyn e
-  decidir o commit da troca para `${CONTEXT7_API_KEY}` nos repos
-  `aidev-superpowers-v3-1`, `design-system-pro`, `personal_fin` e
-  `spadaer`.
+- **Segurança, fora deste repo: resolvido em 2026-12-01.** O humano
+  revogou e rotacionou os tokens antigos (Context7 e Nexusyn). A troca
+  para `${CONTEXT7_API_KEY}` foi commitada e está na `origin/main` dos
+  quatro repos públicos (`aidev-superpowers-v3-1`, `design-system-pro`,
+  `personal_fin`, `spadaer`), sem `ctx7sk-` no HEAD remoto. No
+  `design-system-pro` foi enviada só a correção (`078ec2b`); a `main` local
+  dele segue com 22 commits antigos não publicados mais a correção
+  (`013ccde`), que um rebase sobre a `origin/main` descarta como
+  duplicada.
 
 ## Regras que não mudam
 
