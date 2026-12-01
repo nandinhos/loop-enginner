@@ -16,6 +16,15 @@
   adapter carrega o arquivo pelo próprio caminho, então a função também
   existe no bash novo que roda o adapter dentro do bwrap. O `test-isolate`
   prova isso nos quatro adapters, e o mutante sem o `source` foi pego.
+- **Caso 7c de `test-isolate-run` estabilizado.** As falhas do CI (runs #35,
+  #37 e #38, inclusive o mesmo commit passando num run e falhando em outro)
+  eram corrida no teste, não no produto: num runner lento o vigia de 2 s
+  matava a sessão antes de ela rotacionar a credencial. O mock agora marca a
+  rotação, o teste só cobra a promoção quando a marca existe e, sem ela,
+  confere o host intacto e repete com vigia de 4 s e 8 s; nenhuma tentativa
+  conclusiva é falha. Mutantes: atraso de 3 s passa na repetição; sessão que
+  nunca rotaciona falha alto; promoção movida para o subshell morto pelo
+  vigia é pega.
 
 ## v0.9.1 — 2026-11-30
 

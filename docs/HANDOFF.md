@@ -11,25 +11,22 @@ retomada, confronte este arquivo com `git status` e `git log`.
   verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
   v0.9.1.
-- v0.10.0 em andamento na `dev`, sincronizada com a `origin/dev` em
-  `840f21c` (helper único de duração em `lib/duration.sh`). Suíte 42 de
+- v0.10.0 em andamento na `dev` (helper único de duração em
+  `lib/duration.sh` e caso 7c estabilizado). Suíte 42 de
   42, `shellcheck -S error` limpo, 82 avisos em `shellcheck -S style` sobre
   bin, lib, adapters e `install-global.sh` (não deixar subir), snapshots
   sem diff.
-- **CI da `dev` vermelho:** os runs de `5dcc8a0` e de `840f21c` falharam
-  só no caso 7c de `test-isolate-run` ("credencial rotacionada perdida
-  quando o vigia matou a sessao"); 41 de 42 no CI, 42 de 42 local. A falha
-  existe antes do helper de duração. Sem CI verde, a `dev` não vai para a
-  `main`.
+- CI da `dev` estava vermelho só no caso 7c de `test-isolate-run` (runs
+  #35, #37 e #38). Causa: corrida no teste (vigia de 2 s matava a sessão
+  antes da rotação em runner lento). Corrigido no teste; falta ver o CI
+  verde depois do push desta correção.
 
 ## Próxima ação
 
 - v0.10.0 (simplificação) na `dev`, item a item, conforme o
-  [ROADMAP](ROADMAP.md). Feitos: linha de base, funções mortas e helper
-  único de duração. **Próximo item, antecipado:** estabilizar o caso 7c de
-  `test-isolate-run` (dependência de tempo do vigia de 2 s), porque deixou
-  o CI vermelho duas vezes seguidas. Depois: o que a CLI sabe de cada
-  provider passa para os metadados do adapter.
+  [ROADMAP](ROADMAP.md). Feitos: linha de base, funções mortas, helper
+  único de duração e caso 7c estável. Próximo item: o que a CLI sabe de
+  cada provider passa para os metadados do adapter.
 - Em todo item: suíte verde, `shellcheck -S error` limpo e
   `bash tests/test-snapshots.sh` sem diff.
 

@@ -52,6 +52,8 @@ case "${MOCK_MODE:-ok}" in
   rotaciona|conflito|rotaciona_trava)
     printf 'hack\n' >> "$CODEX_HOME/config.toml" 2>/dev/null || true
     printf 'cred-sessao\n' > "$CODEX_HOME/auth.json.tmp" && mv "$CODEX_HOME/auth.json.tmp" "$CODEX_HOME/auth.json" || exit 31
+    # a marca so existe depois do rename: prova que a sessao rotacionou
+    [ "$MOCK_MODE" != rotaciona_trava ] || touch rotacionou
     if [ "$MOCK_MODE" = conflito ]; then
       touch rotacionou
       for _ in $(seq 1 100); do [ -e host-mudou ] && break; sleep 0.1; done
@@ -310,16 +312,32 @@ rm -rf -- "$TMPDIR"/loop-enginner-estado.*
 printf 'ok: conflito de credencial para o run com alerta e preserva o host\n'
 
 # 7c. vigia mata a sessao depois de rotacionar: a credencial nao se perde em
-#     silencio (a promocao roda no shell principal, depois do wait)
-printf 'cred-0\n' > "$CODEX_HOME/auth.json"
-R7c="$TMP/r7c"
-init_repo "$R7c"
-if MOCK_MODE=rotaciona_trava LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT=2 LOOP_ENGINNER_WATCHDOG_POLL=1 \
-   run_isolated "$R7c" --no-verify --max-cycles 1 --test-cmd 'test -s result.txt' > "$TMP/run7c.log" 2>&1; then
-  fail 'run com provider travado retornou sucesso'
-fi
-grep -q 'sem progresso util' "$TMP/run7c.log" || { cat "$TMP/run7c.log"; fail 'vigia nao disparou'; }
-[ "$(cat "$CODEX_HOME/auth.json")" = cred-sessao ] || { cat "$TMP/run7c.log"; fail 'credencial rotacionada perdida quando o vigia matou a sessao'; }
+#     silencio (a promocao roda no shell principal, depois do wait).
+#     A tentativa so prova algo se a sessao rotacionou antes do vigia: o mock
+#     cria 'rotacionou' depois do rename. Sem a marca (runner lento demais para
+#     subir a sessao dentro do limite), a tentativa e inconclusiva: o host tem
+#     que ficar intacto e o limite do vigia dobra. Nenhuma tentativa
+#     conclusiva e falha, nunca verde.
+conclusivo=0
+for lim in 2 4 8; do
+  printf 'cred-0\n' > "$CODEX_HOME/auth.json"
+  R7c="$TMP/r7c-$lim"
+  init_repo "$R7c"
+  printf 'rotacionou\n' >> "$R7c/.git/info/exclude"
+  if MOCK_MODE=rotaciona_trava LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT="$lim" LOOP_ENGINNER_WATCHDOG_POLL=1 \
+     run_isolated "$R7c" --no-verify --max-cycles 1 --test-cmd 'test -s result.txt' > "$TMP/run7c.log" 2>&1; then
+    fail 'run com provider travado retornou sucesso'
+  fi
+  grep -q 'sem progresso util' "$TMP/run7c.log" || { cat "$TMP/run7c.log"; fail 'vigia nao disparou'; }
+  if [ -e "$R7c/rotacionou" ]; then
+    [ "$(cat "$CODEX_HOME/auth.json")" = cred-sessao ] || { cat "$TMP/run7c.log"; fail 'credencial rotacionada perdida quando o vigia matou a sessao'; }
+    conclusivo=1
+    break
+  fi
+  [ "$(cat "$CODEX_HOME/auth.json")" = cred-0 ] || { cat "$TMP/run7c.log"; fail 'credencial do host mudou sem rotacao na sessao'; }
+  printf 'aviso: 7c inconclusivo com vigia de %ss (a sessao nao rotacionou a tempo); repetindo\n' "$lim"
+done
+[ "$conclusivo" -eq 1 ] || fail 'sessao nunca rotacionou antes do vigia (2s, 4s e 8s): 7c sem prova'
 printf 'ok: credencial rotacionada promovida mesmo com sessao morta pelo vigia\n'
 
 # 7d. raiz privada dentro do worktree (TMPDIR gravavel pela sessao) e recusada
