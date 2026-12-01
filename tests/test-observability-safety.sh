@@ -57,7 +57,7 @@ watch_identity() (
   [ "$(watch_process_count)" -gt 0 ] || return 1
   META[pid_start]=0
   [ "$(watch_process_count)" -eq 0 ] || return 1
-  [ "$(printf '\033]0;hostile\007safe\033[2J\033[31mRED\033[0m\r\b' | watch_plain)" = safeRED ] || return 1
+  [ "$(printf '\033]0;hostile\007safe\033[2J\033[31mRED\033[0m\r\b' | term_plain)" = safeRED ] || return 1
 )
 check watch_identity
 watch_two_repos() (

@@ -58,6 +58,9 @@
 
 set -uo pipefail
 
+# shellcheck source=lib/term.sh
+source "$(dirname "${BASH_SOURCE[0]}")/term.sh" || exit 1
+
 # Locale: o padding mede com ${#s}, que so conta caracteres (e nao bytes) num
 # LC_CTYPE UTF-8. Sob POSIX/C (container, cron, ssh sem LANG) cada box-drawing
 # ou acento valeria 2-3 colunas: o painel desalinhava e o truncamento cortava
@@ -109,9 +112,6 @@ PAUSE_FILE="$STATE_DIR/pause.request"
 LOG_DIR="$REPO/.loop-enginner/logs"
 LOG_PANEL_LINES=4
 
-watch_plain() {
-  LC_ALL=C sed -E $'s/\033\\][^\a]*(\a|\033\\\\)//g; s/\033\\[[0-?]*[ -/]*[@-~]//g; s/[\001-\010\013-\037\177]//g'
-}
 
 watch_process_count() {
   local pid="${META[pid]:-}" expected="${META[pid_start]:-}" stat rest actual cwd repo
@@ -238,7 +238,7 @@ read_state() {
         TK_COUNT[$a]="$b"
         ;;
     esac
-  done < <(watch_plain < "$RUN_STATE")
+  done < <(term_plain < "$RUN_STATE")
 
   LOG_DIR="$REPO/.loop-enginner/logs"
   if [ -n "${META[schema_version]:-}" ]; then
@@ -267,14 +267,14 @@ read_state() {
           fi
           ;;
       esac
-    done < <(watch_plain < "$LIVE_STATE")
+    done < <(term_plain < "$LIVE_STATE")
   fi
 
   if [ -f "$STATE_DIR/recovery.tsv" ]; then
     while IFS=$'\t' read -r kind a b; do
       [ "$kind" = META ] || continue
       RECOVERY[$a]="$b"
-    done < <(watch_plain < "$STATE_DIR/recovery.tsv")
+    done < <(term_plain < "$STATE_DIR/recovery.tsv")
   fi
 
   if [ -f "$STATE_DIR/history.tsv" ]; then
@@ -288,7 +288,7 @@ read_state() {
           PH_HISTORY[$phase]="$event"
           ;;
       esac
-    done < <(watch_plain < "$STATE_DIR/history.tsv")
+    done < <(term_plain < "$STATE_DIR/history.tsv")
   fi
   return 0
 }
@@ -308,15 +308,6 @@ read_state() {
 # vez da do chamador — falha silenciosa, com a saida saindo vazia.
 
 # pad_v <destino> <texto> <largura> — o pad, escrevendo numa variavel.
-pad_v() {
-  local __s="$2" __w="$3" __n
-  __n=${#2}
-  if [ "$__n" -gt "$__w" ]; then
-    if [ "$__w" -gt 1 ]; then __s="${__s:0:__w-1}…"; else __s="${__s:0:__w}"; fi
-    __n=$__w
-  fi
-  printf -v "$1" '%s%*s' "$__s" $((__w - __n)) ''
-}
 
 # pad <texto> <largura> — trunca com reticencia ou completa com espacos.
 # Em locale UTF-8 ${#s} conta caracteres, nao bytes: e o que mantem o
@@ -336,7 +327,6 @@ cell_v() {
   printf -v "$1" '%s%*s' "$2" $(( $4 - __n )) ''
 }
 
-repeat_v() { local __ch="$2" __n="$3" __out="" __i; for ((__i=0; __i<__n; __i++)); do __out+="$__ch"; done; printf -v "$1" '%s' "$__out"; }
 
 bar_v() { # <destino> <feito> <total> <largura>
   local __done="$2" __total="$3" __width="$4"
@@ -353,13 +343,6 @@ pct_v() { # <destino> <n> <total>
   else printf -v "$1" '0%%'; fi
 }
 
-fmt_duration() {
-  local t="$1" h m s
-  h=$((t / 3600)); m=$(((t % 3600) / 60)); s=$((t % 60))
-  if [ "$h" -gt 0 ]; then printf '%dh %02dm %02ds' "$h" "$m" "$s"
-  elif [ "$m" -gt 0 ]; then printf '%dm %02ds' "$m" "$s"
-  else printf '%ds' "$s"; fi
-}
 
 # ---------------------------------------------------------------------------
 # Vocabulario -> rotulo colorido
@@ -519,26 +502,11 @@ calc_height() {
 # As versoes _v nao levam o \n final: quem monta os dois boxes lado a lado
 # precisa das bordas como texto, nao como linha impressa.
 box_top_v() { # <destino> <largura> <titulo>
-  local __w="$2" __title="$3" __max_t __pre __rem __l __r
-  __max_t=$(( __w - 2 ))
-  [ "$__max_t" -lt 0 ] && __max_t=0
-  if [ "${#__title}" -gt "$__max_t" ]; then
-    if [ "$__max_t" -gt 1 ]; then __title="${__title:0:__max_t-1}…"; else __title="${__title:0:__max_t}"; fi
-  fi
-  __pre=$(( (__w - ${#__title} - 2) / 2 ))
-  [ "$__pre" -lt 0 ] && __pre=0
-  __rem=$(( __w - __pre - ${#__title} - 2 ))
-  [ "$__rem" -lt 0 ] && __rem=0
-  repeat_v __l '─' "$__pre"
-  repeat_v __r '─' "$__rem"
-  printf -v "$1" '%s%s┌%s %s%s%s %s┐%s' \
-    "$C_SURFACE" "$C_BORDER" "$__l" "$C_PRIMARY" "$__title" "$C_BORDER" "$__r" "$C_LINE_RESET"
+  term_box_top_v "$1" "$2" "$3" "$C_SURFACE$C_BORDER" "$C_PRIMARY" "$C_BORDER" "$C_LINE_RESET"
 }
 
 box_bottom_v() { # <destino> <largura>
-  local __b
-  repeat_v __b '─' "$2"
-  printf -v "$1" '%s%s└%s┘%s' "$C_SURFACE" "$C_BORDER" "$__b" "$C_LINE_RESET"
+  term_box_bottom_v "$1" "$2" "$C_SURFACE$C_BORDER" "$C_LINE_RESET"
 }
 
 phase_counts() {
@@ -1157,7 +1125,7 @@ collect_log_rows() { # <rows> <inner_width>
   log_file="$(resolve_footer_log_file)"
   if [ -n "$log_file" ] && [ -s "$log_file" ]; then
     while IFS= read -r line; do
-      plain=$(printf '%s' "$line" | watch_plain)
+      plain=$(printf '%s' "$line" | term_plain)
       pad_v plain "$plain" "$width"
       color="$C_WHITE"
       log_is_error "$line" && color="$C_RED"

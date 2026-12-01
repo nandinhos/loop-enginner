@@ -3,6 +3,9 @@
 # pos-execucao a partir de evidencias observadas (estado TSV, git e logs).
 set -euo pipefail
 
+# shellcheck source=lib/term.sh
+source "$(dirname "${BASH_SOURCE[0]}")/term.sh" || exit 1
+
 TARGET="."
 OUTPUT_MD=false
 SAVE_ONLY=false
@@ -92,14 +95,6 @@ declare -A PH_HIST_DONE PH_COMMIT_HASH PH_COMMIT_SUBJ PH_COMMIT_PROV PH_COMMIT_D
 declare -A PH_TASK_TOTAL PH_TASK_DONE
 declare -a PHASE_NUMS=() FALLBACK_EVENTS=() RETRY_EVENTS=()
 
-rep_fmt_duration() {
-  local t="${1:-0}" h m s
-  [[ "$t" =~ ^[0-9]+$ ]] || { printf '%s' '?'; return 0; }
-  h=$((t / 3600)); m=$(((t % 3600) / 60)); s=$((t % 60))
-  if [ "$h" -gt 0 ]; then printf '%dh %02dm %02ds' "$h" "$m" "$s"
-  elif [ "$m" -gt 0 ]; then printf '%dm %02ds' "$m" "$s"
-  else printf '%ds' "$s"; fi
-}
 
 rep_fmt_epoch() {
   local ep="${1:-}"
@@ -107,9 +102,6 @@ rep_fmt_epoch() {
   date -d "@$ep" '+%d/%m/%Y %H:%M:%S' 2>/dev/null || printf '%s' "$ep"
 }
 
-rep_plain() {
-  LC_ALL=C sed -E $'s/\033\\][^\a]*(\a|\033\\\\)//g; s/\033\\[[0-?]*[ -/]*[@-~]//g; s/[\001-\010\013-\037\177]//g'
-}
 
 rep_md() {
   local text="$1"
@@ -142,20 +134,20 @@ rep_load_state() {
         [ "${c:-}" = "done" ] && PH_TASK_DONE["$a"]=$(( ${PH_TASK_DONE["$a"]:-0} + 1 ))
         ;;
     esac
-  done < <(rep_plain < "$RUN_STATE")
+  done < <(term_plain < "$RUN_STATE")
 
   if [ -f "$RECOVERY_STATE" ]; then
     while IFS=$'\t' read -r kind a b; do
       [ "$kind" = "META" ] || continue
       RECOVERY["$a"]="${b:-}"
-    done < <(rep_plain < "$RECOVERY_STATE")
+    done < <(term_plain < "$RECOVERY_STATE")
   fi
 
   if [ -f "$SESSION_FILE" ]; then
     while IFS=$'\t' read -r a b; do
       [ -n "$a" ] || continue
       SESSION["$a"]="${b:-}"
-    done < <(rep_plain < "$SESSION_FILE")
+    done < <(term_plain < "$SESSION_FILE")
   fi
 
   if [ -f "$HISTORY_FILE" ]; then
@@ -186,7 +178,7 @@ rep_load_state() {
           RETRY_EVENTS+=("${det:-}")
           ;;
       esac
-    done < <(rep_plain < "$HISTORY_FILE")
+    done < <(term_plain < "$HISTORY_FILE")
   fi
 }
 
@@ -330,7 +322,7 @@ rep_parse_tokens() {
 
   if [ -n "$parsed" ]; then
     IFS=$'\t' read -r TOK_HAS_DATA TOK_IN TOK_OUT TOK_CACHE_READ TOK_CACHE_CREATE TOK_TOTAL TOK_COST TOK_MODELS <<< "$parsed"
-    TOK_MODELS="$(printf '%s' "$TOK_MODELS" | rep_plain)"
+    TOK_MODELS="$(printf '%s' "$TOK_MODELS" | term_plain)"
   fi
 }
 
@@ -423,7 +415,7 @@ rep_write_markdown() {
     printf '| Metrica | Valor |\n|---|---|\n'
     printf '| Inicio | %s |\n' "$(rep_fmt_epoch "$started")"
     printf '| Fim | %s |\n' "$(rep_fmt_epoch "$ended")"
-    printf '| Duracao total | %s |\n' "$(rep_fmt_duration "$dur")"
+    printf '| Duracao total | %s |\n' "$(fmt_duration "$dur")"
     printf '| Fases | %s/%s concluidas (%s falharam, %s puladas) |\n' "$done_ph" "$total_ph" "$fail_ph" "$skip_ph"
     printf '| Tasks | %s/%s |\n' "$done_tk" "$total_tk"
     printf '| Retomadas do supervisor | %s |\n\n' "$(rep_md "$retries")"
@@ -456,7 +448,7 @@ rep_write_markdown() {
       cs="${PH_COMMIT_SUBJ[$num]:-—}"
       diff_s="$(rep_phase_diffstat "${PH_COMMIT_HASH[$num]:-}")"
       pdur="${PH_COMMIT_DUR[$num]:-—}"
-      [[ "$pdur" =~ ^[0-9]+$ ]] && pdur="$(rep_fmt_duration "$pdur")"
+      [[ "$pdur" =~ ^[0-9]+$ ]] && pdur="$(fmt_duration "$pdur")"
       pcyc="${PH_COMMIT_CYCLES[$num]:-${PH_ATTEMPT[$num]:-0}}"
       pprov="${PH_COMMIT_PROV[$num]:-$eff_prov}"
       pgates="$(rep_gate_marks "${PH_GATES[$num]:-}")"
@@ -488,43 +480,24 @@ rep_write_markdown() {
   mv -f "$tmp" "$REPORT_MD"
 }
 
-rep_repeat_v() {
-  local __ch="$2" __n="$3" __out="" __i
-  for ((__i=0; __i<__n; __i++)); do __out+="$__ch"; done
-  printf -v "$1" '%s' "$__out"
-}
 
-rep_pad_v() {
-  local __s="$2" __w="$3" __n=${#2}
-  if [ "$__n" -gt "$__w" ]; then
-    if [ "$__w" -gt 1 ]; then __s="${__s:0:__w-1}…"; else __s="${__s:0:__w}"; fi
-    __n=$__w
-  fi
-  printf -v "$1" '%s%*s' "$__s" $((__w - __n)) ''
-}
 
 rep_box_open() {
-  local w="$1" title="$2" pre rem l r
-  local inner=$((w - 2))
-  pre=$(( (inner - ${#title} - 2) / 2 ))
-  [ "$pre" -lt 0 ] && pre=0
-  rem=$(( inner - pre - ${#title} - 2 ))
-  [ "$rem" -lt 0 ] && rem=0
-  rep_repeat_v l '─' "$pre"
-  rep_repeat_v r '─' "$rem"
-  printf '%s┌%s %s%s%s %s┐%s\n' "$C_BORDER" "$l" "$C_PRIMARY$C_BOLD" "$title" "$C_RESET$C_BORDER" "$r" "$C_RESET"
+  local line
+  term_box_top_v line $(($1 - 2)) "$2" "$C_BORDER" "$C_PRIMARY$C_BOLD" "$C_RESET$C_BORDER" "$C_RESET"
+  printf '%s\n' "$line"
 }
 
 rep_box_close() {
-  local w="$1" b
-  rep_repeat_v b '─' $((w - 2))
-  printf '%s└%s┘%s\n' "$C_BORDER" "$b" "$C_RESET"
+  local line
+  term_box_bottom_v line $(($1 - 2)) "$C_BORDER" "$C_RESET"
+  printf '%s\n' "$line"
 }
 
 rep_box_line() {
   local w="$1" text="$2" color="${3:-$C_WHITE}" fit
   local bw=$((w - 4))
-  rep_pad_v fit "$text" "$bw"
+  pad_v fit "$text" "$bw"
   printf '%s│%s %s%s%s %s│%s\n' "$C_BORDER" "$C_RESET" "$color" "$fit" "$C_RESET" "$C_BORDER" "$C_RESET"
 }
 
@@ -537,7 +510,7 @@ rep_box_kv() {
     rep_box_line "$w" "$key $val" "$val_color"
     return 0
   fi
-  rep_pad_v fit "$val" "$rem"
+  pad_v fit "$val" "$rem"
   printf '%s│%s %s%s%s %s%s%s %s│%s\n' \
     "$C_BORDER" "$C_RESET" "$C_PRIMARY" "$key" "$C_RESET" "$val_color" "$fit" "$C_RESET" "$C_BORDER" "$C_RESET"
 }
@@ -580,7 +553,7 @@ rep_render_terminal() {
   rep_box_close "$w"
 
   rep_box_open "$w" "TEMPO & EXECUCAO"
-  rep_box_kv "$w" "Janela:" "$(rep_fmt_epoch "$started") -> $(rep_fmt_epoch "$ended") (total: $(rep_fmt_duration "$dur"))" "$C_WHITE"
+  rep_box_kv "$w" "Janela:" "$(rep_fmt_epoch "$started") -> $(rep_fmt_epoch "$ended") (total: $(fmt_duration "$dur"))" "$C_WHITE"
   rep_box_kv "$w" "Fases/Tasks:" "$done_ph/$total_ph fases ($fail_ph falharam, $skip_ph puladas) · $done_tk/$total_tk tasks" "$C_WHITE"
   rep_box_kv "$w" "Retomadas:" "$retries (ultima acao: ${RECOVERY[last_action]:-nenhuma})" "$C_CYAN"
   rep_box_close "$w"
@@ -615,7 +588,7 @@ rep_render_terminal() {
     cs="${PH_COMMIT_SUBJ[$num]:-}"
     diff_s="$(rep_phase_diffstat "${PH_COMMIT_HASH[$num]:-}")"
     pdur="${PH_COMMIT_DUR[$num]:-—}"
-    [[ "$pdur" =~ ^[0-9]+$ ]] && pdur="$(rep_fmt_duration "$pdur")"
+    [[ "$pdur" =~ ^[0-9]+$ ]] && pdur="$(fmt_duration "$pdur")"
     pcyc="${PH_COMMIT_CYCLES[$num]:-${PH_ATTEMPT[$num]:-0}}"
     pprov="${PH_COMMIT_PROV[$num]:-$eff_prov}"
     pgates="$(rep_gate_marks "${PH_GATES[$num]:-}")"
