@@ -7,7 +7,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **Versão:** 0.9.1 (correção de segurança do `--isolate`), sobre a 0.9.0
   publicada em 2026-11-30.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 41 de 41
-  local.
+  local e no CI remoto (run `46560264345`). A 1ª tentativa desse run falhou
+  no caso 7c de `test-isolate-run`, que depende de tempo (vigia de 2 s); a
+  2ª passou sem mudança de código. O teste é instável e entra no plano da
+  v0.10.0.
+- **Verificação real da v0.9.1 (2026-11-30):** Codex e AGY sob `--isolate`,
+  no runner congelado `662c890`, com run de 2 fases cada, C1–C7 e I1–I5 OK
+  nos dois (V091-* na pasta de auditoria).
 
 ## O que funciona e a prova
 
@@ -22,7 +28,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | — |
 | Supervisor e relatório | `test-supervisor-report`, `test-report-isolate` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate` | — |
-| `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c` |
+| `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c`; refeito na v0.9.1 (`662c890`) |
 | Estado dos providers sob `--isolate` (`state_layout`, promoção da credencial) | `test-isolate-state`, `test-isolate-run` §7 | sondas L1–L3 e A4 em Codex e AGY; A5 (logins preservados) |
 | Juiz, hook auditor e registrador do dogfood | `test-dogfood-judge`, `test-dogfood-audit`, `test-dogfood-evidence` | run v0.7.0-fix aprovado (C1–C7, R1–R5) |
 | Suíte hermética e desacoplamento do upstream | `test-hermetic*`, `test-syntax` | — |
