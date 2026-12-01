@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Linha de base congelada das saidas visiveis (v0.10.0 em diante).
 # Compara a ajuda da CLI, o config (com --check sob mock), o status, o
-# relatorio e frames do painel contra tests/snapshots/. Refatoracao sem
+# relatorio e frames do painel (com e sem cor) contra tests/snapshots/. Refatoracao sem
 # mudanca de comportamento tem que manter o diff vazio.
 # Regerar de proposito: SNAP_UPDATE=1 bash tests/test-snapshots.sh
 set -euo pipefail
@@ -87,6 +87,11 @@ captura watch-120.txt     env LOOP_ENGINNER_WATCH_COLS=120 LOOP_ENGINNER_WATCH_L
   bash "$ROOT/lib/loop-watch.sh" --once --no-color "$REPO"
 captura watch-80.txt      env LOOP_ENGINNER_WATCH_COLS=80 LOOP_ENGINNER_WATCH_LINES=30 \
   bash "$ROOT/lib/loop-watch.sh" --once --no-color "$REPO"
+# Versoes com ANSI: protegem cores e bordas das caixas, que a saida sem cor
+# nao mostra.
+captura report-term-color.txt env -u NO_COLOR bash "$CLI" report --target "$REPO" --color
+captura watch-80-color.txt env -u NO_COLOR LOOP_ENGINNER_WATCH_COLS=80 LOOP_ENGINNER_WATCH_LINES=30 \
+  bash "$ROOT/lib/loop-watch.sh" --once --color "$REPO"
 rm -f "$TMP/out/"*.raw
 
 if [ "${SNAP_UPDATE:-0}" = 1 ]; then
