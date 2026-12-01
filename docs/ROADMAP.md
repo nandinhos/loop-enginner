@@ -11,8 +11,7 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
 - ~~linha de base congelada~~ feita: `test-snapshots` (suíte 42 de 42,
   `shellcheck -S error` limpo; 82 avisos de severidade menor, a não
   aumentar);
-- remover as funções mortas (`recovery_session_get`, `rep_mtime`,
-  `sup_log`, `adapter_agy_efforts`);
+- ~~remover as funções mortas~~ feito;
 - um helper único de duração para os adapters, visível dentro do bwrap;
 - o que a CLI sabe de cada provider passa para os metadados do adapter;
 - eliminar as repetições na CLI, no kill-tree, na formatação do

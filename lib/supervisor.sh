@@ -45,7 +45,6 @@ if ! [[ "$SUP_STALL_TIMEOUT" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 
-sup_log()  { printf '\033[0;34m[%s]\033[0m [supervisor] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 sup_warn() { printf '\033[1;33m[%s]\033[0m [supervisor] %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }
 sup_fail() { printf '\033[0;31m[%s]\033[0m [supervisor] %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }
 

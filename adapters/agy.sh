@@ -30,10 +30,6 @@ adapter_agy_models() {
   printf '%s\n' "${models[@]}"
 }
 
-adapter_agy_efforts() {
-  printf '%s\n' "low" "medium" "high" "xhigh" "max"
-}
-
 adapter_agy_check() {
   local bin timeout inactivity effort
   bin="$(adapter_agy_bin)"

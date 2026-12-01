@@ -9,6 +9,8 @@
   simplificação tem que manter o diff vazio; regerar só de propósito, com
   `SNAP_UPDATE=1`. Quatro mutantes (relatório, painel, `config`, ajuda)
   foram mortos.
+- Removidas quatro funções sem nenhum chamador: `recovery_session_get`,
+  `rep_mtime`, `sup_log` e `adapter_agy_efforts`.
 
 ## v0.9.1 — 2026-11-30
 

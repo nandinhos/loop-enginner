@@ -16,8 +16,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 - v0.10.0 (simplificação) na `dev`, item a item, conforme o
   [ROADMAP](ROADMAP.md). A linha de base está feita (`test-snapshots`,
-  suíte 42 de 42). Próximo item: remover as funções mortas
-  (`recovery_session_get`, `rep_mtime`, `sup_log`, `adapter_agy_efforts`).
+  suíte 42 de 42). Funções mortas removidas. Próximo item: um
+  helper único de duração para os adapters, visível dentro do bwrap.
 - Em todo item: suíte verde, `shellcheck -S error` limpo e
   `bash tests/test-snapshots.sh` sem diff.
 

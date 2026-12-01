@@ -107,10 +107,6 @@ rep_fmt_epoch() {
   date -d "@$ep" '+%d/%m/%Y %H:%M:%S' 2>/dev/null || printf '%s' "$ep"
 }
 
-rep_mtime() {
-  stat -c '%Y' "$1" 2>/dev/null || stat -f '%m' "$1" 2>/dev/null || printf '0'
-}
-
 rep_plain() {
   LC_ALL=C sed -E $'s/\033\\][^\a]*(\a|\033\\\\)//g; s/\033\\[[0-?]*[ -/]*[@-~]//g; s/[\001-\010\013-\037\177]//g'
 }

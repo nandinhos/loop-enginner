@@ -118,10 +118,6 @@ recovery_pause_clear() {
   rm -f "$PAUSE_FILE" 2>/dev/null || true
 }
 
-recovery_session_get() {
-  printf '%s' "${SESSION_META[$1]:-}"
-}
-
 recovery_session_read() {
   SESSION_META=()
   recovery_init_dirs
