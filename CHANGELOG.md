@@ -2,6 +2,26 @@
 
 ## Não lançado
 
+## v0.9.1 — 2026-11-30
+
+Correção de segurança do `--isolate`.
+
+- **Furo de integridade fechado:** a sessão isolada ainda alcançava os
+  sockets de arquivo do host. O bind de `/` é somente leitura, mas
+  `connect()` não é escrita. Nesta máquina, de dentro do sandbox, o
+  `/_ping` do `/var/run/docker.sock` respondia `OK`; pelo daemon do Docker,
+  um provider gravaria no host. Agora `/run`, `/var/run`, `/mnt/wsl`,
+  `/mnt/wslg` e `$XDG_RUNTIME_DIR` ficam mascarados. O `resolv.conf` (e
+  qualquer arquivo para onde o `/etc` aponte dentro deles) é remontado
+  somente leitura. As variáveis que apontam para sockets (`DOCKER_HOST`,
+  `DBUS_SESSION_BUS_ADDRESS`, `SSH_AUTH_SOCK`, `WSL_INTEROP`, `DISPLAY` etc.,
+  e qualquer outra cujo valor seja um socket) saem do ambiente.
+- Teste novo `test-isolate-sockets` (vermelho antes da correção, 3 mutantes
+  mortos).
+- Continuam fora da proteção: sockets dentro da `$HOME` e sockets abstratos
+  (inclusive o X11). Fechá-los exige namespace de rede próprio, que é uma
+  fase à parte.
+
 ## v0.9.0 — 2026-11-30
 
 Fase E: isolamento das sessões com bubblewrap (`--isolate`), adapters

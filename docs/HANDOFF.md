@@ -6,22 +6,20 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-11-30)
 
-- v0.9.0 publicada: `main`, `feat/isolamento` e a tag `v0.9.0` em `2b69234`.
-  O CI remoto passou nas três refs, com bwrap e sem testes pulados.
-- Antes da tag entraram dois ajustes aprovados pelo humano: `--isolate`
-  recusa Claude e OpenCode (layout não medido) e a documentação foi
-  consolidada, com um papel por arquivo.
+- v0.9.0 publicada (`main` e tag `v0.9.0` em `2b69234`).
+- Branch `fix/isolate-sockets`, a partir da `main`: v0.9.1 pronta para
+  revisão. Fecha o furo de integridade do `--isolate` (sockets de arquivo do
+  host alcançáveis; o Docker respondia de dentro do sandbox). Suíte 41 de 41
+  local.
+- A esteira `dev` → `main` (modelo clássico) está na `dev`, que já foi
+  enviada ao GitHub.
 
 ## Próxima ação
 
-- **P0, antes da v0.10.0:** fechar o furo de integridade do `--isolate`
-  (sockets do host alcançáveis, Docker confirmado; ver STATUS). Fazer com
-  teste vermelho primeiro.
-
-- v0.10.0 (simplificação do código) na esteira `dev` (já alinhada à `main`
-  em `073ea53`), conforme o plano no [ROADMAP](ROADMAP.md) e a esteira
-  `dev` → `main` do `AGENTS.md`. Inclui enxugar o README
-  (367 linhas), que ficou para depois por decisão do humano.
+1. O humano revisa a v0.9.1 e autoriza push, CI e tag.
+2. Promover `fix/isolate-sockets` para a `main` (fast-forward), criar a tag
+   `v0.9.1` e levar a `main` para a `dev` (merge).
+3. Seguir com a v0.10.0 na `dev`, conforme o [ROADMAP](ROADMAP.md).
 
 ## Decisões pendentes do humano
 
@@ -35,10 +33,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
   `dev-fase-*`).
 - Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
   [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
-- **Segurança, fora deste repo:** duas credenciais de uma configuração local
-  do OpenCode apareceram na saída de uma ferramenta em 22/11 e não foram
-  comprovadamente rotacionadas. Roteiro em
-  [arquivo/HANDOFF-VARREDURA-SEGREDOS.md](arquivo/HANDOFF-VARREDURA-SEGREDOS.md).
+- **Segurança, fora deste repo:** as duas credenciais do OpenCode expostas
+  em 22/11 foram trocadas em 2026-11-30. Elas agora ficam em arquivos
+  privados (pasta 700, arquivos 600) e o `opencode.json` guarda só
+  referências `{file:...}`, no WSL e no Windows. Os backups com as chaves
+  antigas foram apagados. O humano testou e confirmou o Context7 e o Nexusyn
+  nos dois ambientes. Falta confirmar a revogação das chaves antigas nos
+  painéis.
 
 ## Regras que não mudam
 
@@ -48,5 +49,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Evidência antes de afirmar. Um critério tem que provar que a ação
   aconteceu: ausência de efeito não prova nada.
 - Não contornar o hook do CEH nem os bloqueios de segurança.
+- Segredo nunca aparece no chat, em log, em commit ou em argumento de
+  comando. Conferência só por metadado (caminho, tamanho, modo, igual ou
+  diferente). Entrada de segredo só no terminal do humano, sem eco, para um
+  arquivo privado referenciado pela configuração.
 - Comandos `sudo` vão para o terminal do humano, sem `!` na frente.
 - O `strace` temporário fica em `/tmp/loop-strace.HwAVkk` e some num reboot.
