@@ -1,0 +1,16 @@
+Uso:
+  loop-enginner config [--target DIR] [opcoes]
+
+Opcoes:
+  --target DIR          diretorio do projeto Git (padrao: '.')
+  --engine NOME         engine principal (agy, opencode, codex, claude)
+  --model NOME          identificador do modelo
+  --effort NIVEL        esforco de raciocinio (high, medium, low, xhigh, max)
+  --fallback-chain LISTA cadeia de fallback (ex: 'auto', 'agy opencode')
+  --test-cmd CMD        comando customizado de teste (Gate 2)
+  --check               verifica a selecao com uma chamada real curta (consome quota)
+  -h, --help            esta ajuda
+
+Exemplo:
+  loop-enginner config --engine agy --model gemini-3.8-flash-high --effort high
+[exit 0]

@@ -1,0 +1,89 @@
+#
+# loop.sh — nucleo do Loop Enginner (fork agnostico; origem e creditos
+# no NOTICE, licenca MIT no LICENSE da raiz do projeto).
+#
+# Orquestrador que le um documento de fases, quebra em fases, e alimenta cada
+# uma ao Codex CLI, Claude Code, Antigravity (agy) ou OpenCode (opencode) para implementacao automatica.
+#
+# Invariantes:
+#   1. Cada fase E cada ciclo de correcao roda em sessao NOVA, com prompt
+#      auto-contido. Nunca reutiliza sessao.
+#   2. Zero perguntas. Do inicio ao fim sem interacao humana.
+#   3. Fase so e "completa" quando passa por 4 gates mecanicos, nunca pelo
+#      exit code do engine.
+#   4. Limite de uso -> espera o reset e re-executa a MESMA fase, sem consumir
+#      ciclo de correcao.
+#   5. Um commit por fase concluida.
+#
+# Agnostico de stack: a fase e o CLAUDE.md/AGENTS.md do projeto definem
+# linguagem, framework, comandos e convencoes.
+#
+# Uso:
+#   ./loop.sh [opcoes] [caminho-do-arquivo]
+#
+# Opcoes:
+#   --engine codex|claude|agy|opencode  engine de implementacao (default: codex)
+#   --model <nome>           modelo para a engine selecionada (sobrescreve config.env)
+#   --effort <nivel>         esforco de raciocinio (low|medium|high|xhigh|max)
+#   --from N                 comeca na fase N (limpa do progresso as fases >= N)
+#   --keep-going             continua apos uma fase falhar (default: para)
+#   --max-cycles N           ciclos de correcao por fase (default: 3)
+#   --no-verify              desliga o gate 3 (equivale a LOOP_ENGINNER_VERIFY=off)
+#   --test-cmd "<cmd>"       comando de teste do projeto (gate 2)
+#   --fallback-chain LIST    cadeia de fallback (ex: "auto" ou "codex agy")
+#   --resume                 retoma run pausado ou falho com limpeza segura
+#   --no-supervise           desativa o monitor automatico pos-falha (supervisor)
+#   --isolate                isola sessoes, gate 2 e git do motor com bwrap
+#                            (equivale a LOOP_ENGINNER_ISOLATE=bwrap; fail-closed)
+#   --dashboard              painel ao vivo no terminal (requer loop-watch.sh;
+#                            logs em .loop-enginner/logs/loop.log)
+#
+# Observabilidade:
+#   O estado do run e SEMPRE publicado em .loop-enginner/state/ (run.tsv + live.tsv),
+#   com ou sem --dashboard. Para acompanhar de outro terminal:
+#       ./loop-watch.sh /caminho/do/repo
+#   No engine claude a sessao roda com --output-format stream-json, o que da
+#   progresso POR TASK em tempo real: o prompt manda o agente registrar uma
+#   tarefa por item `- [ ]` da fase, e o loop-enginner le essas transicoes do stream.
+#   No codex nao ha stream equivalente; agy/opencode rodam em batch (por fase).
+#
+# Input (primeiro arquivo posicional). Sem argumento, resolve nesta ordem:
+#   1. .loop-enginner/PHASES.md
+#   2. PHASES.md na raiz
+#   3. .spec/init/project-phases.md ou .spec/project-phases.md (compat)
+#
+#   Um PHASES.md de feature tambem e input valido:
+#     ./loop.sh .spec/features/<slug>/PHASES.md
+#
+# Contrato de formato do input (validado no preflight):
+#   - >= 1 heading `## Phase N: <titulo>`
+#   - nenhum heading `## Phase ...` fora desse formato
+#   - sub-fases em `### Phase N.M:` (nao viram sessao propria)
+#   - qualquer outro `## ` encerra a captura da fase anterior
+#
+# Gates por fase (todos verdes -> commit; qualquer vermelho -> ciclo de correcao):
+#   0. engine terminou de verdade (claude: is_error no JSON; demais: exit code)
+#   1. a sessao escreveu codigo? SINAL, nao veredito — uma fase ja implementada
+#      faz o engine (corretamente) nao escrever nada. Alimenta a causa do ciclo
+#      de correcao quando um gate posterior reprova.
+#   2. suite de testes do projeto, rodada PELO loop-enginner (fora da sessao do agente)
+#   3. sessao verificadora independente, read-only, task a task — o gate final,
+#      roda em toda fase (LOOP_ENGINNER_VERIFY=always, default). LOOP_ENGINNER_VERIFY=auto
+#      economiza: so roda quando o veredito do gate 2 nao basta — sessao que
+#      nao escreveu nada (claim "ja implementada"), ciclo de correcao, ou
+#      gate 2 desabilitado. --no-verify / LOOP_ENGINNER_VERIFY=off desliga. No engine
+#      claude o verificador usa um modelo barato (LOOP_ENGINNER_VERIFY_MODEL, default:
+#      sonnet) — e leitura + checklist.
+#
+# Gates verdes com a arvore limpa => a fase ja estava implementada em HEAD:
+# marcada como feita, sem commit (nao ha o que commitar).
+#
+# Comando de teste (gate 2), primeira regra que resolver:
+#   1. --test-cmd "<cmd>"
+#   2. LOOP_ENGINNER_TEST_CMD
+#   3. deteccao por manifest:
+#        Laravel Sail (artisan + vendor/bin/sail)  -> vendor/bin/sail test
+#        composer.json com scripts.test            -> composer test
+#        artisan                                   -> php artisan test
+#        package.json com scripts.test             -> npm test
+[exit 0]

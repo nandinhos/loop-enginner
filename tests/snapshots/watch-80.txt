@@ -1,0 +1,31 @@
+══ LOOP ENGINEER ══
+┌───────────── EXECUÇÃO ──────────────┐ ┌────────────── ENGINE ───────────────┐
+│ Projeto: demo                       │ │ Engine: codex                       │
+│ Duração: 2m 05s                     │ │ Provider: codex                     │
+│ PID: 999999                         │ │ Configurado: m1                     │
+│ Run: run-02                         │ │ Esforço: high                       │
+│ Status: ✗ Falhou                    │ │ Profile: —                          │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘
+┌───────────── PROGRESSO ─────────────┐ ┌────────── TRABALHO ATUAL ───────────┐
+│ Fases  1/2      [█████░░░░░░]  50%  │ │ Fase:      2 · Adicionar subtracao  │
+│ Tasks  2/3      [███████░░░░]  66%  │ │ Ciclo:     2/3    Gate: G2          │
+│                                     │ │ Atividade: —                        │
+│ Teste: bash test.sh                 │ │ Último erro: testes falharam com e… │
+│                                     │ │ Saúde: RECOVERY_REQUIRED            │
+│                                     │ │ Sinais: proc 0 · dirty 1 · log 4 l… │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘
+┌──────┬──────────────────┬────────────────────┬───────────┬─────────────────────┐
+│ ID   │ Fase / Task      │ Status             │ Tentativa │ Gates               │
+├──────┼──────────────────┼────────────────────┼───────────┼─────────────────────┤
+│ T1   │   ↳ Implementar… │ ✓ Concluída        │ –         │ –                   │
+│ F2   │ Adicionar subtr… │ ✗ Falhou           │ 2         │ G0 ✓ G1 ✓ G2 ✗ G3 · █
+│ T1   │   ↳ Implementar… │ ✓ Concluída        │ –         │ –                   │
+└──────┴──────────────────┴────────────────────┴───────────┴─────────────────────┘
+  ▲ 1 acima · ▼ 1 abaixo · seguindo a fase atual
+┌────────────────────────────── GATES (FASE 2) ───────────────────────────────┐
+│ ✓ G0 Engine · Sessão concluiu sem erro                                      │
+│ ✓ G1 Escrita · Alterações detectadas no repo                                │
+│ ✗ G2 Testes · Suíte de testes falhou                                        │
+│ · G3 Verificador · Revisão read-only task a task                            │
+│ Ciclo: 2/3 · Ativo: Bloqueado em G2 Testes (falhou)                         │
+[exit 0]

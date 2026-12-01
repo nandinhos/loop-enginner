@@ -8,8 +8,9 @@ e as provas, no [STATUS](STATUS.md).
 Plano aprovado em 2026-11-30, na esteira `dev`, um commit por item, com a
 suíte verde e diff vazio nos snapshots de saída em cada um:
 
-- linha de base congelada: suíte, shellcheck e snapshots de `--help`,
-  `config --check`, `report.md` e de um frame do painel;
+- ~~linha de base congelada~~ feita: `test-snapshots` (suíte 42 de 42,
+  `shellcheck -S error` limpo; 82 avisos de severidade menor, a não
+  aumentar);
 - remover as funções mortas (`recovery_session_get`, `rep_mtime`,
   `sup_log`, `adapter_agy_efforts`);
 - um helper único de duração para os adapters, visível dentro do bwrap;

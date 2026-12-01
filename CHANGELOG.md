@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- **Linha de base da v0.10.0:** teste novo `test-snapshots` congela as saídas
+  visíveis (ajuda da CLI e do `run`, `config --check` sob mock e o bloco
+  gravado no `config.env`, `status`, relatório no terminal e em `report.md`,
+  frames do painel em 120 e 80 colunas) em `tests/snapshots/`. Cada item da
+  simplificação tem que manter o diff vazio; regerar só de propósito, com
+  `SNAP_UPDATE=1`. Quatro mutantes (relatório, painel, `config`, ajuda)
+  foram mortos.
+
 ## v0.9.1 — 2026-11-30
 
 Correção de segurança do `--isolate`.

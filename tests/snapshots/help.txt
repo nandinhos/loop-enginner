@@ -1,0 +1,31 @@
+loop-enginner — loops estruturados autonomos em qualquer repo Git
+
+Uso:
+  loop-enginner install [--target DIR]
+  loop-enginner uninstall [--target DIR] [--purge]
+  loop-enginner config [--target DIR] [opcoes de engine/modelo/esforco]
+  loop-enginner new [--target DIR]
+  loop-enginner run [opcoes do loop] [PHASES.md]
+  loop-enginner resume [--target DIR] [opcoes do loop] [PHASES.md]
+  loop-enginner pause [--target DIR] [--cancel]
+  loop-enginner supervise [opcoes do loop] [PHASES.md]
+  loop-enginner report [--target DIR] [--md] [--no-color]
+  loop-enginner watch [opcoes do painel]
+  loop-enginner status [--target DIR]
+  loop-enginner doctor
+  loop-enginner version
+  loop-enginner help
+
+O install de projeto escreve SOMENTE:
+  .loop-enginner/install.manifest   registro do que foi criado
+  .loop-enginner/config.env.example copia de referencia (nao e lida)
+  .loop-enginner/PHASES.example.md  exemplo do contrato de fases
+  .loop-enginner/hook.example.sh    exemplo de hook de eventos
+  a linha '/.loop-enginner/' em .git/info/exclude (nunca no .gitignore)
+
+O uninstall remove SOMENTE o que esta no manifest + o runtime
+(state/, logs/, prompts/, run/). Arquivos seus dentro de .loop-enginner/
+(PHASES.md, hook.sh, config.env) sao preservados; --purge apaga tudo.
+
+Opcoes do run: repassadas ao loop (veja 'loop-enginner run --help').
+[exit 0]

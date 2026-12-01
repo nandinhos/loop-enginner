@@ -1,0 +1,7 @@
+projeto:  <TMP>/repo
+versao:   <VERSAO> (home: <ROOT>)
+install:  nao (rode: loop-enginner install)
+engines:  codex=<TMP>/bin/codex claude=ausente agy=ausente opencode=ausente
+config:   engine=codex modelo=m1 esforço=high fallback=codex claude
+ultimo run: status=failed fase=2 engine=codex provider=codex isolamento=off (detalhe: loop-enginner watch --once)
+[exit 0]

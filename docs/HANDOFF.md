@@ -4,7 +4,7 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-11-30)
+## Onde estamos (2026-12-01)
 
 - v0.9.1 publicada: `main` e tag `v0.9.1` em `ff220a5`. Fecha o furo de
   integridade do `--isolate` (sockets de arquivo do host). CI 41 de 41 e
@@ -15,8 +15,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Próxima ação
 
 - v0.10.0 (simplificação) na `dev`, item a item, conforme o
-  [ROADMAP](ROADMAP.md). Começa pela linha de base congelada (suíte,
-  shellcheck e snapshots).
+  [ROADMAP](ROADMAP.md). A linha de base está feita (`test-snapshots`,
+  suíte 42 de 42). Próximo item: remover as funções mortas
+  (`recovery_session_get`, `rep_mtime`, `sup_log`, `adapter_agy_efforts`).
+- Em todo item: suíte verde, `shellcheck -S error` limpo e
+  `bash tests/test-snapshots.sh` sem diff.
 
 ## Decisões pendentes do humano
 

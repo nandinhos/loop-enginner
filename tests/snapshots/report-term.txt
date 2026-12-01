@@ -1,0 +1,30 @@
+
+┌─────────────────── RELATORIO POS-EXECUCAO · LOOP ENGINNER ───────────────────┐
+│ Status: ✗ FALHOU (supervisor: desativado)                                    │
+│ Projeto: demo · branch: main · run: run-02                                   │
+│ Plano: ?                                                                     │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────── TEMPO & EXECUCAO ──────────────────────────────┐
+│ Janela: 14/11/2023 22:13:20 -> 14/11/2023 22:15:25 (total: 2m 05s)           │
+│ Fases/Tasks: 1/2 fases (1 falharam, 0 puladas) · 2/3 tasks                   │
+│ Retomadas: 0/3 (ultima acao: nenhuma)                                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌───────────────────────── MODELO, PROVIDER & TOKENS ──────────────────────────┐
+│ Engine/Prov: codex -> efetivo: codex (cadeia: —)                             │
+│ Configurado: m1 · esforco: high · perfil: —                                  │
+│ Observado: n/d nos logs                                                      │
+│ Tokens: n/d (estado legado sem identidade verificavel dos logs)              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌───────────────────────────── ENTREGAS POR FASE ──────────────────────────────┐
+│ ✓ Phase 1: Adicionar soma [done]                                             │
+│   Commit abcdef1 · sem mudancas                                              │
+│   Duracao: 1s · Ciclos: 1 · Prov: codex · G0✓ G1✓ G2✓ G3✓                    │
+│ ✗ Phase 2: Adicionar subtracao [failed]                                      │
+│   Duracao: — · Ciclos: 2 · Prov: codex · G0✓ G1✓ G2✗ G3·                     │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────── RECUPERACAO & DEBUG SISTEMATICO ───────────────────────┐
+│ Ultimo erro: testes falharam com exit 1                                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+Relatorio completo salvo em: .loop-enginner/state/report.md
+
+[exit 0]

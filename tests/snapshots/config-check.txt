@@ -1,0 +1,13 @@
+loop-enginner: ok: Resposta verificada: codex / m1 / high
+
+[1;32m┌─────────────────────────────────────────────────────────────────┐[0m
+[1;32m│  ✓ CONFIGURAÇÃO SALVA COM SUCESSO EM .loop-enginner/config.env │[0m
+[1;32m├─────────────────────────────────────────────────────────────────┤[0m
+│  Engine:   codex                                                │
+│  Modelo:   m1                                                   │
+│  Esforço:  high                                                 │
+│  Fallback: codex claude                                         │
+│  Testes:   bash test.sh                                         │
+[1;32m└─────────────────────────────────────────────────────────────────┘[0m
+
+[exit 0]
