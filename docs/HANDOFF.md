@@ -11,6 +11,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
   verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
   v0.9.1.
+- v0.10.0 em andamento na `dev`, que está **2 commits à frente da
+  `origin/dev`, sem push** (push só com o ok do humano):
+  `7dc2b2b` (linha de base `test-snapshots`) e `021cb9a` (funções mortas
+  removidas). Árvore limpa. Suíte 42 de 42, `shellcheck -S error` limpo,
+  82 avisos de severidade menor (não deixar subir), snapshots sem diff.
+- Sessão encerrada para atualizar o harness (Claude Code).
 
 ## Próxima ação
 
@@ -38,8 +44,14 @@ retomada, confronte este arquivo com `git status` e `git log`.
   privados (pasta 700, arquivos 600) e o `opencode.json` guarda só
   referências `{file:...}`, no WSL e no Windows. Os backups com as chaves
   antigas foram apagados. O humano testou e confirmou o Context7 e o Nexusyn
-  nos dois ambientes. Falta confirmar a revogação das chaves antigas nos
-  painéis.
+  nos dois ambientes. Em 2026-12-01 a chave antiga do Context7 (que estava
+  em 4 repos públicos no GitHub) foi revogada e trocada em todas as configs
+  do WSL; os backups e as linhas do histórico do zsh com ela foram
+  apagados. O Nexusyn foi trocado pelo humano nos Hermes local e da VPS.
+  Pendentes do humano: confirmar a revogação do token antigo do Nexusyn e
+  decidir o commit da troca para `${CONTEXT7_API_KEY}` nos repos
+  `aidev-superpowers-v3-1`, `design-system-pro`, `personal_fin` e
+  `spadaer`.
 
 ## Regras que não mudam
 
