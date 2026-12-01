@@ -6,20 +6,17 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-11-30)
 
-- v0.9.0 publicada (`main` e tag `v0.9.0` em `2b69234`).
-- Branch `fix/isolate-sockets`, a partir da `main`: v0.9.1 pronta para
-  revisão. Fecha o furo de integridade do `--isolate` (sockets de arquivo do
-  host alcançáveis; o Docker respondia de dentro do sandbox). Suíte 41 de 41
-  local e no CI. Verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
-- A esteira `dev` → `main` (modelo clássico) está na `dev`, que já foi
-  enviada ao GitHub.
+- v0.9.1 publicada: `main` e tag `v0.9.1` em `ff220a5`. Fecha o furo de
+  integridade do `--isolate` (sockets de arquivo do host). CI 41 de 41 e
+  verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
+- Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
+  v0.9.1.
 
 ## Próxima ação
 
-1. O humano revisa a v0.9.1 e autoriza push, CI e tag.
-2. Promover `fix/isolate-sockets` para a `main` (fast-forward), criar a tag
-   `v0.9.1` e levar a `main` para a `dev` (merge).
-3. Seguir com a v0.10.0 na `dev`, conforme o [ROADMAP](ROADMAP.md).
+- v0.10.0 (simplificação) na `dev`, item a item, conforme o
+  [ROADMAP](ROADMAP.md). Começa pela linha de base congelada (suíte,
+  shellcheck e snapshots).
 
 ## Decisões pendentes do humano
 
