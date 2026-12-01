@@ -17,6 +17,8 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
 - eliminar as repetições na CLI, no kill-tree, na formatação do
   painel/relatório e no desenho das caixas;
 - aposentar `tools/fork-from-upstream.py` e o invariante dele no AGENTS.md;
+- estabilizar o caso 7c de `test-isolate-run` (depende de tempo e falhou
+  uma vez no CI da v0.9.1);
 - por último, um `tests/lib.sh` comum, com os mutantes conhecidos
   reaplicados;
 - enxugar o README;

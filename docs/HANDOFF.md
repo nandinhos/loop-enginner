@@ -10,7 +10,7 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Branch `fix/isolate-sockets`, a partir da `main`: v0.9.1 pronta para
   revisão. Fecha o furo de integridade do `--isolate` (sockets de arquivo do
   host alcançáveis; o Docker respondia de dentro do sandbox). Suíte 41 de 41
-  local.
+  local e no CI. Verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - A esteira `dev` → `main` (modelo clássico) está na `dev`, que já foi
   enviada ao GitHub.
 
