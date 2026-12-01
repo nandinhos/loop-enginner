@@ -2533,7 +2533,7 @@ on_exit() {
     ACTIVE_WATCHDOG_PID=""
   fi
   if [ -n "${ACTIVE_CHILD_PID:-}" ]; then
-    fallback_kill_tree "$ACTIVE_CHILD_PID" TERM 2>/dev/null || true
+    kill_tree "$ACTIVE_CHILD_PID" TERM 2>/dev/null || true
     wait "$ACTIVE_CHILD_PID" 2>/dev/null || true
     ACTIVE_CHILD_PID=""
   fi

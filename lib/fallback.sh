@@ -8,6 +8,8 @@ FALLBACK_NOISE_PATTERN='retrying .*(stream|model)|^[[:space:]]*$'
 
 # shellcheck source=lib/duration.sh
 source "$(dirname "${BASH_SOURCE[0]}")/duration.sh"
+# shellcheck source=lib/proc.sh
+source "$(dirname "${BASH_SOURCE[0]}")/proc.sh"
 
 fallback_provider_exists() {
   is_adapter_engine "${1:-}"
@@ -173,16 +175,6 @@ fallback_should_escalate() {
   return 1
 }
 
-fallback_kill_tree() {
-  local pid="$1" sig="${2:-TERM}" child
-  while IFS= read -r child; do
-    child="${child//[[:space:]]/}"
-    [ -n "$child" ] || continue
-    fallback_kill_tree "$child" "$sig"
-  done < <(ps -o pid= --ppid "$pid" 2>/dev/null || true)
-  kill "-$sig" "$pid" 2>/dev/null || true
-}
-
 fallback_watchdog_start() {
   local log_file="$1" stamp="$2" limit_secs="$3" poll="${4:-${LOOP_ENGINNER_WATCHDOG_POLL:-5}}"
   (
@@ -203,9 +195,9 @@ fallback_watchdog_start() {
         if [ -f "$stamp.pid" ]; then
           target_pid="$(cat "$stamp.pid" 2>/dev/null || true)"
           if [ -n "$target_pid" ]; then
-            fallback_kill_tree "$target_pid" TERM
+            kill_tree "$target_pid" TERM
             sleep 1
-            fallback_kill_tree "$target_pid" KILL
+            kill_tree "$target_pid" KILL
           fi
         fi
         exit 0
@@ -218,6 +210,6 @@ fallback_watchdog_start() {
 fallback_watchdog_stop() {
   local wd_pid="$1" stamp="$2"
   : > "$stamp.done"
-  fallback_kill_tree "$wd_pid" TERM
+  kill_tree "$wd_pid" TERM
   wait "$wd_pid" 2>/dev/null || true
 }

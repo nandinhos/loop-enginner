@@ -107,6 +107,7 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `lib/loop.sh` | Núcleo do loop (preflight, gates 0–3, sessões, Debug Sistemático, pausa, commits) |
 | `lib/fallback.sh` | Cadeia de fallback configurável, gatilhos pós-falha e vigia por provider |
 | `lib/duration.sh` | `duration_to_seconds`, compartilhada por adapters e fallback (carregada também dentro do bwrap) |
+| `lib/proc.sh` | `kill_tree`, sinal para uma árvore de processos (vigia do fallback e supervisor) |
 | `lib/recovery.sh` | Lock de concorrência (`run.lock`), snapshot/retomada segura e Debug Sistemático |
 | `lib/supervisor.sh` | Monitor/supervisor padrão ativo (até 3 retomadas e detecção de trava silenciosa) |
 | `lib/report.sh` | Relatório pós-execução (`.loop-enginner/state/report.md` e visual estilizado) |

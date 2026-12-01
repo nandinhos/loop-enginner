@@ -19,6 +19,8 @@ LOG_DIR=".loop-enginner/logs"
 
 # shellcheck source=/dev/null
 source "$LIB_DIR/recovery.sh"
+# shellcheck source=lib/proc.sh
+source "$LIB_DIR/proc.sh"
 
 MAX_RECOVERIES="${LOOP_ENGINNER_MAX_RECOVERIES:-3}"
 SUP_INTERVAL="${LOOP_ENGINNER_SUPERVISOR_INTERVAL:-15}"
@@ -93,16 +95,6 @@ sup_emit_hook() {
   )
 }
 
-sup_kill_tree() {
-  local pid="$1" sig="${2:-TERM}" child
-  while IFS= read -r child; do
-    child="${child//[[:space:]]/}"
-    [ -n "$child" ] || continue
-    sup_kill_tree "$child" "$sig"
-  done < <(ps -o pid= --ppid "$pid" 2>/dev/null || true)
-  kill "-$sig" "$pid" 2>/dev/null || true
-}
-
 sup_mtime() {
   local p="$1"
   [ -e "$p" ] || { printf '0'; return 0; }
@@ -153,7 +145,7 @@ CHILD_PID=""
 sup_on_signal() {
   SUP_STOP=1
   if [ -n "${CHILD_PID:-}" ]; then
-    sup_kill_tree "$CHILD_PID" TERM 2>/dev/null || true
+    kill_tree "$CHILD_PID" TERM 2>/dev/null || true
   fi
 }
 
@@ -226,14 +218,14 @@ main() {
         stalled=1
         sup_warn "Trava silenciosa detectada (${SUP_STALL_TIMEOUT}s sem atualizacao em logs/estado); encerrando tentativa para retomar."
         sup_write_recovery retrying "$retries_used" "$MAX_RECOVERIES" "trava silenciosa detectada (${SUP_STALL_TIMEOUT}s)"
-        sup_kill_tree "$CHILD_PID" TERM
+        kill_tree "$CHILD_PID" TERM
         local w=0
         while [ "$w" -lt 5 ] && kill -0 "$CHILD_PID" 2>/dev/null; do
           sleep 0.2
           w=$((w + 1))
         done
         if kill -0 "$CHILD_PID" 2>/dev/null; then
-          sup_kill_tree "$CHILD_PID" KILL
+          kill_tree "$CHILD_PID" KILL
         fi
         break
       fi
