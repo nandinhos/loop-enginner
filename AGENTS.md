@@ -76,9 +76,8 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 - **Nada de reacoplar.** `tests/test-syntax.sh` falha se voltarem para a
   lib: `RALPH_*`, `ralph.sh`, `.phases/`, `bc-harness`, `claude-profiles`
   ou nomes de projetos específicos. Origem e créditos ficam só no `NOTICE`.
-- **`lib/` é a fonte canônica.** `tools/fork-from-upstream.py` só serve
-  para re-sincronizar com os scripts originais; depois de rodá-lo, revise
-  o diff inteiro e rode a suíte. Nunca edite a lib "pelo script" sem revisar.
+- **`lib/` é a fonte canônica.** Não há re-sincronização com os scripts
+  originais: a lib divergiu deles e evolui só aqui, com revisão e suíte.
 - **Teste automatizado nunca chama engine real.** Runs de teste usam mock
   no PATH (ver `tests/test-loop-mock.sh`). Run real é manual, em branch
   descartável, e consome quota — não faça sem o humano pedir.
@@ -120,5 +119,4 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `tools/dogfood-audit-hook.sh` | Hook auditor do dogfooding: eventos, selo do runner (alerta + pausa) e ledger do consolidado |
 | `tools/dogfood-evidence.sh` | Registrador de evidências (PRE antes de RES, só-acréscimo, `--verificar`) |
 | `docs/dogfood/` | Protocolo e fases do auto-aperfeiçoamento (o loop rodando sobre este repo) |
-| `tools/fork-from-upstream.py` | Re-sincroniza a lib com as fontes originais |
 | `docs/ROADMAP.md` | Direção futura |

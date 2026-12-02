@@ -61,6 +61,12 @@
     `resume --target` de fora do repo, `run --menu` e as linhas do `doctor`.
     Os 12 mutantes da versão nova foram pegos. Avisos de `shellcheck -S
     style` caíram de 82 para 74.
+- **`tools/fork-from-upstream.py` aposentado.** A lib divergiu dos scripts
+  originais e não é mais re-sincronizada com eles. Saíram o script, a
+  checagem de compilação dele no `test-syntax` e o invariante no
+  `AGENTS.md`; o `NOTICE` mantém a origem e os créditos e aponta o script
+  no histórico do Git. O `format_duration` do `loop.sh` fica como está,
+  por decisão do humano.
 
 ## v0.9.1 — 2026-11-30
 

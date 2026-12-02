@@ -18,11 +18,6 @@ for f in "$ROOT"/adapters/*.sh "$ROOT/lib/fallback.sh" "$ROOT/lib/recovery.sh" "
 done
 printf 'ok: bash -n e +x em todos os scripts\n'
 
-python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' \
-  "$ROOT/tools/fork-from-upstream.py" \
-  || fail "sintaxe: tools/fork-from-upstream.py"
-printf 'ok: tools/fork-from-upstream.py compila\n'
-
 if command -v shellcheck >/dev/null 2>&1; then
   shellcheck -S error "$ROOT/bin/loop-enginner" "$ROOT/install-global.sh" \
     "$ROOT/lib/loop.sh" "$ROOT/lib/fallback.sh" "$ROOT/lib/recovery.sh" \

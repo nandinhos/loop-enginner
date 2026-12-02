@@ -19,7 +19,8 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
 - ~~eliminar as repetições na CLI, no kill-tree, na formatação do
   painel/relatório e no desenho das caixas~~ feito (`lib/proc.sh`,
   `lib/term.sh`; 74 avisos de estilo, a não aumentar);
-- aposentar `tools/fork-from-upstream.py` e o invariante dele no AGENTS.md;
+- ~~aposentar `tools/fork-from-upstream.py` e o invariante dele no
+  AGENTS.md~~ feito;
 - ~~estabilizar o caso 7c de `test-isolate-run`~~ feito;
 - por último, um `tests/lib.sh` comum, com os mutantes conhecidos
   reaplicados;

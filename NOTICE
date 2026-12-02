@@ -25,6 +25,7 @@ O que o fork mudou em relacao a essas fontes (nada alem disso):
   6. preambulo das sessoes: documentos .spec/ viraram exemplo generico
      (README/docs), nao contrato.
 
-A transformacao e mecanica e reproduzivel: tools/fork-from-upstream.py
-aplica exatamente as substituicoes acima sobre os arquivos-fonte e falha
-alto se algum padrao esperado nao for encontrado.
+A transformacao inicial foi mecanica: o script tools/fork-from-upstream.py
+aplicava exatamente as substituicoes acima sobre os arquivos-fonte. Desde
+entao a lib evoluiu por conta propria e o script foi removido na v0.10.0;
+ele segue no historico do Git ate o commit 38c1983.

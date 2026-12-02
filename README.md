@@ -351,10 +351,8 @@ bash tests/run-tests.sh   # sintaxe+shellcheck, install/uninstall, watch, recove
 
 - `lib/loop.sh`, `lib/fallback.sh`, `lib/duration.sh`, `lib/proc.sh`,
   `lib/term.sh`, `lib/recovery.sh`, `lib/supervisor.sh`, `lib/report.sh` e
-  `lib/loop-watch.sh` são a fonte
-  canônica;
-  `tools/fork-from-upstream.py` reproduz o fork a partir dos scripts
-  originais quando eles evoluírem (falha alto se um padrão sumir).
+  `lib/loop-watch.sh` são a fonte canônica; a lib divergiu dos scripts
+  originais e não é mais re-sincronizada com eles (ver `NOTICE`).
 - `adapters/` concentra os adapters de provider por contrato de sessão, um
   arquivo por `--engine` (`codex.sh`, `claude.sh`, `agy.sh`, `opencode.sh`).
   - Obrigatórias: `adapter_<nome>_check`, `_meta`, `_run`, `_set_model`,
