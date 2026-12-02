@@ -11,16 +11,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
   verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
   v0.9.1.
-- v0.10.0 em andamento na `dev`. CI verde até `f8c073e` (run
-  `46695260535`). Em `38c1983` (repetições eliminadas: `lib/proc.sh`,
-  `lib/term.sh`, helpers da CLI) o CI ficou vermelho só no
-  `test-cli-args`: o teste novo de `resume --target` dependia de haver
-  `codex` instalado (no runner o run parava antes, em "codex CLI nao
-  encontrado"). Corrigido em `72c914d` com mocks das engines no PATH;
-  passa com e sem engines na máquina. Depois disso, sem push:
-  `2074e8b` (aposenta `tools/fork-from-upstream.py`) e `72c914d`. Suíte
-  44 de 44 local, `shellcheck -S error` limpo, 74 avisos em
-  `shellcheck -S style` sobre bin, lib, adapters e `install-global.sh`
+- v0.10.0 em andamento na `dev`. CI verde em `0f188c3` (run
+  `46783498156`, 44 de 44), com repetições eliminadas, `fork-from-upstream`
+  aposentado e o `test-cli-args` independente de engine instalada. Depois
+  disso, sem push: README enxugado. `shellcheck -S error` limpo, 74 avisos
+  em `shellcheck -S style` sobre bin, lib, adapters e `install-global.sh`
   (não deixar subir), 12 snapshots sem diff.
 - Decisões do humano em 2026-12-01: a nova ordem das chaves no
   `config.env` (codex, claude, agy, opencode; modelo antes de esforço)
@@ -37,10 +32,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - v0.10.0 (simplificação) na `dev`, item a item, conforme o
   [ROADMAP](ROADMAP.md). Feitos: linha de base, funções mortas, helper
   único de duração, caso 7c estável, fatos de provider nos adapters,
-  repetições (CLI, kill-tree, painel/relatório, caixas) e aposentadoria do
-  `fork-from-upstream`. Pendente: push da `dev` e CI verde. Próximo item:
-  enxugar o README; por último, `tests/lib.sh` comum com os mutantes
-  conhecidos reaplicados.
+  repetições (CLI, kill-tree, painel/relatório, caixas), aposentadoria do
+  `fork-from-upstream` e README enxuto. Pendente: push da `dev` e CI verde.
+  Último item: `tests/lib.sh` comum, com os mutantes conhecidos
+  reaplicados.
 - Em todo item: suíte verde, `shellcheck -S error` limpo e
   `bash tests/test-snapshots.sh` sem diff.
 

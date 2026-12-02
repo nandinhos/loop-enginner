@@ -6,8 +6,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 
 - **Versão:** 0.9.1 publicada em 2026-11-30 (`main` e tag `v0.9.1` em
   `ff220a5`), correção de segurança do `--isolate` sobre a 0.9.0.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 41 de 41
-  local e no CI remoto (run `46560264345`). O caso 7c de `test-isolate-run`
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 44 de 44
+  local e no CI remoto (run `46783498156`, `dev` em `0f188c3`). O caso 7c de `test-isolate-run`
   falhava às vezes no CI (runs #35, #37 e #38): num runner lento a sessão
   não subia dentro do vigia de 2 s, o vigia matava antes da rotação e o
   teste lia isso como credencial perdida. Na v0.10.0 o caso só cobra a

@@ -24,7 +24,7 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
 - ~~estabilizar o caso 7c de `test-isolate-run`~~ feito;
 - por último, um `tests/lib.sh` comum, com os mutantes conhecidos
   reaplicados;
-- enxugar o README;
+- ~~enxugar o README~~ feito;
 - fora do escopo: os corpos protegidos pelo J2 e os layouts medidos.
 
 ## Isolamento (continuação da Fase E)

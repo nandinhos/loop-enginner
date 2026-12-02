@@ -67,6 +67,15 @@
   `AGENTS.md`; o `NOTICE` mantém a origem e os créditos e aponta o script
   no histórico do Git. O `format_duration` do `loop.sh` fica como está,
   por decisão do humano.
+- **README enxugado sem perder fato** (379 → 356 linhas, 2866 → 2636
+  palavras). Sem repetições: a pausa era descrita três vezes, as flags de
+  permissão de cada provider duas, e a configuração ficava espalhada entre a
+  instalação e a própria seção. Cada fato foi para a seção dele (ordem de
+  resolução do plano em "O documento de fases"; isolamento numa subseção com
+  os limites em lista própria; lista de arquivos da lib trocada pelo mapa do
+  `AGENTS.md`). Nenhum limite de segurança saiu. Conferido por diff dos
+  termos em código e dos números do texto antigo, e todos os links
+  relativos resolvem.
 
 ## v0.9.1 — 2026-11-30
 
