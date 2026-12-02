@@ -163,28 +163,30 @@ chmod +x "$HOME_COPY/lib/report.sh"
 assert grep -qF "lib/report.sh nao encontrado em $HOME_COPY (clone incompleto?)" <<< "$err_x"
 printf 'ok: script da lib sem permissao de execucao e recusado\n'
 
+# Mocks das engines: os testes abaixo nunca alcancam binario real, e o
+# resultado nao depende de haver engine instalada na maquina.
+ENG_BIN="$TMP/eng-bin"
+mkdir -p "$ENG_BIN"
+for b in codex claude agy opencode; do
+  printf '#!/bin/sh\nprintf "%%s\\n" "$0 $*" >> "%s/eng-chamadas"\n' "$TMP" > "$ENG_BIN/$b"
+  chmod +x "$ENG_BIN/$b"
+done
+
 # resume --target vale de fora do repositorio: o run roda no alvo (aqui para
 # por falta de plano), nao no diretorio atual.
 mkdir -p "$TMP/fora"
 set +e
-err_resume="$(cd "$TMP/fora" && bash "$CLI" resume --target "$REPO" </dev/null 2>&1)"
+err_resume="$(cd "$TMP/fora" && PATH="$ENG_BIN:$PATH" bash "$CLI" resume --target "$REPO" </dev/null 2>&1)"
 set -e
 assert_not grep -q "nao esta dentro de um repositorio Git" <<< "$err_resume"
 assert grep -q "Nenhum documento de fases encontrado" <<< "$err_resume"
 printf 'ok: resume --target roda no repositorio alvo\n'
 
 # run --menu abre o menu do config antes do run (sem terminal, so o cabecalho).
-# O menu detecta engines e lista o catalogo: mocks no PATH sombreiam os
-# binarios reais, que nunca podem ser chamados por teste.
-MENU_BIN="$TMP/menu-bin"
-mkdir -p "$MENU_BIN"
-for b in codex claude agy opencode; do
-  printf '#!/bin/sh\nprintf "%%s\\n" "$0 $*" >> "%s/menu-chamadas"\n' "$TMP" > "$MENU_BIN/$b"
-  chmod +x "$MENU_BIN/$b"
-done
+# O menu detecta engines e lista o catalogo pelos mocks.
 set +e
-out_menu="$(cd "$REPO" && PATH="$MENU_BIN:$PATH" timeout 20 bash "$CLI" run --menu </dev/null 2>&1)"
+out_menu="$(cd "$REPO" && PATH="$ENG_BIN:$PATH" timeout 20 bash "$CLI" run --menu </dev/null 2>&1)"
 set -e
 assert grep -q "CONFIGURAÇÃO PRÉVIA DO LOOP ENGINNER" <<< "$out_menu"
-[ -s "$TMP/menu-chamadas" ] || fail "run --menu nao consultou o catalogo pelo mock"
+[ -s "$TMP/eng-chamadas" ] || fail "run --menu nao consultou o catalogo pelo mock"
 printf 'ok: run --menu abre o config interativo\n'
