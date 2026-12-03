@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+## v0.10.2 — 2026-12-03
+
+Endurecimento do `--isolate` sobre a v0.10.1.
+
 - **Remontagem do sandbox a cada guarda (`--isolate`):** o hook, o `git` do
   motor e o gate 2 usavam a montagem feita no início do run, e um socket
   do host criado depois ficava alcançável por eles durante o run inteiro.

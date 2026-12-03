@@ -4,8 +4,9 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.10.1 em 2026-12-03, correção de segurança do `--isolate`
-  sobre a 0.10.0 (simplificação).
+- **Versão:** 0.10.2 em 2026-12-03: o sandbox do hook, do `git` do motor
+  e do gate 2 é remontado a cada guarda (sobre a 0.10.1, correção de
+  segurança do `--isolate`).
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 44 de 44
   local e no CI remoto (run `47098789086`, `main` em `27b55c7`, tag
   `v0.10.1`). Com a máquina sobrecarregada (carga 158 em 20
