@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Isolamento das sessoes do provider com bubblewrap (opt-in, --isolate).
 # Protege integridade contra escrita direta e contra os daemons do host com
-# socket de arquivo fora da $HOME (mascarados), nao confidencialidade: a
+# socket de arquivo fora da $HOME (mascarados, tambem por alias de bind
+# mount), nao confidencialidade: a
 # raiz fica legivel e a rede aberta (o provider precisa da API).
 # Carregado via `source` por lib/loop.sh.
 
@@ -66,6 +67,31 @@ _isolate_ro_dir() {
 # apontam para sockets. Diretorio de runtime que nao pode ser mascarado (/,
 # a $HOME ou acima dela) recusa o isolamento. Os sockets avulsos fora deles
 # ficam com _isolate_mask_socket_files, no fim da montagem.
+# _isolate_addr_paths VALOR -> _ISOLATE_ADDR: caminhos absolutos citados num
+# valor de ambiente. Varios enderecos (';' do D-Bus, ou linhas), pares
+# chave=valor (','), formas unix:/c, unix:path=/c e unix:///c, escapes %xx
+# do D-Bus. O valor inteiro (sem o prefixo) tambem entra: um caminho pode
+# ter ',' ou ';'. Quem chama confere com -S.
+_isolate_addr_paths() {
+  local a kv p
+  local -a addrs=() kvs=()
+  _ISOLATE_ADDR=()
+  IFS=';' read -r -a addrs <<< "${1//$'\n'/;}"
+  addrs+=("$1")
+  for a in ${addrs[@]+"${addrs[@]}"}; do
+    a="${a#unix://}"; a="${a#unix:}"
+    [[ "$a" = /* ]] && _ISOLATE_ADDR+=("$a")
+    IFS=',' read -r -a kvs <<< "$a"
+    for kv in ${kvs[@]+"${kvs[@]}"}; do
+      p="${kv#path=}"
+      [[ "$p" = /* ]] || continue
+      _ISOLATE_ADDR+=("$p")
+      [[ "$p" = *%* ]] && _ISOLATE_ADDR+=("$(printf '%b' "${p//%/\\x}")")
+    done
+  done
+  return 0
+}
+
 _isolate_mask_sockets() {
   local d l t v val home seen
   local -a fixed=(DBUS_SESSION_BUS_ADDRESS DOCKER_HOST SSH_AUTH_SOCK
@@ -96,8 +122,10 @@ _isolate_mask_sockets() {
   done < <(find /etc -maxdepth 2 -type l -print0 2>/dev/null)
   for v in "${fixed[@]}"; do ISOLATE_ARGS+=(--unsetenv "$v"); done
   while IFS= read -r v; do
-    val="${!v-}"; val="${val#unix:path=}"; val="${val#unix://}"; val="${val%%[,;]*}"
-    [ -n "$val" ] && [ -S "$val" ] && ISOLATE_ARGS+=(--unsetenv "$v")
+    _isolate_addr_paths "${!v-}"
+    for val in ${_ISOLATE_ADDR[@]+"${_ISOLATE_ADDR[@]}"}; do
+      [ -S "$val" ] && { ISOLATE_ARGS+=(--unsetenv "$v"); break; }
+    done
   done < <(compgen -e)
   return 0
 }
@@ -111,6 +139,49 @@ _isolate_mask_sockets() {
 # nenhuma montagem posterior reexpor o socket. Fica de fora a $HOME (limite
 # declarado). Nao cobertos: socket criado depois da montagem, socket que
 # escuta em outro network namespace sem variavel apontando para ele.
+# _isolate_mount_aliases CAMINHO... -> os outros caminhos de cada um pelas
+# montagens do mesmo dispositivo cuja raiz o contem (bind mount), lidos de
+# /proc/self/mountinfo. Um por linha; quem chama confere com -S.
+_isolate_mount_aliases() {
+  [ "$#" -gt 0 ] || return 0
+  awk '
+    function unesc(s,  out, c) {
+      out = ""
+      while (match(s, /\\[0-7][0-7][0-7]/)) {
+        c = substr(s, RSTART + 1, 1) * 64 + substr(s, RSTART + 2, 1) * 8 + substr(s, RSTART + 3, 1)
+        out = out substr(s, 1, RSTART - 1) sprintf("%c", c); s = substr(s, RSTART + 4)
+      }
+      return out s
+    }
+    function covers(m, p) { return m == "/" || p == m || index(p, m "/") == 1 }
+    NR == FNR { n++; dev[n] = $3; root[n] = unesc($4); mp[n] = unesc($5); next }
+    {
+      c = $0; best = 0
+      for (i = 1; i <= n; i++)
+        if (covers(mp[i], c) && (best == 0 || length(mp[i]) >= length(mp[best]))) best = i
+      if (!best) next
+      r = (root[best] == "/") ? "" : root[best]
+      fr = r ((mp[best] == "/") ? c : substr(c, length(mp[best]) + 1))
+      for (i = 1; i <= n; i++) {
+        if (i == best || dev[i] != dev[best]) continue
+        r2 = (root[i] == "/") ? "" : root[i]
+        if (r2 != "" && fr != r2 && index(fr, r2 "/") != 1) continue
+        a = ((mp[i] == "/") ? "" : mp[i]) substr(fr, length(r2) + 1)
+        print (a == "" ? "/" : a)
+      }
+    }
+  ' /proc/self/mountinfo <(printf '%s\n' "$@")
+}
+
+# _isolate_hardlinked CAMINHO... -> o primeiro com mais de um nome (hard
+# link), ou nada. Decide so pela saida: sob pipefail, um caminho que sumiu no
+# meio faria o find sair com erro e esconderia o achado.
+_isolate_hardlinked() {
+  local c
+  c="$(printf '%s\0' "$@" | xargs -0 sh -c 'find "$@" -maxdepth 0 -links +1 -print 2>/dev/null; exit 0' _)" || true
+  printf '%s' "${c%%$'\n'*}"
+}
+
 _isolate_covers() { [ "$1" = / ] || [ "$2" = "$1" ] || [[ "$2" = "$1"/* ]]; }
 
 _isolate_mask_socket_files() {
@@ -144,8 +215,8 @@ _isolate_mask_socket_files() {
     esac
   done < <(tail -n +2 /proc/net/unix)
   while IFS= read -r v; do
-    val="${!v-}"; val="${val#unix:path=}"; val="${val#unix://}"; val="${val%%[,;]*}"
-    [[ "$val" = /* ]] && socks+=("$val")
+    _isolate_addr_paths "${!v-}"
+    socks+=(${_ISOLATE_ADDR[@]+"${_ISOLATE_ADDR[@]}"})
   done < <(compgen -e)
   for p in ${socks[@]+"${socks[@]}"}; do [ -S "$p" ] && live+=("$p"); done
   [ "${#live[@]}" -gt 0 ] || return 0
@@ -168,6 +239,19 @@ _isolate_mask_socket_files() {
     done
   fi
   rm -f "$rp"
+  # um socket com mais de um nome (hard link) teria nomes que so uma
+  # varredura do disco acharia: recusa
+  c="$(_isolate_hardlinked "${resolved[@]}")"
+  if [ -n "$c" ]; then
+    printf 'Isolamento recusado: socket do host com mais de um nome (hard link): %s; os outros nomes so seriam achados varrendo o disco.\n' "$c" >&2
+    return 1
+  fi
+  # o mesmo socket por outro caminho (bind mount do host, por mountinfo)
+  local aliases
+  aliases="$(_isolate_mount_aliases "${resolved[@]}")" || { printf 'Isolamento recusado: /proc/self/mountinfo ilegivel; sem ele, um socket do host visto por outro caminho (bind mount) ficaria alcancavel.\n' >&2; return 1; }
+  while IFS= read -r c; do
+    [ -n "$c" ] && [ -S "$c" ] && resolved+=("$c")
+  done <<< "$aliases"
   while IFS= read -r -d '' c; do
     _isolate_covers "$home" "$c" && continue
     # caminhos em que c aparece: cada bind cuja origem contem c

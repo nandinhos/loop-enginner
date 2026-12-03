@@ -20,8 +20,10 @@ SRV3=""
 SRV4=""
 SRV5=""
 SRV6=""
+SRV7=""
+SRV8=""
 # sem daemon no ar o kill falha: '|| true' para o rm rodar mesmo assim
-trap 'kill $SRV $SRV2 $SRV3 $SRV4 $SRV5 $SRV6 2>/dev/null || true; rm -rf "$TMP" "$RUNDIR" "$VARDIR"' EXIT
+trap 'kill $SRV $SRV2 $SRV3 $SRV4 $SRV5 $SRV6 $SRV7 $SRV8 2>/dev/null || true; rm -rf "$TMP" "$RUNDIR" "$VARDIR"' EXIT
 
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
@@ -155,6 +157,73 @@ if out="$(bash -c 'source "$1/lib/isolate.sh"; ISOLATE_ARGS=(--ro-bind / / --opc
   fail "opcao desconhecida do bwrap aceita pela mascara de sockets"
 fi
 grep -q 'sem regra de mascara' <<< "$out" || fail "recusa sem a causa: $out"
+
+# 6h. variaveis com varios enderecos: o socket de outro netns aparece so pela
+# variavel, em qualquer forma (unix:/c, segundo endereco do D-Bus, path= no
+# meio dos pares, escape %xx do D-Bus para ',')
+for forma in "unix:$SOCK5" "unix:abstract=x;unix:path=$SOCK5" "tcp:host=h,port=1;unix:guid=1,path=$SOCK5,x=y"; do
+  out="$(sonda_em "$SOCK5" MEU_ENDERECO="$forma")" || fail "endereco '$forma': sessao falhou: $out"
+  grep -q BLOQUEADO <<< "$out" || fail "socket de outro netns alcancavel pela variavel '$forma': $out"
+done
+mkdir -p "$VARDIR/a,b"
+SOCK7="$VARDIR/a,b/netns.sock"
+bwrap --die-with-parent --unshare-net --ro-bind / / --dev /dev --proc /proc --bind "$VARDIR" "$VARDIR" \
+  python3 -c 'import socket, sys
+s = socket.socket(socket.AF_UNIX); s.bind(sys.argv[1]); s.listen(8)
+while True:
+    c, _ = s.accept(); c.sendall(b"PONG"); c.close()' "$SOCK7" &
+SRV7=$!
+for _ in $(seq 50); do [ -S "$SOCK7" ] && break; sleep 0.1; done
+[ "$(python3 -c "$sonda" "$SOCK7")" = PONG ] || fail 'controle: socket de outro netns (com virgula) nao respondeu no host'
+out="$(sonda_em "$SOCK7" DBUS_SESSION_BUS_ADDRESS="unix:path=${SOCK7//,/%2c},guid=1")" || fail "escape: sessao falhou: $out"
+grep -q BLOQUEADO <<< "$out" || fail "socket apontado com escape %2c do D-Bus alcancavel: $out"
+out="$(MEU_ENDERECO="unix:abstract=x;unix:path=$SOCK5" bash -c '
+  source "$1/lib/isolate.sh"; isolate_args impl "$2" || exit 9
+  bwrap "${ISOLATE_ARGS[@]}" sh -c "printf \"[%s]\" \"\${MEU_ENDERECO-}\""' _ "$ROOT" "$REPO" 2>&1)" || fail "unset: sessao falhou: $out"
+[ "$out" = "[]" ] || fail "variavel com o socket no segundo endereco chegou a sessao: $out"
+printf 'ok: variaveis com varios enderecos, pares e escapes revelam o socket\n'
+
+# 6i. o mesmo socket por outro caminho (bind mount do host): o alias tambem
+# vira /dev/null. Um bwrap externo faz as vezes do host: o socket mora num
+# tmpfs proprio (outro dispositivo que o da raiz) e o alias e um bind de um
+# subdiretorio dele.
+FSDIR="$VARDIR/fs"
+mkdir -p "$FSDIR" "$VARDIR/alias"
+# (duas camadas: a origem de um --bind e lida na visao de quem chama o bwrap)
+out="$(bwrap --die-with-parent --dev-bind / / --tmpfs "$FSDIR" --dir "$FSDIR/alvo" \
+    bwrap --die-with-parent --dev-bind / / --bind "$FSDIR/alvo" "$VARDIR/alias" bash -c '
+  python3 -c "import socket, sys
+s = socket.socket(socket.AF_UNIX); s.bind(sys.argv[1]); s.listen(8)
+while True:
+    c, _ = s.accept(); c.sendall(b\"PONG\"); c.close()" "$4" &
+  srv=$!; trap "kill $srv 2>/dev/null || true" EXIT
+  for _ in $(seq 50); do [ -S "$4" ] && break; sleep 0.1; done
+  [ "$(python3 -c "$3" "$5")" = PONG ] || { echo "CONTROLE: alias nao responde"; exit 0; }
+  source "$1/lib/isolate.sh"; isolate_args impl "$2" || exit 9
+  bwrap "${ISOLATE_ARGS[@]}" python3 -c "$3" "$5"
+  bwrap "${ISOLATE_ARGS[@]}" python3 -c "$3" "$4"
+' _ "$ROOT" "$REPO" "$sonda" "$FSDIR/alvo/daemon.sock" "$VARDIR/alias/daemon.sock" 2>&1)" || fail "alias: sessao falhou: $out"
+! grep -q CONTROLE <<< "$out" || fail "alias: $out"
+[ "$(grep -c BLOQUEADO <<< "$out")" -eq 2 ] || fail "socket alcancavel pelo alias de bind mount (ou pelo caminho original): $out"
+printf 'ok: socket visto por outro caminho (bind mount) tambem fica mascarado\n'
+
+# 6j. socket com mais de um nome (hard link): os outros nomes so seriam
+# achados varrendo o disco, entao recusa
+SOCK8="$VARDIR/hl-alvo.sock"
+daemon "$SOCK8"; SRV8=$!
+for _ in $(seq 50); do [ -S "$SOCK8" ] && break; sleep 0.1; done
+[ -S "$SOCK8" ] || fail 'socket do hard link nao subiu'
+ln "$SOCK8" "$VARDIR/hardlink.sock"
+# sob pipefail, como no loop.sh
+if out="$(bash -o pipefail -c 'source "$1/lib/isolate.sh"; isolate_args impl "$2"' _ "$ROOT" "$REPO" 2>&1)"; then
+  fail "socket com hard link aceito"
+fi
+grep -q 'mais de um nome' <<< "$out" || fail "recusa do hard link sem a causa: $out"
+# um caminho que sumiu no meio da lista nao esconde o achado (pipefail)
+c="$(bash -o pipefail -c 'source "$1/lib/isolate.sh"; _isolate_hardlinked /nao/existe "$2"' _ "$ROOT" "$VARDIR/hardlink.sock")"
+[ "$c" = "$VARDIR/hardlink.sock" ] || fail "hard link escondido por caminho sumido na lista: '$c'"
+rm -f "$VARDIR/hardlink.sock"
+printf 'ok: socket do host com hard link recusa o isolamento\n'
 
 # 7. diretorio de runtime que nao pode ser mascarado (a propria $HOME): recusa
 if out="$(XDG_RUNTIME_DIR="$HOME" bash -c 'source "$1/lib/isolate.sh"; isolate_args impl "$2"' _ "$ROOT" "$REPO" 2>&1)"; then

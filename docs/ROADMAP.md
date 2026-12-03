@@ -11,10 +11,6 @@ e as provas, no [STATUS](STATUS.md).
   versão e o diff contra o layout declarado.
 - Fronteira de IPC/keyring, sockets abstratos e rede (filtro por destino é
   uma fase própria).
-- Máscara de sockets por dispositivo e inode, não só por nome: aliases por
-  bind mount do host e hard links de um mesmo socket (`mountinfo`,
-  `-samefile`); variáveis com vários endereços (`;`, `,`, `path=` em
-  qualquer posição, escapes do D-Bus).
 
 ## Validação ao vivo ainda pendente
 

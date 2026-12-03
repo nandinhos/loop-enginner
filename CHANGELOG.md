@@ -2,6 +2,31 @@
 
 ## Não lançado
 
+- **Socket do host por outro caminho (`--isolate`):** a máscara de sockets
+  avulsos olhava só o caminho registrado. Agora ela lê o
+  `/proc/self/mountinfo` e mascara também os outros caminhos do mesmo
+  socket por bind mount. Nesta máquina, 1046 dos 1066 sockets fora da
+  `$HOME` têm alias, todos em áreas já escondidas (`/tmp`, `/mnt/wsl` e
+  `/mnt/wslg`). Se o `mountinfo` não puder ser lido, o isolamento é
+  recusado.
+- **Socket com hard link:** os outros nomes só seriam achados varrendo o
+  disco, então um socket do host com mais de um nome recusa o isolamento.
+  Nesta máquina, nenhum dos 1081 sockets vivos fora da `$HOME` tem.
+- **Variáveis com vários endereços:** a leitura parava no primeiro `,` ou
+  `;` e não entendia a forma `unix:/caminho` (usada no `PULSE_SERVER`).
+  Agora entende vários endereços do D-Bus, `path=` em qualquer posição dos
+  pares, `unix:/c`, `unix:path=/c`, `unix:///c` e escapes `%xx`. Vale para
+  a máscara e para tirar a variável do ambiente.
+- Custo medido nesta máquina, que varia com a carga e com o número de
+  sockets (1078 listados nesta medição): a montagem passou de cerca de
+  1,0 s para 1,6 s, quase todo no cálculo de visibilidade dos aliases.
+- `test-isolate-sockets` ganhou os casos 6h (formas de endereço, segundo
+  endereço, `path=` no meio, escape `%2c`, variável fora do ambiente), 6i
+  (alias por bind mount de um tmpfs próprio, em bwrap aninhado) e 6j
+  (hard link recusa, inclusive com um caminho sumido no meio da lista sob
+  `pipefail`). Oito mutantes pegos; os 10 da v0.10.1 seguem pegos.
+  Sem teste: a recusa por `mountinfo` ilegível.
+
 ## v0.10.2 — 2026-12-03
 
 Endurecimento do `--isolate` sobre a v0.10.1.

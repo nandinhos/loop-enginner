@@ -28,9 +28,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Próximo item sem cota: máscara por dispositivo e inode e variáveis com
-  vários endereços ([ROADMAP](ROADMAP.md)). Os itens de strace e de
-  validação ao vivo consomem cota.
+- Push da `dev` com o ok do humano: máscara por alias de bind mount, recusa
+  de hard link e variáveis com vários endereços (ver "Não lançado" no
+  [CHANGELOG](../CHANGELOG.md)). Suíte local 44 de 44, oito mutantes novos
+  pegos e os 10 da v0.10.1 seguem pegos.
+- Itens restantes do [ROADMAP](ROADMAP.md): strace de Claude e OpenCode e
+  validação ao vivo consomem cota; fronteira de IPC/keyring depende da
+  decisão do humano.
 - Opcional, para decidir: tirar as esperas fixas do caso 7b e da prova de
   interrupção de `test-isolate-run`, como foi feito no 7c.
 
