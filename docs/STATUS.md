@@ -4,8 +4,8 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.9.1 publicada em 2026-11-30 (`main` e tag `v0.9.1` em
-  `ff220a5`), correção de segurança do `--isolate` sobre a 0.9.0.
+- **Versão:** 0.10.0 publicada em 2026-12-03 (`main` e tag `v0.10.0`),
+  simplificação sem perda de efetividade sobre a 0.9.1.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 44 de 44
   local e no CI remoto (run `47042295754`, `dev` em `836d539`, com
   `tests/lib.sh`). Com a máquina sobrecarregada (carga 158 em 20

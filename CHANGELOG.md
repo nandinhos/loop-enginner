@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+## v0.10.0 — 2026-12-03
+
+Simplificação sem perda de efetividade: as mesmas garantias com menos
+código repetido, com saídas congeladas por snapshot e mutantes reaplicados
+em cada item.
+
 - **Linha de base da v0.10.0:** teste novo `test-snapshots` congela as saídas
   visíveis (ajuda da CLI e do `run`, `config --check` sob mock e o bloco
   gravado no `config.env`, `status`, relatório no terminal e em `report.md`,

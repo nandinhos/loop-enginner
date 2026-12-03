@@ -6,16 +6,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-03)
 
-- v0.9.1 publicada: `main` e tag `v0.9.1` em `ff220a5`. Fecha o furo de
-  integridade do `--isolate` (sockets de arquivo do host). CI 41 de 41 e
-  verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
-- Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
-  v0.9.1.
-- v0.10.0 (simplificação) com todos os itens do [ROADMAP](ROADMAP.md)
-  feitos na `dev`. O último, `tests/lib.sh` comum com os mutantes
-  reaplicados, está em `836d539`, já enviado. CI verde nesse commit (run
-  `47042295754`, 44 de 44), `shellcheck -S error` limpo, snapshots sem
-  diff, 11 mutantes pegos.
+- v0.10.0 publicada em 2026-12-03: `main` e tag `v0.10.0` (simplificação,
+  todos os itens do [ROADMAP](ROADMAP.md) feitos). A v0.9.1 continua sendo a
+  última com verificação real sob `--isolate` (Codex e AGY); a v0.10.0 não
+  mudou comportamento, só estrutura, e foi validada por suíte, snapshots e
+  mutantes.
+- Esteira `dev` → `main` em vigor (ver `AGENTS.md`).
 - Decisões do humano em 2026-12-01: a nova ordem das chaves no
   `config.env` (codex, claude, agy, opencode; modelo antes de esforço)
   fica; o `format_duration` do `loop.sh` (sem zeros à esquerda, vai para
@@ -26,9 +22,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Preparar a promoção da v0.10.0 (CHANGELOG com versão e data,
-  `--ff-only` para a `main`, tag). Push, promoção e tag só com o ok do
-  humano.
+- Escolher o próximo item do [ROADMAP](ROADMAP.md) com o humano; o
+  primeiro da fila é medir Claude e OpenCode com strace (consome cota).
 - Opcional, para decidir: tirar as esperas fixas do caso 7b e da prova de
   interrupção, como foi feito no 7c.
 
