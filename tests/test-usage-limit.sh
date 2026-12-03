@@ -10,7 +10,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 hermetic_reset
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 BIN="$TMP/bin"
 mkdir -p "$BIN"
@@ -36,10 +37,7 @@ MOCK
 chmod +x "$BIN/agy"
 
 init_repo() {
-  mkdir -p "$1"
-  git -C "$1" init -q -b main
-  git -C "$1" config user.email t@example.invalid
-  git -C "$1" config user.name t
+  git_init_repo "$1"
   printf '## Phase 1: Entrega\n- [ ] Criar feature.txt\n' > "$1/PHASES.md"
   git -C "$1" add PHASES.md
   git -C "$1" commit -qm base

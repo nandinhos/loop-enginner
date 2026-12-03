@@ -7,7 +7,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 # shellcheck source=/dev/null
 source "$ROOT/lib/isolate.sh"
@@ -23,14 +24,7 @@ if out="$(PATH="$TMP/bwrap-quebrado:/usr/bin:/bin" isolate_check 2>&1)"; then fa
 grep -q 'uid map' <<< "$out" || fail "mensagem sem a causa do bwrap: $out"
 printf 'ok: isolate_check e fail-closed sem bwrap e com sandbox bloqueado\n'
 
-if ! isolate_check >/dev/null 2>&1; then
-  if [ "${CI_REQUIRE_BWRAP:-0}" = 1 ]; then
-    printf 'FALHOU: isolamento obrigatorio indisponivel (%s)\n' "$(isolate_check 2>&1 | head -1)" >&2
-    exit 1
-  fi
-  printf 'PULADO: bwrap indisponivel ou user namespace bloqueado (%s)\n' "$(isolate_check 2>&1 | head -1)"
-  exit 0
-fi
+require_isolation
 
 REPO="$TMP/repo"
 mkdir -p "$REPO/.loop-enginner" "$TMP/fora"

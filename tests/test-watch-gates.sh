@@ -8,15 +8,9 @@ WATCH="$ROOT/lib/loop-watch.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
-assert_contains() {
-  local haystack="$1" needle="$2" msg="$3"
-  case "$haystack" in
-    *"$needle"*) ;;
-    *) printf '%s\n' "$haystack" >&2; fail "$msg (esperado: $needle)" ;;
-  esac
-}
 
 assert_max_width() {
   local out="$1" max_w="$2" label="$3"

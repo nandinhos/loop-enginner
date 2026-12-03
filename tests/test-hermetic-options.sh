@@ -4,7 +4,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HERMETIC="$ROOT/tests/hermetic.sh"
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 [ -f "$HERMETIC" ] || fail "tests/hermetic.sh nao encontrado"
 

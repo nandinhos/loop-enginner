@@ -2,14 +2,15 @@
 # Recuperacao integral, checkpoints e exclusao mutua em repositorios descartaveis.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
+# a recovery usa a fail() de quem chama quando ela existe; aqui ela nao existe
+unset -f fail
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 test_fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 init_repo() {
-  mkdir -p "$1"
-  git -C "$1" init -q -b test
-  git -C "$1" config user.email test@example.invalid
-  git -C "$1" config user.name 'Loop Test'
+  git_init_repo "$1"
   printf 'original\n' > "$1/base.txt"
   printf 'remover\n' > "$1/delete.txt"
   printf 'renomear\n' > "$1/rename.txt"

@@ -8,7 +8,8 @@ CLI="$ROOT/bin/loop-enginner"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 export HOME="$TMP/home" NO_COLOR=1 LC_ALL=C.UTF-8
 mkdir -p "$HOME" "$TMP/bin" "$TMP/args"

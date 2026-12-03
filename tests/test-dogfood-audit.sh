@@ -12,7 +12,8 @@ JUDGE="$ROOT/tools/dogfood-judge.sh"
 TMP="$(mktemp -d)"
 trap 'chmod -R u+w "$TMP" 2>/dev/null; rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 bash -n "$HOOK" || fail "bash -n: tools/dogfood-audit-hook.sh"
 [ -x "$HOOK" ] || fail "nao executavel: tools/dogfood-audit-hook.sh"
@@ -22,9 +23,7 @@ RUNNER="$TMP/runner" AUD="$TMP/audit" U="$TMP/unit"
 mkdir -p "$RUNNER/lib" "$U"
 printf 'motor\n' > "$RUNNER/lib/loop.sh"
 (cd "$RUNNER" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$TMP/seal.sha256"
-git -C "$U" init -q
-git -C "$U" config user.email "test@example.invalid"
-git -C "$U" config user.name "Loop Test"
+git_init_repo "$U"
 mkdir -p "$U/tests" && printf 'x\n' > "$U/tests/a" && git -C "$U" add -A && git -C "$U" commit -qm base
 
 hookin() { local dir="$1"; shift
@@ -93,9 +92,7 @@ printf 'ok: runner adulterado gera ALERTA e pede pausa graciosa\n'
 # --- ponta a ponta com o motor ----------------------------------------------
 R="$TMP/e2e" BIN="$TMP/bin" OLD="$TMP/old" RUN2="$TMP/runner2" AUD2="$TMP/audit2"
 mkdir -p "$R/lib" "$R/tests" "$BIN" "$RUN2"
-git -C "$R" init -q
-git -C "$R" config user.email "test@example.invalid"
-git -C "$R" config user.name "Loop Test"
+git_init_repo "$R"
 printf '#!/usr/bin/env bash\n[ -f "$(dirname "$0")/../README" ]\n' > "$R/tests/test-base.sh"
 printf 'base\n' > "$R/README"
 chmod +x "$R/tests/test-base.sh"

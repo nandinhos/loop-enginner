@@ -115,6 +115,7 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `install-global.sh` | Symlink em `~/.local/bin` (máquina), com `--uninstall` |
 | `templates/` | `PHASES`, `config.env` e `hook` de exemplo copiados no install |
 | `tests/run-tests.sh` | Suíte completa (sintaxe, install, run com mock, juiz) |
+| `tests/lib.sh` | Helpers comuns da suíte (`fail`, `assert*`, `git_init_repo`, `require_isolation`) |
 | `tools/dogfood-judge.sh` | Juiz mecânico (gate 2) do dogfooding: testes consolidados imutáveis, autorização por feature, gates protegidos, teste novo precisa provar o defeito |
 | `tools/dogfood-audit-hook.sh` | Hook auditor do dogfooding: eventos, selo do runner (alerta + pausa) e ledger do consolidado |
 | `tools/dogfood-evidence.sh` | Registrador de evidências (PRE antes de RES, só-acréscimo, `--verificar`) |

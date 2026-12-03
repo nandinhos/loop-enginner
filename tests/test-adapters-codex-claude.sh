@@ -7,7 +7,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap '[ -n "${KEEP_TMP:-}" ] || rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 mkdir -p "$TMP/bin"
 # Grava uma linha por chamada: provider, CLAUDECODE visivel?, argv com o
@@ -45,9 +46,7 @@ run_case() {
   local name="$1" engine="$2"; shift 2
   local repo="$TMP/repo-$name"
   mkdir -p "$repo" "$TMP/mock-$name"
-  git -C "$repo" init -q -b prova
-  git -C "$repo" config user.name Teste
-  git -C "$repo" config user.email teste@example.invalid
+  git_init_repo "$repo"
   printf '## Phase 1: Entrega\n- [ ] Criar resultado\n' > "$repo/PHASES.md"
   git -C "$repo" add PHASES.md
   git -C "$repo" commit -qm base

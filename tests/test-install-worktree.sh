@@ -11,17 +11,13 @@ CLI="$ROOT/bin/loop-enginner"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
-assert() { "$@" >/dev/null 2>&1 || fail "assert falhou: $*"; }
-assert_not() { ! "$@" >/dev/null 2>&1 || fail "assert_not falhou: $*"; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 clean() { [ -z "$(git -C "$1" status --porcelain)" ]; }
 
 # 1. Cenario: repo neutro sem .gitignore + worktree unico
 REPO1="$TMP/repo1"
-mkdir -p "$REPO1"
-git -C "$REPO1" init -q
-git -C "$REPO1" config user.email "test@example.invalid"
-git -C "$REPO1" config user.name "Loop Test"
+git_init_repo "$REPO1"
 printf 'base\n' > "$REPO1/base.txt"
 git -C "$REPO1" add base.txt
 git -C "$REPO1" commit -qm "base"
@@ -52,10 +48,7 @@ printf 'ok: uninstall em worktree unico remove linha do exclude comum e deixa ar
 
 # 2. Cenario: install no checkout principal E num worktree
 REPO2="$TMP/repo2"
-mkdir -p "$REPO2"
-git -C "$REPO2" init -q
-git -C "$REPO2" config user.email "test@example.invalid"
-git -C "$REPO2" config user.name "Loop Test"
+git_init_repo "$REPO2"
 printf 'base\n' > "$REPO2/base.txt"
 git -C "$REPO2" add base.txt
 git -C "$REPO2" commit -qm "base"
@@ -94,10 +87,7 @@ printf 'ok: uninstall do principal remove linha do exclude comum apos desinstala
 
 # 3. Cenario: ordem invertida (uninstall do principal primeiro, depois do worktree)
 REPO3="$TMP/repo3"
-mkdir -p "$REPO3"
-git -C "$REPO3" init -q
-git -C "$REPO3" config user.email "test@example.invalid"
-git -C "$REPO3" config user.name "Loop Test"
+git_init_repo "$REPO3"
 printf 'base\n' > "$REPO3/base.txt"
 git -C "$REPO3" add base.txt
 git -C "$REPO3" commit -qm "base"

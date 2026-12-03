@@ -5,7 +5,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLI="$ROOT/bin/loop-enginner"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 mkdir -p "$TMP/repo/.loop-enginner" "$TMP/home/lib"
 git -C "$TMP/repo" init -q
 cp "$ROOT/lib/config.sh" "$TMP/home/lib/config.sh"

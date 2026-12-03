@@ -22,8 +22,8 @@ suíte verde e diff vazio nos snapshots de saída em cada um:
 - ~~aposentar `tools/fork-from-upstream.py` e o invariante dele no
   AGENTS.md~~ feito;
 - ~~estabilizar o caso 7c de `test-isolate-run`~~ feito;
-- por último, um `tests/lib.sh` comum, com os mutantes conhecidos
-  reaplicados;
+- ~~por último, um `tests/lib.sh` comum, com os mutantes conhecidos
+  reaplicados~~ feito;
 - ~~enxugar o README~~ feito;
 - fora do escopo: os corpos protegidos pelo J2 e os layouts medidos.
 

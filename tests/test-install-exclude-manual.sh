@@ -11,9 +11,8 @@ CLI="$ROOT/bin/loop-enginner"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
-assert() { "$@" >/dev/null 2>&1 || fail "assert falhou: $*"; }
-assert_not() { ! "$@" >/dev/null 2>&1 || fail "assert_not falhou: $*"; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 clean() { [ -z "$(git -C "$1" status --porcelain)" ]; }
 
 resolve_exclude() {
@@ -29,10 +28,7 @@ resolve_exclude() {
 
 new_repo_with_worktree() {
   local repo="$1" wt="$2" branch="$3"
-  mkdir -p "$repo"
-  git -C "$repo" init -q
-  git -C "$repo" config user.email "test@example.invalid"
-  git -C "$repo" config user.name "Loop Test"
+  git_init_repo "$repo"
   printf 'base\n' > "$repo/base.txt"
   git -C "$repo" add base.txt
   git -C "$repo" commit -qm "base"

@@ -2,6 +2,8 @@
 # Retomada conserva seleção explícita de modelo e esforço, com override atual.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
@@ -21,10 +23,7 @@ chmod +x "$TMP/bin/opencode"
 run_case() (
   local name="$1" expected_model="$2" expected_effort="$3" repo="$TMP/$1"
   shift 3
-  mkdir -p "$repo"
-  git -C "$repo" init -q -b prova
-  git -C "$repo" config user.name Teste
-  git -C "$repo" config user.email teste@example.invalid
+  git_init_repo "$repo"
   printf '## Phase 1: Entrega\n- [ ] Criar resultado\n' > "$repo/PHASES.md"
   git -C "$repo" add PHASES.md
   git -C "$repo" commit -qm base

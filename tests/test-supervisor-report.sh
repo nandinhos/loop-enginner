@@ -8,15 +8,9 @@ CLI="$ROOT/bin/loop-enginner"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
-assert_contains() {
-  local haystack="$1" needle="$2" msg="$3"
-  case "$haystack" in
-    *"$needle"*) ;;
-    *) printf '%s\n' "$haystack" >&2; fail "$msg (esperado: $needle)" ;;
-  esac
-}
 
 BIN="$TMP/bin"
 mkdir -p "$BIN"
@@ -129,10 +123,7 @@ chmod +x "$BIN/agy"
 
 init_repo() {
   local dir="$1" body="$2"
-  mkdir -p "$dir"
-  git -C "$dir" init -q
-  git -C "$dir" config user.email "test@example.invalid"
-  git -C "$dir" config user.name "Loop Test"
+  git_init_repo "$dir"
   printf '%s\n' "$body" > "$dir/PHASES.md"
   git -C "$dir" add PHASES.md
   git -C "$dir" commit -qm "plano inicial"

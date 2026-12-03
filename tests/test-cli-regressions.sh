@@ -6,12 +6,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLI="$ROOT/bin/loop-enginner"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 repo() {
-  mkdir -p "$1"
-  git -C "$1" init -q
-  git -C "$1" config user.name 'Loop Test'
-  git -C "$1" config user.email 'test@example.invalid'
+  git_init_repo "$1"
   printf 'base\n' > "$1/base.txt"
   git -C "$1" add base.txt
   git -C "$1" commit -qm base

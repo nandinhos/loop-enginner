@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin" "$TMP/repo"
@@ -19,10 +21,7 @@ MOCK
 chmod +x "$TMP/bin/codex" "$TMP/bin/claude"
 for provider in codex claude; do
   repo="$TMP/repo/$provider"
-  mkdir -p "$repo"
-  git -C "$repo" init -q
-  git -C "$repo" config user.email test@example.invalid
-  git -C "$repo" config user.name Teste
+  git_init_repo "$repo"
   printf '## Phase 1: Entrega\n- [ ] Criar feature\n' > "$repo/PHASES.md"
   git -C "$repo" add PHASES.md
   git -C "$repo" commit -qm base

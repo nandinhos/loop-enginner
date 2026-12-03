@@ -9,15 +9,11 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 REPO="$TMP/repo"
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
-assert() { "$@" >/dev/null 2>&1 || fail "assert falhou: $*"; }
-assert_not() { ! "$@" >/dev/null 2>&1 || fail "assert_not falhou: $*"; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 clean() { [ -z "$(git -C "$REPO" status --porcelain)" ]; }
 
-mkdir -p "$REPO"
-git -C "$REPO" init -q
-git -C "$REPO" config user.email "test@example.invalid"
-git -C "$REPO" config user.name "Loop Test"
+git_init_repo "$REPO"
 printf 'base\n' > "$REPO/base.txt"
 git -C "$REPO" add base.txt
 git -C "$REPO" commit -qm "base"

@@ -2,6 +2,8 @@
 # Planos distintos podem reutilizar IDs sem herdar commits ou consumo.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin" "$TMP/repo"
@@ -13,9 +15,7 @@ printf 'tokens used\n%s\n' "$MOCK_TOKENS"
 MOCK
 chmod +x "$TMP/bin/codex"
 repo="$TMP/repo"
-git -C "$repo" init -q -b prova
-git -C "$repo" config user.name Teste
-git -C "$repo" config user.email teste@example.invalid
+git_init_repo "$repo"
 printf '## Phase 1: Plano antigo\n- [ ] Criar antigo\n' > "$repo/PHASES.md"
 git -C "$repo" add PHASES.md
 git -C "$repo" commit -qm base

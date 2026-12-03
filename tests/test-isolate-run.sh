@@ -6,18 +6,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap '[ -n "${KEEP_TMP:-}" ] || { chmod -R u+w "$TMP" 2>/dev/null; rm -rf "$TMP"; }' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 # shellcheck source=/dev/null
 source "$ROOT/lib/isolate.sh"
-if ! isolate_check >/dev/null 2>&1; then
-  if [ "${CI_REQUIRE_BWRAP:-0}" = 1 ]; then
-    printf 'FALHOU: isolamento obrigatorio indisponivel (%s)\n' "$(isolate_check 2>&1 | head -1)" >&2
-    exit 1
-  fi
-  printf 'PULADO: bwrap indisponivel ou user namespace bloqueado (%s)\n' "$(isolate_check 2>&1 | head -1)"
-  exit 0
-fi
+require_isolation
 REAL_BWRAP="$(command -v bwrap)"
 export REAL_BWRAP
 # estado do provider hermetico: nunca o ~/.codex real (credencial do usuario),
@@ -84,10 +78,7 @@ chmod +x "$TMP/bin/bwrap"
 
 init_repo() {
   local repo="$1"
-  mkdir -p "$repo"
-  git -C "$repo" init -q -b main
-  git -C "$repo" config user.name Teste
-  git -C "$repo" config user.email teste@example.invalid
+  git_init_repo "$repo"
   printf '## Phase 1: Entrega\n- [ ] Criar resultado\n' > "$repo/PHASES.md"
   git -C "$repo" add PHASES.md
   git -C "$repo" commit -qm base

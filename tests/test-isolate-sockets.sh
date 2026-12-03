@@ -13,19 +13,13 @@ RUNDIR="$(mktemp -d "$HOME/.loop-enginner-sock-test.XXXXXX")"
 SRV=""
 trap '[ -z "$SRV" ] || kill "$SRV" 2>/dev/null; rm -rf "$TMP" "$RUNDIR"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 # shellcheck source=/dev/null
 source "$ROOT/lib/isolate.sh"
 
-if ! isolate_check >/dev/null 2>&1; then
-  if [ "${CI_REQUIRE_BWRAP:-0}" = 1 ]; then
-    printf 'FALHOU: isolamento obrigatorio indisponivel (%s)\n' "$(isolate_check 2>&1 | head -1)" >&2
-    exit 1
-  fi
-  printf 'PULADO: bwrap indisponivel ou user namespace bloqueado (%s)\n' "$(isolate_check 2>&1 | head -1)"
-  exit 0
-fi
+require_isolation
 command -v python3 >/dev/null || fail 'python3 ausente (necessario para criar o socket de teste)'
 
 REPO="$TMP/repo"

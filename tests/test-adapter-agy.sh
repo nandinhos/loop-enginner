@@ -8,7 +8,8 @@ CLI="$ROOT/bin/loop-enginner"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 BIN="$TMP/bin"
 mkdir -p "$BIN"
@@ -75,10 +76,7 @@ chmod +x "$BIN/agy"
 
 init_repo() {
   local dir="$1" task_text="$2"
-  mkdir -p "$dir"
-  git -C "$dir" init -q
-  git -C "$dir" config user.email "test@example.invalid"
-  git -C "$dir" config user.name "Loop Test"
+  git_init_repo "$dir"
   cat > "$dir/PHASES.md" <<EOF
 # Plano de teste agy
 

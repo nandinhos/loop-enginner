@@ -2,6 +2,8 @@
 # Regressao dos contratos de conclusao, planos e autoria de commits.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
@@ -34,10 +36,7 @@ failures=0
 run_case() (
   local name="$1" expected="$2" tasks="${3:-1}" rc=0
   local repo="$TMP/$name"
-  mkdir -p "$repo"
-  git -C "$repo" init -q -b test
-  git -C "$repo" config user.email test@example.invalid
-  git -C "$repo" config user.name 'Loop Test'
+  git_init_repo "$repo"
   printf '## Phase 1: Entrega\n- [ ] Criar feature\n' > "$repo/PHASES.md"
   if [ "$tasks" -eq 2 ]; then printf '%s\n' '- [ ] Segunda task' >> "$repo/PHASES.md"; fi
   case "$name" in

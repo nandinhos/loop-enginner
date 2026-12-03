@@ -2,6 +2,8 @@
 # Seleção por CLI e isolamento de argumentos entre providers.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
@@ -28,10 +30,7 @@ for p in codex claude agy opencode; do ln -s provider "$TMP/bin/$p"; done
 run_case() (
   provider="$1" model="$2" effort="$3" expected_model="$4" expected_effort="$5"
   repo="$TMP/repo-$provider"
-  mkdir -p "$repo"
-  git -C "$repo" init -q -b prova
-  git -C "$repo" config user.name Teste
-  git -C "$repo" config user.email teste@example.invalid
+  git_init_repo "$repo"
   printf '## Phase 1: Entrega\n- [ ] Criar resultado\n' > "$repo/PHASES.md"
   git -C "$repo" add PHASES.md
   git -C "$repo" commit -qm base
@@ -54,10 +53,7 @@ run_case agy agy-model high '<--model><agy-model>' '<--effort><high>'
 run_case opencode opencode/model high '<--model><opencode/model>' '<--variant><high>'
 
 repo="$TMP/repo-fallback"
-mkdir -p "$repo"
-git -C "$repo" init -q -b prova
-git -C "$repo" config user.name Teste
-git -C "$repo" config user.email teste@example.invalid
+git_init_repo "$repo"
 printf '## Phase 1: Entrega\n- [ ] Criar resultado\n' > "$repo/PHASES.md"
 git -C "$repo" add PHASES.md
 git -C "$repo" commit -qm base

@@ -11,7 +11,8 @@ REPO="$TMP/repo"
 OLD="$TMP/old"
 AUTH="$TMP/auth.tsv"
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 bash -n "$JUDGE" || fail "bash -n: tools/dogfood-judge.sh"
 [ -x "$JUDGE" ] || fail "nao executavel: tools/dogfood-judge.sh"
@@ -20,9 +21,7 @@ if command -v shellcheck >/dev/null 2>&1; then
 fi
 
 mkdir -p "$REPO/lib" "$REPO/tests"
-git -C "$REPO" init -q
-git -C "$REPO" config user.email "test@example.invalid"
-git -C "$REPO" config user.name "Loop Test"
+git_init_repo "$REPO"
 cat > "$REPO/lib/loop.sh" <<'EOF'
 #!/usr/bin/env bash
 gate2_tests_pass() {

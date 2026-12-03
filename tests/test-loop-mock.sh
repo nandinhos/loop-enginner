@@ -10,7 +10,8 @@ trap 'rm -rf "$TMP"' EXIT
 REPO="$TMP/repo"
 BIN="$TMP/bin"
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 mkdir -p "$REPO" "$BIN"
 
@@ -25,9 +26,7 @@ exit 0
 MOCK
 chmod +x "$BIN/codex"
 
-git -C "$REPO" init -q
-git -C "$REPO" config user.email "test@example.invalid"
-git -C "$REPO" config user.name "Loop Test"
+git_init_repo "$REPO"
 cat > "$REPO/PHASES.md" <<'EOF'
 # Plano de teste
 

@@ -4,7 +4,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOL="$ROOT/tools/dogfood-evidence.sh"
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 ok() { printf 'ok: %s\n' "$*"; }
 
 [ -x "$TOOL" ] || fail "tools/dogfood-evidence.sh ausente ou sem +x"

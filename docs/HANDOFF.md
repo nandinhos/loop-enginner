@@ -4,40 +4,34 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-01)
+## Onde estamos (2026-12-03)
 
 - v0.9.1 publicada: `main` e tag `v0.9.1` em `ff220a5`. Fecha o furo de
   integridade do `--isolate` (sockets de arquivo do host). CI 41 de 41 e
   verificação real com Codex e AGY aprovada (C1–C7, I1–I5).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`); a `dev` já contém a
   v0.9.1.
-- v0.10.0 em andamento na `dev`. CI verde em `0f188c3` (run
-  `46783498156`, 44 de 44), com repetições eliminadas, `fork-from-upstream`
-  aposentado e o `test-cli-args` independente de engine instalada. Depois
-  disso, sem push: README enxugado. `shellcheck -S error` limpo, 74 avisos
-  em `shellcheck -S style` sobre bin, lib, adapters e `install-global.sh`
-  (não deixar subir), 12 snapshots sem diff.
+- v0.10.0 (simplificação) com todos os itens do [ROADMAP](ROADMAP.md)
+  feitos na `dev`. O último, `tests/lib.sh` comum com os mutantes
+  reaplicados, está commitado localmente e sem push. Suíte local 44 de 44,
+  `shellcheck -S error` limpo, snapshots sem diff, 11 mutantes pegos.
+  Último CI verde: `ddd6c63` (run `46791272375`).
 - Decisões do humano em 2026-12-01: a nova ordem das chaves no
   `config.env` (codex, claude, agy, opencode; modelo antes de esforço)
   fica; o `format_duration` do `loop.sh` (sem zeros à esquerda, vai para
   logs e hooks) fica separado de `fmt_duration`.
-- Instabilidades observadas em 2026-12-01, uma vez cada, que passam ao
-  repetir: um caso de `test-isolate-run` ("processo do provider sobreviveu
-  ao vigia sob o sandbox") com três suítes em paralelo; e
-  `test-watch-pty.py`, chamado por `test-observability-safety` ("tecla p
-  nao criou pedido de pausa"). Vigiar no CI.
+- `test-isolate-run` falha sob carga alta (ver [STATUS](STATUS.md)); em
+  2026-12-01, `test-watch-pty.py` ("tecla p nao criou pedido de pausa")
+  falhou uma vez. Rodar a suíte com a máquina livre.
 
 ## Próxima ação
 
-- v0.10.0 (simplificação) na `dev`, item a item, conforme o
-  [ROADMAP](ROADMAP.md). Feitos: linha de base, funções mortas, helper
-  único de duração, caso 7c estável, fatos de provider nos adapters,
-  repetições (CLI, kill-tree, painel/relatório, caixas), aposentadoria do
-  `fork-from-upstream` e README enxuto. Pendente: push da `dev` e CI verde.
-  Último item: `tests/lib.sh` comum, com os mutantes conhecidos
-  reaplicados.
-- Em todo item: suíte verde, `shellcheck -S error` limpo e
-  `bash tests/test-snapshots.sh` sem diff.
+- Com o ok do humano: push da `dev` e conferir o CI verde.
+- Depois, preparar a promoção da v0.10.0 (CHANGELOG com versão e data,
+  `--ff-only` para a `main`, tag). Push, promoção e tag só com o ok do
+  humano.
+- Opcional, para decidir: tirar as esperas fixas do caso 7b e da prova de
+  interrupção, como foi feito no 7c.
 
 ## Decisões pendentes do humano
 

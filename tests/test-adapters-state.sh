@@ -3,7 +3,8 @@
 # (medidos com o provider real dentro do bwrap: aceite A2, docs/arquivo/EXECUTION.md).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 # state PROVIDER [VAR=valor...]
 state() { local p="$1"; shift

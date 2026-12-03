@@ -3,7 +3,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 # 1. (a) Com o ambiente hostil exportado, carrega o helper, chama hermetic_reset
 # e exige compgen -v LOOP_ENGINNER_ vazio.

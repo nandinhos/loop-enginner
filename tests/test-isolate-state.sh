@@ -10,19 +10,13 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 TMP="$(mktemp -d)"
 trap 'chmod -R u+w "$TMP" 2>/dev/null; rm -rf "$TMP"' EXIT
-fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 # shellcheck source=lib/isolate.sh
 source "$ROOT/lib/isolate.sh"
 
-if ! isolate_check >/dev/null 2>&1; then
-  if [ "${CI_REQUIRE_BWRAP:-0}" = 1 ]; then
-    printf 'FALHOU: isolamento obrigatorio indisponivel (%s)\n' "$(isolate_check 2>&1 | head -1)" >&2
-    exit 1
-  fi
-  printf 'PULADO: bwrap indisponivel\n'
-  exit 0
-fi
+require_isolation
 
 REPO="$TMP/repo"
 git init -q "$REPO"

@@ -76,6 +76,21 @@
   `AGENTS.md`). Nenhum limite de segurança saiu. Conferido por diff dos
   termos em código e dos números do texto antigo, e todos os links
   relativos resolvem.
+- **`tests/lib.sh`: helpers comuns da suíte.** `fail`, `assert`,
+  `assert_not`, `assert_contains`, `git_init_repo` e `require_isolation`
+  existiam copiados em até 29 suítes. Agora 35 suítes carregam a lib:
+  nelas entram 107 linhas e saem 191, mais as 42 do `tests/lib.sh`. Os repositórios de teste passam a
+  usar a mesma identidade (`Loop Test`) e a branch padrão do git.
+  Nenhum teste conferia o autor nem o nome da branch: o mutante que tira o
+  `-b` sobreviveu, e por isso o parâmetro saiu. O `test-ci-isolation`
+  passou a cobrir também o `test-isolate-sockets` e pegou um defeito da
+  primeira versão do `require_isolation`, que abortava sob `pipefail` antes
+  de imprimir o `FALHOU`. O `test-runtime-safety` descarta a `fail` da lib,
+  porque a recovery usa a `fail` de quem chama quando ela existe. Mutantes
+  reaplicados: 6 da lib (helpers invertidos, pulo do isolamento, repo sem
+  identidade) e 5 conhecidos do produto (`kill_tree` sem sinal, adapter
+  sem `duration.sh`, MCP ligado, install no `.gitignore`, lock sem
+  exclusão). Todos foram pegos.
 
 ## v0.9.1 — 2026-11-30
 

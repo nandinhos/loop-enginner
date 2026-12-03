@@ -4,7 +4,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+# shellcheck source=tests/lib.sh
+. "$ROOT/tests/lib.sh"
 
 for f in "$ROOT/bin/loop-enginner" "$ROOT/install-global.sh" \
          "$ROOT/lib/loop.sh" "$ROOT/lib/loop-watch.sh" \
