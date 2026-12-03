@@ -4,8 +4,8 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.10.0 publicada em 2026-12-03 (`main` e tag `v0.10.0`),
-  simplificação sem perda de efetividade sobre a 0.9.1.
+- **Versão:** 0.10.1 em 2026-12-03, correção de segurança do `--isolate`
+  sobre a 0.10.0 (simplificação).
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 44 de 44
   local e no CI remoto (run `47042295754`, `dev` em `836d539`, com
   `tests/lib.sh`). Com a máquina sobrecarregada (carga 158 em 20
@@ -46,13 +46,20 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 ## Não provado ou fora da proteção
 
 - Claude e OpenCode não têm layout de estado medido: `--isolate` os recusa.
-- Sockets dentro da `$HOME`, sockets abstratos (inclusive X11), keyring por
-  IPC e rede continuam alcançáveis no sandbox. O isolamento não protege
-  confidencialidade, e a integridade só vale contra escrita direta e contra
-  os daemons cujos sockets ficam nos diretórios de runtime mascarados.
+- Sockets dentro da `$HOME`, sockets criados depois da montagem (para o
+  hook, o `git` do motor e o gate 2, a montagem é a do início do run),
+  sockets de outro network namespace sem variável apontando para eles,
+  sockets abstratos (inclusive X11), keyring por IPC e rede continuam
+  alcançáveis no sandbox. O isolamento não protege confidencialidade, e a
+  integridade só vale contra escrita direta e contra os daemons com socket
+  de arquivo fora da `$HOME` que já existia na montagem.
 - Até a v0.9.0, os sockets de arquivo do host eram alcançáveis: o Docker
-  respondia de dentro do sandbox. Corrigido na v0.9.1
-  (`test-isolate-sockets`).
+  respondia de dentro do sandbox. Corrigido na v0.9.1. Até a v0.10.0, um
+  `XDG_RUNTIME_DIR` que fosse symlink ficava sem máscara, e os sockets fora
+  dos diretórios de runtime (por exemplo em `/var/tmp`) respondiam.
+  Corrigido na v0.10.1 (`test-isolate-sockets`, 10 mutantes pegos). A
+  v0.10.1 não teve run real com provider sob `--isolate`; a última
+  verificação real é a da v0.9.1.
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).

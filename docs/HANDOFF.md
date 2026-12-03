@@ -6,11 +6,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-03)
 
-- v0.10.0 publicada em 2026-12-03: `main` e tag `v0.10.0` (simplificação,
-  todos os itens do [ROADMAP](ROADMAP.md) feitos). A v0.9.1 continua sendo a
-  última com verificação real sob `--isolate` (Codex e AGY); a v0.10.0 não
-  mudou comportamento, só estrutura, e foi validada por suíte, snapshots e
-  mutantes.
+- v0.10.1 (correção de segurança do `--isolate`) na branch
+  `fix/isolamento-sockets`, a partir da `main` (`0e2e995`, tag `v0.10.0`).
+  Fecha os dois achados da revisão automática do push da v0.10.0: diretório
+  de runtime por symlink e sockets avulsos fora dos diretórios de runtime
+  (ver [CHANGELOG](../CHANGELOG.md)). Suíte local 44 de 44, 10 mutantes
+  pegos. Sem run real com provider (consome cota); a última verificação
+  real sob `--isolate` é a da v0.9.1.
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`).
 - Decisões do humano em 2026-12-01: a nova ordem das chaves no
   `config.env` (codex, claude, agy, opencode; modelo antes de esforço)
@@ -22,10 +24,14 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Escolher o próximo item do [ROADMAP](ROADMAP.md) com o humano; o
-  primeiro da fila é medir Claude e OpenCode com strace (consome cota).
+- Publicar a v0.10.1: push da `fix/isolamento-sockets` com CI verde,
+  `--ff-only` para a `main`, tag `v0.10.1`, e levar para a `dev`.
+- Depois, escolher o próximo item do [ROADMAP](ROADMAP.md) com o humano.
+- Para decidir: o hook, o `git` do motor e o gate 2 reaproveitam a
+  montagem do início do run, e um socket criado depois fica alcançável por
+  eles. Remontar a cada ciclo custa cerca de 1 s e mexe no `loop.sh`.
 - Opcional, para decidir: tirar as esperas fixas do caso 7b e da prova de
-  interrupção, como foi feito no 7c.
+  interrupção de `test-isolate-run`, como foi feito no 7c.
 
 ## Decisões pendentes do humano
 

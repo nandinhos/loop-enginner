@@ -3,15 +3,25 @@
 # O bind de / e somente leitura, mas connect() num socket nao e escrita: um
 # daemon do host (Docker, D-Bus, interop do WSL, IPC do editor) executaria
 # a pedido da sessao, fora do sandbox. Os diretorios de runtime ficam
-# mascarados e as variaveis que apontam para sockets saem do ambiente; o
-# resolv.conf continua legivel (o provider precisa de DNS).
+# mascarados (symlink pelo destino real), os sockets avulsos que a sessao
+# ainda veria fora da $HOME viram /dev/null e as variaveis que apontam para
+# sockets saem do ambiente; o resolv.conf continua legivel (o provider
+# precisa de DNS).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 # fora de /tmp: o /tmp da sessao ja e privado e esconderia o socket de teste
 RUNDIR="$(mktemp -d "$HOME/.loop-enginner-sock-test.XXXXXX")"
+# fora da $HOME, do /tmp e dos diretorios de runtime: nenhuma mascara cobre
+VARDIR="$(mktemp -d /var/tmp/loop-enginner-sock-test.XXXXXX)"
 SRV=""
-trap '[ -z "$SRV" ] || kill "$SRV" 2>/dev/null; rm -rf "$TMP" "$RUNDIR"' EXIT
+SRV2=""
+SRV3=""
+SRV4=""
+SRV5=""
+SRV6=""
+# sem daemon no ar o kill falha: '|| true' para o rm rodar mesmo assim
+trap 'kill $SRV $SRV2 $SRV3 $SRV4 $SRV5 $SRV6 2>/dev/null || true; rm -rf "$TMP" "$RUNDIR" "$VARDIR"' EXIT
 
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
@@ -26,17 +36,21 @@ REPO="$TMP/repo"
 mkdir -p "$REPO/.loop-enginner"
 git -C "$REPO" init -q
 
-# socket de controle: um "daemon" do host que responde PONG
-SOCK="$RUNDIR/daemon.sock"
-python3 - "$SOCK" <<'PY' &
+# "daemon" do host que responde PONG no socket $1
+daemon() {
+  python3 - "$1" <<'PY' &
 import socket, sys
 s = socket.socket(socket.AF_UNIX); s.bind(sys.argv[1]); s.listen(8)
 while True:
     c, _ = s.accept(); c.sendall(b"PONG"); c.close()
 PY
-SRV=$!
-for _ in $(seq 50); do [ -S "$SOCK" ] && break; sleep 0.1; done
-[ -S "$SOCK" ] || fail 'socket de teste nao subiu'
+}
+SOCK="$RUNDIR/daemon.sock"
+daemon "$SOCK"; SRV=$!
+SOCK2="$VARDIR/daemon.sock"
+daemon "$SOCK2"; SRV2=$!
+for _ in $(seq 50); do [ -S "$SOCK" ] && [ -S "$SOCK2" ] && break; sleep 0.1; done
+[ -S "$SOCK" ] && [ -S "$SOCK2" ] || fail 'sockets de teste nao subiram'
 
 sonda='import socket, sys
 try:
@@ -46,6 +60,7 @@ except OSError as e:
 
 # controle: fora do sandbox o socket responde (senao o teste nao prova nada)
 [ "$(python3 -c "$sonda" "$SOCK")" = PONG ] || fail 'controle: socket de teste nao respondeu no host'
+[ "$(python3 -c "$sonda" "$SOCK2")" = PONG ] || fail 'controle: socket em /var/tmp nao respondeu no host'
 
 for mode in impl verify; do
   # o loop monta os argumentos e chama o bwrap no mesmo ambiente
@@ -72,3 +87,102 @@ for mode in impl verify; do
 done
 
 printf 'ok: sessao isolada nao alcanca sockets do host e mantem o resolv.conf\n'
+
+# sonda <socket> [VAR=valor...]: monta os argumentos e conecta de dentro
+# (modo impl; SONDA_MODO=verify troca)
+sonda_em() {
+  local s="$1"; shift
+  env "$@" bash -c '
+    source "$1/lib/isolate.sh"; isolate_args "$5" "$2" || exit 9
+    bwrap "${ISOLATE_ARGS[@]}" python3 -c "$3" "$4"
+  ' _ "$ROOT" "$REPO" "$sonda" "$s" "${SONDA_MODO:-impl}" 2>&1
+}
+
+# 5. diretorio de runtime que e symlink: mascara o destino real, nao pula
+ln -s "$RUNDIR" "$TMP/runtime-link"
+out="$(sonda_em "$SOCK" XDG_RUNTIME_DIR="$TMP/runtime-link")" || fail "symlink: sessao falhou: $out"
+grep -q BLOQUEADO <<< "$out" || fail "XDG_RUNTIME_DIR symlink deixou o socket alcancavel: $out"
+
+# 6. socket fora da $HOME, do /tmp e dos diretorios de runtime, sem variavel
+out="$(sonda_em "$SOCK2" XDG_RUNTIME_DIR="$TMP/vazio-inexistente")" || fail "/var/tmp: sessao falhou: $out"
+grep -q BLOQUEADO <<< "$out" || fail "socket em /var/tmp alcancavel de dentro: $out"
+# 6b. o mesmo socket so pela variavel (DOCKER_HOST) continua bloqueado
+out="$(sonda_em "$SOCK2" DOCKER_HOST="unix://$SOCK2")" || fail "DOCKER_HOST: sessao falhou: $out"
+grep -q BLOQUEADO <<< "$out" || fail "socket do DOCKER_HOST alcancavel de dentro: $out"
+# 6c. diretorio de /tmp no PATH volta ao sandbox (remontado): o socket nele nao
+[[ "$TMP" = /tmp/* ]] || fail "TMP fora de /tmp ($TMP): o caso 6c nao prova nada"
+mkdir -p "$TMP/pathbin"
+SOCK3="$TMP/pathbin/daemon.sock"
+daemon "$SOCK3"; SRV3=$!
+for _ in $(seq 50); do [ -S "$SOCK3" ] && break; sleep 0.1; done
+[ "$(python3 -c "$sonda" "$SOCK3")" = PONG ] || fail 'controle: socket no PATH em /tmp nao respondeu no host'
+out="$(sonda_em "$SOCK3" PATH="$TMP/pathbin:$PATH")" || fail "PATH em /tmp: sessao falhou: $out"
+grep -q BLOQUEADO <<< "$out" || fail "socket em diretorio do PATH sob /tmp alcancavel de dentro: $out"
+# 6g. o mesmo diretorio escrito com barra final e por symlink: mesma mascara
+out="$(sonda_em "$SOCK3" PATH="$TMP/pathbin/:$PATH")" || fail "PATH com barra: sessao falhou: $out"
+grep -q BLOQUEADO <<< "$out" || fail "socket em diretorio do PATH com barra final alcancavel: $out"
+ln -s "$TMP/pathbin" "$TMP/pathlink"
+out="$(sonda_em "$TMP/pathlink/daemon.sock" PATH="$TMP/pathlink:$PATH")" || fail "PATH por symlink: sessao falhou: $out"
+grep -q BLOQUEADO <<< "$out" || fail "socket em diretorio do PATH por symlink alcancavel: $out"
+# 6d. o worktree (aqui sob /tmp) volta ao sandbox por bind: o socket nele nao
+SOCK4="$REPO/daemon.sock"
+daemon "$SOCK4"; SRV4=$!
+for _ in $(seq 50); do [ -S "$SOCK4" ] && break; sleep 0.1; done
+[ "$(python3 -c "$sonda" "$SOCK4")" = PONG ] || fail 'controle: socket no worktree nao respondeu no host'
+for SONDA_MODO in impl verify; do
+  out="$(sonda_em "$SOCK4")" || fail "worktree $SONDA_MODO: sessao falhou: $out"
+  grep -q BLOQUEADO <<< "$out" || fail "socket no worktree sob /tmp alcancavel em $SONDA_MODO: $out"
+done
+SONDA_MODO=impl
+# 6f. daemon em outro network namespace: fora de /proc/net/unix, mas conecta
+# pelo caminho. So a variavel que aponta para ele (DOCKER_HOST) o revela.
+SOCK5="$VARDIR/netns.sock"
+bwrap --die-with-parent --unshare-net --ro-bind / / --dev /dev --proc /proc --bind "$VARDIR" "$VARDIR" \
+  python3 -c 'import socket, sys
+s = socket.socket(socket.AF_UNIX); s.bind(sys.argv[1]); s.listen(8)
+while True:
+    c, _ = s.accept(); c.sendall(b"PONG"); c.close()' "$SOCK5" &
+SRV5=$!
+for _ in $(seq 50); do [ -S "$SOCK5" ] && break; sleep 0.1; done
+[ "$(python3 -c "$sonda" "$SOCK5")" = PONG ] || fail 'controle: socket de outro netns nao respondeu no host'
+! grep -qF "$SOCK5" /proc/net/unix || fail 'controle: socket de outro netns listado em /proc/net/unix (o caso nao prova nada)'
+out="$(sonda_em "$SOCK5" DOCKER_HOST="unix://$SOCK5")" || fail "netns: sessao falhou: $out"
+grep -q BLOQUEADO <<< "$out" || fail "socket de outro netns apontado por DOCKER_HOST alcancavel: $out"
+printf 'ok: runtime por symlink e sockets fora dos diretorios de runtime ficam mascarados\n'
+
+# 6e. opcao do bwrap sem regra de visibilidade: recusa (fail-closed)
+if out="$(bash -c 'source "$1/lib/isolate.sh"; ISOLATE_ARGS=(--ro-bind / / --opcao-nova x); _isolate_mask_socket_files "$HOME"' _ "$ROOT" 2>&1)"; then
+  fail "opcao desconhecida do bwrap aceita pela mascara de sockets"
+fi
+grep -q 'sem regra de mascara' <<< "$out" || fail "recusa sem a causa: $out"
+
+# 7. diretorio de runtime que nao pode ser mascarado (a propria $HOME): recusa
+if out="$(XDG_RUNTIME_DIR="$HOME" bash -c 'source "$1/lib/isolate.sh"; isolate_args impl "$2"' _ "$ROOT" "$REPO" 2>&1)"; then
+  fail "XDG_RUNTIME_DIR=\$HOME aceito sem mascara"
+fi
+grep -q 'nao pode ser mascarado' <<< "$out" || fail "recusa sem a causa: $out"
+printf 'ok: diretorio de runtime que nao pode ser mascarado recusa o isolamento\n'
+
+# 8. socket escutando com caminho relativo: /proc/net/unix nao diz onde ele
+# esta, entao nao ha como mascara-lo. Recusa (fail-closed).
+mkdir -p "$VARDIR/rel"
+(cd "$VARDIR/rel" && exec python3 -c 'import socket
+s = socket.socket(socket.AF_UNIX); s.bind("relativo.sock"); s.listen(8)
+while True:
+    c, _ = s.accept(); c.close()') &
+SRV6=$!
+for _ in $(seq 50); do [ -S "$VARDIR/rel/relativo.sock" ] && break; sleep 0.1; done
+grep -q ' relativo.sock$' /proc/net/unix || fail 'controle: socket relativo nao aparece em /proc/net/unix'
+if out="$(bash -c 'source "$1/lib/isolate.sh"; isolate_args impl "$2"' _ "$ROOT" "$REPO" 2>&1)"; then
+  fail "socket relativo escutando aceito sem mascara"
+fi
+grep -q 'caminho relativo' <<< "$out" || fail "recusa sem a causa: $out"
+kill "$SRV6"
+printf 'ok: socket relativo escutando no host recusa o isolamento\n'
+
+# 9. HOME canonica = /: a excecao da $HOME cobriria todos os sockets. Recusa.
+if out="$(HOME=/ bash -c 'source "$1/lib/isolate.sh"; isolate_args impl "$2"' _ "$ROOT" "$REPO" 2>&1)"; then
+  fail "HOME=/ aceito (a mascara de sockets nao cobriria nada)"
+fi
+grep -q 'HOME e /' <<< "$out" || fail "recusa sem a causa: $out"
+printf 'ok: HOME igual a / recusa o isolamento\n'

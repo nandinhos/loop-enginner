@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Isolamento das sessoes do provider com bubblewrap (opt-in, --isolate).
 # Protege integridade contra escrita direta e contra os daemons do host com
-# socket nos diretorios de runtime (mascarados), nao confidencialidade: a
+# socket de arquivo fora da $HOME (mascarados), nao confidencialidade: a
 # raiz fica legivel e a rede aberta (o provider precisa da API).
 # Carregado via `source` por lib/loop.sh.
 
 ISOLATE_HOME_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 ISOLATE_ARGS=()
+_ISOLATE_MASKED=()
 
 # Disponibilidade so conta por sonda real: o binario pode existir e o user
 # namespace estar bloqueado (AppArmor no Ubuntu 24.04+).
@@ -59,27 +60,37 @@ _isolate_ro_dir() {
 
 # Sockets de arquivo do host: o bind de / e somente leitura, mas connect()
 # nao e escrita, e um daemon (Docker, D-Bus, interop do WSL, IPC do editor)
-# executaria no host a pedido da sessao. Mascara os diretorios de runtime,
-# remonta os arquivos que o /etc aponta para dentro deles (resolv.conf) e
-# tira do ambiente as variaveis que apontam para sockets. Sockets dentro da
-# $HOME e sockets abstratos continuam fora desta protecao.
+# executaria no host a pedido da sessao. Mascara os diretorios de runtime
+# (pelo destino real, symlink incluido), remonta os arquivos que o /etc
+# aponta para dentro deles (resolv.conf) e tira do ambiente as variaveis que
+# apontam para sockets. Diretorio de runtime que nao pode ser mascarado (/,
+# a $HOME ou acima dela) recusa o isolamento. Os sockets avulsos fora deles
+# ficam com _isolate_mask_socket_files, no fim da montagem.
 _isolate_mask_sockets() {
-  local d l t v val home
-  local -a masks=() fixed=(DBUS_SESSION_BUS_ADDRESS DOCKER_HOST SSH_AUTH_SOCK
+  local d l t v val home seen
+  local -a fixed=(DBUS_SESSION_BUS_ADDRESS DOCKER_HOST SSH_AUTH_SOCK
     GPG_AGENT_INFO WSL_INTEROP DISPLAY WAYLAND_DISPLAY PULSE_SERVER
     VSCODE_IPC_HOOK_CLI VSCODE_GIT_IPC_HANDLE)
+  _ISOLATE_MASKED=()
   home="$(cd "$HOME" 2>/dev/null && pwd -P)" || home="$HOME"
   for d in /run /var/run /mnt/wsl /mnt/wslg "${XDG_RUNTIME_DIR:-}"; do
-    [ -n "$d" ] && [ -d "$d" ] && [ ! -L "$d" ] || continue
-    d="$(cd "$d" && pwd -P)"
-    # nunca esconder / nem a $HOME (o provider mora la)
-    [ "$d" != / ] && [[ "$home/" != "$d/"* ]] || continue
-    masks+=("$d")
+    [ -n "$d" ] && [ -d "$d" ] || continue
+    l="$d"
+    d="$(cd "$d" && pwd -P)" || { printf 'Isolamento recusado: diretorio de runtime %s nao pode ser mascarado (inacessivel).\n' "$l" >&2; return 1; }
+    # nunca esconder / nem a $HOME (o provider mora la): recusa, nao pula
+    if [ "$d" = / ] || [[ "$home/" = "$d/"* ]]; then
+      printf 'Isolamento recusado: diretorio de runtime %s nao pode ser mascarado (cobre / ou a HOME: %s).\n' "$l" "$d" >&2
+      return 1
+    fi
+    seen=0
+    for t in ${_ISOLATE_MASKED[@]+"${_ISOLATE_MASKED[@]}"}; do [ "$t" = "$d" ] && seen=1; done
+    [ "$seen" = 1 ] && continue
+    _ISOLATE_MASKED+=("$d")
     ISOLATE_ARGS+=(--tmpfs "$d")
   done
   while IFS= read -r -d '' l; do
     t="$(readlink -f -- "$l" 2>/dev/null)" && [ -f "$t" ] || continue
-    for d in ${masks[@]+"${masks[@]}"}; do
+    for d in ${_ISOLATE_MASKED[@]+"${_ISOLATE_MASKED[@]}"}; do
       [[ "$t" = "$d/"* ]] && ISOLATE_ARGS+=(--ro-bind "$t" "$t") && break
     done
   done < <(find /etc -maxdepth 2 -type l -print0 2>/dev/null)
@@ -88,6 +99,93 @@ _isolate_mask_sockets() {
     val="${!v-}"; val="${val#unix:path=}"; val="${val#unix://}"; val="${val%%[,;]*}"
     [ -n "$val" ] && [ -S "$val" ] && ISOLATE_ARGS+=(--unsetenv "$v")
   done < <(compgen -e)
+  return 0
+}
+
+# Sockets de arquivo avulsos: cada socket do host (os que escutam, por
+# /proc/net/unix, e os apontados pelo ambiente) que a sessao ainda veria
+# vira /dev/null, no caminho em que ele aparece dentro do sandbox. Quem
+# decide se aparece e a propria montagem: o ISOLATE_ARGS e percorrido em
+# ordem, e vale a ultima operacao que cobre o caminho (bind mostra a origem;
+# tmpfs, dev, proc e symlink escondem). Chamada no fim de isolate_args, para
+# nenhuma montagem posterior reexpor o socket. Fica de fora a $HOME (limite
+# declarado). Nao cobertos: socket criado depois da montagem, socket que
+# escuta em outro network namespace sem variavel apontando para ele.
+_isolate_covers() { [ "$1" = / ] || [ "$2" = "$1" ] || [[ "$2" = "$1"/* ]]; }
+
+_isolate_mask_socket_files() {
+  local home="$1" p c v val i n q k src dst last
+  local -a socks=() live=() kind=() opath=() osrc=() masks=()
+  [ -r /proc/net/unix ] || { printf 'Isolamento recusado: /proc/net/unix ilegivel; sem a lista de sockets do host nao ha como mascara-los.\n' >&2; return 1; }
+  # operacoes de montagem, em ordem: M (bind, com origem) ou H (esconde)
+  n=${#ISOLATE_ARGS[@]}; i=0
+  while [ "$i" -lt "$n" ]; do
+    case "${ISOLATE_ARGS[$i]}" in
+      --bind|--ro-bind)
+        # origem pelo destino real (o bwrap segue links; o socket chega aqui
+        # canonico). O destino fica como o bwrap o recebe: a mascara usa o
+        # mesmo texto e cai no mesmo lugar.
+        src="$(realpath -e -- "${ISOLATE_ARGS[$((i+1))]}")" || { printf 'Isolamento recusado: origem de montagem inacessivel: %s\n' "${ISOLATE_ARGS[$((i+1))]}" >&2; return 1; }
+        kind+=(M); osrc+=("$src"); opath+=("${ISOLATE_ARGS[$((i+2))]}"); i=$((i+3)) ;;
+      --tmpfs|--dev|--proc) kind+=(H); osrc+=(""); opath+=("${ISOLATE_ARGS[$((i+1))]}"); i=$((i+2)) ;;
+      --symlink) kind+=(H); osrc+=(""); opath+=("${ISOLATE_ARGS[$((i+2))]}"); i=$((i+3)) ;;
+      --remount-ro|--unsetenv) i=$((i+2)) ;;
+      --setenv) i=$((i+3)) ;;
+      --die-with-parent|--unshare-pid|--new-session) i=$((i+1)) ;;
+      *) printf 'Isolamento recusado: opcao do bwrap sem regra de mascara de sockets: %s\n' "${ISOLATE_ARGS[$i]}" >&2; return 1 ;;
+    esac
+  done
+  while IFS=' ' read -r _ _ _ _ _ _ _ p; do
+    case "$p" in
+      ''|@*) ;;
+      /*) socks+=("$p") ;;
+      *) printf 'Isolamento recusado: socket do host com caminho relativo (%s); sem saber onde ele esta, nao ha como mascara-lo.\n' "$p" >&2
+         return 1 ;;
+    esac
+  done < <(tail -n +2 /proc/net/unix)
+  while IFS= read -r v; do
+    val="${!v-}"; val="${val#unix:path=}"; val="${val#unix://}"; val="${val%%[,;]*}"
+    [[ "$val" = /* ]] && socks+=("$val")
+  done < <(compgen -e)
+  for p in ${socks[@]+"${socks[@]}"}; do [ -S "$p" ] && live+=("$p"); done
+  [ "${#live[@]}" -gt 0 ] || return 0
+  # um realpath em lote (por stdin, sem limite de argumentos); se ele falhar,
+  # resolve um a um: socket que sumiu nao precisa de mascara, socket que
+  # continua la sem resolucao recusa o isolamento.
+  local -a resolved=()
+  local rp
+  rp="$(mktemp)" || { printf 'Isolamento recusado: sem arquivo temporario para resolver os sockets.\n' >&2; return 1; }
+  if printf '%s\0' "${live[@]}" | xargs -0 realpath -ez -- > "$rp" 2>/dev/null; then
+    mapfile -d '' -t resolved < "$rp"
+  else
+    for p in "${live[@]}"; do
+      if c="$(realpath -e -- "$p" 2>/dev/null)"; then resolved+=("$c")
+      elif [ -S "$p" ]; then
+        rm -f "$rp"
+        printf 'Isolamento recusado: socket do host sem caminho resolvivel: %s\n' "$p" >&2
+        return 1
+      fi
+    done
+  fi
+  rm -f "$rp"
+  while IFS= read -r -d '' c; do
+    _isolate_covers "$home" "$c" && continue
+    # caminhos em que c aparece: cada bind cuja origem contem c
+    for k in "${!kind[@]}"; do
+      [ "${kind[$k]}" = M ] || continue
+      src="${osrc[$k]}"; dst="${opath[$k]}"
+      _isolate_covers "$src" "$c" || continue
+      if [ "$src" = / ]; then q="${dst%/}$c"; else q="$dst${c#"$src"}"; fi
+      # a ultima operacao que cobre q tem que mostrar c
+      last=-1
+      for i in "${!kind[@]}"; do _isolate_covers "${opath[$i]}" "$q" && last=$i; done
+      [ "$last" -ge 0 ] && [ "${kind[$last]}" = M ] || continue
+      src="${osrc[$last]}"; dst="${opath[$last]}"
+      if [ "$dst" = / ]; then v="${src%/}$q"; else v="${src%/}${q#"$dst"}"; fi
+      [ "$v" = "$c" ] && masks+=("$q")
+    done
+  done < <(printf '%s\0' "${resolved[@]}" | sort -zu)
+  for q in ${masks[@]+"${masks[@]}"}; do ISOLATE_ARGS+=(--ro-bind /dev/null "$q"); done
   return 0
 }
 
@@ -104,12 +202,15 @@ isolate_args() {
   shift
   root="$(cd "$1" && pwd -P)"
   shift
+  # a $HOME fica fora da mascara de sockets: HOME = / deixaria tudo de fora
+  home="$(cd "$HOME" 2>/dev/null && pwd -P)" || { printf 'Isolamento recusado: HOME inacessivel: %s\n' "$HOME" >&2; return 1; }
+  [ "$home" != / ] || { printf 'Isolamento recusado: HOME e / (a excecao da HOME cobriria o sistema inteiro).\n' >&2; return 1; }
   # --new-session: sem terminal de controle, a sessao nao injeta teclas no
   # shell do operador (TIOCSTI).
   ISOLATE_ARGS=(--die-with-parent --unshare-pid --new-session
     --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --setenv TMPDIR /tmp
     --ro-bind "$ISOLATE_HOME_DIR" "$ISOLATE_HOME_DIR")
-  _isolate_mask_sockets
+  _isolate_mask_sockets || return 1
 
   # Ferramentas no PATH que moram em /tmp somem com o /tmp privado: monta de
   # novo, somente leitura.
@@ -145,7 +246,6 @@ isolate_args() {
       ;;
   esac
 
-  home="$(cd "$HOME" && pwd -P)" || return 1
   runner="$(cd "$ISOLATE_HOME_DIR" && pwd -P)" || return 1
   for d in "$@"; do
     [ -e "$d" ] || continue
@@ -175,7 +275,7 @@ isolate_args() {
     _isolate_state_mount "$d" || return 1
   done
   _isolate_layout_check "$@" || return 1
-  return 0
+  _isolate_mask_socket_files "$home" || return 1
 }
 
 # ---------------------------------------------------------------------------

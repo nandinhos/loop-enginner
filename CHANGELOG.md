@@ -2,6 +2,52 @@
 
 ## Não lançado
 
+## v0.10.1 — 2026-12-03
+
+Correção de segurança do `--isolate`, apontada pela revisão automática do
+push da v0.10.0 sobre código da v0.9.1.
+
+- **Diretório de runtime por symlink:** um `XDG_RUNTIME_DIR` (ou outro
+  diretório de runtime) que fosse symlink era pulado, e os sockets do
+  destino ficavam alcançáveis. Agora a máscara vai no destino real. Um
+  diretório de runtime que não pode ser mascarado (`/`, a `$HOME` ou acima
+  dela) recusa o isolamento em vez de seguir sem máscara.
+- **Sockets avulsos fora dos diretórios de runtime:** cada socket de arquivo
+  do host que a sessão ainda veria vira `/dev/null`, no caminho em que ele
+  aparece dentro do sandbox. Quem decide se ele aparece é a própria
+  montagem: as opções do bwrap são percorridas em ordem, e vale a última
+  que cobre o caminho. Assim, o worktree, o git-dir e os diretórios do
+  `PATH` remontados dentro do `/tmp` privado também ficam cobertos. As
+  máscaras entram por último, para nenhuma montagem reexpor o socket. Os
+  caminhos vêm dos sockets que escutam (`/proc/net/unix`) e das variáveis
+  de ambiente. A origem de cada bind é comparada pelo caminho canônico, o
+  que cobre diretórios do `PATH` escritos com barra final ou por symlink.
+  Fica de fora a `$HOME` (limite declarado; decisão de IPC pendente).
+  Recusam o isolamento: `/proc/net/unix` ilegível, opção do bwrap sem regra,
+  socket escutando com caminho relativo (não há como saber onde ele está),
+  socket que existe mas não se resolve e `HOME` igual a `/` (a exceção da
+  `$HOME` cobriria o sistema inteiro). Custo: cerca de 0,7 s a mais por
+  montagem com cerca de mil sockets no host.
+- **Limites que continuam:** socket criado depois da montagem, e socket que
+  escuta em outro network namespace sem variável apontando para ele. Esse
+  segundo caso não aparece em `/proc/net/unix` e mesmo assim conecta pelo
+  caminho (medido no teste). Também não é coberto o socket renomeado ou
+  movido depois do bind: `/proc/net/unix` guarda o caminho antigo (nesta
+  máquina, 11 dos 1011 sockets listados não estão mais no caminho
+  registrado, então recusar nesse caso quebraria o `--isolate`). O hook, o `git` do motor e o gate 2 usam a
+  montagem feita no início do run, então para eles "depois da montagem"
+  vale para o run inteiro.
+- `test-isolate-sockets` ganhou os casos de runtime por symlink, socket em
+  `/var/tmp` (direto e por `DOCKER_HOST`), socket em diretório do `PATH` sob
+  `/tmp` (também com barra final e por symlink), socket no worktree sob
+  `/tmp` (`impl` e `verify`), daemon em outro network namespace apontado por
+  `DOCKER_HOST`, opção desconhecida do bwrap, socket relativo escutando,
+  `HOME=/` e a recusa de runtime impossível de mascarar. Os 10 mutantes da
+  correção foram pegos, inclusive uma primeira versão dela, que decidia por
+  regras fixas de `/tmp` e deixava o worktree exposto. Sem teste: a recusa
+  de socket que existe e não se resolve (não há como provocar essa falha no
+  teste).
+
 ## v0.10.0 — 2026-12-03
 
 Simplificação sem perda de efetividade: as mesmas garantias com menos

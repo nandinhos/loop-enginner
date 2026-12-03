@@ -306,11 +306,17 @@ Limites do isolamento:
   exercitados por uma sessão `verify` real cada. Um provider que precise
   gravar numa entrada existente não declarada falha (o Codex falhou assim com
   `installation_id` até ele ser declarado descartável);
-- os sockets de arquivo do host em `/run`, `/var/run`, `/mnt/wsl`,
-  `/mnt/wslg` e `$XDG_RUNTIME_DIR` ficam mascarados, e as variáveis que
-  apontam para sockets saem do ambiente (v0.9.1). Sockets dentro da `$HOME`,
-  sockets abstratos (inclusive X11), a rede e o keyring por IPC continuam
-  alcançáveis;
+- os diretórios de runtime do host (`/run`, `/var/run`, `/mnt/wsl`,
+  `/mnt/wslg` e `$XDG_RUNTIME_DIR`, symlink incluído) ficam mascarados, e as
+  variáveis que apontam para sockets saem do ambiente (v0.9.1). Fora deles,
+  cada socket de arquivo do host que a sessão ainda veria vira `/dev/null`
+  (v0.10.1). Diretório de runtime que não pode ser mascarado (`/`, a `$HOME`
+  ou acima dela) recusa o isolamento. Continuam alcançáveis os sockets
+  dentro da `$HOME`, os criados depois da montagem (para o hook, o `git` do
+  motor e o gate 2, a montagem é a do início do run), os de outro network
+  namespace sem variável apontando para eles, os sockets abstratos
+  (inclusive X11), a rede e o keyring por IPC. Um socket escutando com
+  caminho relativo, ou `HOME` igual a `/`, recusa o isolamento;
 - a promoção da credencial roda no processo principal depois da sessão,
   inclusive quando o vigia mata o provider. Um sinal no próprio loop durante
   a sessão descarta a credencial renovada, e o alerta fica pendente;
