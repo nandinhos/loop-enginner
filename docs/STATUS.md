@@ -46,8 +46,9 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 ## Não provado ou fora da proteção
 
 - Claude e OpenCode não têm layout de estado medido: `--isolate` os recusa.
-- Sockets dentro da `$HOME`, sockets criados depois da montagem (para o
-  hook, o `git` do motor e o gate 2, a montagem é a do início do run),
+- Sockets dentro da `$HOME`, sockets criados depois da montagem (o hook, o
+  `git` do motor e o gate 2 usam a montagem refeita ao fim da última
+  sessão ou do último gate 2),
   sockets de outro network namespace sem variável apontando para eles,
   sockets abstratos (inclusive X11), keyring por IPC e rede continuam
   alcançáveis no sandbox. O isolamento não protege confidencialidade, e a

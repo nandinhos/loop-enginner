@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+- **Remontagem do sandbox a cada guarda (`--isolate`):** o hook, o `git` do
+  motor e o gate 2 usavam a montagem feita no início do run, e um socket
+  do host criado depois ficava alcançável por eles durante o run inteiro.
+  Agora o `isolate_guard`, que roda depois de cada sessão e de cada gate 2,
+  refaz a montagem (`isolate_refresh`), e o socket criado até ali entra na
+  máscara. Se o git-dir resolvido mudar, ou a montagem for recusada, o run
+  para com alerta. Fica alcançável o socket criado depois da última guarda.
+  Custo: uma montagem a mais por sessão e por gate 2 (cerca de 0,7 s).
+- `test-isolate-run` ganhou o caso 2b: o host sobe um daemon em `/var/tmp`
+  durante a sessão, e o gate 2 e o hook `pre-commit` do commit da fase
+  recebem o socket mascarado; e a recusa de git-dir diferente na
+  remontagem. Três mutantes pegos (guarda sem remontar, remontagem sem
+  copiar para o git e o gate 2, git-dir sem conferência).
+
 ## v0.10.1 — 2026-12-03
 
 Correção de segurança do `--isolate`, apontada pela revisão automática do

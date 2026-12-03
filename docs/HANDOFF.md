@@ -14,6 +14,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
   `fix/isolamento-sockets` (run `47097948333`) e na `main` (run
   `47098789086`). Sem run real com provider (o humano escolheu publicar só
   com o CI); a última verificação real sob `--isolate` é a da v0.9.1.
+- Na `dev`, sem push: remontagem do sandbox a cada guarda (`isolate_refresh`
+  no `isolate_guard`), pedida pelo humano em 2026-12-03. Suíte local 44 de
+  44, três mutantes pegos (ver "Não lançado" no [CHANGELOG](../CHANGELOG.md)).
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`).
 - Decisões do humano em 2026-12-01: a nova ordem das chaves no
   `config.env` (codex, claude, agy, opencode; modelo antes de esforço)
@@ -25,10 +28,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Escolher o próximo item do [ROADMAP](ROADMAP.md) com o humano.
-- Para decidir: o hook, o `git` do motor e o gate 2 reaproveitam a
-  montagem do início do run, e um socket criado depois fica alcançável por
-  eles. Remontar a cada ciclo custa cerca de 1 s e mexe no `loop.sh`.
+- Push da `dev` com o ok do humano e CI verde.
+- Próximo item sem cota: máscara por dispositivo e inode e variáveis com
+  vários endereços ([ROADMAP](ROADMAP.md)). Os itens de strace e de
+  validação ao vivo consomem cota.
 - Opcional, para decidir: tirar as esperas fixas do caso 7b e da prova de
   interrupção de `test-isolate-run`, como foi feito no 7c.
 

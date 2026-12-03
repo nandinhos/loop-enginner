@@ -4,7 +4,11 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
-trap '[ -n "${KEEP_TMP:-}" ] || { chmod -R u+w "$TMP" 2>/dev/null; rm -rf "$TMP"; }' EXIT
+# fora da $HOME, do /tmp e dos diretorios de runtime: so a mascara de sockets
+# avulsos cobre um socket daqui (caso 2b)
+VARDIR="$(mktemp -d /var/tmp/loop-enginner-isolate-run.XXXXXX)"
+SRV_T=""
+trap 'kill $SRV_T 2>/dev/null || true; rm -rf "$VARDIR"; [ -n "${KEEP_TMP:-}" ] || { chmod -R u+w "$TMP" 2>/dev/null; rm -rf "$TMP"; }' EXIT
 
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
@@ -37,6 +41,10 @@ case "${MOCK_MODE:-ok}" in
   stall) sleep 300 ;;
   interrupcao) touch provider-iniciado; exec sleep 60 ;;
   exige_alerta) [ -f .loop-enginner/state/isolate.alert ] || { printf 'alerta preventivo ausente\n' >&2; exit 21; } ;;
+  socket_tardio)
+    touch pede-socket
+    for _ in $(seq 1 300); do [ -e socket-pronto ] && break; sleep 0.1; done
+    [ -e socket-pronto ] || exit 33 ;;
 esac
 touch "$MOCK_HOME_PROBE" 2>/dev/null || true
 if [ "${MOCK_MODE:-ok}" = adultera ]; then
@@ -158,6 +166,63 @@ run_isolated "$R2" --test-cmd 'test -s result.txt' > "$TMP/run2.log" 2>&1 || { c
 [ "$(git -C "$R2" rev-list --count HEAD)" -eq 2 ] || fail 'commit da fase nao aconteceu com hook'
 [ -f "$R2/.git/hook-rodou" ] || fail 'o hook pre-commit nao rodou (a prova do sandbox nao vale)'
 printf 'ok: git do motor (commit com hook) roda dentro do sandbox\n'
+
+# 2b. socket que o host cria depois do inicio do run (durante a sessao): o
+#     gate 2 e o git do motor usam a montagem refeita apos a sessao, e o
+#     socket ja esta mascarado
+R2b="$TMP/r2b"
+init_repo "$R2b"
+SOCK_T="$VARDIR/tardio.sock"
+printf 'pede-socket\nsocket-pronto\nsonda-gate2\n' >> "$R2b/.git/info/exclude"
+sonda_t='import socket, sys
+try:
+    s = socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect(sys.argv[1]); print(s.recv(4).decode())
+except OSError as e:
+    print("BLOQUEADO", type(e).__name__)'
+printf '#!/usr/bin/env bash\npython3 -c %q %q > "$(git rev-parse --git-dir)/sonda-commit"\nexit 0\n' "$sonda_t" "$SOCK_T" > "$R2b/.git/hooks/pre-commit"
+chmod +x "$R2b/.git/hooks/pre-commit"
+(
+  for _ in $(seq 1 600); do [ -e "$R2b/pede-socket" ] && break; sleep 0.1; done
+  [ -e "$R2b/pede-socket" ] || exit 0
+  python3 - "$SOCK_T" <<'PY' &
+import socket, sys
+s = socket.socket(socket.AF_UNIX); s.bind(sys.argv[1]); s.listen(8)
+while True:
+    c, _ = s.accept(); c.sendall(b"PONG"); c.close()
+PY
+  printf '%s\n' "$!" > "$TMP/srv-tardio.pid"
+  for _ in $(seq 1 100); do [ -S "$SOCK_T" ] && break; sleep 0.1; done
+  touch "$R2b/socket-pronto"
+) &
+vigia_t=$!
+MOCK_MODE=socket_tardio run_isolated "$R2b" --no-verify --max-cycles 1 \
+  --test-cmd "python3 -c '$sonda_t' '$SOCK_T' > sonda-gate2; test -s result.txt" > "$TMP/run2b.log" 2>&1 \
+  || { cat "$TMP/run2b.log"; fail 'run isolado com socket tardio falhou'; }
+wait "$vigia_t" || true
+SRV_T="$(cat "$TMP/srv-tardio.pid" 2>/dev/null || true)"
+[ -n "$SRV_T" ] && [ -S "$SOCK_T" ] || fail 'daemon tardio nao subiu (prova invalida)'
+# controle: do host, o socket tardio responde
+[ "$(python3 -c "$sonda_t" "$SOCK_T")" = PONG ] || fail 'socket tardio nao responde no host (prova invalida)'
+case "$(cat "$R2b/sonda-gate2" 2>/dev/null)" in
+  BLOQUEADO*) ;; *) fail "gate 2 alcancou socket criado depois do inicio do run: $(cat "$R2b/sonda-gate2" 2>/dev/null)" ;;
+esac
+case "$(cat "$R2b/.git/sonda-commit" 2>/dev/null)" in
+  BLOQUEADO*) ;; *) fail "git do motor alcancou socket criado depois do inicio do run: $(cat "$R2b/.git/sonda-commit" 2>/dev/null)" ;;
+esac
+kill "$SRV_T" 2>/dev/null || true; SRV_T=""
+printf 'ok: gate 2 e git do motor nao alcancam socket criado durante a sessao\n'
+
+# a remontagem recusa um git-dir diferente do resolvido no setup
+# (o repo vai por variavel: argumento posicional seria lido como plano)
+if REPO_T="$R2b" LOOP_ENGINNER_LIB_ONLY=1 bash -c 'source "$1/lib/loop.sh"; ISOLATE_ROOT="$REPO_T"
+    ISOLATE_GIT_DIR=/outro; ISOLATE_COMMON_DIR=/outro; isolate_refresh teste' _ "$ROOT" > "$TMP/refresh.log" 2>&1; then
+  fail 'remontagem aceitou git-dir diferente do setup'
+fi
+grep -q 'nao foi possivel remontar o sandbox depois de teste' "$TMP/refresh.log" || { cat "$TMP/refresh.log"; fail 'recusa da remontagem sem diagnostico'; }
+REPO_T="$R2b" LOOP_ENGINNER_LIB_ONLY=1 bash -c 'source "$1/lib/loop.sh"; ISOLATE_ROOT="$REPO_T"
+    isolate_resolve_git "$REPO_T"; isolate_refresh teste; [ "${#ISOLATE_GIT_ARGS[@]}" -gt 0 ]' _ "$ROOT" > "$TMP/refresh-ok.log" 2>&1 \
+  || { cat "$TMP/refresh-ok.log"; fail 'remontagem com o mesmo git-dir falhou'; }
+printf 'ok: remontagem recusa git-dir diferente do setup\n'
 
 # 3. controles do git alterados pela sessao: o run aborta sem commit
 R3="$TMP/r3"

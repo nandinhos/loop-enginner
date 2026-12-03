@@ -14,8 +14,7 @@ e as provas, no [STATUS](STATUS.md).
 - Máscara de sockets por dispositivo e inode, não só por nome: aliases por
   bind mount do host e hard links de um mesmo socket (`mountinfo`,
   `-samefile`); variáveis com vários endereços (`;`, `,`, `path=` em
-  qualquer posição, escapes do D-Bus); remontar a máscara a cada ciclo para
-  o hook, o `git` do motor e o gate 2.
+  qualquer posição, escapes do D-Bus).
 
 ## Validação ao vivo ainda pendente
 

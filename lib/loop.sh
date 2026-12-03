@@ -1803,10 +1803,27 @@ isolate_guard() {
       exit 3
     }
   fi
+  if ! isolate_refresh "$1"; then
+    emit_hook isolate_alert "$1" 2>/dev/null || true
+    exit 3
+  fi
   if ! rm "$STATE_DIR/isolate.alert"; then
     fail "Nao foi possivel liberar o alerta preventivo de isolamento."
     exit 3
   fi
+}
+
+# Remonta o sandbox do hook, do git do motor e do gate 2 a cada guarda: um
+# socket que o host criou depois do inicio do run entra na mascara. O
+# git-dir tem que continuar o mesmo resolvido no setup.
+isolate_refresh() {
+  local gd="$ISOLATE_GIT_DIR" cd="$ISOLATE_COMMON_DIR"
+  if ! isolate_args impl "$ISOLATE_ROOT" \
+     || [ "$ISOLATE_GIT_DIR" != "$gd" ] || [ "$ISOLATE_COMMON_DIR" != "$cd" ]; then
+    fail "Isolamento: nao foi possivel remontar o sandbox depois de $1 (ver mensagem acima). O run para aqui."
+    return 1
+  fi
+  ISOLATE_GIT_ARGS=("${ISOLATE_ARGS[@]}")
 }
 
 # Variaveis do loop para o bash novo dentro do bwrap (nem todas sao
