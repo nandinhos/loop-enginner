@@ -7,8 +7,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **Versão:** 0.10.1 em 2026-12-03, correção de segurança do `--isolate`
   sobre a 0.10.0 (simplificação).
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 44 de 44
-  local e no CI remoto (run `47042295754`, `dev` em `836d539`, com
-  `tests/lib.sh`). Com a máquina sobrecarregada (carga 158 em 20
+  local e no CI remoto (run `47098789086`, `main` em `27b55c7`, tag
+  `v0.10.1`). Com a máquina sobrecarregada (carga 158 em 20
   núcleos), `test-isolate-run` falhou em esperas fixas de tempo: no caso 7b
   (10 s para a sessão rotacionar) e na prova de interrupção. Com a carga
   normal, passou. O caso 7c de `test-isolate-run`

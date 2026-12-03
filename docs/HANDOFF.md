@@ -6,13 +6,14 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-03)
 
-- v0.10.1 (correção de segurança do `--isolate`) na branch
-  `fix/isolamento-sockets`, a partir da `main` (`0e2e995`, tag `v0.10.0`).
-  Fecha os dois achados da revisão automática do push da v0.10.0: diretório
-  de runtime por symlink e sockets avulsos fora dos diretórios de runtime
-  (ver [CHANGELOG](../CHANGELOG.md)). Suíte local 44 de 44, 10 mutantes
-  pegos. Sem run real com provider (consome cota); a última verificação
-  real sob `--isolate` é a da v0.9.1.
+- v0.10.1 (correção de segurança do `--isolate`) publicada em 2026-12-03:
+  tag `v0.10.1` na `main` (`27b55c7`), e a `dev` no mesmo commit. Fecha os
+  dois achados da revisão automática do push da v0.10.0: diretório de
+  runtime por symlink e sockets avulsos fora dos diretórios de runtime (ver
+  [CHANGELOG](../CHANGELOG.md)). CI verde, 44 de 44, na branch
+  `fix/isolamento-sockets` (run `47097948333`) e na `main` (run
+  `47098789086`). Sem run real com provider (o humano escolheu publicar só
+  com o CI); a última verificação real sob `--isolate` é a da v0.9.1.
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`).
 - Decisões do humano em 2026-12-01: a nova ordem das chaves no
   `config.env` (codex, claude, agy, opencode; modelo antes de esforço)
@@ -24,9 +25,7 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Publicar a v0.10.1: push da `fix/isolamento-sockets` com CI verde,
-  `--ff-only` para a `main`, tag `v0.10.1`, e levar para a `dev`.
-- Depois, escolher o próximo item do [ROADMAP](ROADMAP.md) com o humano.
+- Escolher o próximo item do [ROADMAP](ROADMAP.md) com o humano.
 - Para decidir: o hook, o `git` do motor e o gate 2 reaproveitam a
   montagem do início do run, e um socket criado depois fica alcançável por
   eles. Remontar a cada ciclo custa cerca de 1 s e mexe no `loop.sh`.
@@ -42,7 +41,7 @@ retomada, confronte este arquivo com `git status` e `git log`.
   hook do CEH. Não contornar.
 - Apagar o backup `plugins.bak-agy_iso_home` do AGY.
 - Apagar as branches já integradas (`feat/isolamento`, `integra/v0.8.0`,
-  `dev-fase-*`).
+  `dev-fase-*`, `fix/isolamento-sockets`).
 - Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
   [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
 - **Segurança, fora deste repo: resolvido em 2026-12-01.** O humano
