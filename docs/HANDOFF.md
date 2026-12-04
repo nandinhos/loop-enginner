@@ -6,16 +6,17 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-04)
 
-- Branch `dogfood/v0.10.4`, commit de referência `073ba63`.
-- A fase 2 tem mudanças sem commit nas esperas de
-  `tests/test-isolate-run.sh` e na documentação.
+- Branch `dogfood/v0.10.4`, commit de referência `c3829e5`.
+- A fase 3 tem sem commit o [inventário de IPC](arquivo/IPC-INVENTARIO-2026-12.md)
+  e as referências em ROADMAP, STATUS e neste handoff. A retomada concluiu
+  a varredura da árvore percorrível e confirmou a resolução da referência
+  ao keyring de sessão com uma consulta de metadados.
 
 ## Próxima ação
 
-- O loop valida e registra a fase 2. Depois, a fase 3 mede a fronteira de
-  IPC conforme
-  [PHASES-v0.10.4](dogfood/PHASES-v0.10.4.md). O roteiro do operador
-  segue no [plano v0.10.4](dogfood/PLANO-v0.10.4.md).
+- O loop valida e registra a fase 3. O operador segue a partir da etapa 4
+  do [plano v0.10.4](dogfood/PLANO-v0.10.4.md), que requer autorização
+  para consumir cota.
 
 ## Decisões pendentes do humano
 

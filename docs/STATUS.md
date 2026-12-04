@@ -58,6 +58,10 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 
 ## Não provado ou fora da proteção
 
+- A fase 3 da v0.10.4 mediu a visibilidade de IPC e rede em
+  `isolate_args impl`. A coleta passiva e seus limites estão no
+  [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
+
 - Claude e OpenCode não têm layout de estado medido: `--isolate` os recusa.
 - Sockets dentro da `$HOME`, sockets criados depois da montagem (o hook, o
   `git` do motor e o gate 2 usam a montagem refeita ao fim da última
