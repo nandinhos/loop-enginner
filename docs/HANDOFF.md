@@ -29,11 +29,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Itens restantes do [ROADMAP](ROADMAP.md): strace de Claude e OpenCode e
-  validação ao vivo consomem cota; fronteira de IPC/keyring depende da
-  decisão do humano.
-- Opcional, para decidir: tirar as esperas fixas do caso 7b e da prova de
-  interrupção de `test-isolate-run`, como foi feito no 7c.
+- Executar o [plano v0.10.4](dogfood/PLANO-v0.10.4.md), na ordem: (1)
+  verificação real do `--isolate` com Codex e AGY; (2) runner lacrado e
+  ensaio com mock; (3) dogfood das três fases de
+  [PHASES-v0.10.4](dogfood/PHASES-v0.10.4.md) com painel, exercitando pausa
+  e retomada; (4) fallback real; (5) review e versão; (6) decisões e
+  limpeza. As etapas 1, 3 e 4 consomem cota: só com o ok do humano.
 
 ## Decisões pendentes do humano
 

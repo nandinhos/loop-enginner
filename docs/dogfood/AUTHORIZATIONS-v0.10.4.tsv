@@ -1,0 +1,3 @@
+# fase	caminho	motivo
+1	tests/test-ci-isolation.sh	Phase 1: incluir test-isolate-alias.sh na lista de suites de isolamento que o CI nao aceita puladas
+2	tests/test-isolate-run.sh	Phase 2: trocar limites de 10 s do caso 7b e da prova de interrupcao por espera por condicao com limite folgado, sem enfraquecer assercoes
