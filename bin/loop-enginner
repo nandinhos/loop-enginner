@@ -381,17 +381,14 @@ cmd_new() {
   ok "criado .loop-enginner/PHASES.md — edite as fases e tasks antes de rodar"
 }
 
+# A resposta vem da entrada padrao, nunca do /dev/tty: quem redireciona a
+# entrada (teste, script, gate 2, pipe) nao tem o terminal do operador tomado
+# e recebe os padroes. O prompt vai para o stderr porque a resposta e
+# capturada com $(...).
 config_read_input() {
   local prompt="$1" default="${2:-}" res=""
-  if [ -t 0 ] || [ -e /dev/tty ]; then
-    if [ -e /dev/tty ]; then
-      printf '%s' "$prompt" > /dev/tty
-      read -r res < /dev/tty || true
-    else
-      printf '%s' "$prompt"
-      read -r res || true
-    fi
-  fi
+  printf '%s' "$prompt" >&2
+  read -r res || true
   res="$(printf '%s' "$res" | tr -d '\r\n')"
   [ -z "$res" ] && res="$default"
   printf '%s' "$res"

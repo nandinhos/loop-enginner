@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+- **Assistente do `config` tomava o terminal:** as respostas eram lidas do
+  `/dev/tty` sempre que ele existia, mesmo com a entrada redirecionada. Num
+  terminal real, a suíte (`test-cli-args`, caso `run --menu </dev/null`)
+  abria o menu no meio da execução, esperava resposta e falhava; o gate 2
+  de um run de dogfood falharia em toda fase do mesmo jeito. No CI e sem
+  terminal de controle o defeito não aparecia. Agora a resposta vem da
+  entrada padrão e o prompt vai para o stderr: entrada redirecionada recebe
+  os padrões, e resposta por pipe vale mesmo com terminal presente.
+  `tests/test-cli-tty.sh` reproduz os dois casos num pseudoterminal
+  (vermelho antes da correção).
+
 ## v0.10.3 — 2026-12-03
 
 Máscara de sockets do `--isolate` por alias e por endereço múltiplo.

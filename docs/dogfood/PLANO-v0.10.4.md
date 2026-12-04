@@ -32,7 +32,7 @@ ENGINE=codex                                     # ou agy (os dois têm layout m
 BASE=$(git -C "$REPO" rev-parse dev)             # commit que contém este plano
 RUNNER=/tmp/le-runner-$(git -C "$REPO" rev-parse --short "$BASE")
 WT=~/projects/loop-enginner-dogfood
-AUD=~/projects/loop-enginner-audit/v0.10.4       # fora do alvo e fora do runner
+AUD=~/projects/loop-enginner-audit/v0.10.4-$(git -C "$REPO" rev-parse --short "$BASE")  # fora do alvo e do runner, um por base
 PHASES="$RUNNER/docs/dogfood/PHASES-v0.10.4.md"
 JUDGE="bash $RUNNER/tools/dogfood-judge.sh --base $BASE --old-tree $RUNNER \
   --authorizations $RUNNER/docs/dogfood/AUTHORIZATIONS-v0.10.4.tsv --ledger $AUD/ledger.tsv"

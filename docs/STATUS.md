@@ -9,8 +9,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   variáveis com vários endereços (sobre a 0.10.2, remontagem do sandbox a
   cada guarda).
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 44 de 44
-  local e no CI remoto (run `47258535973`, `main` em `f00c0e0`, tag
-  `v0.10.3`). O runner não permite bwrap aninhado: lá o alias de ponta a
+  no CI remoto (run `47258535973`, `main` em `f00c0e0`, tag `v0.10.3`). Na
+  `dev`, com `test-cli-tty` (Não lançado), 45 de 45 só local, sem terminal
+  e dentro de um pseudoterminal. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Com a máquina sobrecarregada (carga 158 em 20
   núcleos), `test-isolate-run` falhou em esperas fixas de tempo: no caso 7b
   (10 s para a sessão rotacionar) e na prova de interrupção. Com a carga
