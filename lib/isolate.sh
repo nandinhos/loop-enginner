@@ -139,10 +139,14 @@ _isolate_mask_sockets() {
 # nenhuma montagem posterior reexpor o socket. Fica de fora a $HOME (limite
 # declarado). Nao cobertos: socket criado depois da montagem, socket que
 # escuta em outro network namespace sem variavel apontando para ele.
-# _isolate_mount_aliases CAMINHO... -> os outros caminhos de cada um pelas
-# montagens do mesmo dispositivo cuja raiz o contem (bind mount), lidos de
-# /proc/self/mountinfo. Um por linha; quem chama confere com -S.
+# _isolate_mount_aliases MOUNTINFO CAMINHO... -> os outros caminhos de cada
+# um pelas montagens do mesmo dispositivo cuja raiz o contem (bind mount),
+# lidos de MOUNTINFO (/proc/self/mountinfo). Um por linha; quem chama
+# confere com -S.
 _isolate_mount_aliases() {
+  local mi="$1"
+  shift
+  [ -r "$mi" ] || return 1
   [ "$#" -gt 0 ] || return 0
   awk '
     function unesc(s,  out, c) {
@@ -170,7 +174,7 @@ _isolate_mount_aliases() {
         print (a == "" ? "/" : a)
       }
     }
-  ' /proc/self/mountinfo <(printf '%s\n' "$@")
+  ' "$mi" <(printf '%s\n' "$@")
 }
 
 # _isolate_hardlinked CAMINHO... -> o primeiro com mais de um nome (hard
@@ -248,7 +252,7 @@ _isolate_mask_socket_files() {
   fi
   # o mesmo socket por outro caminho (bind mount do host, por mountinfo)
   local aliases
-  aliases="$(_isolate_mount_aliases "${resolved[@]}")" || { printf 'Isolamento recusado: /proc/self/mountinfo ilegivel; sem ele, um socket do host visto por outro caminho (bind mount) ficaria alcancavel.\n' >&2; return 1; }
+  aliases="$(_isolate_mount_aliases /proc/self/mountinfo "${resolved[@]}")" || { printf 'Isolamento recusado: /proc/self/mountinfo ilegivel; sem ele, um socket do host visto por outro caminho (bind mount) ficaria alcancavel.\n' >&2; return 1; }
   while IFS= read -r c; do
     [ -n "$c" ] && [ -S "$c" ] && resolved+=("$c")
   done <<< "$aliases"

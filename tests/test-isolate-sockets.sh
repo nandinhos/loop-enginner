@@ -184,28 +184,47 @@ out="$(MEU_ENDERECO="unix:abstract=x;unix:path=$SOCK5" bash -c '
 printf 'ok: variaveis com varios enderecos, pares e escapes revelam o socket\n'
 
 # 6i. o mesmo socket por outro caminho (bind mount do host): o alias tambem
-# vira /dev/null. Um bwrap externo faz as vezes do host: o socket mora num
-# tmpfs proprio (outro dispositivo que o da raiz) e o alias e um bind de um
-# subdiretorio dele.
-FSDIR="$VARDIR/fs"
-mkdir -p "$FSDIR" "$VARDIR/alias"
-# (duas camadas: a origem de um --bind e lida na visao de quem chama o bwrap)
-out="$(bwrap --die-with-parent --dev-bind / / --tmpfs "$FSDIR" --dir "$FSDIR/alvo" \
-    bwrap --die-with-parent --dev-bind / / --bind "$FSDIR/alvo" "$VARDIR/alias" bash -c '
-  python3 -c "import socket, sys
+# vira /dev/null. Primeiro o calculo dos aliases sobre um mountinfo
+# sintetico: montagem mais longa que contem o caminho (tmpfs proprio, outro
+# dispositivo que o da raiz), alias na raiz e escape octal (\040).
+printf '%s\n' \
+  '1 0 8:1 / / rw - ext4 /dev/sda rw' \
+  '2 1 0:50 / /var/tmp/x/fs rw - tmpfs tmpfs rw' \
+  '3 1 0:50 /alvo /var/tmp/x/alias rw - tmpfs tmpfs rw' \
+  '4 1 8:1 /srv/a /mnt/b rw - ext4 /dev/sda rw' \
+  '5 1 8:1 /esp\040aco /mnt/e rw - ext4 /dev/sda rw' > "$TMP/mountinfo"
+out="$(bash -c 'source "$1/lib/isolate.sh"; _isolate_mount_aliases "$2" /var/tmp/x/fs/alvo/d.sock /srv/a/s.sock "/esp aco/z.sock"' _ "$ROOT" "$TMP/mountinfo" | sort)"
+esperado="$(printf '%s\n' /mnt/b/s.sock /mnt/e/z.sock /var/tmp/x/alias/d.sock)"
+[ "$out" = "$esperado" ] || fail "aliases calculados errado pelo mountinfo: $out"
+if bash -c 'source "$1/lib/isolate.sh"; _isolate_mount_aliases /nao/existe /a' _ "$ROOT" >/dev/null 2>&1; then
+  fail "mountinfo ilegivel aceito no calculo dos aliases"
+fi
+# De ponta a ponta: um bwrap externo faz as vezes do host; o socket mora num
+# tmpfs proprio e o alias e um bind de um subdiretorio dele. Exige bwrap
+# aninhado, que o runner do CI nao permite: sem ele, so este trecho e pulado.
+if bwrap --die-with-parent --dev-bind / / bwrap --die-with-parent --dev-bind / / true 2>/dev/null; then
+  FSDIR="$VARDIR/fs"
+  mkdir -p "$FSDIR" "$VARDIR/alias"
+  # (duas camadas: a origem de um --bind e lida na visao de quem chama o bwrap)
+  out="$(bwrap --die-with-parent --dev-bind / / --tmpfs "$FSDIR" --dir "$FSDIR/alvo" \
+      bwrap --die-with-parent --dev-bind / / --bind "$FSDIR/alvo" "$VARDIR/alias" bash -c '
+    python3 -c "import socket, sys
 s = socket.socket(socket.AF_UNIX); s.bind(sys.argv[1]); s.listen(8)
 while True:
     c, _ = s.accept(); c.sendall(b\"PONG\"); c.close()" "$4" &
-  srv=$!; trap "kill $srv 2>/dev/null || true" EXIT
-  for _ in $(seq 50); do [ -S "$4" ] && break; sleep 0.1; done
-  [ "$(python3 -c "$3" "$5")" = PONG ] || { echo "CONTROLE: alias nao responde"; exit 0; }
-  source "$1/lib/isolate.sh"; isolate_args impl "$2" || exit 9
-  bwrap "${ISOLATE_ARGS[@]}" python3 -c "$3" "$5"
-  bwrap "${ISOLATE_ARGS[@]}" python3 -c "$3" "$4"
-' _ "$ROOT" "$REPO" "$sonda" "$FSDIR/alvo/daemon.sock" "$VARDIR/alias/daemon.sock" 2>&1)" || fail "alias: sessao falhou: $out"
-! grep -q CONTROLE <<< "$out" || fail "alias: $out"
-[ "$(grep -c BLOQUEADO <<< "$out")" -eq 2 ] || fail "socket alcancavel pelo alias de bind mount (ou pelo caminho original): $out"
-printf 'ok: socket visto por outro caminho (bind mount) tambem fica mascarado\n'
+    srv=$!; trap "kill $srv 2>/dev/null || true" EXIT
+    for _ in $(seq 50); do [ -S "$4" ] && break; sleep 0.1; done
+    [ "$(python3 -c "$3" "$5")" = PONG ] || { echo "CONTROLE: alias nao responde"; exit 0; }
+    source "$1/lib/isolate.sh"; isolate_args impl "$2" || exit 9
+    bwrap "${ISOLATE_ARGS[@]}" python3 -c "$3" "$5"
+    bwrap "${ISOLATE_ARGS[@]}" python3 -c "$3" "$4"
+  ' _ "$ROOT" "$REPO" "$sonda" "$FSDIR/alvo/daemon.sock" "$VARDIR/alias/daemon.sock" 2>&1)" || fail "alias: sessao falhou: $out"
+  ! grep -q CONTROLE <<< "$out" || fail "alias: $out"
+  [ "$(grep -c BLOQUEADO <<< "$out")" -eq 2 ] || fail "socket alcancavel pelo alias de bind mount (ou pelo caminho original): $out"
+  printf 'ok: socket visto por outro caminho (bind mount) tambem fica mascarado\n'
+else
+  printf 'aviso: bwrap aninhado indisponivel; alias de ponta a ponta nao exercitado (calculo coberto pelo mountinfo sintetico)\n'
+fi
 
 # 6j. socket com mais de um nome (hard link): os outros nomes so seriam
 # achados varrendo o disco, entao recusa

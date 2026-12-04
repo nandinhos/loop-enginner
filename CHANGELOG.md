@@ -26,10 +26,14 @@ Máscara de sockets do `--isolate` por alias e por endereço múltiplo.
   1,0 s para 1,6 s, quase todo no cálculo de visibilidade dos aliases.
 - `test-isolate-sockets` ganhou os casos 6h (formas de endereço, segundo
   endereço, `path=` no meio, escape `%2c`, variável fora do ambiente), 6i
-  (alias por bind mount de um tmpfs próprio, em bwrap aninhado) e 6j
-  (hard link recusa, inclusive com um caminho sumido no meio da lista sob
-  `pipefail`). Oito mutantes pegos; os 10 da v0.10.1 seguem pegos.
-  Sem teste: a recusa por `mountinfo` ilegível.
+  e 6j (hard link recusa, inclusive com um caminho sumido no meio da lista
+  sob `pipefail`). O 6i calcula os aliases sobre um `mountinfo` sintético
+  (montagem mais longa, alias na raiz, escape octal, arquivo ilegível) e,
+  onde há bwrap aninhado, prova de ponta a ponta que o alias de um tmpfs
+  próprio fica mascarado. O runner do CI não permite bwrap aninhado: lá esse
+  trecho é pulado com aviso, e a ligação do cálculo com a máscara (mutante
+  A2) só é provada localmente. Nove mutantes pegos localmente (oito sem o
+  aninhamento); os 10 da v0.10.1 seguem pegos.
 
 ## v0.10.2 — 2026-12-03
 

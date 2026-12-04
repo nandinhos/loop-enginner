@@ -10,8 +10,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
   guarda) e a v0.10.1 (runtime por symlink e sockets avulsos): a máscara de
   sockets cobre aliases por bind mount, recusa socket com hard link e lê
   variáveis com vários endereços (ver [CHANGELOG](../CHANGELOG.md)).
-  Suíte local 44 de 44, oito mutantes novos pegos e os 10 da v0.10.1
-  seguem pegos. CI da v0.10.2: `dev` `47208915804`, `main` `47210256325`.
+  Suíte local 44 de 44, nove mutantes novos pegos (oito sem bwrap
+  aninhado, como no CI) e os 10 da v0.10.1 seguem pegos. CI da v0.10.2: `dev` `47208915804`, `main` `47210256325`.
   Nenhuma das três teve run real com provider (o humano escolheu publicar
   só com o CI); a última verificação real sob `--isolate` é a da v0.9.1.
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`).
