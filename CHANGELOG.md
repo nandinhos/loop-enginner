@@ -12,6 +12,16 @@
   os padrões, e resposta por pipe vale mesmo com terminal presente.
   `tests/test-cli-tty.sh` reproduz os dois casos num pseudoterminal
   (vermelho antes da correção).
+- **`doctor` travava na consulta de login:** sob `timeout`, a CLI do
+  provider fica num grupo de processos em segundo plano; no terminal, a CLI
+  que mexe nele é parada (SIGTTOU), e a que trata o SIGTERM mexendo no
+  terminal de novo nunca terminava (o `claude auth status` ficou parado por
+  uma hora no pré-voo do dogfood). Agora a consulta roda numa sessão nova,
+  sem terminal de controle (`setsid`), com a entrada fechada e `SIGKILL`
+  dois segundos depois do limite. O caso 5 de `test-isolate-run` chamava o
+  `doctor` com o PATH real, consultando o login das CLIs instaladas (teste
+  não chama engine real): agora usa engines falsos. `test-cli-tty` ganhou o
+  caso do `doctor` (vermelho antes da correção).
 
 ## v0.10.3 — 2026-12-03
 

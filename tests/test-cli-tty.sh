@@ -46,3 +46,29 @@ timeout 60 script -qec "$TTY_CMD" "$TMP/tty2.log" </dev/null >/dev/null 2>&1 || 
 grep -qx 'LOOP_ENGINNER_ENGINE=codex' "$REPO/.loop-enginner/config.env" 2>/dev/null \
   || { tr -d '\r' < "$TMP/tty2.log" >&2; fail "resposta por pipe ignorada com terminal presente"; }
 printf 'ok: assistente le a resposta da entrada padrao\n'
+
+# 3. doctor: a CLI consultada sobre o login que mexe no terminal nao trava.
+#    Sob timeout ela fica num grupo de processos em segundo plano; no
+#    terminal, mexer nele a para (SIGTTOU). Se ela trata o SIGTERM mexendo no
+#    terminal de novo, para outra vez, e o doctor esperava para sempre.
+mkdir -p "$TMP/doc-bin"
+cp "$ENG_BIN"/* "$TMP/doc-bin/"
+# como uma CLI que restaura o terminal ao receber SIGTERM: o tratador mexe
+# no terminal de novo e a para outra vez, e sem SIGKILL ela nunca termina
+cat > "$TMP/doc-bin/claude" <<'MOCK'
+#!/bin/sh
+trap 'stty sane < /dev/tty 2>/dev/null; exit 1' TERM
+stty -echo < /dev/tty 2>/dev/null
+sleep 30
+MOCK
+chmod +x "$TMP/doc-bin/claude"
+TTY_CMD="PATH='$TMP/doc-bin':/usr/bin:/bin timeout 30 bash '$CLI' doctor"
+rc=0
+timeout 60 script -qec "$TTY_CMD" "$TMP/tty3.log" </dev/null >/dev/null 2>&1 || rc=$?
+# a CLI falsa parada (codigo antigo) nao pode sobrar
+pkill -KILL -f "$TMP/doc-bin/claude" 2>/dev/null || true
+out="$(tr -d '\r' < "$TMP/tty3.log")"
+! grep -q 'COMMAND_EXIT_CODE="124"' <<< "$out" \
+  || { printf '%s\n' "$out" >&2; fail "doctor travou na consulta de login de uma CLI que mexe no terminal (rc=$rc)"; }
+assert_contains "$out" "doctor: verificacao local concluida" "doctor nao concluiu no pseudoterminal"
+printf 'ok: doctor nao trava com CLI que mexe no terminal\n'

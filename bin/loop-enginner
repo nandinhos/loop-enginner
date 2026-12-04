@@ -959,13 +959,24 @@ cmd_doctor() {
     if ! cli_adapter_load "$p" || ! declare -F "adapter_${p}_auth_args" >/dev/null 2>&1; then continue; fi
     command -v "$(cli_bin "$p")" >/dev/null 2>&1 || continue
     "adapter_${p}_auth_args"
-    if timeout 10 "${ADAPTER_ARGS[@]}" >/dev/null 2>&1; then
+    # Sessao nova, sem terminal de controle: o timeout poe a CLI num grupo
+    # de processos em segundo plano, e uma CLI que mexe no terminal seria
+    # parada (SIGTTOU/SIGTTIN) e nunca mais receberia o sinal do timeout.
+    if doctor_auth_check "${ADAPTER_ARGS[@]}"; then
       printf '  ok      %s: autenticacao informada pela CLI (modelo nao testado)\n' "$p"
     else
       printf '  --      %s: autenticacao indisponivel ou nao confirmada\n' "$p"
     fi
   done
   ok "doctor: verificacao local concluida"
+}
+
+doctor_auth_check() {
+  if command -v setsid >/dev/null 2>&1; then
+    setsid -w timeout -k 2 10 "$@" </dev/null >/dev/null 2>&1
+  else
+    timeout -k 2 10 "$@" </dev/null >/dev/null 2>&1
+  fi
 }
 
 main() {
