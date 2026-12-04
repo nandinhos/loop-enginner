@@ -32,9 +32,28 @@ H="$HOME/.loop-enginner-isolate-run-$$"
 rm -f "$H" "$H.gate2"
 cleanup_home() { rm -f "$H" "$H.gate2"; }
 
+espera_marca() {
+  local tipo="$1" marca="$2" mensagem="$3" pid="${4:-}"
+  local inicio=$SECONDS limite=120
+  while ! test "$tipo" "$marca"; do
+    if (( SECONDS - inicio >= limite )); then
+      printf '%s em %s s\n' "$mensagem" "$limite" >&2
+      return 1
+    fi
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+      test "$tipo" "$marca" && return 0
+      printf '%s (processo terminou apos %s s)\n' "$mensagem" "$((SECONDS - inicio))" >&2
+      return 1
+    fi
+    sleep 0.1
+  done
+}
+
 mkdir -p "$TMP/bin"
-cat > "$TMP/bin/codex" <<'MOCK'
-#!/usr/bin/env bash
+{
+  printf '#!/usr/bin/env bash\n'
+  declare -f espera_marca
+  cat <<'MOCK'
 cat > /dev/null
 printf '%s\n' "$*" >> "${MOCK_ARGS:-/dev/null}" 2>/dev/null || true
 case "${MOCK_MODE:-ok}" in
@@ -58,8 +77,7 @@ case "${MOCK_MODE:-ok}" in
     [ "$MOCK_MODE" != rotaciona_trava ] || touch rotacionou
     if [ "$MOCK_MODE" = conflito ]; then
       touch rotacionou
-      for _ in $(seq 1 100); do [ -e host-mudou ] && break; sleep 0.1; done
-      [ -e host-mudou ] || exit 32
+      espera_marca -e host-mudou 'host nao sinalizou a mudanca da credencial' || exit 32
     fi
     [ "$MOCK_MODE" != rotaciona_trava ] || exec sleep 300 ;;
 esac
@@ -69,6 +87,7 @@ fi
 printf 'ok\n' > result.txt
 printf 'TASK 1: DONE\n'
 MOCK
+} > "$TMP/bin/codex"
 chmod +x "$TMP/bin/codex"
 cat > "$TMP/bin/bwrap" <<'MOCK'
 #!/usr/bin/env bash
@@ -135,12 +154,7 @@ init_repo "$R1c"
 ( cd "$R1c" && exec env PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" MOCK_MODE=interrupcao \
     bash "$ROOT/bin/loop-enginner" run --no-supervise --engine codex --isolate --max-cycles 1 PHASES.md ) > "$TMP/run1c.log" 2>&1 &
 run_pid=$!
-for _ in {1..100}; do
-  [ -f "$R1c/provider-iniciado" ] && break
-  kill -0 "$run_pid" 2>/dev/null || break
-  sleep 0.1
-done
-if [ ! -f "$R1c/provider-iniciado" ]; then
+if ! espera_marca -f "$R1c/provider-iniciado" 'provider da prova de interrupcao nao iniciou' "$run_pid"; then
   kill -TERM "$run_pid" 2>/dev/null || true
   wait "$run_pid" 2>/dev/null || true
   cat "$TMP/run1c.log"
@@ -356,8 +370,11 @@ printf 'rotacionou\nhost-mudou\n' >> "$R7b/.git/info/exclude"
 rc7=0
 MOCK_MODE=conflito run_isolated "$R7b" --no-verify --max-cycles 1 --test-cmd 'test -s result.txt' > "$TMP/run7b.log" 2>&1 &
 pid7=$!
-for _ in $(seq 1 100); do [ -e "$R7b/rotacionou" ] && break; sleep 0.1; done
-[ -e "$R7b/rotacionou" ] || { kill "$pid7" 2>/dev/null; cat "$TMP/run7b.log"; fail 'sessao de conflito nao rotacionou'; }
+if ! espera_marca -e "$R7b/rotacionou" 'sessao de conflito nao rotacionou'; then
+  kill "$pid7" 2>/dev/null || true
+  cat "$TMP/run7b.log"
+  fail 'sessao de conflito nao rotacionou'
+fi
 printf 'cred-host\n' > "$CODEX_HOME/auth.json"
 touch "$R7b/host-mudou"
 wait "$pid7" || rc7=$?

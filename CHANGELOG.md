@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- O caso 7b e a prova de interrupção de `test-isolate-run` aguardam suas
+  marcas por até 120 s para tolerar máquinas sob carga.
 - A ligação entre a descoberta de aliases por bind mount e a máscara de
   sockets passa a ser exercitada no CI por `test-isolate-alias.sh`, com
   sandboxes irmãos e um `mountinfo` sintético.

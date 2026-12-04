@@ -6,15 +6,14 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-04)
 
-- Branch `dogfood/v0.10.4`, commit de referência `1b20cec`.
-- A Phase 1 tem mudanças sem commit em `lib/isolate.sh`, nas suítes de
-  alias e de isolamento obrigatório no CI e na documentação. As provas
-  ficam no [STATUS](STATUS.md).
+- Branch `dogfood/v0.10.4`, commit de referência `073ba63`.
+- A fase 2 tem mudanças sem commit nas esperas de
+  `tests/test-isolate-run.sh` e na documentação.
 
 ## Próxima ação
 
-- O loop valida e registra a Phase 1. Depois, a Phase 2 ajusta as esperas
-  de `test-isolate-run.sh` conforme
+- O loop valida e registra a fase 2. Depois, a fase 3 mede a fronteira de
+  IPC conforme
   [PHASES-v0.10.4](dogfood/PHASES-v0.10.4.md). O roteiro do operador
   segue no [plano v0.10.4](dogfood/PLANO-v0.10.4.md).
 

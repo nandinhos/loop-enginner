@@ -15,10 +15,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.
-  Com a máquina sobrecarregada (carga 158 em 20
-  núcleos), `test-isolate-run` falhou em esperas fixas de tempo: no caso 7b
-  (10 s para a sessão rotacionar) e na prova de interrupção. Com a carga
-  normal, passou. O caso 7c de `test-isolate-run`
+  Sob carga 158 em 20 núcleos, o caso 7b e a prova de interrupção de
+  `test-isolate-run` falharam com o limite de 10 s. A fase 2 passou a
+  esperar até 120 s pelas marcas `rotacionou`, `host-mudou` e
+  `provider-iniciado`, com retorno assim que cada marca aparece.
+  O caso 7c de `test-isolate-run`
   falhava às vezes no CI (runs #35, #37 e #38): num runner lento a sessão
   não subia dentro do vigia de 2 s, o vigia matava antes da rotação e o
   teste lia isso como credencial perdida. Na v0.10.0 o caso só cobra a
