@@ -11,7 +11,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
   sockets cobre aliases por bind mount, recusa socket com hard link e lê
   variáveis com vários endereços (ver [CHANGELOG](../CHANGELOG.md)).
   Suíte local 44 de 44, nove mutantes novos pegos (oito sem bwrap
-  aninhado, como no CI) e os 10 da v0.10.1 seguem pegos. CI da v0.10.2: `dev` `47208915804`, `main` `47210256325`.
+  aninhado, como no CI) e os 10 da v0.10.1 seguem pegos. CI verde da
+  v0.10.3: `dev` `47257645720`, `main` `47258535973`. O primeiro push
+  (`47254812339`) falhou porque o runner não permite bwrap aninhado,
+  corrigido em `f00c0e0`. CI da v0.10.2: `dev` `47208915804`, `main`
+  `47210256325`.
   Nenhuma das três teve run real com provider (o humano escolheu publicar
   só com o CI); a última verificação real sob `--isolate` é a da v0.9.1.
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`).
