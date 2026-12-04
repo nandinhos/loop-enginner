@@ -6,17 +6,14 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-03)
 
-- v0.10.1 (correção de segurança do `--isolate`) publicada em 2026-12-03:
-  tag `v0.10.1` na `main` (`27b55c7`), e a `dev` no mesmo commit. Fecha os
-  dois achados da revisão automática do push da v0.10.0: diretório de
-  runtime por symlink e sockets avulsos fora dos diretórios de runtime (ver
-  [CHANGELOG](../CHANGELOG.md)). CI verde, 44 de 44, na branch
-  `fix/isolamento-sockets` (run `47097948333`) e na `main` (run
-  `47098789086`). Sem run real com provider (o humano escolheu publicar só
-  com o CI); a última verificação real sob `--isolate` é a da v0.9.1.
-- v0.10.2 (remontagem do sandbox a cada guarda, `isolate_refresh` no
-  `isolate_guard`), pedida pelo humano em 2026-12-03. Suíte local 44 de 44,
-  três mutantes pegos (ver [CHANGELOG](../CHANGELOG.md)).
+- v0.10.3 em 2026-12-03, sobre a v0.10.2 (remontagem do sandbox a cada
+  guarda) e a v0.10.1 (runtime por symlink e sockets avulsos): a máscara de
+  sockets cobre aliases por bind mount, recusa socket com hard link e lê
+  variáveis com vários endereços (ver [CHANGELOG](../CHANGELOG.md)).
+  Suíte local 44 de 44, oito mutantes novos pegos e os 10 da v0.10.1
+  seguem pegos. CI da v0.10.2: `dev` `47208915804`, `main` `47210256325`.
+  Nenhuma das três teve run real com provider (o humano escolheu publicar
+  só com o CI); a última verificação real sob `--isolate` é a da v0.9.1.
 - Esteira `dev` → `main` em vigor (ver `AGENTS.md`).
 - Decisões do humano em 2026-12-01: a nova ordem das chaves no
   `config.env` (codex, claude, agy, opencode; modelo antes de esforço)
@@ -28,10 +25,6 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Push da `dev` com o ok do humano: máscara por alias de bind mount, recusa
-  de hard link e variáveis com vários endereços (ver "Não lançado" no
-  [CHANGELOG](../CHANGELOG.md)). Suíte local 44 de 44, oito mutantes novos
-  pegos e os 10 da v0.10.1 seguem pegos.
 - Itens restantes do [ROADMAP](ROADMAP.md): strace de Claude e OpenCode e
   validação ao vivo consomem cota; fronteira de IPC/keyring depende da
   decisão do humano.

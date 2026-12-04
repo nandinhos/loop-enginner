@@ -4,13 +4,13 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.10.2 em 2026-12-03: o sandbox do hook, do `git` do motor
-  e do gate 2 é remontado a cada guarda (sobre a 0.10.1, correção de
-  segurança do `--isolate`).
+- **Versão:** 0.10.3 em 2026-12-03: a máscara de sockets do `--isolate`
+  cobre os aliases por bind mount, recusa socket com hard link e lê
+  variáveis com vários endereços (sobre a 0.10.2, remontagem do sandbox a
+  cada guarda).
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 44 de 44
-  local e no CI remoto (run `47210256325`, `main` em `72e9b5d`, tag
-  `v0.10.2`). A máscara por alias e as variáveis com vários endereços
-  (Não lançado) passaram 44 de 44 só local. Com a máquina sobrecarregada (carga 158 em 20
+  local e no CI remoto da `dev` antes da tag `v0.10.3` (run citado no
+  [HANDOFF](HANDOFF.md)). Com a máquina sobrecarregada (carga 158 em 20
   núcleos), `test-isolate-run` falhou em esperas fixas de tempo: no caso 7b
   (10 s para a sessão rotacionar) e na prova de interrupção. Com a carga
   normal, passou. O caso 7c de `test-isolate-run`

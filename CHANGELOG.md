@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+## v0.10.3 — 2026-12-03
+
+Máscara de sockets do `--isolate` por alias e por endereço múltiplo.
+
 - **Socket do host por outro caminho (`--isolate`):** a máscara de sockets
   avulsos olhava só o caminho registrado. Agora ela lê o
   `/proc/self/mountinfo` e mascara também os outros caminhos do mesmo
