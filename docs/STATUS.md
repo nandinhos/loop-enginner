@@ -12,7 +12,10 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   no CI remoto (run `47258535973`, `main` em `f00c0e0`, tag `v0.10.3`). Na
   `dev`, com `test-cli-tty` (Não lançado), 45 de 45 só local, sem terminal
   e dentro de um pseudoterminal. O runner não permite bwrap aninhado: lá o alias de ponta a
-  ponta do `test-isolate-sockets` é pulado com aviso. Com a máquina sobrecarregada (carga 158 em 20
+  ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
+  `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
+  máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.
+  Com a máquina sobrecarregada (carga 158 em 20
   núcleos), `test-isolate-run` falhou em esperas fixas de tempo: no caso 7b
   (10 s para a sessão rotacionar) e na prova de interrupção. Com a carga
   normal, passou. O caso 7c de `test-isolate-run`
@@ -21,6 +24,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   teste lia isso como credencial perdida. Na v0.10.0 o caso só cobra a
   promoção quando a sessão comprovadamente rotacionou, e repete com vigia
   de 4 s e 8 s quando não; reproduzido com atraso de 3 s e com 3 mutantes.
+- **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
+  No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
+  mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.
+  Na primeira execução com a mudança, o teste de pseudoterminal do painel
+  falhou ao cancelar a pausa. A repetição passou com o mesmo código.
 - **Verificação real da v0.9.1 (2026-11-30):** Codex e AGY sob `--isolate`,
   no runner congelado `662c890`, com run de 2 fases cada, C1–C7 e I1–I5 OK
   nos dois (V091-* na pasta de auditoria).

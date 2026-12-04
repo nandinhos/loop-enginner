@@ -9,6 +9,8 @@
 ISOLATE_HOME_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 ISOLATE_ARGS=()
 _ISOLATE_MASKED=()
+# A origem é interna, inclusive se a variável existir no ambiente.
+export -n _ISOLATE_MOUNTINFO=/proc/self/mountinfo
 
 # Disponibilidade so conta por sonda real: o binario pode existir e o user
 # namespace estar bloqueado (AppArmor no Ubuntu 24.04+).
@@ -252,7 +254,7 @@ _isolate_mask_socket_files() {
   fi
   # o mesmo socket por outro caminho (bind mount do host, por mountinfo)
   local aliases
-  aliases="$(_isolate_mount_aliases /proc/self/mountinfo "${resolved[@]}")" || { printf 'Isolamento recusado: /proc/self/mountinfo ilegivel; sem ele, um socket do host visto por outro caminho (bind mount) ficaria alcancavel.\n' >&2; return 1; }
+  aliases="$(_isolate_mount_aliases "$_ISOLATE_MOUNTINFO" "${resolved[@]}")" || { printf 'Isolamento recusado: %s ilegivel; sem ele, um socket do host visto por outro caminho (bind mount) ficaria alcancavel.\n' "$_ISOLATE_MOUNTINFO" >&2; return 1; }
   while IFS= read -r c; do
     [ -n "$c" ] && [ -S "$c" ] && resolved+=("$c")
   done <<< "$aliases"

@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- A ligação entre a descoberta de aliases por bind mount e a máscara de
+  sockets passa a ser exercitada no CI por `test-isolate-alias.sh`, com
+  sandboxes irmãos e um `mountinfo` sintético.
 - **Assistente do `config` tomava o terminal:** as respostas eram lidas do
   `/dev/tty` sempre que ele existia, mesmo com a entrada redirecionada. Num
   terminal real, a suíte (`test-cli-args`, caso `run --menu </dev/null`)

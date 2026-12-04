@@ -4,37 +4,19 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-03)
+## Onde estamos (2026-12-04)
 
-- v0.10.3 em 2026-12-03, sobre a v0.10.2 (remontagem do sandbox a cada
-  guarda) e a v0.10.1 (runtime por symlink e sockets avulsos): a máscara de
-  sockets cobre aliases por bind mount, recusa socket com hard link e lê
-  variáveis com vários endereços (ver [CHANGELOG](../CHANGELOG.md)).
-  Suíte local 44 de 44, nove mutantes novos pegos (oito sem bwrap
-  aninhado, como no CI) e os 10 da v0.10.1 seguem pegos. CI verde da
-  v0.10.3: `dev` `47257645720`, `main` `47258535973`. O primeiro push
-  (`47254812339`) falhou porque o runner não permite bwrap aninhado,
-  corrigido em `f00c0e0`. CI da v0.10.2: `dev` `47208915804`, `main`
-  `47210256325`.
-  Nenhuma das três teve run real com provider (o humano escolheu publicar
-  só com o CI); a última verificação real sob `--isolate` é a da v0.9.1.
-- Esteira `dev` → `main` em vigor (ver `AGENTS.md`).
-- Decisões do humano em 2026-12-01: a nova ordem das chaves no
-  `config.env` (codex, claude, agy, opencode; modelo antes de esforço)
-  fica; o `format_duration` do `loop.sh` (sem zeros à esquerda, vai para
-  logs e hooks) fica separado de `fmt_duration`.
-- `test-isolate-run` falha sob carga alta (ver [STATUS](STATUS.md)); em
-  2026-12-01, `test-watch-pty.py` ("tecla p nao criou pedido de pausa")
-  falhou uma vez. Rodar a suíte com a máquina livre.
+- Branch `dogfood/v0.10.4`, commit de referência `1b20cec`.
+- A Phase 1 tem mudanças sem commit em `lib/isolate.sh`, nas suítes de
+  alias e de isolamento obrigatório no CI e na documentação. As provas
+  ficam no [STATUS](STATUS.md).
 
 ## Próxima ação
 
-- Executar o [plano v0.10.4](dogfood/PLANO-v0.10.4.md), na ordem: (1)
-  verificação real do `--isolate` com Codex e AGY; (2) runner lacrado e
-  ensaio com mock; (3) dogfood das três fases de
-  [PHASES-v0.10.4](dogfood/PHASES-v0.10.4.md) com painel, exercitando pausa
-  e retomada; (4) fallback real; (5) review e versão; (6) decisões e
-  limpeza. As etapas 1, 3 e 4 consomem cota: só com o ok do humano.
+- O loop valida e registra a Phase 1. Depois, a Phase 2 ajusta as esperas
+  de `test-isolate-run.sh` conforme
+  [PHASES-v0.10.4](dogfood/PHASES-v0.10.4.md). O roteiro do operador
+  segue no [plano v0.10.4](dogfood/PLANO-v0.10.4.md).
 
 ## Decisões pendentes do humano
 
