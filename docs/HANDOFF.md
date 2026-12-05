@@ -4,19 +4,24 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-04)
+## Onde estamos (2026-12-05)
 
-- Branch `dogfood/v0.10.4`, commit de referência `c3829e5`.
-- A fase 3 tem sem commit o [inventário de IPC](arquivo/IPC-INVENTARIO-2026-12.md)
-  e as referências em ROADMAP, STATUS e neste handoff. A retomada concluiu
-  a varredura da árvore percorrível e confirmou a resolução da referência
-  ao keyring de sessão com uma consulta de metadados.
+- Branch `dev`, sem push: v0.10.4 integrada (`073ba63`, `c3829e5`,
+  `05d7e29`, do dogfood) sobre as correções da CLI (`6a39647`, `1b20cec`),
+  mais o registro do run e o plano v0.10.5. A `origin/dev` está na `v0.10.3`.
+- Dogfood v0.10.4 aprovado: 3 fases em 1h43m, juiz final J1–J4 com 46
+  suítes verdes, R1–R5 sem bloqueio. A pausa com `p` não foi exercitada.
+  Evidência lacrada em `~/projects/loop-enginner-audit/v0.10.4-1b20cec`
+  (selo `ea88f701…eae3f`).
 
 ## Próxima ação
 
-- O loop valida e registra a fase 3. O operador segue a partir da etapa 4
-  do [plano v0.10.4](dogfood/PLANO-v0.10.4.md), que requer autorização
-  para consumir cota.
+- Seguir o [plano v0.10.5](dogfood/PLANO-v0.10.5.md) a partir da Etapa 1:
+  publicar a v0.10.4 (push da `dev`, CI verde, `main` por `--ff-only`, tag),
+  com ok do humano. Depois, as etapas com cota: `--isolate` real, fallback
+  real e o dogfood v0.10.5 com pausa obrigatória.
+- Os scripts do operador (`vars.sh`, `prepara.sh`, `verifica-real.sh`,
+  `pausa.sh`) ficam fora do repo, na pasta do ciclo indicada no plano.
 
 ## Decisões pendentes do humano
 

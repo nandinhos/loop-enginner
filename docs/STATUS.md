@@ -10,8 +10,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   cada guarda).
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 44 de 44
   no CI remoto (run `47258535973`, `main` em `f00c0e0`, tag `v0.10.3`). Na
-  `dev`, com `test-cli-tty` (Não lançado), 45 de 45 só local, sem terminal
-  e dentro de um pseudoterminal. O runner não permite bwrap aninhado: lá o alias de ponta a
+  `dev` (Não lançado: `test-cli-tty` e `test-isolate-alias`), 46 de 46 só
+  local, pelo juiz do dogfood v0.10.4. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.
@@ -30,6 +30,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.
   Na primeira execução com a mudança, o teste de pseudoterminal do painel
   falhou ao cancelar a pausa. A repetição passou com o mesmo código.
+- **Dogfood v0.10.4 (2026-12-04):** runner lacrado `1b20cec`, engine
+  Codex, 3 fases em 1h 43m (Phase 3 em 2 ciclos), um commit por fase,
+  juiz final APROVADO (J3 do `test-isolate-alias`, J4 com 46 suítes),
+  `alerts.tsv` vazio, revisão R1–R5 sem bloqueio. A pausa com engine real
+  não foi exercitada. Evidência em
+  `~/projects/loop-enginner-audit/v0.10.4-1b20cec`.
 - **Verificação real da v0.9.1 (2026-11-30):** Codex e AGY sob `--isolate`,
   no runner congelado `662c890`, com run de 2 fases cada, C1–C7 e I1–I5 OK
   nos dois (V091-* na pasta de auditoria).
@@ -61,7 +67,6 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 - A fase 3 da v0.10.4 mediu a visibilidade de IPC e rede em
   `isolate_args impl`. A coleta passiva e seus limites estão no
   [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
-
 - Claude e OpenCode não têm layout de estado medido: `--isolate` os recusa.
 - Sockets dentro da `$HOME`, sockets criados depois da montagem (o hook, o
   `git` do motor e o gate 2 usam a montagem refeita ao fim da última
