@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+## v0.10.4 — 2026-12-05
+
+Alias de socket provado no CI, testes tolerantes a carga, inventário de IPC
+e CLI que não toma o terminal.
+
 - O caso 7b e a prova de interrupção de `test-isolate-run` aguardam suas
   marcas por até 120 s para tolerar máquinas sob carga.
 - A ligação entre a descoberta de aliases por bind mount e a máscara de
