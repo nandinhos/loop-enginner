@@ -10,8 +10,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   consulta de login do `doctor`). Sobre a 0.10.3, máscara de sockets por
   alias.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 46 de 46
-  local (`dev` em `942be66`) e no CI remoto da `dev` antes da tag `v0.10.4`
-  (run citado no [HANDOFF](HANDOFF.md)). O runner não permite bwrap aninhado: lá o alias de ponta a
+  local e no CI remoto (run `47522754605`, `main` em `a27f93a`, tag
+  `v0.10.4`); no CI, `test-isolate-alias` e `test-cli-tty` passaram. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.

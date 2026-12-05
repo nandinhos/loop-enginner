@@ -6,8 +6,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-05)
 
-- Branch `dev`: release v0.10.4 (`VERSION`, CHANGELOG, STATUS) enviada
-  para o CI. A `main` e a tag `v0.10.4` só depois do CI verde.
+- v0.10.4 publicada em 2026-12-05: CI verde na `dev` (run `47522754605`),
+  `main` em `a27f93a` por `--ff-only`, tag `v0.10.4` enviada.
 - Dogfood v0.10.4 aprovado: 3 fases em 1h43m, juiz final J1–J4 com 46
   suítes verdes, R1–R5 sem bloqueio. A pausa com `p` não foi exercitada.
   Evidência lacrada em `~/projects/loop-enginner-audit/v0.10.4-1b20cec`
@@ -15,10 +15,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Com o CI da `dev` verde: `main` por `--ff-only`, tag `v0.10.4` e push.
-  Depois, a Etapa 2 do [plano v0.10.5](dogfood/PLANO-v0.10.5.md) (cota,
-  com ok do humano): `--isolate` real, fallback real e o dogfood v0.10.5
-  com pausa obrigatória.
+- Etapa 2 do [plano v0.10.5](dogfood/PLANO-v0.10.5.md) (cota, com ok do
+  humano): `--isolate` real com Codex e AGY; depois fallback real e o
+  dogfood v0.10.5 com pausa obrigatória.
 - Os scripts do operador (`vars.sh`, `prepara.sh`, `verifica-real.sh`,
   `pausa.sh`) ficam fora do repo, na pasta do ciclo indicada no plano.
 
