@@ -1,0 +1,5 @@
+# fase	caminho	motivo
+1	tests/test-watch-pty.py	Phase 1: limite de await_condition de 5 s para 60 s com retorno imediato, sem afrouxar assercoes
+2	tests/lib.sh	Phase 2: require_isolation toma trava exclusiva por maquina para serializar as suites de isolamento
+2	tests/test-ci-isolation.sh	Phase 2: incluir test-isolate-lock.sh na lista de suites de isolamento que o CI nao aceita puladas
+3	tests/test-cli-provider-facts.sh	Phase 3: ajustar so a expressao das linhas de engine do menu (caso 5) para as novas colunas de instalacao e login, sem remover verificacoes
