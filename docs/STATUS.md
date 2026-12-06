@@ -52,6 +52,16 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
     --authorizations "$RUNNER/docs/dogfood/AUTHORIZATIONS-v0.10.5.tsv" \
     --ledger "$AUD/ledger.tsv"
   ```
+- **Phase 2 da v0.10.5:** as suítes de isolamento se serializam por
+  máquina com `flock`. Antes, os sockets de teste de uma suíte no
+  namespace de rede do host podiam levar outra suíte a recusar o
+  isolamento por encontrar um socket que não conseguia mascarar.
+  `test-isolate-lock` verifica a ordem de execução entre dois processos
+  e `test-ci-isolation` exige a nova suíte no CI. O juiz lacrado aprovou
+  a linha de base com saída 0 e 46 suítes verdes. O novo teste falhou no
+  base porque o segundo processo iniciou antes do fim do primeiro. Com
+  a trava, J3 confirmou a falha no base e J4 aprovou 47 suítes, zero
+  vermelhas, com saída 0.
 - **Dogfood v0.10.4 (2026-12-04):** runner lacrado `1b20cec`, engine
   Codex, 3 fases em 1h 43m (Phase 3 em 2 ciclos), um commit por fase,
   juiz final APROVADO (J3 do `test-isolate-alias`, J4 com 46 suítes),

@@ -27,11 +27,24 @@ git_init_repo() {
   git -C "$dir" config user.name "Loop Test"
 }
 
-# require_isolation: pula o teste (exit 0) sem bwrap utilizavel, ou falha
-# (exit 1) quando CI_REQUIRE_BWRAP=1. Exige lib/isolate.sh ja carregada.
+# require_isolation: serializa suítes com bwrap. Pula sem bwrap utilizável,
+# ou falha quando CI_REQUIRE_BWRAP=1. Exige lib/isolate.sh já carregada.
 require_isolation() {
-  local why
-  isolate_check >/dev/null 2>&1 && return 0
+  local why lock_fd lock_file=/tmp/testes-isolamento-bwrap.lock
+  if isolate_check >/dev/null 2>&1; then
+    command -v flock >/dev/null 2>&1 || fail 'flock é obrigatório para serializar as suítes de isolamento'
+    if [ ! -e "$lock_file" ]; then
+      (umask 022; set -o noclobber; : > "$lock_file") 2>/dev/null || true
+    fi
+    # Abre para leitura para compartilhar a trava mesmo entre usuários.
+    # Mantém o inode e o descritor até o fim da suíte.
+    if [ ! -f "$lock_file" ] || [ -L "$lock_file" ] || ! exec {lock_fd}< "$lock_file"; then
+      fail "não foi possível abrir o arquivo de trava das suítes de isolamento: $lock_file"
+    fi
+    flock -x -w 900 "$lock_fd" ||
+      fail "outra suíte de isolamento está rodando; não foi possível obter a trava em $lock_file"
+    return 0
+  fi
   why="$(isolate_check 2>&1 | head -1)" || true  # sob pipefail, a falha do check nao aborta
   if [ "${CI_REQUIRE_BWRAP:-0}" = 1 ]; then
     printf 'FALHOU: isolamento obrigatorio indisponivel (%s)\n' "$why" >&2

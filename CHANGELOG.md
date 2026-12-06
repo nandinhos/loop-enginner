@@ -5,6 +5,9 @@
 - O teste de pseudoterminal do painel aguarda cada condição por até 60 s
   sob carga e retorna assim que a condição é observada. A mensagem de
   falha informa qual condição não ocorreu e o limite de espera.
+- As suítes de isolamento usam uma trava exclusiva por máquina para que
+  os sockets de teste de uma suíte não façam outra recusar o isolamento.
+  A espera pela trava é limitada a 900 s.
 
 ## v0.10.4 — 2026-12-05
 

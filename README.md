@@ -338,6 +338,9 @@ Limites do isolamento:
 bash tests/run-tests.sh   # suíte completa (a mesma do CI no GitHub Actions)
 ```
 
+- As suítes de isolamento exigem `flock` quando o `bwrap` está disponível.
+  Elas usam a mesma trava em `/tmp` para evitar interferência entre os
+  sockets de teste criados no namespace de rede do host.
 - `lib/` é a fonte canônica; a lib divergiu dos scripts originais e não é
   mais re-sincronizada com eles (ver `NOTICE`). O mapa dos arquivos está no
   [AGENTS.md](AGENTS.md).
