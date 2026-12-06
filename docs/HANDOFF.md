@@ -14,9 +14,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Ciclo B (Claude e OpenCode no `--isolate`): medição do estado com
-  `strace` (`operador/medir-estado.sh`), depois plano e fases. Cota e
-  publicação pré-autorizadas com critérios; o humano roda o `prepara.sh`.
+- Ciclo B (Claude e OpenCode no `--isolate`): [plano](dogfood/PLANO-v0.12.0.md),
+  com medição e sonda reais já feitas. Próximo passo do humano:
+  `bash ~/projects/loop-enginner-audit/operador/prepara.sh`. Cota e
+  publicação pré-autorizadas com critérios.
 - Depois, ciclo C (aviso de deriva de layout).
 
 ## Decisões pendentes do humano

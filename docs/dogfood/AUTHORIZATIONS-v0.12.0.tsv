@@ -1,0 +1,6 @@
+# fase	caminho	motivo
+1	tests/test-adapters-state.sh	Phase 1: as linhas expect claude exigem tambem o diretorio de state do XDG, sem remover verificacao
+1	tests/test-isolate-run.sh	Phase 1: caso 8 tira o claude da lista de recusados, mantendo as verificacoes
+2	tests/test-isolate-run.sh	Phase 2: caso 8 prova a recusa com uma copia da arvore sem state_layout num adapter, mantendo todas as verificacoes
+1	tests/test-ci-isolation.sh	Phase 1: so inclui test-isolate-claude.sh na lista de suites de isolamento exigidas no CI
+2	tests/test-ci-isolation.sh	Phase 2: so inclui test-isolate-opencode.sh na lista de suites de isolamento exigidas no CI
