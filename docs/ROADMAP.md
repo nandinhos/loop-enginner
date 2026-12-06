@@ -13,12 +13,6 @@ e as provas, no [STATUS](STATUS.md).
   uma fase própria). Decisão pendente com base no
   [inventário medido no sandbox](arquivo/IPC-INVENTARIO-2026-12.md).
 
-## Pendências pequenas
-
-- CI: as suítes de isolamento deixavam daemons `python3` vivos depois de
-  terminar (órfãos encerrados pelo runner). A limpeza da v0.10.6 encerra
-  esses processos; falta conferir no log do CI que não sobra nenhum.
-
 ## Adiados
 
 - Testes de caracterização dentro do run (autorização `caracterizacao` com

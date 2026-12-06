@@ -6,22 +6,22 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-06)
 
-- v0.10.5 publicada: CI verde na `dev` (run `47614950706`), `main` em
-  `b53141c` por `--ff-only`, tag `v0.10.5`. O primeiro CI (`47608916361`)
-  travou na trava das suítes de isolamento (um daemon órfão herdava o
-  descritor) e foi cancelado; a trava passou para um vigia (`b53141c`).
-- Validações ao vivo feitas: `--isolate` real com Codex e AGY, fallback
-  real Codex → AGY e pausa/retomada real (provas no [STATUS](STATUS.md)).
+- v0.10.6 publicada: CI verde na `dev` (run `47662382706`), `main` em
+  `9e4504b` por `--ff-only`, tag `v0.10.6`. As três pendências pequenas
+  saíram pelo dogfood (runner lacrado `bdb2de7`, juiz final APROVADO, 49
+  suítes) e o log do CI não tem mais `Terminate orphan process`.
+- Antes do run, a linha de base do juiz reprovou duas vezes: o
+  `test-config-wizard` ficava parado por SIGTTOU quando o juiz rodava do
+  terminal (corrigido em `bdb2de7`).
+- Sobras locais do ciclo: runner `/tmp/le-runner-fb564cf` e pasta de
+  auditoria vazia `v0.10.6-fb564cf` (arquivos com `chattr`; apagar pede
+  `sudo chattr -a/-i`).
 
 ## Próxima ação
 
-- Ciclo curto v0.10.6 das pendências pequenas: [plano](dogfood/PLANO-v0.10.6.md)
-  (daemons órfãos no CI, `login não verificável` no menu, gates
-  preservados no relatório depois de um resume). Scripts do operador em
-  `~/projects/loop-enginner-audit/operador/`. Etapa 1 (`prepara.sh`) sem
-  cota; o run consome cota.
 - Decisão do humano: fronteira de IPC/keyring/rede (três opções no
-  [inventário](arquivo/IPC-INVENTARIO-2026-12.md)).
+  [inventário](arquivo/IPC-INVENTARIO-2026-12.md)). A implementação vira
+  um ciclo próprio só depois da escolha.
 
 ## Decisões pendentes do humano
 

@@ -9,7 +9,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   fases já concluídas; as suítes de isolamento encerram seus daemons; o juiz
   roda as suítes com a entrada fechada.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 49 de 49
-  local na v0.10.6; CI remoto pendente do push. O runner não permite bwrap aninhado: lá o alias de ponta a
+  local e no CI remoto (run `47662382706`, `main` em `9e4504b`, tag
+  `v0.10.6`), sem `Terminate orphan process` no fim do job (o run da
+  v0.10.5 tinha três). O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.
