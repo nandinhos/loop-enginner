@@ -9,6 +9,13 @@
 - Suporte ao OpenCode no `--isolate`, com descarte do estado XDG da sessão
   e tratamento de `auth.json` como credencial.
 
+### Documentação
+
+- O README registra o suporte de Codex, AGY, Claude Code e OpenCode ao
+  `--isolate` e os caminhos somente leitura do Claude e do OpenCode.
+  O STATUS registra as sondas de layout e o aceite integrado dos quatro
+  providers a cargo do operador após o ciclo.
+
 ## v0.11.0 — 2026-12-06
 
 Fronteira de IPC, opção 1 enxuta: sockets de arquivo vivos sob `~`

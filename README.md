@@ -244,7 +244,7 @@ do uninstall, `git status` volta exatamente ao que era antes do install.
 O loop executa código escrito por um modelo, sem humano no meio. Trate a
 máquina como exposta a tudo que o modelo decidir fazer.
 
-- **Sessão `impl`** (implementa a fase): acesso total, por desenho —
+- **Sessão `impl`** (implementa a fase): sem `--isolate`, tem acesso total —
   `codex --sandbox danger-full-access`, `claude --dangerously-skip-permissions`,
   `agy --dangerously-skip-permissions`, `opencode run --auto`. Ela escreve em
   qualquer lugar que o seu usuário escreve e acessa a rede.
@@ -296,8 +296,9 @@ gate 2 e todo git do motor rodam num sandbox: a raiz fica somente leitura e o
   para o log. Em conflito ou com candidata inválida, o host fica intacto, a
   candidata fica na raiz privada para revisão e o run para com
   `isolate.alert`.
-- **Providers:** só roda isolado o provider cujo layout foi medido por trace
-  (Codex, AGY, Claude e OpenCode). A engine e a cadeia explícita recusam
+- **Providers:** Codex, AGY, Claude Code e OpenCode rodam com `--isolate`.
+  Os quatro adapters declaram layouts de estado medidos com `strace`.
+  A engine selecionada e a cadeia explícita recusam
   adapters sem layout no preflight. A cadeia `auto` pula esses adapters
   com aviso no log. Se a leitura dos caminhos de estado,
   do layout ou das variáveis declaradas pelo adapter falhar, ou se o adapter
@@ -325,12 +326,13 @@ Limites do isolamento:
   gravar numa entrada existente não declarada falha (o Codex falhou assim com
   `installation_id` até ele ser declarado descartável);
 - o layout do Claude vem de medições das sessões de implementação e
-  verificação. O sandbox impede a substituição de `~/.claude.json` por
-  arquivo temporário criado na HOME;
+  verificação. A configuração em `~/.claude.json` fica somente leitura
+  durante a sessão. O sandbox bloqueia a criação do arquivo temporário
+  na HOME usado para substituí-la;
 - o OpenCode grava banco, logs, snapshots, cache de modelos e locks em
   estado descartável nos diretórios XDG. A credencial `auth.json` segue
-  as regras de renovação acima. O cache do npm e `~/.opencode` ficam fora
-  das montagens graváveis;
+  as regras de renovação acima. O cache do npm e `~/.opencode` ficam
+  somente leitura durante a sessão;
 - os diretórios de runtime do host (`/run`, `/var/run`, `/mnt/wsl`,
   `/mnt/wslg` e `$XDG_RUNTIME_DIR`, symlink incluído) ficam mascarados, e as
   variáveis que apontam para sockets saem do ambiente (v0.9.1). Fora deles,
