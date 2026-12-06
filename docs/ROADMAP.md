@@ -5,8 +5,6 @@ e as provas, no [STATUS](STATUS.md).
 
 ## Isolamento (continuação da Fase E)
 
-- Medir com strace os layouts de estado de Claude e OpenCode e liberá-los no
-  `--isolate`.
 - Repetir as sondas de layout a cada atualização de provider, registrando a
   versão e o diff contra o layout declarado.
 - Namespace de rede próprio (opção 2 do

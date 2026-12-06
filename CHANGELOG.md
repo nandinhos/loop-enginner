@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+## v0.12.0 — 2026-12-06
+
+Claude Code e OpenCode no `--isolate`, com layouts de estado medidos por
+`strace`: os quatro providers rodam isolados.
+
 ### Adicionado
 
 - Suporte a Claude Code no `--isolate`, com descarte do estado de sessão,

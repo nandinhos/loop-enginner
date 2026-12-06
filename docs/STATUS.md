@@ -4,13 +4,11 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.11.0 em 2026-12-06: o `--isolate` mascara também os
-  sockets de arquivo vivos sob `~`; a rede segue compartilhada (loopback e
-  sockets abstratos ficam fora, com gatilho para revisitar no README).
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 50 de 50
-  local e no CI remoto (run `47684500871`, `main` em `06f9a03`, tag
-  `v0.11.0`), com `test-isolate-home-sockets` exercitado no CI e sem
-  `Terminate orphan process`. O runner não permite bwrap aninhado: lá o alias de ponta a
+- **Versão:** 0.12.0 em 2026-12-06: os quatro providers (Codex, AGY,
+  Claude e OpenCode) rodam sob `--isolate`, cada um com layout de estado
+  medido por `strace`.
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 52 de 52
+  local na v0.12.0; CI remoto pendente do push. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.
@@ -81,6 +79,17 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   e o AGY concluiu o gate 3 e a fase. Evidência em
   `~/projects/loop-enginner-audit/v0.10.5-verificacoes-reais`
   (`SHA256SUMS`).
+- **Dogfood v0.12.0 (2026-12-06):** runner lacrado `f75d348`, Codex,
+  3 fases em 1h 18m, um ciclo cada, `ciclo.sh` com `VEREDITO: APROVADO`
+  (selo, `alerts.tsv` vazio, HANDOFF igual ao da base, juiz final com J3
+  de `test-isolate-claude` e `test-isolate-opencode` e J4 com 52 suítes),
+  R1–R5 sem bloqueio. Os layouts vêm da medição com `strace` das sessões
+  impl e verify reais e de sondas no sandbox
+  (`~/projects/loop-enginner-audit/medicao-estado-20261206-152645`).
+  Depois da integração, `--isolate` real aprovado nos quatro providers
+  (commit, isolamento ativo, sem alerta, login preservado; fase de 43 s a
+  1m 29s). Evidência em `~/projects/loop-enginner-audit/v0.12.0-f75d348` e
+  `~/projects/loop-enginner-audit/v0.12.0-verificacao-isolate`.
 - **Dogfood v0.11.0 (2026-12-06):** runner lacrado `8f4d35e`, Codex,
   2 fases em 47 min, um ciclo cada, `ciclo.sh` com `VEREDITO: APROVADO`
   (selo, `alerts.tsv` vazio, HANDOFF igual ao da base, juiz final com J3
@@ -131,8 +140,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
 | Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-term` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI) | — |
-| `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, com novas verificações na v0.9.1 e na v0.10.4. O operador fará o aceite integrado nos quatro após o ciclo da v0.12.0. |
-| Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Sondas dos layouts do Claude e do OpenCode registradas no [plano da v0.12.0](dogfood/PLANO-v0.12.0.md). |
+| `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, refeito na v0.9.1 e na v0.10.4; run real isolado aprovado nos quatro na v0.12.0. |
+| Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |
 | Juiz, hook auditor e registrador do dogfood | `test-dogfood-judge`, `test-dogfood-audit`, `test-dogfood-evidence` | run v0.7.0-fix aprovado (C1–C7, R1–R5) |
 | Suíte hermética e desacoplamento do upstream | `test-hermetic*`, `test-syntax` | — |
 
@@ -143,8 +152,12 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 ## Não provado ou fora da proteção
 
 - O `--isolate` mascara sockets de arquivo vivos visíveis na montagem, inclusive sob `~`. Rede, loopback do host e sockets UNIX abstratos ficam fora da proteção. A medição de IPC e rede anterior à máscara em `~` está no [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
-- A validação integrada de Claude e OpenCode com providers reais fica para
-  o operador após o ciclo, conforme o [plano da v0.12.0](dogfood/PLANO-v0.12.0.md).
+- O layout do Claude foi medido sem `CLAUDE_CONFIG_DIR`. Com ele definido,
+  o `.claude.json` fica dentro do diretório de configuração, e esse caso não
+  foi medido nem exercitado com o provider real.
+- Os layouts valem para as versões medidas (Claude Code 2.1.337 e o
+  OpenCode 1.18.33). Uma atualização de provider pode gravar em
+  entrada nova; ela falha no sandbox em vez de vazar.
 - Sockets de arquivo vivos sob a `$HOME` recebem a mesma máscara que os
   demais sockets visíveis. A suíte `test-isolate-home-sockets` compara a
   resposta do mesmo daemon no host e no sandbox.
