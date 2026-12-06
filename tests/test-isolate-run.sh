@@ -429,47 +429,51 @@ grep -q 'raiz privada' "$TMP/run7d.log" || { cat "$TMP/run7d.log"; fail 'recusa 
 [ "$(git -C "$R7d" rev-list --count HEAD)" -eq 1 ] || fail 'sessao rodou com raiz privada no worktree'
 printf 'ok: raiz privada dentro do worktree recusada\n'
 
-# 8. provider sem layout de estado medido (opencode) e recusado sob
-#    --isolate no preflight, como engine ou na cadeia, antes de qualquer sessao
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$MOCK_CHAMADAS"\n' > "$TMP/bin/opencode"
-chmod +x "$TMP/bin/opencode"
-for caso in "opencode|" "codex|codex opencode"; do
-  eng="${caso%%|*}" chain="${caso#*|}"
-  R8="$TMP/r8-$eng-${chain// /-}"
+# 8. Remove o layout numa copia do runner para exercitar a recusa no preflight.
+R8_ROOT="$TMP/runner-sem-layout"
+mkdir -p "$R8_ROOT"
+cp -a -- "$ROOT"/{bin,lib,adapters} "$R8_ROOT/"
+sed -i '/^[[:space:]]*state_layout)/,/^[[:space:]]*;;$/d' "$R8_ROOT/adapters/opencode.sh"
+for provider in opencode claude agy; do
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$MOCK_CHAMADAS"\nexit 1\n' > "$TMP/bin/$provider"
+  chmod +x "$TMP/bin/$provider"
+done
+for caso in engine fallback supervisionado; do
+  eng=opencode chain=""
+  run_flags=(--no-supervise)
+  case "$caso" in
+    fallback) eng=codex; chain="codex opencode" ;;
+    supervisionado) run_flags=() ;;
+  esac
+  R8="$TMP/r8-$caso"
   init_repo "$R8"
-  rm -f "$TMP/chamadas8"
   rc=0
-  ( cd "$R8" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" MOCK_CHAMADAS="$TMP/chamadas8" \
-      MOCK_ARGS="$TMP/chamadas8" LOOP_ENGINNER_FALLBACK_CHAIN="$chain" \
-      bash "$ROOT/bin/loop-enginner" run --no-supervise --engine "$eng" --isolate --no-verify \
+  ( cd "$R8" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" MOCK_CHAMADAS="$R8/chamadas8" \
+      MOCK_ARGS="$R8/chamadas8" LOOP_ENGINNER_FALLBACK_CHAIN="$chain" LOOP_ENGINNER_SUPERVISE=on \
+      LOOP_ENGINNER_OPENCODE_BIN=opencode \
+      bash "$R8_ROOT/bin/loop-enginner" run "${run_flags[@]}" --engine "$eng" --isolate --no-verify \
       --test-cmd 'test -s result.txt' PHASES.md ) > "$TMP/run8.log" 2>&1 || rc=$?
   [ "$rc" -ne 0 ] || { cat "$TMP/run8.log"; fail "--isolate aceitou provider sem layout medido ($caso)"; }
   grep -q 'opencode.*layout de estado medido' "$TMP/run8.log" \
     || { cat "$TMP/run8.log"; fail "recusa sem citar o provider sem layout ($caso)"; }
-  [ ! -s "$TMP/chamadas8" ] || fail "provider chamado antes da recusa ($caso): $(cat "$TMP/chamadas8")"
+  [ ! -e "$R8/chamadas8" ] || fail "provider chamado antes da recusa ($caso)"
+  [ ! -e "$R8/.loop-enginner/state/run.tsv" ] || fail "recusa ocorreu depois do preflight ($caso)"
+  ! grep -q 'Acionando retomada automatica' "$TMP/run8.log" || { cat "$TMP/run8.log"; fail 'supervisor retomou apos a recusa'; }
   [ "$(git -C "$R8" rev-list --count HEAD)" -eq 1 ] || fail "sessao rodou apesar da recusa ($caso)"
   [ -z "$(find "$TMPDIR" -maxdepth 1 -name 'loop-enginner-estado.*')" ] || fail "raiz privada sobrou apos a recusa ($caso)"
 done
-# supervisionado (padrao): a recusa nao vira retomadas automaticas
-R8s="$TMP/r8-sup"
-init_repo "$R8s"
-( cd "$R8s" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_CHAMADAS="$TMP/chamadas8" \
-    bash "$ROOT/bin/loop-enginner" run --engine opencode --isolate --no-verify \
-    --test-cmd 'test -s result.txt' PHASES.md ) > "$TMP/run8s.log" 2>&1 && fail 'run supervisionado aceitou opencode isolado'
-! grep -q 'Acionando retomada automatica' "$TMP/run8s.log" || { cat "$TMP/run8s.log"; fail 'supervisor retomou apos a recusa'; }
-printf 'ok: --isolate recusa opencode (engine ou cadeia) antes de qualquer sessao\n'
+printf 'ok: --isolate recusa adapter sem layout (engine, cadeia ou supervisor) antes de qualquer sessao\n'
 
 # 8b. cadeia auto sob --isolate pula quem nao tem layout medido e segue
 R8a="$TMP/r8-auto"
 init_repo "$R8a"
-rm -f "$TMP/chamadas8"
-( cd "$R8a" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" MOCK_CHAMADAS="$TMP/chamadas8" \
-    LOOP_ENGINNER_FALLBACK_CHAIN=auto \
-    bash "$ROOT/bin/loop-enginner" run --no-supervise --engine codex --isolate --no-verify \
+( cd "$R8a" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_HOME_PROBE="$H" MOCK_CHAMADAS="$R8a/chamadas8" \
+    LOOP_ENGINNER_FALLBACK_CHAIN=auto LOOP_ENGINNER_OPENCODE_BIN=opencode LOOP_ENGINNER_AGY_BIN=agy \
+    bash "$R8_ROOT/bin/loop-enginner" run --no-supervise --engine codex --isolate --no-verify \
     --test-cmd 'test -s result.txt' PHASES.md ) > "$TMP/run8a.log" 2>&1 \
   || { cat "$TMP/run8a.log"; fail 'cadeia auto recusou o run isolado com codex'; }
-grep -q 'fora da cadeia auto' "$TMP/run8a.log" || { cat "$TMP/run8a.log"; fail 'cadeia auto sem aviso dos providers pulados'; }
+grep -q "'opencode' fora da cadeia auto" "$TMP/run8a.log" || { cat "$TMP/run8a.log"; fail 'cadeia auto sem aviso do provider pulado'; }
 ! grep -q 'Isolamento recusado' "$TMP/run8a.log" || fail 'cadeia auto imprimiu recusa falsa'
-[ ! -s "$TMP/chamadas8" ] || fail "provider sem layout chamado na cadeia auto: $(cat "$TMP/chamadas8")"
+[ ! -e "$R8a/chamadas8" ] || fail 'provider sem layout chamado na cadeia auto'
 grep -q $'META\tstatus\tfinished' "$R8a/.loop-enginner/state/run.tsv" || fail 'cadeia auto: run isolado nao concluiu'
 printf 'ok: cadeia auto sob --isolate pula opencode e segue com codex\n'

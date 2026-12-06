@@ -54,7 +54,19 @@ adapter_opencode_meta() {
     inactivity_timeout) duration_to_seconds "$inactivity" | tr -d '\n' || printf '900' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
     state_dirs)         printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/opencode" "${XDG_CACHE_HOME:-$HOME/.cache}/opencode" "${XDG_STATE_HOME:-$HOME/.local/state}/opencode" ;;
-    # sem state_layout: layout nao medido por trace, --isolate recusa opencode
+    # strace (2026-12-06, impl e verify): banco SQLite e auxiliares, log e
+    # snapshots nos dados; cache de modelos por temporario e rename; locks
+    # no state. A credencial fica em auth.json. A sonda concluiu com
+    # as gravacoes no cache do npm e em ~/.opencode bloqueadas.
+    state_layout)
+      local data="${XDG_DATA_HOME:-$HOME/.local/share}/opencode" entry
+      printf 'cred\t%s/auth.json\n' "$data"
+      for entry in 'opencode.db*' log snapshot storage tool-output; do
+        printf 'scratch\t%s/%s\n' "$data" "$entry"
+      done
+      printf 'scratch\t%s/models.json*\n' "${XDG_CACHE_HOME:-$HOME/.cache}/opencode"
+      printf 'scratch\t%s/locks\n' "${XDG_STATE_HOME:-$HOME/.local/state}/opencode"
+      ;;
     *)                  printf '—' ;;
   esac
 }

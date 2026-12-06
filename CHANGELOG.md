@@ -6,6 +6,8 @@
 
 - Suporte a Claude Code no `--isolate`, com descarte do estado de sessão,
   dos locks sob o state do XDG e proteção da configuração na HOME.
+- Suporte ao OpenCode no `--isolate`, com descarte do estado XDG da sessão
+  e tratamento de `auth.json` como credencial.
 
 ## v0.11.0 — 2026-12-06
 

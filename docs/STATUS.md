@@ -132,7 +132,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-term` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI) | — |
 | `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c`; refeito na v0.9.1 (`662c890`) e na v0.10.4 (2026-12-05, Codex e AGY) |
-| Estado dos providers sob `--isolate` (`state_layout`, promoção da credencial) | `test-isolate-state`, `test-isolate-run` §7, `test-isolate-claude` (escritas descartadas e arquivos do host preservados) | sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Sonda do layout do Claude registrada no [plano da v0.12.0](dogfood/PLANO-v0.12.0.md) |
+| Estado dos providers sob `--isolate` (`state_layout`, promoção da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Sondas dos layouts do Claude e do OpenCode registradas no [plano da v0.12.0](dogfood/PLANO-v0.12.0.md) |
 | Juiz, hook auditor e registrador do dogfood | `test-dogfood-judge`, `test-dogfood-audit`, `test-dogfood-evidence` | run v0.7.0-fix aprovado (C1–C7, R1–R5) |
 | Suíte hermética e desacoplamento do upstream | `test-hermetic*`, `test-syntax` | — |
 
@@ -143,8 +143,8 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 ## Não provado ou fora da proteção
 
 - O `--isolate` mascara sockets de arquivo vivos visíveis na montagem, inclusive sob `~`. Rede, loopback do host e sockets UNIX abstratos ficam fora da proteção. A medição de IPC e rede anterior à máscara em `~` está no [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
-- OpenCode ainda é recusado no preflight de `--isolate` por falta de layout
-  declarado no adapter.
+- A validação integrada de Claude e OpenCode com providers reais fica para
+  o operador após o ciclo, conforme o [plano da v0.12.0](dogfood/PLANO-v0.12.0.md).
 - Sockets de arquivo vivos sob a `$HOME` recebem a mesma máscara que os
   demais sockets visíveis. A suíte `test-isolate-home-sockets` compara a
   resposta do mesmo daemon no host e no sandbox.
