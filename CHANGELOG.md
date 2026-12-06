@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+### Corrigido
+- O juiz do dogfood roda cada suíte com a entrada fechada (`</dev/null`), e o
+  `tests/test-config-wizard.sh` fecha a entrada do `script`. Rodados de um
+  terminal, o `timeout` punha a suíte em segundo plano, e o `script`, ao mexer
+  no terminal herdado, ficava parado por SIGTTOU até o limite do juiz. A linha
+  de base do dogfood v0.10.6 reprovou duas vezes por isso.
+
 ## v0.10.5 — 2026-12-06
 
 Assistente do `config` com estado das engines e confirmação, suítes de

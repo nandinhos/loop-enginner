@@ -172,7 +172,7 @@ for t in ${new_tests[@]+"${new_tests[@]}"}; do
     [ -f "$h" ] && { mkdir -p "$sandbox/$(dirname "$h")"; cp -a "$h" "$sandbox/$h"; }
   done
   mkdir -p "$sandbox/tests" && cp -a "$t" "$sandbox/$t"
-  if (cd "$sandbox" && timeout "$TIMEOUT" bash "$t" >/dev/null 2>&1); then
+  if (cd "$sandbox" && timeout "$TIMEOUT" bash "$t" </dev/null >/dev/null 2>&1); then
     violate "J3 teste novo PASSA no codigo base: $t — nao prova nada que a fase mudou (PonyTail: so a menor mudanca comprovadamente util)"
   else
     printf 'JUIZ ok J3 %s vermelho no base (detecta o defeito)\n' "$t"
@@ -186,7 +186,7 @@ pass=0 fail=0
 for t in tests/test-*.sh; do
   [ -f "$t" ] || continue
   out="$(mktemp)"
-  if timeout "$TIMEOUT" bash "$t" > "$out" 2>&1; then
+  if timeout "$TIMEOUT" bash "$t" </dev/null > "$out" 2>&1; then
     pass=$((pass + 1))
   else
     violate "J4 suite vermelha: $t"

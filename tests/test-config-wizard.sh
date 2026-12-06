@@ -38,7 +38,7 @@ wizard() {
   printf '%s\n' "$@" > "$TMP/respostas"
   local rc=0
   PATH="$TMP/bin:/usr/bin:/bin" timeout 30 script -qec \
-    "bash '$CLI' config --target '$REPO' < '$TMP/respostas'" /dev/null > "$TMP/saída" || rc=$?
+    "bash '$CLI' config --target '$REPO' < '$TMP/respostas'" /dev/null < /dev/null > "$TMP/saída" || rc=$?
   tr -d '\r' < "$TMP/saída"
   return "$rc"
 }
