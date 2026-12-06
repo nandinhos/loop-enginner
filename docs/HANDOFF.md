@@ -6,19 +6,20 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-06)
 
-- v0.11.0 publicada (ciclo A, fronteira de IPC opção 1 enxuta): CI verde
-  na `dev` (run `47684500871`), `main` em `06f9a03`, tag `v0.11.0`.
-  `--isolate` real com Codex e AGY aprovado sobre o código integrado.
-- Sobras locais: runner `/tmp/le-runner-fb564cf` e auditoria vazia
-  `v0.10.6-fb564cf` (arquivos com `chattr`; apagar pede `sudo chattr -a/-i`).
+- v0.12.0 publicada (ciclo B, Claude e OpenCode no `--isolate`): CI verde
+  na `dev` (run `47715790993`), `main` em `3a9193f`, tag `v0.12.0`.
+  `--isolate` real aprovado nos quatro providers sobre o código integrado.
+- Sobras locais: runners `/tmp/le-runner-fb564cf` e `/tmp/le-runner-f75d348`,
+  worktree `~/projects/loop-enginner-dogfood` (branch `dogfood/v0.12.0`,
+  integrada) e auditoria vazia `v0.10.6-fb564cf` (arquivos com `chattr`;
+  apagar pede `sudo chattr -a/-i`).
 
 ## Próxima ação
 
-- Ciclo B (Claude e OpenCode no `--isolate`): [plano](dogfood/PLANO-v0.12.0.md),
-  com medição e sonda reais já feitas. Próximo passo do humano:
-  `bash ~/projects/loop-enginner-audit/operador/prepara.sh`. Cota e
-  publicação pré-autorizadas com critérios.
-- Depois, ciclo C (aviso de deriva de layout).
+- Ciclo C (aviso de deriva de layout): registrar a versão do provider em
+  cada verificação real e fazer o `doctor` avisar quando ela mudar. Ainda
+  sem plano; Claude Code 2.1.337 e OpenCode 1.18.33 são as versões medidas.
+  Fora do escopo dele: medir o Claude com `CLAUDE_CONFIG_DIR` (não provado).
 
 ## Decisões pendentes do humano
 
@@ -52,4 +53,4 @@ retomada, confronte este arquivo com `git status` e `git log`.
   diferente). Entrada de segredo só no terminal do humano, sem eco, para um
   arquivo privado referenciado pela configuração.
 - Comandos `sudo` vão para o terminal do humano, sem `!` na frente.
-- `strace` instalado no sistema (6.8) para as medições do ciclo B.
+- `strace` instalado no sistema (6.8) para as medições de layout.

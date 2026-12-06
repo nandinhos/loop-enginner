@@ -8,7 +8,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   Claude e OpenCode) rodam sob `--isolate`, cada um com layout de estado
   medido por `strace`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 52 de 52
-  local na v0.12.0; CI remoto pendente do push. O runner não permite bwrap aninhado: lá o alias de ponta a
+  local e no CI remoto (run `47715790993`, `main` em `3a9193f`, tag
+  `v0.12.0`), com `test-isolate-claude` e `test-isolate-opencode`
+  exercitados no CI e sem `Terminate orphan process`. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.
