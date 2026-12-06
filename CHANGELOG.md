@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+## v0.11.0 — 2026-12-06
+
+Fronteira de IPC, opção 1 enxuta: sockets de arquivo vivos sob `~`
+mascarados no `--isolate`, rede compartilhada documentada como risco
+residual.
+
 ### Documentação
 
 - O modelo de ameaça do `--isolate` registra a máscara de sockets de
