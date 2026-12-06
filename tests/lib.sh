@@ -27,22 +27,43 @@ git_init_repo() {
   git -C "$dir" config user.name "Loop Test"
 }
 
+# A trava fica com um vigia, nunca com a suíte: um processo que a suíte
+# deixe vivo (daemon de teste que sobrevive à limpeza) herdaria o
+# descritor e seguraria a trava para sempre. O vigia abre o arquivo só
+# para si e solta a trava quando o processo dono termina.
+_isolation_lock() {
+  local owner="$1" lock_file=/tmp/testes-isolamento-bwrap.lock
+  local wait_secs="${ISOLATION_LOCK_WAIT:-900}" pipe_fd reply=""
+  if [ ! -e "$lock_file" ]; then
+    (umask 022; set -o noclobber; : > "$lock_file") 2>/dev/null || true
+  fi
+  [ -f "$lock_file" ] && [ ! -L "$lock_file" ] ||
+    fail "arquivo de trava das suítes de isolamento inválido: $lock_file"
+  exec {pipe_fd}< <(
+    exec 2>/dev/null
+    # leitura: compartilha a trava mesmo entre usuários
+    exec 3< "$lock_file" || { echo erro; exit 1; }
+    flock -x -w "$wait_secs" 3 || { echo ocupada; exit 1; }
+    echo trava
+    exec 1>/dev/null
+    while kill -0 "$owner" 2>/dev/null; do sleep 0.2; done
+  )
+  IFS= read -r -t "$((wait_secs + 30))" reply <&"$pipe_fd" || true
+  exec {pipe_fd}<&-
+  case "$reply" in
+    trava) ;;
+    ocupada) fail "outra suíte de isolamento está rodando; não foi possível obter a trava em $lock_file" ;;
+    *) fail "não foi possível abrir o arquivo de trava das suítes de isolamento: $lock_file" ;;
+  esac
+}
+
 # require_isolation: serializa suítes com bwrap. Pula sem bwrap utilizável,
 # ou falha quando CI_REQUIRE_BWRAP=1. Exige lib/isolate.sh já carregada.
 require_isolation() {
-  local why lock_fd lock_file=/tmp/testes-isolamento-bwrap.lock
+  local why
   if isolate_check >/dev/null 2>&1; then
     command -v flock >/dev/null 2>&1 || fail 'flock é obrigatório para serializar as suítes de isolamento'
-    if [ ! -e "$lock_file" ]; then
-      (umask 022; set -o noclobber; : > "$lock_file") 2>/dev/null || true
-    fi
-    # Abre para leitura para compartilhar a trava mesmo entre usuários.
-    # Mantém o inode e o descritor até o fim da suíte.
-    if [ ! -f "$lock_file" ] || [ -L "$lock_file" ] || ! exec {lock_fd}< "$lock_file"; then
-      fail "não foi possível abrir o arquivo de trava das suítes de isolamento: $lock_file"
-    fi
-    flock -x -w 900 "$lock_fd" ||
-      fail "outra suíte de isolamento está rodando; não foi possível obter a trava em $lock_file"
+    _isolation_lock "$BASHPID"
     return 0
   fi
   why="$(isolate_check 2>&1 | head -1)" || true  # sob pipefail, a falha do check nao aborta

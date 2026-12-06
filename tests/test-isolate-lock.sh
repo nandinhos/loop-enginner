@@ -72,3 +72,21 @@ if [ "$ordem" != $'primeiro início\nprimeiro fim\nsegundo início\nsegundo fim'
   fail 'as suítes de isolamento se sobrepuseram'
 fi
 printf 'ok: as suítes de isolamento executam uma por vez\n'
+
+# 2. Uma suíte que termina deixando um processo vivo (como um daemon de
+#    teste que sobrevive à limpeza) não segura a trava: no CI da v0.10.5,
+#    um órfão herdou o descritor e cada suíte seguinte esperou 900 s.
+orfao_pid_file="$TMP/orfao.pid"
+(
+  require_isolation
+  sleep 600 &
+  printf '%s\n' "$!" > "$orfao_pid_file"
+)
+orfao="$(cat "$orfao_pid_file")"
+kill -0 "$orfao" 2>/dev/null || fail 'controle: o processo órfão não ficou vivo'
+rc=0
+# em outro processo e com limite: no defeito, a espera nunca termina sozinha
+timeout 30 env ISOLATION_LOCK_WAIT=10 bash -c '. "$1/tests/lib.sh"; source "$1/lib/isolate.sh"; require_isolation' _ "$ROOT" || rc=$?
+kill "$orfao" 2>/dev/null || true
+[ "$rc" -eq 0 ] || fail 'a trava ficou presa com um processo deixado pela suíte anterior'
+printf 'ok: processo deixado por uma suíte não segura a trava\n'

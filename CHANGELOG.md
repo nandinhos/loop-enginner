@@ -17,6 +17,10 @@ isolamento serializadas, e fallback e pausa validados ao vivo.
 - As suítes de isolamento usam uma trava exclusiva por máquina para que
   os sockets de teste de uma suíte não façam outra recusar o isolamento.
   A espera pela trava é limitada a 900 s.
+  A trava fica com um processo vigia, que a solta quando a suíte termina:
+  no primeiro CI, um daemon de teste que sobreviveu à suíte herdou o
+  descritor e cada suíte de isolamento seguinte esperou 900 s e falhou
+  (run cancelado). `test-isolate-lock` ganhou esse caso (vermelho antes).
 
 ## v0.10.4 — 2026-12-05
 
