@@ -6,21 +6,23 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-06)
 
-- Branch `dev`: dogfood v0.10.5 integrado (`87908b0`, `7c5dabe`, `0b08e9f`)
-  e release v0.10.5 enviada para o CI. A `main` e a tag só com o CI verde.
-- Validações ao vivo da v0.10.4 feitas: `--isolate` real com Codex e AGY,
-  fallback real Codex → AGY e pausa/retomada real no dogfood (provas no
-  [STATUS](STATUS.md)).
+- v0.10.5 publicada: CI verde na `dev` (run `47614950706`), `main` em
+  `b53141c` por `--ff-only`, tag `v0.10.5`. O primeiro CI (`47608916361`)
+  travou na trava das suítes de isolamento (um daemon órfão herdava o
+  descritor) e foi cancelado; a trava passou para um vigia (`b53141c`).
+- Validações ao vivo feitas: `--isolate` real com Codex e AGY, fallback
+  real Codex → AGY e pausa/retomada real (provas no [STATUS](STATUS.md)).
 
 ## Próxima ação
 
-- Com o CI verde: `main` por `--ff-only`, tag `v0.10.5` e push.
-- Pendências pequenas do ciclo (ROADMAP): gates de fase anterior ao
-  resume aparecem como `·` no relatório; o menu do `config` diz `login não
-  confirmado` para provider sem consulta de login (AGY, OpenCode).
+- Pendências pequenas (ROADMAP): gates `·` no relatório para fases
+  anteriores ao resume; `login não confirmado` no menu para provider sem
+  consulta de login; o daemon `python3` órfão que uma suíte de isolamento
+  deixa no CI.
+- Decisão do humano: fronteira de IPC/keyring/rede (três opções no
+  [inventário](arquivo/IPC-INVENTARIO-2026-12.md)).
 - Nas próximas fases de dogfood, proibir no texto da fase a reescrita do
-  HANDOFF: nos dois últimos ciclos o engine o deixou desatualizado e, na
-  v0.10.5, apagou as seções de decisões e regras.
+  HANDOFF (na v0.10.5 o engine apagou as seções de decisões e regras).
 
 ## Decisões pendentes do humano
 

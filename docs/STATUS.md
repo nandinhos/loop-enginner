@@ -10,10 +10,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   teste do painel. Validados ao vivo: `--isolate` (Codex e AGY), fallback
   e pausa/retomada.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 48 de 48
-  local (`dev` em `541db05`) e no CI remoto da `dev` antes da tag
-  `v0.10.5` (run citado no [HANDOFF](HANDOFF.md)). O primeiro CI
-  (`47608916361`) travou na trava das suítes e foi cancelado; corrigido
-  antes da tag. O runner não permite bwrap aninhado: lá o alias de ponta a
+  local e no CI remoto (run `47614950706`, `main` em `b53141c`, tag
+  `v0.10.5`). O primeiro CI (`47608916361`) travou na trava das suítes e
+  foi cancelado; corrigido antes da tag. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.

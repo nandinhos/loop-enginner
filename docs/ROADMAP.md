@@ -20,6 +20,9 @@ e as provas, no [STATUS](STATUS.md).
 - Menu do `config`: provider sem consulta de login (AGY, OpenCode)
   aparece como `login não confirmado`; deveria dizer que o login não é
   verificável.
+- CI: uma suíte de isolamento deixa um daemon `python3` vivo depois de
+  terminar (órfão encerrado pelo runner). Inofensivo desde a trava com
+  vigia, mas é vazamento do teste.
 
 ## Adiados
 
