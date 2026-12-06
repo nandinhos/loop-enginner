@@ -3,6 +3,9 @@
 ## Não lançado
 
 ### Corrigido
+- O menu do `config` mostra `login não verificável` para engines instaladas
+  sem consulta de login.
+
 - O juiz do dogfood roda cada suíte com a entrada fechada (`</dev/null`), e o
   `tests/test-config-wizard.sh` fecha a entrada do `script`. Rodados de um
   terminal, o `timeout` punha a suíte em segundo plano, e o `script`, ao mexer

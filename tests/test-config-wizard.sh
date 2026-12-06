@@ -45,7 +45,7 @@ wizard() {
 
 # Exibe estado de instalação e login, com a coluna de login alinhada.
 out="$(wizard claude modelo-cancelado high '' '' '' n)"
-assert grep -qE '^  1\) agy       instalada      login não confirmado( |$)' <<< "$out"
+assert grep -qE '^  1\) agy       instalada      login não verificável( |$)' <<< "$out"
 assert grep -qE '^  2\) opencode  não instalada *$' <<< "$out"
 assert grep -qE '^  3\) codex     instalada      login confirmado( |$)' <<< "$out"
 assert grep -qE '^  4\) claude    instalada      login não confirmado( |$)' <<< "$out"

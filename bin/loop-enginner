@@ -480,8 +480,9 @@ config_engine_menu() (
     mark=''
     if command -v "$(cli_bin "$eng")" >/dev/null 2>&1; then
       installation='instalada'
-      login='  login não confirmado'
+      login='  login não verificável'
       if cli_adapter_load "$eng" && declare -F "adapter_${eng}_auth_args" >/dev/null 2>&1; then
+        login='  login não confirmado'
         "adapter_${eng}_auth_args"
         if command -v setsid >/dev/null 2>&1 && doctor_auth_check "${ADAPTER_ARGS[@]}"; then
           login='  login confirmado'

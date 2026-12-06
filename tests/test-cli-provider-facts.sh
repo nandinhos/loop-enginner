@@ -132,7 +132,7 @@ if command -v script >/dev/null 2>&1; then
   }
   out="$(interativo "$TMP/repo-check-claude" 4)"
   for p in agy opencode codex claude; do
-    grep -qE "^  [1-4]\) $p +instalada +login (não )?confirmado( |$)" <<< "$out" || fail "menu sem $p detectado: $out"
+    grep -qE "^  [1-4]\) $p +instalada +login (confirmado|não confirmado|não verificável)( |$)" <<< "$out" || fail "menu sem $p detectado: $out"
   done
   grep -qF 'Escolha [1-1, padrao: m2]: ' <<< "$out" || fail "menu sem o modelo atual do claude: $out"
   grep -qE '^  5\) max +\[atual\]' <<< "$out" || fail "menu sem o esforco atual do claude: $out"

@@ -75,8 +75,10 @@ loop-enginner config --help   # opções e exemplos, sem criar arquivos
 ```
 
 - A primeira tela mostra quais engines estão instaladas e, para cada uma,
-  se o login foi confirmado pela mesma consulta do `doctor`. Se a CLI não
-  oferecer essa consulta ou ela falhar, aparece `login não confirmado`.
+  o estado do login. Para engines com consulta de login, o menu usa a mesma
+  consulta do `doctor` e mostra `login confirmado` em caso de sucesso ou
+  `login não confirmado` se a verificação falhar. Para engines sem consulta
+  de login, aparece `login não verificável`.
 - Uma resposta inválida exibe o motivo e repete a pergunta. Na terceira
   resposta inválida no mesmo passo, o assistente encerra e preserva o arquivo
   anterior. Enter ou fim da entrada mantém a engine padrão, mesmo quando
