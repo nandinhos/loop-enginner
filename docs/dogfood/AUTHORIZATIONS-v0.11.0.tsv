@@ -1,0 +1,3 @@
+# fase	caminho	motivo
+1	tests/test-ci-isolation.sh	Phase 1: so inclui a suite nova na lista de suites de isolamento exigidas no CI
+1	tests/test-isolate-sockets.sh	Phase 1: so o texto do caso 9 que cita a excecao da HOME, sem remover verificacao

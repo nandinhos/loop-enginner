@@ -137,6 +137,11 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   `isolate_args impl`. A coleta passiva e seus limites estão no
   [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
 - Claude e OpenCode não têm layout de estado medido: `--isolate` os recusa.
+  Sem isolamento, os dois concluíram uma fase real em 2026-12-06 (commit,
+  4 gates verdes; Claude em 15 s, OpenCode em 11 min, com a sessão de
+  implementação 11 min sem saída e CPU em 100%), e o `--isolate` recusou os
+  dois antes de chamar o provider. O login do OpenCode não é verificável.
+  Evidência em `~/projects/loop-enginner-audit/v0.10.6-acesso-claude-opencode`.
 - Sockets dentro da `$HOME`, sockets criados depois da montagem (o hook, o
   `git` do motor e o gate 2 usam a montagem refeita ao fim da última
   sessão ou do último gate 2),
@@ -155,7 +160,6 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).
-- Fallback real entre providers, só com mock.
 - Install global nesta máquina (`./install-global.sh`) não foi feito.
 
 ## Decisões fechadas (não reabrir sem o humano)

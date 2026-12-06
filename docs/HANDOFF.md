@@ -19,15 +19,16 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Decisão do humano: fronteira de IPC/keyring/rede (três opções no
-  [inventário](arquivo/IPC-INVENTARIO-2026-12.md)). A implementação vira
-  um ciclo próprio só depois da escolha.
+- Sequência por domínios decidida em 2026-12-06: A fronteira de IPC
+  (opção 1 enxuta) → B Claude e OpenCode no `--isolate` → C aviso de
+  deriva de layout. Cota e publicação pré-autorizadas com critérios; o
+  humano roda o `prepara.sh` de cada ciclo.
+- Ciclo A: [plano](dogfood/PLANO-v0.11.0.md). Próximo passo do humano:
+  `bash ~/projects/loop-enginner-audit/operador/prepara.sh`. Depois, o
+  operador roda `ciclo.sh` (run sem terminal e auditoria mecânica).
 
 ## Decisões pendentes do humano
 
-- Medir Claude e OpenCode com strace (consome cota) para liberá-los no
-  `--isolate`.
-- Abordagem para IPC/keyring, sockets abstratos e rede.
 - Repetir a sonda de bypass do AGY: exige aprovação no AGY ou desligar o
   hook do CEH. Não contornar.
 - Apagar o backup `plugins.bak-agy_iso_home` do AGY.
@@ -58,4 +59,4 @@ retomada, confronte este arquivo com `git status` e `git log`.
   diferente). Entrada de segredo só no terminal do humano, sem eco, para um
   arquivo privado referenciado pela configuração.
 - Comandos `sudo` vão para o terminal do humano, sem `!` na frente.
-- O `strace` temporário fica em `/tmp/loop-strace.HwAVkk` e some num reboot.
+- `strace` instalado no sistema (6.8) para as medições do ciclo B.
