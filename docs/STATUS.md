@@ -8,7 +8,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   sockets de arquivo vivos sob `~`; a rede segue compartilhada (loopback e
   sockets abstratos ficam fora, com gatilho para revisitar no README).
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 50 de 50
-  local na v0.11.0; CI remoto pendente do push. O runner não permite bwrap aninhado: lá o alias de ponta a
+  local e no CI remoto (run `47684500871`, `main` em `06f9a03`, tag
+  `v0.11.0`), com `test-isolate-home-sockets` exercitado no CI e sem
+  `Terminate orphan process`. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.

@@ -6,26 +6,18 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-06)
 
-- v0.10.6 publicada: CI verde na `dev` (run `47662382706`), `main` em
-  `9e4504b` por `--ff-only`, tag `v0.10.6`. As três pendências pequenas
-  saíram pelo dogfood (runner lacrado `bdb2de7`, juiz final APROVADO, 49
-  suítes) e o log do CI não tem mais `Terminate orphan process`.
-- Antes do run, a linha de base do juiz reprovou duas vezes: o
-  `test-config-wizard` ficava parado por SIGTTOU quando o juiz rodava do
-  terminal (corrigido em `bdb2de7`).
-- Sobras locais do ciclo: runner `/tmp/le-runner-fb564cf` e pasta de
-  auditoria vazia `v0.10.6-fb564cf` (arquivos com `chattr`; apagar pede
-  `sudo chattr -a/-i`).
+- v0.11.0 publicada (ciclo A, fronteira de IPC opção 1 enxuta): CI verde
+  na `dev` (run `47684500871`), `main` em `06f9a03`, tag `v0.11.0`.
+  `--isolate` real com Codex e AGY aprovado sobre o código integrado.
+- Sobras locais: runner `/tmp/le-runner-fb564cf` e auditoria vazia
+  `v0.10.6-fb564cf` (arquivos com `chattr`; apagar pede `sudo chattr -a/-i`).
 
 ## Próxima ação
 
-- Sequência por domínios decidida em 2026-12-06: A fronteira de IPC
-  (opção 1 enxuta) → B Claude e OpenCode no `--isolate` → C aviso de
-  deriva de layout. Cota e publicação pré-autorizadas com critérios; o
-  humano roda o `prepara.sh` de cada ciclo.
-- Ciclo A: [plano](dogfood/PLANO-v0.11.0.md). Próximo passo do humano:
-  `bash ~/projects/loop-enginner-audit/operador/prepara.sh`. Depois, o
-  operador roda `ciclo.sh` (run sem terminal e auditoria mecânica).
+- Ciclo B (Claude e OpenCode no `--isolate`): medição do estado com
+  `strace` (`operador/medir-estado.sh`), depois plano e fases. Cota e
+  publicação pré-autorizadas com critérios; o humano roda o `prepara.sh`.
+- Depois, ciclo C (aviso de deriva de layout).
 
 ## Decisões pendentes do humano
 
