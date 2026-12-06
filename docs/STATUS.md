@@ -62,6 +62,15 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   base porque o segundo processo iniciou antes do fim do primeiro. Com
   a trava, J3 confirmou a falha no base e J4 aprovou 47 suítes, zero
   vermelhas, com saída 0.
+- **Phase 3 da v0.10.5:** `test-config-wizard` usa pseudoterminal e
+  engines falsas para conferir as colunas de instalação e login, a
+  recuperação de respostas inválidas e a preservação do arquivo anterior ao
+  cancelar ou esgotar as tentativas. O teste também cobre a preservação
+  da engine padrão fora do PATH no fim da entrada e a repetição e
+  interrupção da pergunta sobre quota. O juiz lacrado aprovou a linha de
+  base com 47 suítes. Na rodada após a correção, J3 confirmou a falha do
+  novo teste no código base e J4 aprovou 48 suítes, zero vermelhas, com
+  saída 0.
 - **Dogfood v0.10.4 (2026-12-04):** runner lacrado `1b20cec`, engine
   Codex, 3 fases em 1h 43m (Phase 3 em 2 ciclos), um commit por fase,
   juiz final APROVADO (J3 do `test-isolate-alias`, J4 com 46 suítes),
@@ -78,7 +87,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 |---|---|---|
 | Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety`, `test-runtime-safety` | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
 | Install/uninstall reversível, exclude entre worktrees | `test-install`, `test-install-worktree`, `test-install-exclude-manual` | — |
-| CLI e `config` fail-closed | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader`, `test-cli-provider-facts` | `doctor`, `status`, `version` |
+| CLI e `config` fail-closed, menu com estado de login e confirmação | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader`, `test-cli-provider-facts`, `test-config-wizard`, `test-cli-tty` | `doctor`, `status`, `version` |
 | Adapters (codex, claude, agy, opencode) no contrato comum | `test-adapters-codex-claude`, `test-adapter-agy`, `test-adapter-opencode`, `test-provider-*` | runs de 2 fases com os quatro (Etapa 2 e 22/11) |
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real: não provado |

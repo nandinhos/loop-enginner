@@ -132,7 +132,7 @@ if command -v script >/dev/null 2>&1; then
   }
   out="$(interativo "$TMP/repo-check-claude" 4)"
   for p in agy opencode codex claude; do
-    grep -qE "^  [1-4]\) $p +\(detectado\)" <<< "$out" || fail "menu sem $p detectado: $out"
+    grep -qE "^  [1-4]\) $p +instalada +login (não )?confirmado( |$)" <<< "$out" || fail "menu sem $p detectado: $out"
   done
   grep -qF 'Escolha [1-1, padrao: m2]: ' <<< "$out" || fail "menu sem o modelo atual do claude: $out"
   grep -qE '^  5\) max +\[atual\]' <<< "$out" || fail "menu sem o esforco atual do claude: $out"
@@ -144,7 +144,7 @@ if command -v script >/dev/null 2>&1; then
   out="$(interativo "$TMP/repo-check-opencode" 2)"
   grep -qF 'Variante [Enter para var_1]: ' <<< "$out" || fail "menu sem a variante atual do opencode: $out"
   out="$(IPATH=/usr/bin:/bin interativo "$TMP/repo-check-codex" 3)"
-  ! grep -qF '(detectado)' <<< "$out" || fail "menu detectou engine fora do PATH: $out"
+  ! grep -qE '^  [1-4]\) [a-z]+ +instalada( |$)' <<< "$out" || fail "menu detectou engine fora do PATH: $out"
   printf 'ok: config interativo detecta engines e le padroes de cada provider\n'
 else
   printf 'PULADO: script (util-linux) ausente; menu interativo nao testado\n'

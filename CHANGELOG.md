@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- O assistente de `config` mostra instalação e login das engines, repete
+  perguntas inválidas até três tentativas, inclusive a de quota, e pede
+  confirmação com o resumo e o caminho do arquivo antes de gravar. Enter
+  ou fim da entrada mantém a engine padrão mesmo fora do PATH.
 - O teste de pseudoterminal do painel aguarda cada condição por até 60 s
   sob carga e retorna assim que a condição é observada. A mensagem de
   falha informa qual condição não ocorreu e o limite de espera.

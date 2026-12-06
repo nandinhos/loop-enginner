@@ -74,6 +74,19 @@ loop-enginner config --engine agy --model gemini-3.8-flash-high --effort high
 loop-enginner config --help   # opções e exemplos, sem criar arquivos
 ```
 
+- A primeira tela mostra quais engines estão instaladas e, para cada uma,
+  se o login foi confirmado pela mesma consulta do `doctor`. Se a CLI não
+  oferecer essa consulta ou ela falhar, aparece `login não confirmado`.
+- Uma resposta inválida exibe o motivo e repete a pergunta. Na terceira
+  resposta inválida no mesmo passo, o assistente encerra e preserva o arquivo
+  anterior. Enter ou fim da entrada mantém a engine padrão, mesmo quando
+  ela está fora do PATH. O assistente também repete a pergunta sobre quota
+  após uma resposta inválida. Enter ou fim da entrada permite seguir sem
+  a chamada.
+- Antes de gravar, o assistente mostra as cinco escolhas e o caminho do
+  arquivo. Em `Salvar? [S/n]`, responda `n` para preservar o arquivo
+  anterior. Enter ou fim da entrada confirma e o assistente informa onde
+  gravou.
 - O menu mostra só os modelos que a CLI devolve e aceita entrada manual
   quando não há catálogo. No OpenCode, lista o catálogo do OpenCode Go
   (`opencode-go/…`) e pede a variante disponível para o modelo.
