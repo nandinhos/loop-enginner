@@ -14,8 +14,8 @@ expect() { local got; got="$(state "$1" "${@:3}" | tr '\n' ' ')"; [ "$got" = "$2
 
 expect codex '/h/.codex '
 expect codex '/c '              CODEX_HOME=/c
-expect claude '/h/.claude /h/.claude.json '
-expect claude '/cfg /tmp-claude ' CLAUDE_CONFIG_DIR=/cfg CLAUDE_CODE_TMPDIR=/tmp-claude
+expect claude '/h/.claude /h/.claude.json /h/.local/state/claude '
+expect claude '/cfg /s/claude /tmp-claude ' CLAUDE_CONFIG_DIR=/cfg CLAUDE_CODE_TMPDIR=/tmp-claude XDG_STATE_HOME=/s
 expect agy '/h/.gemini/antigravity-cli /h/.gemini/antigravity /h/.config/antigravity '
 expect opencode '/h/.local/share/opencode /h/.cache/opencode /h/.local/state/opencode '
 expect opencode '/d/opencode /c/opencode /s/opencode ' XDG_DATA_HOME=/d XDG_CACHE_HOME=/c XDG_STATE_HOME=/s

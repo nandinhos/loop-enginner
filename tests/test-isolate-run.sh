@@ -429,13 +429,11 @@ grep -q 'raiz privada' "$TMP/run7d.log" || { cat "$TMP/run7d.log"; fail 'recusa 
 [ "$(git -C "$R7d" rev-list --count HEAD)" -eq 1 ] || fail 'sessao rodou com raiz privada no worktree'
 printf 'ok: raiz privada dentro do worktree recusada\n'
 
-# 8. provider sem layout de estado medido (claude, opencode) e recusado sob
+# 8. provider sem layout de estado medido (opencode) e recusado sob
 #    --isolate no preflight, como engine ou na cadeia, antes de qualquer sessao
-for p in claude opencode; do
-  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$MOCK_CHAMADAS"\n' > "$TMP/bin/$p"
-  chmod +x "$TMP/bin/$p"
-done
-for caso in "claude|" "opencode|" "codex|codex claude"; do
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$MOCK_CHAMADAS"\n' > "$TMP/bin/opencode"
+chmod +x "$TMP/bin/opencode"
+for caso in "opencode|" "codex|codex opencode"; do
   eng="${caso%%|*}" chain="${caso#*|}"
   R8="$TMP/r8-$eng-${chain// /-}"
   init_repo "$R8"
@@ -446,7 +444,7 @@ for caso in "claude|" "opencode|" "codex|codex claude"; do
       bash "$ROOT/bin/loop-enginner" run --no-supervise --engine "$eng" --isolate --no-verify \
       --test-cmd 'test -s result.txt' PHASES.md ) > "$TMP/run8.log" 2>&1 || rc=$?
   [ "$rc" -ne 0 ] || { cat "$TMP/run8.log"; fail "--isolate aceitou provider sem layout medido ($caso)"; }
-  grep -qE "(claude|opencode).*layout de estado medido" "$TMP/run8.log" \
+  grep -q 'opencode.*layout de estado medido' "$TMP/run8.log" \
     || { cat "$TMP/run8.log"; fail "recusa sem citar o provider sem layout ($caso)"; }
   [ ! -s "$TMP/chamadas8" ] || fail "provider chamado antes da recusa ($caso): $(cat "$TMP/chamadas8")"
   [ "$(git -C "$R8" rev-list --count HEAD)" -eq 1 ] || fail "sessao rodou apesar da recusa ($caso)"
@@ -456,10 +454,10 @@ done
 R8s="$TMP/r8-sup"
 init_repo "$R8s"
 ( cd "$R8s" && PATH="$TMP/bin:/usr/bin:/bin" MOCK_CHAMADAS="$TMP/chamadas8" \
-    bash "$ROOT/bin/loop-enginner" run --engine claude --isolate --no-verify \
-    --test-cmd 'test -s result.txt' PHASES.md ) > "$TMP/run8s.log" 2>&1 && fail 'run supervisionado aceitou claude isolado'
+    bash "$ROOT/bin/loop-enginner" run --engine opencode --isolate --no-verify \
+    --test-cmd 'test -s result.txt' PHASES.md ) > "$TMP/run8s.log" 2>&1 && fail 'run supervisionado aceitou opencode isolado'
 ! grep -q 'Acionando retomada automatica' "$TMP/run8s.log" || { cat "$TMP/run8s.log"; fail 'supervisor retomou apos a recusa'; }
-printf 'ok: --isolate recusa claude e opencode (engine ou cadeia) antes de qualquer sessao\n'
+printf 'ok: --isolate recusa opencode (engine ou cadeia) antes de qualquer sessao\n'
 
 # 8b. cadeia auto sob --isolate pula quem nao tem layout medido e segue
 R8a="$TMP/r8-auto"
@@ -474,4 +472,4 @@ grep -q 'fora da cadeia auto' "$TMP/run8a.log" || { cat "$TMP/run8a.log"; fail '
 ! grep -q 'Isolamento recusado' "$TMP/run8a.log" || fail 'cadeia auto imprimiu recusa falsa'
 [ ! -s "$TMP/chamadas8" ] || fail "provider sem layout chamado na cadeia auto: $(cat "$TMP/chamadas8")"
 grep -q $'META\tstatus\tfinished' "$R8a/.loop-enginner/state/run.tsv" || fail 'cadeia auto: run isolado nao concluiu'
-printf 'ok: cadeia auto sob --isolate pula claude e opencode e segue com codex\n'
+printf 'ok: cadeia auto sob --isolate pula opencode e segue com codex\n'

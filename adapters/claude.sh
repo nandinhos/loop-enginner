@@ -48,16 +48,31 @@ adapter_claude_meta() {
     # a frase deixa o limite passar por gate 0 e queima todos os ciclos de
     # correcao em segundos, que e exatamente o que o invariante 4 evita.
     limit_pattern)        printf '%s' 'usage limit reached|hit your (session|usage|[0-9]+-hour) limit|[0-9]+-hour limit reached|"api_error_status"[[:space:]]*:[[:space:]]*429' ;;
-    # estado gravavel sob --isolate (medido no aceite A2); com CLAUDE_CONFIG_DIR
-    # o .claude.json fica dentro dele
     # variaveis fora de LOOP_ENGINNER_* que a sessao isolada precisa receber
     env_vars)             printf '%s' 'CLAUDE_MODEL CLAUDE_CODE_TMPDIR CLAUDE_CONFIG_DIR' ;;
+    # Com CLAUDE_CONFIG_DIR, o .claude.json fica dentro dele.
     state_dirs)
       if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then printf '%s\n' "$CLAUDE_CONFIG_DIR"
       else printf '%s\n' "$HOME/.claude" "$HOME/.claude.json"; fi
+      printf '%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/claude"
       [ -z "${CLAUDE_CODE_TMPDIR:-}" ] || printf '%s\n' "$CLAUDE_CODE_TMPDIR"
       ;;
-    # sem state_layout: layout nao medido por trace, --isolate recusa claude
+    # strace de impl e verify (2026-12-06, Claude Code 2.1.337): escritas em
+    # projects, sessions, plugins/store e locks sob o state do XDG. O OAuth
+    # usa .credentials.json e locks vizinhos. Caches, tarefas, histórico,
+    # snapshots, ambiente de sessão, locks e temporários são descartáveis.
+    # A sonda concluiu mesmo com a criação do temporário para substituir
+    # ~/.claude.json na HOME recusada pelo sandbox.
+    state_layout)
+      local config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}" entry
+      printf 'cred\t%s/.credentials.json\n' "$config"
+      for entry in projects sessions plugins cache statsig todos shell-snapshots \
+                   session-env history.jsonl .credentials.lock .hybrid_oauth_refresh.lock \
+                   '*.lock' '*.tmp.*'; do
+        printf 'scratch\t%s/%s\n' "$config" "$entry"
+      done
+      printf 'scratch\t%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/claude"
+      ;;
     *)                    printf '—' ;;
   esac
 }

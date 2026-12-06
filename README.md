@@ -297,9 +297,9 @@ gate 2 e todo git do motor rodam num sandbox: a raiz fica somente leitura e o
   candidata fica na raiz privada para revisão e o run para com
   `isolate.alert`.
 - **Providers:** só roda isolado o provider cujo layout foi medido por trace
-  (Codex e AGY). Claude e OpenCode são recusados no preflight, como engine ou
+  (Codex, AGY e Claude). OpenCode é recusado no preflight, como engine ou
   na cadeia de fallback explícita, antes de qualquer sessão; a cadeia `auto`
-  só os deixa de fora, com aviso no log. Se a leitura dos caminhos de estado,
+  o deixa de fora, com aviso no log. Se a leitura dos caminhos de estado,
   do layout ou das variáveis declaradas pelo adapter falhar, ou se o adapter
   não carregar, a sessão isolada não inicia.
 - **Caminhos recusados:** de estado que sobrepõem a HOME, o worktree ou
@@ -324,6 +324,9 @@ Limites do isolamento:
   exercitados por uma sessão `verify` real cada. Um provider que precise
   gravar numa entrada existente não declarada falha (o Codex falhou assim com
   `installation_id` até ele ser declarado descartável);
+- o layout do Claude vem de medições das sessões de implementação e
+  verificação. O sandbox impede a substituição de `~/.claude.json` por
+  arquivo temporário criado na HOME;
 - os diretórios de runtime do host (`/run`, `/var/run`, `/mnt/wsl`,
   `/mnt/wslg` e `$XDG_RUNTIME_DIR`, symlink incluído) ficam mascarados, e as
   variáveis que apontam para sockets saem do ambiente (v0.9.1). Fora deles,

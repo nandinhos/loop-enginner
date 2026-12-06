@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+### Adicionado
+
+- Suporte a Claude Code no `--isolate`, com descarte do estado de sessão,
+  dos locks sob o state do XDG e proteção da configuração na HOME.
+
 ## v0.11.0 — 2026-12-06
 
 Fronteira de IPC, opção 1 enxuta: sockets de arquivo vivos sob `~`
