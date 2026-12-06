@@ -4,14 +4,14 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.10.4 em 2026-12-05: a ligação do alias de socket com a
-  máscara é provada também no CI, esperas por condição nos testes sob carga,
-  inventário de IPC, e a CLI não toma o terminal (assistente do `config` e
-  consulta de login do `doctor`). Sobre a 0.10.3, máscara de sockets por
-  alias.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 46 de 46
-  local e no CI remoto (run `47522754605`, `main` em `a27f93a`, tag
-  `v0.10.4`); no CI, `test-isolate-alias` e `test-cli-tty` passaram. O runner não permite bwrap aninhado: lá o alias de ponta a
+- **Versão:** 0.10.5 em 2026-12-06: assistente do `config` com estado das
+  engines, nova pergunta em resposta inválida e confirmação antes de
+  gravar; suítes de isolamento serializadas por máquina; espera folgada no
+  teste do painel. Validados ao vivo: `--isolate` (Codex e AGY), fallback
+  e pausa/retomada.
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 48 de 48
+  local (`dev` em `541db05`) e no CI remoto da `dev` antes da tag
+  `v0.10.5` (run citado no [HANDOFF](HANDOFF.md)). O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.

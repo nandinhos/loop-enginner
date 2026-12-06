@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+## v0.10.5 — 2026-12-06
+
+Assistente do `config` com estado das engines e confirmação, suítes de
+isolamento serializadas, e fallback e pausa validados ao vivo.
+
 - O assistente de `config` mostra instalação e login das engines, repete
   perguntas inválidas até três tentativas, inclusive a de quota, e pede
   confirmação com o resumo e o caminho do arquivo antes de gravar. Enter
