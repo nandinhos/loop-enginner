@@ -3,6 +3,8 @@
 ## Não lançado
 
 ### Corrigido
+- O estado e o relatório após um `resume` preservam os gates de fases já
+  concluídas quando o número e o título coincidem com o registro anterior.
 - O menu do `config` mostra `login não verificável` para engines instaladas
   sem consulta de login.
 

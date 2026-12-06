@@ -1015,7 +1015,22 @@ state_init() {
     [note]=""
   )
 
-  local file num title i t
+  local file num title i t gates
+  local -A prior_titles=() prior_gates=()
+  # Carrega somente registros de fase válidos antes de publicar o novo estado.
+  if [ -f "$RUN_STATE" ] && [ -r "$RUN_STATE" ]; then
+    while IFS=$'\t' read -r num gates title; do
+      prior_titles[$num]="$title"
+      prior_gates[$num]="$gates"
+    done < <(awk -F '\t' '
+      BEGIN { gate = "(pending|run|pass|fail|skip)" }
+      $1 == "PHASE" && NF == 6 && $2 ~ /^[0-9]+$/ &&
+        $5 ~ ("^" gate " " gate " " gate " " gate "$") {
+          printf "%s\t%s\t%s\n", $2, $5, $6
+        }
+    ' "$RUN_STATE")
+  fi
+
   while IFS='|' read -r file num title; do
     PHASE_NUMS+=("$num")
     PH_FILE[$num]="$file"
@@ -1026,6 +1041,9 @@ state_init() {
     local prior_done=0
     if is_phase_effectively_done "$file"; then
       prior_done=1
+      if [ -n "${prior_gates[$num]:-}" ] && [ "${prior_titles[$num]}" = "$title" ]; then
+        PH_GATES[$num]="${prior_gates[$num]}"
+      fi
     fi
 
     if [ "$num" -lt "$FROM_PHASE" ]; then

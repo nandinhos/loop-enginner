@@ -112,7 +112,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
-| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-report-isolate`, `test-term` | supervisor fez 3 retomadas num run real do codex |
+| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-term` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI) | — |
 | `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c`; refeito na v0.9.1 (`662c890`) e na v0.10.4 (2026-12-05, Codex e AGY) |
 | Estado dos providers sob `--isolate` (`state_layout`, promoção da credencial) | `test-isolate-state`, `test-isolate-run` §7 | sondas L1–L3 e A4 em Codex e AGY; A5 (logins preservados) |

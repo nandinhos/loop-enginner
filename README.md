@@ -231,6 +231,9 @@ do uninstall, `git status` volta exatamente ao que era antes do install.
   `.loop-enginner/state/report.md` e mostra o relatório no terminal: duração,
   commits, diffstat por fase, provider e modelo efetivos e tokens observados
   (`n/d (modo text)` quando o provider em modo texto não informa).
+  Ao retomar, uma fase já concluída mantém os gates registrados no
+  `run.tsv` anterior se o número e o título coincidirem. Sem registro
+  compatível, os gates dessa fase aparecem como pendentes.
 - Eventos do run (`run_start`, `phase_done`, `gate_fail`, `limit_wait`,
   `provider_fallback`, `supervisor_retry`, `run_paused`, …) podem chamar
   `.loop-enginner/hook.sh` — modelo em
