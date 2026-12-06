@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+### Corrigido
+
+- O `--isolate` mascara também os sockets de arquivo vivos sob a
+  `$HOME` que ainda seriam visíveis no sandbox. A rede segue compartilhada.
+
 ## v0.10.6 — 2026-12-06
 
 Pendências pequenas da v0.10.5: daemons de teste encerrados, login não

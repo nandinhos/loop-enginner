@@ -142,14 +142,18 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   implementação 11 min sem saída e CPU em 100%), e o `--isolate` recusou os
   dois antes de chamar o provider. O login do OpenCode não é verificável.
   Evidência em `~/projects/loop-enginner-audit/v0.10.6-acesso-claude-opencode`.
-- Sockets dentro da `$HOME`, sockets criados depois da montagem (o hook, o
+- Sockets de arquivo vivos sob a `$HOME` recebem a mesma máscara que os
+  demais sockets visíveis. A suíte `test-isolate-home-sockets` compara a
+  resposta do mesmo daemon no host e no sandbox.
+- Sockets criados depois da montagem (o hook, o
   `git` do motor e o gate 2 usam a montagem refeita ao fim da última
   sessão ou do último gate 2),
   sockets de outro network namespace sem variável apontando para eles,
-  sockets abstratos (inclusive X11), keyring por IPC e rede continuam
+  sockets abstratos (inclusive X11), keyring por IPC e rede compartilhada
+  (inclusive o loopback do host) continuam
   alcançáveis no sandbox. O isolamento não protege confidencialidade, e a
   integridade só vale contra escrita direta e contra os daemons com socket
-  de arquivo fora da `$HOME` que já existia na montagem.
+  de arquivo que foi mascarado na montagem.
 - Até a v0.9.0, os sockets de arquivo do host eram alcançáveis: o Docker
   respondia de dentro do sandbox. Corrigido na v0.9.1. Até a v0.10.0, um
   `XDG_RUNTIME_DIR` que fosse symlink ficava sem máscara, e os sockets fora

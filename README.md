@@ -327,16 +327,18 @@ Limites do isolamento:
 - os diretórios de runtime do host (`/run`, `/var/run`, `/mnt/wsl`,
   `/mnt/wslg` e `$XDG_RUNTIME_DIR`, symlink incluído) ficam mascarados, e as
   variáveis que apontam para sockets saem do ambiente (v0.9.1). Fora deles,
-  cada socket de arquivo do host que a sessão ainda veria vira `/dev/null`
-  (v0.10.1), também pelos outros caminhos do mesmo socket por bind mount, e
+  cada socket de arquivo do host que a sessão ainda veria vira `/dev/null`,
+  inclusive sob a `$HOME`.
+  A máscara também cobre outros caminhos do mesmo socket por bind mount, e
   a leitura das variáveis entende vários endereços (`;`, `,`, `path=`,
   escapes `%xx`) (v0.10.3). Diretório de runtime que não pode ser mascarado (`/`, a `$HOME`
   ou acima dela) recusa o isolamento. Continuam alcançáveis os sockets
-  dentro da `$HOME`, os criados depois da montagem (o hook, o `git` do motor e
+  criados depois da montagem (o hook, o `git` do motor e
   o gate 2 usam a montagem refeita ao fim da última sessão ou do último
   gate 2), os de outro network
   namespace sem variável apontando para eles, os sockets abstratos
-  (inclusive X11), a rede e o keyring por IPC. Um socket escutando com
+  (inclusive X11), a rede compartilhada (inclusive o loopback do host) e o
+  keyring por IPC. Um socket escutando com
   caminho relativo, um socket do host com hard link, ou `HOME` igual a `/`,
   recusa o isolamento;
 - a promoção da credencial roda no processo principal depois da sessão,

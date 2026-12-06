@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Isolamento das sessoes do provider com bubblewrap (opt-in, --isolate).
-# Protege integridade contra escrita direta e contra os daemons do host com
-# socket de arquivo fora da $HOME (mascarados, tambem por alias de bind
-# mount), nao confidencialidade: a
-# raiz fica legivel e a rede aberta (o provider precisa da API).
+# Protege a integridade contra escrita direta e contra os daemons do host
+# com sockets de arquivo mascarados, inclusive sob a $HOME e por alias de
+# bind mount. A raiz fica legivel e a rede aberta para acesso a API.
 # Carregado via `source` por lib/loop.sh.
 
 ISOLATE_HOME_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -138,8 +137,8 @@ _isolate_mask_sockets() {
 # decide se aparece e a propria montagem: o ISOLATE_ARGS e percorrido em
 # ordem, e vale a ultima operacao que cobre o caminho (bind mostra a origem;
 # tmpfs, dev, proc e symlink escondem). Chamada no fim de isolate_args, para
-# nenhuma montagem posterior reexpor o socket. Fica de fora a $HOME (limite
-# declarado). Nao cobertos: socket criado depois da montagem, socket que
+# nenhuma montagem posterior reexpor o socket, inclusive sob a $HOME.
+# Nao cobertos: socket criado depois da montagem, socket que
 # escuta em outro network namespace sem variavel apontando para ele.
 # _isolate_mount_aliases MOUNTINFO CAMINHO... -> os outros caminhos de cada
 # um pelas montagens do mesmo dispositivo cuja raiz o contem (bind mount),
@@ -191,7 +190,7 @@ _isolate_hardlinked() {
 _isolate_covers() { [ "$1" = / ] || [ "$2" = "$1" ] || [[ "$2" = "$1"/* ]]; }
 
 _isolate_mask_socket_files() {
-  local home="$1" p c v val i n q k src dst last
+  local p c v val i n q k src dst last
   local -a socks=() live=() kind=() opath=() osrc=() masks=()
   [ -r /proc/net/unix ] || { printf 'Isolamento recusado: /proc/net/unix ilegivel; sem a lista de sockets do host nao ha como mascara-los.\n' >&2; return 1; }
   # operacoes de montagem, em ordem: M (bind, com origem) ou H (esconde)
@@ -259,7 +258,6 @@ _isolate_mask_socket_files() {
     [ -n "$c" ] && [ -S "$c" ] && resolved+=("$c")
   done <<< "$aliases"
   while IFS= read -r -d '' c; do
-    _isolate_covers "$home" "$c" && continue
     # caminhos em que c aparece: cada bind cuja origem contem c
     for k in "${!kind[@]}"; do
       [ "${kind[$k]}" = M ] || continue
@@ -292,9 +290,9 @@ isolate_args() {
   shift
   root="$(cd "$1" && pwd -P)"
   shift
-  # a $HOME fica fora da mascara de sockets: HOME = / deixaria tudo de fora
+  # A HOME canonica delimita a arvore de estado do usuario; recusa a raiz.
   home="$(cd "$HOME" 2>/dev/null && pwd -P)" || { printf 'Isolamento recusado: HOME inacessivel: %s\n' "$HOME" >&2; return 1; }
-  [ "$home" != / ] || { printf 'Isolamento recusado: HOME e / (a excecao da HOME cobriria o sistema inteiro).\n' >&2; return 1; }
+  [ "$home" != / ] || { printf 'Isolamento recusado: HOME e /.\n' >&2; return 1; }
   # --new-session: sem terminal de controle, a sessao nao injeta teclas no
   # shell do operador (TIOCSTI).
   ISOLATE_ARGS=(--die-with-parent --unshare-pid --new-session
@@ -365,7 +363,7 @@ isolate_args() {
     _isolate_state_mount "$d" || return 1
   done
   _isolate_layout_check "$@" || return 1
-  _isolate_mask_socket_files "$home" || return 1
+  _isolate_mask_socket_files || return 1
 }
 
 # ---------------------------------------------------------------------------

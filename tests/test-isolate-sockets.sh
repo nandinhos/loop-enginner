@@ -299,9 +299,9 @@ grep -q 'caminho relativo' <<< "$out" || fail "recusa sem a causa: $out"
 kill "$SRV6"
 printf 'ok: socket relativo escutando no host recusa o isolamento\n'
 
-# 9. HOME canonica = /: a excecao da $HOME cobriria todos os sockets. Recusa.
+# 9. HOME canonica igual a / recusa o isolamento.
 if out="$(HOME=/ bash -c 'source "$1/lib/isolate.sh"; isolate_args impl "$2"' _ "$ROOT" "$REPO" 2>&1)"; then
-  fail "HOME=/ aceito (a mascara de sockets nao cobriria nada)"
+  fail "HOME=/ aceito"
 fi
 grep -q 'HOME e /' <<< "$out" || fail "recusa sem a causa: $out"
 trap - EXIT
