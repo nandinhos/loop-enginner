@@ -71,6 +71,25 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   base com 47 suítes. Na rodada após a correção, J3 confirmou a falha do
   novo teste no código base e J4 aprovou 48 suítes, zero vermelhas, com
   saída 0.
+- **Validações ao vivo da v0.10.4 (2026-12-05):** em repos descartáveis,
+  com veredito mecânico (`verifica-real.sh`). `--isolate` real: Codex e
+  AGY concluíram a fase com commit, `Isolamento bwrap ativo`, sem
+  `isolate.alert` e com o login preservado (Codex pela linha do `doctor`;
+  AGY pela credencial com modo 600 e pela sessão seguinte). Fallback real:
+  com vigia de 10 s, inconclusivo (o Codex concluiu em 25 s); com 3 s
+  (conferido a cada 1 s), o vigia parou o Codex na sessão de verificação,
+  o evento `provider_fallback codex -> agy (travamento-sem-progresso)` saiu
+  e o AGY concluiu o gate 3 e a fase. Evidência em
+  `~/projects/loop-enginner-audit/v0.10.5-verificacoes-reais`
+  (`SHA256SUMS`).
+- **Dogfood v0.10.5 (2026-12-05/06):** runner lacrado `fe338e1`, Codex,
+  3 fases (Phase 3 em 2 ciclos), juiz final APROVADO (J3 de
+  `test-isolate-lock` e `test-config-wizard`, J4 com 48 suítes),
+  `alerts.tsv` vazio, R1–R5 sem bloqueio. Pausa real: `pausa.sh` pediu a
+  pausa pela CLI no início da Phase 1; `run_paused` às 23:28:03, `META
+  status paused`, e no resume a Phase 1 veio como `phase_already_done` e o
+  `phase_start 2` só depois. Evidência em
+  `~/projects/loop-enginner-audit/v0.10.5-fe338e1`.
 - **Dogfood v0.10.4 (2026-12-04):** runner lacrado `1b20cec`, engine
   Codex, 3 fases em 1h 43m (Phase 3 em 2 ciclos), um commit por fase,
   juiz final APROVADO (J3 do `test-isolate-alias`, J4 com 46 suítes),
@@ -90,11 +109,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | CLI e `config` fail-closed, menu com estado de login e confirmação | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader`, `test-cli-provider-facts`, `test-config-wizard`, `test-cli-tty` | `doctor`, `status`, `version` |
 | Adapters (codex, claude, agy, opencode) no contrato comum | `test-adapters-codex-claude`, `test-adapter-agy`, `test-adapter-opencode`, `test-provider-*` | runs de 2 fases com os quatro (Etapa 2 e 22/11) |
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
-| Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real: não provado |
-| Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | — |
+| Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
+| Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
 | Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-report-isolate`, `test-term` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI) | — |
-| `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c`; refeito na v0.9.1 (`662c890`) |
+| `--isolate` (bwrap): sessão, gate 2 e git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro; A4 Codex e AGY aprovados no runner `4574f5c`; refeito na v0.9.1 (`662c890`) e na v0.10.4 (2026-12-05, Codex e AGY) |
 | Estado dos providers sob `--isolate` (`state_layout`, promoção da credencial) | `test-isolate-state`, `test-isolate-run` §7 | sondas L1–L3 e A4 em Codex e AGY; A5 (logins preservados) |
 | Juiz, hook auditor e registrador do dogfood | `test-dogfood-judge`, `test-dogfood-audit`, `test-dogfood-evidence` | run v0.7.0-fix aprovado (C1–C7, R1–R5) |
 | Suíte hermética e desacoplamento do upstream | `test-hermetic*`, `test-syntax` | — |
@@ -121,9 +140,9 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   respondia de dentro do sandbox. Corrigido na v0.9.1. Até a v0.10.0, um
   `XDG_RUNTIME_DIR` que fosse symlink ficava sem máscara, e os sockets fora
   dos diretórios de runtime (por exemplo em `/var/tmp`) respondiam.
-  Corrigido na v0.10.1 (`test-isolate-sockets`, 10 mutantes pegos). A
-  v0.10.1 não teve run real com provider sob `--isolate`; a última
-  verificação real é a da v0.9.1.
+  Corrigido na v0.10.1 (`test-isolate-sockets`, 10 mutantes pegos). As
+  versões v0.10.1 a v0.10.3 não tiveram run real próprio; a verificação
+  real seguinte foi a da v0.10.4 (2026-12-05).
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).

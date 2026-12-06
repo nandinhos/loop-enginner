@@ -13,10 +13,13 @@ e as provas, no [STATUS](STATUS.md).
   uma fase própria). Decisão pendente com base no
   [inventário medido no sandbox](arquivo/IPC-INVENTARIO-2026-12.md).
 
-## Validação ao vivo ainda pendente
+## Pendências pequenas
 
-- Fallback real entre providers.
-- Pausa e retomada com engine real.
+- Relatório: depois de um resume, as fases concluídas antes da pausa
+  aparecem com os gates `·` em vez de `✓`.
+- Menu do `config`: provider sem consulta de login (AGY, OpenCode)
+  aparece como `login não confirmado`; deveria dizer que o login não é
+  verificável.
 
 ## Adiados
 
