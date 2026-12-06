@@ -133,9 +133,7 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 
 ## Não provado ou fora da proteção
 
-- A fase 3 da v0.10.4 mediu a visibilidade de IPC e rede em
-  `isolate_args impl`. A coleta passiva e seus limites estão no
-  [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
+- O `--isolate` mascara sockets de arquivo vivos visíveis na montagem, inclusive sob `~`. Rede, loopback do host e sockets UNIX abstratos ficam fora da proteção. A medição de IPC e rede anterior à máscara em `~` está no [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
 - Claude e OpenCode não têm layout de estado medido: `--isolate` os recusa.
   Sem isolamento, os dois concluíram uma fase real em 2026-12-06 (commit,
   4 gates verdes; Claude em 15 s, OpenCode em 11 min, com a sessão de
@@ -147,13 +145,13 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   resposta do mesmo daemon no host e no sandbox.
 - Sockets criados depois da montagem (o hook, o
   `git` do motor e o gate 2 usam a montagem refeita ao fim da última
-  sessão ou do último gate 2),
-  sockets de outro network namespace sem variável apontando para eles,
-  sockets abstratos (inclusive X11), keyring por IPC e rede compartilhada
-  (inclusive o loopback do host) continuam
-  alcançáveis no sandbox. O isolamento não protege confidencialidade, e a
-  integridade só vale contra escrita direta e contra os daemons com socket
-  de arquivo que foi mascarado na montagem.
+  sessão ou do último gate 2)
+  e sockets de outro namespace de rede sem variável apontando para eles
+  continuam alcançáveis no sandbox. Na medição, o kernel resolveu a
+  referência ao keyring de sessão, com zero registros visíveis em
+  `/proc/keys`. O isolamento não protege confidencialidade, e a integridade
+  só vale contra escrita direta e contra os daemons com socket de arquivo
+  que foi mascarado na montagem.
 - Até a v0.9.0, os sockets de arquivo do host eram alcançáveis: o Docker
   respondia de dentro do sandbox. Corrigido na v0.9.1. Até a v0.10.0, um
   `XDG_RUNTIME_DIR` que fosse symlink ficava sem máscara, e os sockets fora

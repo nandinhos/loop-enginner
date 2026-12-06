@@ -327,20 +327,22 @@ Limites do isolamento:
 - os diretórios de runtime do host (`/run`, `/var/run`, `/mnt/wsl`,
   `/mnt/wslg` e `$XDG_RUNTIME_DIR`, symlink incluído) ficam mascarados, e as
   variáveis que apontam para sockets saem do ambiente (v0.9.1). Fora deles,
-  cada socket de arquivo do host que a sessão ainda veria vira `/dev/null`,
-  inclusive sob a `$HOME`.
+  cada socket de arquivo vivo do host que a sessão ainda veria na montagem
+  vira `/dev/null`, inclusive sob `~`.
   A máscara também cobre outros caminhos do mesmo socket por bind mount, e
   a leitura das variáveis entende vários endereços (`;`, `,`, `path=`,
   escapes `%xx`) (v0.10.3). Diretório de runtime que não pode ser mascarado (`/`, a `$HOME`
   ou acima dela) recusa o isolamento. Continuam alcançáveis os sockets
   criados depois da montagem (o hook, o `git` do motor e
   o gate 2 usam a montagem refeita ao fim da última sessão ou do último
-  gate 2), os de outro network
-  namespace sem variável apontando para eles, os sockets abstratos
-  (inclusive X11), a rede compartilhada (inclusive o loopback do host) e o
-  keyring por IPC. Um socket escutando com
-  caminho relativo, um socket do host com hard link, ou `HOME` igual a `/`,
-  recusa o isolamento;
+  gate 2) e os de outro namespace de rede sem variável apontando para eles.
+  O isolamento é recusado se um socket escuta com caminho relativo, se um
+  socket do host tem hard link ou se `HOME` é `/`;
+- a sessão compartilha o namespace de rede do host. A rede, o loopback do
+  host e os sockets UNIX abstratos ficam fora da proteção. Reavalie essa
+  fronteira se um serviço sensível passar a escutar no loopback do host ou
+  em um socket UNIX abstrato na máquina. O kernel ainda resolve a referência
+  ao keyring de sessão e aplica permissões às operações sobre ele;
 - a promoção da credencial roda no processo principal depois da sessão,
   inclusive quando o vigia mata o provider. Um sinal no próprio loop durante
   a sessão descarta a credencial renovada, e o alerta fica pendente;

@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+### Documentação
+
+- O modelo de ameaça do `--isolate` registra a máscara de sockets de
+  arquivo vivos, inclusive sob `~`, e a exposição à rede, ao loopback do
+  host e a sockets UNIX abstratos. A fronteira deve ser revista se houver
+  um serviço sensível escutando no loopback ou em um socket UNIX abstrato.
+
 ### Corrigido
 
 - O `--isolate` mascara também os sockets de arquivo vivos sob a
