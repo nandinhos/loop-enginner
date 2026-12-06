@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+## v0.10.6 — 2026-12-06
+
+Pendências pequenas da v0.10.5: daemons de teste encerrados, login não
+verificável no menu do `config` e gates preservados no relatório depois de
+um `resume`.
+
 ### Corrigido
 - As suítes de isolamento de alias e sockets encerram os processos que
   carregam seus diretórios temporários na linha de comando, com TERM e

@@ -4,15 +4,12 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.10.5 em 2026-12-06: assistente do `config` com estado das
-  engines, nova pergunta em resposta inválida e confirmação antes de
-  gravar; suítes de isolamento serializadas por máquina; espera folgada no
-  teste do painel. Validados ao vivo: `--isolate` (Codex e AGY), fallback
-  e pausa/retomada.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → exit 0, 48 de 48
-  local e no CI remoto (run `47614950706`, `main` em `b53141c`, tag
-  `v0.10.5`). O primeiro CI (`47608916361`) travou na trava das suítes e
-  foi cancelado; corrigido antes da tag. O runner não permite bwrap aninhado: lá o alias de ponta a
+- **Versão:** 0.10.6 em 2026-12-06: o menu do `config` distingue `login
+  não verificável`; o relatório depois de um `resume` mantém os gates das
+  fases já concluídas; as suítes de isolamento encerram seus daemons; o juiz
+  roda as suítes com a entrada fechada.
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 49 de 49
+  local na v0.10.6; CI remoto pendente do push. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.
