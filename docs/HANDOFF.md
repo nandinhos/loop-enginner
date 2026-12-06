@@ -15,14 +15,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-- Pendências pequenas (ROADMAP): gates `·` no relatório para fases
-  anteriores ao resume; `login não confirmado` no menu para provider sem
-  consulta de login; o daemon `python3` órfão que uma suíte de isolamento
-  deixa no CI.
+- Ciclo curto v0.10.6 das pendências pequenas: [plano](dogfood/PLANO-v0.10.6.md)
+  (daemons órfãos no CI, `login não verificável` no menu, gates
+  preservados no relatório depois de um resume). Scripts do operador em
+  `~/projects/loop-enginner-audit/operador/`. Etapa 1 (`prepara.sh`) sem
+  cota; o run consome cota.
 - Decisão do humano: fronteira de IPC/keyring/rede (três opções no
   [inventário](arquivo/IPC-INVENTARIO-2026-12.md)).
-- Nas próximas fases de dogfood, proibir no texto da fase a reescrita do
-  HANDOFF (na v0.10.5 o engine apagou as seções de decisões e regras).
 
 ## Decisões pendentes do humano
 

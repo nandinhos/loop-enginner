@@ -1,0 +1,5 @@
+# fase	caminho	motivo
+1	tests/test-isolate-alias.sh	Phase 1: limpeza encerra os processos com o diretorio da suite no comando e confere que nao sobrou nenhum
+1	tests/test-isolate-sockets.sh	Phase 1: limpeza encerra os processos com o diretorio da suite no comando e confere que nao sobrou nenhum
+2	tests/test-config-wizard.sh	Phase 2: engine sem consulta de login exige login nao verificavel
+2	tests/test-cli-provider-facts.sh	Phase 2: so a expressao das linhas de engine do menu (caso 5) aceita os tres estados de login, sem remover verificacoes
