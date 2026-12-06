@@ -9,6 +9,12 @@
   no terminal herdado, ficava parado por SIGTTOU até o limite do juiz. A linha
   de base do dogfood v0.10.6 reprovou duas vezes por isso.
 
+- As suítes de isolamento de alias e sockets encerram os processos que
+  carregam seus diretórios temporários na linha de comando, com TERM e
+  KILL se necessário, e conferem a saída antes de apagar os diretórios.
+  No CI, daemons Python em outro namespace de rede sobreviviam ao
+  encerramento do bwrap.
+
 ## v0.10.5 — 2026-12-06
 
 Assistente do `config` com estado das engines e confirmação, suítes de

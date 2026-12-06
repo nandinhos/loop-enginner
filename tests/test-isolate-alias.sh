@@ -14,13 +14,34 @@ vardir="$(mktemp -d /var/tmp/loop-enginner-alias.XXXXXX)"
 alvo_pid=""
 alias_pid=""
 cleanup() {
-  local pid
+  local pid pattern attempt status failed=0
   for pid in "$alvo_pid" "$alias_pid"; do
     [ -n "$pid" ] || continue
     kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
   done
+
+  # O daemon no namespace de rede pode sobreviver ao PID do bwrap.
+  # pkill e pgrep interpretam o padrão como expressão regular.
+  pattern="$(sed 's/[][\\.^$*+?(){}|]/\\&/g' <<< "$vardir")"
+  if pkill -TERM -f -- "$pattern"; then
+    sleep 0.1
+  fi
+  pkill -KILL -f -- "$pattern" || true
+
+  for ((attempt = 0; attempt < 20; attempt++)); do
+    status=0
+    pgrep -f -- "$pattern" >/dev/null || status=$?
+    [ "$status" -eq 0 ] || break
+    sleep 0.05
+  done
+  case "$status" in
+    0) printf 'FAIL: ainda há processos vivos com %s no comando após a limpeza\n' "$vardir" >&2; failed=1 ;;
+    1) ;;
+    *) printf 'FAIL: não foi possível verificar os processos de %s (pgrep saiu com %s)\n' "$vardir" "$status" >&2; failed=1 ;;
+  esac
+
   rm -rf "$vardir"
+  return "$failed"
 }
 trap cleanup EXIT
 
@@ -73,4 +94,6 @@ _ISOLATE_MOUNTINFO="$vardir/mountinfo"
 isolate_args impl "$vardir/repo" || fail 'não foi possível montar os argumentos da sessão isolada'
 out="$(bwrap "${ISOLATE_ARGS[@]}" python3 -c "$sonda" "$alias_sock")" || fail 'sonda do alias falhou no sandbox'
 [ "$out" = BLOQUEADO ] || fail "alias continuou acessível no sandbox (resposta: $out)"
+trap - EXIT
+cleanup
 printf 'ok: alias de socket descoberto pelo mountinfo fica mascarado\n'

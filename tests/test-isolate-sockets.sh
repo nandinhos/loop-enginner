@@ -22,8 +22,39 @@ SRV5=""
 SRV6=""
 SRV7=""
 SRV8=""
-# sem daemon no ar o kill falha: '|| true' para o rm rodar mesmo assim
-trap 'kill $SRV $SRV2 $SRV3 $SRV4 $SRV5 $SRV6 $SRV7 $SRV8 2>/dev/null || true; rm -rf "$TMP" "$RUNDIR" "$VARDIR"' EXIT
+cleanup() {
+  local pid dir pattern attempt status failed=0
+  for pid in "$SRV" "$SRV2" "$SRV3" "$SRV4" "$SRV5" "$SRV6" "$SRV7" "$SRV8"; do
+    [ -n "$pid" ] || continue
+    kill "$pid" 2>/dev/null || true
+  done
+
+  # O daemon no namespace de rede pode sobreviver ao PID do bwrap.
+  for dir in "$TMP" "$RUNDIR" "$VARDIR"; do
+    # pkill e pgrep interpretam o padrão como expressão regular.
+    pattern="$(sed 's/[][\\.^$*+?(){}|]/\\&/g' <<< "$dir")"
+    if pkill -TERM -f -- "$pattern"; then
+      sleep 0.1
+    fi
+    pkill -KILL -f -- "$pattern" || true
+
+    for ((attempt = 0; attempt < 20; attempt++)); do
+      status=0
+      pgrep -f -- "$pattern" >/dev/null || status=$?
+      [ "$status" -eq 0 ] || break
+      sleep 0.05
+    done
+    case "$status" in
+      0) printf 'FAIL: ainda há processos vivos com %s no comando após a limpeza\n' "$dir" >&2; failed=1 ;;
+      1) ;;
+      *) printf 'FAIL: não foi possível verificar os processos de %s (pgrep saiu com %s)\n' "$dir" "$status" >&2; failed=1 ;;
+    esac
+  done
+
+  rm -rf "$TMP" "$RUNDIR" "$VARDIR"
+  return "$failed"
+}
+trap cleanup EXIT
 
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
@@ -273,4 +304,6 @@ if out="$(HOME=/ bash -c 'source "$1/lib/isolate.sh"; isolate_args impl "$2"' _ 
   fail "HOME=/ aceito (a mascara de sockets nao cobriria nada)"
 fi
 grep -q 'HOME e /' <<< "$out" || fail "recusa sem a causa: $out"
+trap - EXIT
+cleanup
 printf 'ok: HOME igual a / recusa o isolamento\n'
