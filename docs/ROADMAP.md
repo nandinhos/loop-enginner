@@ -15,14 +15,9 @@ e as provas, no [STATUS](STATUS.md).
 
 ## Pendências pequenas
 
-- Relatório: depois de um resume, as fases concluídas antes da pausa
-  aparecem com os gates `·` em vez de `✓`.
-- Menu do `config`: provider sem consulta de login (AGY, OpenCode)
-  aparece como `login não confirmado`; deveria dizer que o login não é
-  verificável.
-- CI: uma suíte de isolamento deixa um daemon `python3` vivo depois de
-  terminar (órfão encerrado pelo runner). Inofensivo desde a trava com
-  vigia, mas é vazamento do teste.
+- CI: as suítes de isolamento deixavam daemons `python3` vivos depois de
+  terminar (órfãos encerrados pelo runner). A limpeza da v0.10.6 encerra
+  esses processos; falta conferir no log do CI que não sobra nenhum.
 
 ## Adiados
 

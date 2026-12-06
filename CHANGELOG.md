@@ -3,22 +3,20 @@
 ## Não lançado
 
 ### Corrigido
-- O estado e o relatório após um `resume` preservam os gates de fases já
-  concluídas quando o número e o título coincidem com o registro anterior.
-- O menu do `config` mostra `login não verificável` para engines instaladas
-  sem consulta de login.
-
-- O juiz do dogfood roda cada suíte com a entrada fechada (`</dev/null`), e o
-  `tests/test-config-wizard.sh` fecha a entrada do `script`. Rodados de um
-  terminal, o `timeout` punha a suíte em segundo plano, e o `script`, ao mexer
-  no terminal herdado, ficava parado por SIGTTOU até o limite do juiz. A linha
-  de base do dogfood v0.10.6 reprovou duas vezes por isso.
-
 - As suítes de isolamento de alias e sockets encerram os processos que
   carregam seus diretórios temporários na linha de comando, com TERM e
   KILL se necessário, e conferem a saída antes de apagar os diretórios.
   No CI, daemons Python em outro namespace de rede sobreviviam ao
   encerramento do bwrap.
+- O menu do `config` mostra `login não verificável` para engines instaladas
+  sem consulta de login.
+- O estado e o relatório após um `resume` preservam os gates de fases já
+  concluídas quando o número e o título coincidem com o registro anterior.
+- O juiz do dogfood roda cada suíte com a entrada fechada (`</dev/null`), e o
+  `tests/test-config-wizard.sh` fecha a entrada do `script`. Rodados de um
+  terminal, o `timeout` punha a suíte em segundo plano, e o `script`, ao mexer
+  no terminal herdado, ficava parado por SIGTTOU até o limite do juiz. A linha
+  de base do dogfood v0.10.6 reprovou duas vezes por isso.
 
 ## v0.10.5 — 2026-12-06
 

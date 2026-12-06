@@ -83,6 +83,15 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   e o AGY concluiu o gate 3 e a fase. Evidência em
   `~/projects/loop-enginner-audit/v0.10.5-verificacoes-reais`
   (`SHA256SUMS`).
+- **Dogfood v0.10.6 (2026-12-06):** runner lacrado `bdb2de7`, Codex,
+  3 fases em 1h 20m, um ciclo cada, um commit por fase, juiz final
+  APROVADO (J1 com as quatro mudanças autorizadas, J3 do
+  `test-report-resume`, J4 com 49 suítes), `alerts.tsv` vazio,
+  `docs/HANDOFF.md` igual ao da base, R1–R5 sem bloqueio. A linha de base
+  reprovou duas vezes no runner `fb564cf`: rodado do terminal, o
+  `test-config-wizard` ficava parado por SIGTTOU sob o `timeout` do juiz
+  (corrigido em `bdb2de7`). Evidência em
+  `~/projects/loop-enginner-audit/v0.10.6-bdb2de7`.
 - **Dogfood v0.10.5 (2026-12-05/06):** runner lacrado `fe338e1`, Codex,
   3 fases (Phase 3 em 2 ciclos), juiz final APROVADO (J3 de
   `test-isolate-lock` e `test-config-wizard`, J4 com 48 suítes),
