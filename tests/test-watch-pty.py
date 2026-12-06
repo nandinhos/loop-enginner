@@ -13,6 +13,8 @@ import termios
 import time
 from pathlib import Path
 
+AWAIT_TIMEOUT_SECONDS = 60
+
 watch = sys.argv[1]
 repo = Path(sys.argv[2])
 pause = repo / '.loop-enginner/state/pause.request'
@@ -29,9 +31,11 @@ def run(close_signal=False):
     output = bytearray()
     original = termios.tcgetattr(fd)
 
-    def pump(duration=0.2):
+    def pump(duration=0.2, stop_when=None):
         until = time.monotonic() + duration
         while time.monotonic() < until:
+            if stop_when is not None and stop_when():
+                return
             ready, _, _ = select.select([fd], [], [], min(0.05, max(0, until-time.monotonic())))
             if ready:
                 try:
@@ -45,12 +49,9 @@ def run(close_signal=False):
                 output.extend(data)
 
     def await_condition(condition, description):
-        end = time.monotonic() + 5
-        while time.monotonic() < end:
-            pump()
-            if condition():
-                return
-        raise AssertionError(description)
+        pump(AWAIT_TIMEOUT_SECONDS, stop_when=condition)
+        if not condition():
+            raise AssertionError(f'{description} (limite de {AWAIT_TIMEOUT_SECONDS} s)')
 
     try:
         fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', 40, 120, 0, 0))

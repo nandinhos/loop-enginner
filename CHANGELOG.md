@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- O teste de pseudoterminal do painel aguarda cada condição por até 60 s
+  sob carga e retorna assim que a condição é observada. A mensagem de
+  falha informa qual condição não ocorreu e o limite de espera.
+
 ## v0.10.4 — 2026-12-05
 
 Alias de socket provado no CI, testes tolerantes a carga, inventário de IPC

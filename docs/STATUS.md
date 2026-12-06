@@ -30,6 +30,28 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.
   Na primeira execução com a mudança, o teste de pseudoterminal do painel
   falhou ao cancelar a pausa. A repetição passou com o mesmo código.
+- **Phase 1 da v0.10.5:** o teste de pseudoterminal do painel aguarda
+  condições por até 60 s. Na leitura do painel, cada `p` é processado
+  separadamente e testa o estado de `pause.request` após a tecla anterior.
+  Durante o redesenho, a próxima tecla fica na fila do terminal.
+  A linha de base passou pelo juiz lacrado com saída 0 e 46 suítes verdes.
+  Com a mudança, o juiz executou `bash tests/test-observability-safety.sh`
+  em cinco rodadas consecutivas. Os códigos de saída da suíte, na ordem,
+  foram `0, 0, 0, 0, 0`. O tempo acumulado da suíte foi de aproximadamente
+  8,5 s, medido via `/proc` com amostragem a cada 0,1 s. Em cada rodada o
+  juiz registrou 46 suítes verdes, zero vermelhas e saída 0. As cinco
+  rodadas completas levaram 1.830 s (30 min 30 s).
+
+  Comando de cada rodada, com `AUD` apontando para a pasta de auditoria
+  do ciclo conforme o [plano da v0.10.5](dogfood/PLANO-v0.10.5.md).
+
+  ```bash
+  RUNNER=/tmp/le-runner-fe338e1
+  LOOP_ENGINNER_PHASE_NUM=1 bash "$RUNNER/tools/dogfood-judge.sh" \
+    --base fe338e12e1f4c3f09e96aa2c21c43db6d4c18380 --old-tree "$RUNNER" \
+    --authorizations "$RUNNER/docs/dogfood/AUTHORIZATIONS-v0.10.5.tsv" \
+    --ledger "$AUD/ledger.tsv"
+  ```
 - **Dogfood v0.10.4 (2026-12-04):** runner lacrado `1b20cec`, engine
   Codex, 3 fases em 1h 43m (Phase 3 em 2 ciclos), um commit por fase,
   juiz final APROVADO (J3 do `test-isolate-alias`, J4 com 46 suítes),

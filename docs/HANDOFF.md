@@ -1,59 +1,25 @@
-# HANDOFF — Loop Enginner
+# HANDOFF
 
-Só o delta e a próxima ação. O estado e as provas ficam no
-[STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
-retomada, confronte este arquivo com `git status` e `git log`.
+## Fase atual
 
-## Onde estamos (2026-12-05)
-
-- v0.10.4 publicada em 2026-12-05: CI verde na `dev` (run `47522754605`),
-  `main` em `a27f93a` por `--ff-only`, tag `v0.10.4` enviada.
-- Dogfood v0.10.4 aprovado: 3 fases em 1h43m, juiz final J1–J4 com 46
-  suítes verdes, R1–R5 sem bloqueio. A pausa com `p` não foi exercitada.
-  Evidência lacrada em `~/projects/loop-enginner-audit/v0.10.4-1b20cec`
-  (selo `ea88f701…eae3f`).
+- Branch `dogfood/v0.10.5`, commit de referência `fe338e1`.
+- Mudanças sem commit em `tests/test-watch-pty.py`, `CHANGELOG.md`,
+  `docs/STATUS.md` e neste arquivo. A fase amplia o limite de espera do
+  teste de pseudoterminal do painel.
+- A linha de base e as cinco repetições passaram pelo juiz lacrado.
+  O [STATUS](STATUS.md) registra os comandos, códigos de saída e tempos.
 
 ## Próxima ação
 
-- Etapa 2 do [plano v0.10.5](dogfood/PLANO-v0.10.5.md) (cota, com ok do
-  humano): `--isolate` real com Codex e AGY; depois fallback real e o
-  dogfood v0.10.5 com pausa obrigatória.
-- Os scripts do operador (`vars.sh`, `prepara.sh`, `verifica-real.sh`,
-  `pausa.sh`) ficam fora do repo, na pasta do ciclo indicada no plano.
+O motor consolida a Phase 1. Após a pausa prevista no
+[plano da v0.10.5](dogfood/PLANO-v0.10.5.md), retome a mesma sessão com
+`resume` para iniciar a Phase 2.
 
-## Decisões pendentes do humano
+Nenhum bloqueio na Phase 1.
 
-- Medir Claude e OpenCode com strace (consome cota) para liberá-los no
-  `--isolate`.
-- Abordagem para IPC/keyring, sockets abstratos e rede.
-- Repetir a sonda de bypass do AGY: exige aprovação no AGY ou desligar o
-  hook do CEH. Não contornar.
-- Apagar o backup `plugins.bak-agy_iso_home` do AGY.
-- Apagar as branches já integradas (`feat/isolamento`, `integra/v0.8.0`,
-  `dev-fase-*`, `fix/isolamento-sockets`).
-- Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
-  [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
-- **Segurança, fora deste repo: resolvido em 2026-12-01.** O humano
-  revogou e rotacionou os tokens antigos (Context7 e Nexusyn). A troca
-  para `${CONTEXT7_API_KEY}` foi commitada e está na `origin/main` dos
-  quatro repos públicos (`aidev-superpowers-v3-1`, `design-system-pro`,
-  `personal_fin`, `spadaer`), sem `ctx7sk-` no HEAD remoto. No
-  `design-system-pro` foi enviada só a correção (`078ec2b`); a `main` local
-  dele segue com 22 commits antigos não publicados mais a correção
-  (`013ccde`), que um rebase sobre a `origin/main` descarta como
-  duplicada.
+## Pendências fora da fase
 
-## Regras que não mudam
-
-- Run real consome cota: só com o ok explícito do humano.
-- `git push`, tags e `./install-global.sh` também só com o ok do humano.
-- Commits em pt-BR, sem `Co-Authored-By` (ver `AGENTS.md`).
-- Evidência antes de afirmar. Um critério tem que provar que a ação
-  aconteceu: ausência de efeito não prova nada.
-- Não contornar o hook do CEH nem os bloqueios de segurança.
-- Segredo nunca aparece no chat, em log, em commit ou em argumento de
-  comando. Conferência só por metadado (caminho, tamanho, modo, igual ou
-  diferente). Entrada de segredo só no terminal do humano, sem eco, para um
-  arquivo privado referenciado pela configuração.
-- Comandos `sudo` vão para o terminal do humano, sem `!` na frente.
-- O `strace` temporário fica em `/tmp/loop-strace.HwAVkk` e some num reboot.
+- O [plano da v0.10.5](dogfood/PLANO-v0.10.5.md) reúne as verificações reais,
+  a decisão sobre IPC e rede e a limpeza de backups e branches.
+- A decisão sobre as tags históricas segue no
+  [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md).
