@@ -5,6 +5,8 @@ set -euo pipefail
 
 # shellcheck source=lib/term.sh
 source "$(dirname "${BASH_SOURCE[0]}")/term.sh" || exit 1
+# shellcheck source=lib/lessons.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lessons.sh" || exit 1
 
 TARGET="."
 OUTPUT_MD=false
@@ -476,6 +478,10 @@ rep_write_markdown() {
     else
       printf -- '- Nenhuma falha ou retomada necessaria nesta execucao.\n'
     fi
+    if [ -n "$pending_lessons" ]; then
+      printf '\n## Licoes aprendidas (curadoria pendente)\n\n%s\n\n' "$pending_lessons"
+      lessons_decision
+    fi
   } > "$tmp"
   mv -f "$tmp" "$REPORT_MD"
 }
@@ -618,12 +624,20 @@ rep_render_terminal() {
     rep_box_close "$w"
   fi
 
+  if [ -n "$pending_lessons" ]; then
+    printf '\nLicoes aprendidas (curadoria pendente)\n\n%s\n\n' "$pending_lessons"
+    lessons_decision
+    printf '\n'
+  fi
+
   printf '%sRelatorio completo salvo em:%s .loop-enginner/state/report.md\n\n' "$C_CYAN" "$C_RESET"
 }
 
 main() {
   rep_load_state
   rep_parse_tokens
+  local pending_lessons
+  pending_lessons="$(LESSONS_DIR="$REPO/.loop-enginner" lessons_pending)" || return 1
 
   local total_ph=0 done_ph=0 skip_ph=0 fail_ph=0 total_tk=0 done_tk=0 num pst
   for num in "${PHASE_NUMS[@]}"; do

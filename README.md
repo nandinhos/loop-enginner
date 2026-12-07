@@ -117,6 +117,16 @@ loop-enginner config --help   # opções e exemplos, sem criar arquivos
   `LOOP_ENGINNER_DEBUG_ROUNDS` (padrão `1`, `0` desliga).
   Se a última causa não puder ser gravada, a tentativa encerra a fase
   com erro antes de acrescentar um bloco à trilha.
+- **Lições da rodada e curadoria:** o núcleo extrai os marcadores
+  `LOOP-LESSON` do log da rodada e apresenta as lições pendentes no
+  relatório. `validada: sim` indica que a fase passou pelos gates na
+  mesma rodada. `validada: nao` indica um diagnóstico ainda sem
+  confirmação. Use `loop-enginner lessons` para listar e
+  `loop-enginner lessons keep ID...` ou `loop-enginner lessons discard ID...`
+  para decidir. Use `all` para decidir todas as pendentes.
+  As lições mantidas vão para `.loop-enginner/lessons.md`. Cada rodada
+  seguinte recebe as últimas 80 linhas desse arquivo no prompt.
+  O loop não escreve na memória de nenhum harness.
 - **Debug Sistemático e retomada segura (`lib/recovery.sh`):** nos ciclos de
   correção e nas retomadas, o prompt injeta o protocolo de Debug Sistemático,
   com consulta à documentação oficial via Context7 (quando disponível) e
@@ -213,6 +223,7 @@ exclude comum em `git worktree`), **nunca** no seu `.gitignore`:
   install.manifest    registro do que o install criou
   PHASES.md           seu plano (criado por voce ou pelo 'new')
   hook.sh             seu hook de eventos (opcional, chmod +x)
+  lessons.md          licoes mantidas pelo usuario
   *.example.*         referencias copiadas pelo install
   run/ state/ logs/ prompts/   runtime dos runs (descartavel)
 ```
@@ -227,6 +238,8 @@ O uninstall é fail-closed: sem `install.manifest` não apaga nada no escuro
 install que a pôs (uma linha manual sua fica, em qualquer ordem entre
 worktrees) e se nenhum outro worktree ainda tiver `.loop-enginner/`. Depois
 do uninstall, `git status` volta exatamente ao que era antes do install.
+O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
+`uninstall --purge`.
 
 ## Painel, relatório e hook
 

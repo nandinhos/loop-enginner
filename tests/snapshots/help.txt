@@ -10,6 +10,7 @@ Uso:
   loop-enginner pause [--target DIR] [--cancel]
   loop-enginner supervise [opcoes do loop] [PHASES.md]
   loop-enginner report [--target DIR] [--md] [--no-color]
+  loop-enginner lessons [--target DIR] [list | keep ID... | discard ID...]
   loop-enginner watch [opcoes do painel]
   loop-enginner status [--target DIR]
   loop-enginner doctor

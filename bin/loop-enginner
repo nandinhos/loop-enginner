@@ -71,6 +71,7 @@ Uso:
   loop-enginner pause [--target DIR] [--cancel]
   loop-enginner supervise [opcoes do loop] [PHASES.md]
   loop-enginner report [--target DIR] [--md] [--no-color]
+  loop-enginner lessons [--target DIR] [list | keep ID... | discard ID...]
   loop-enginner watch [opcoes do painel]
   loop-enginner status [--target DIR]
   loop-enginner doctor
@@ -890,6 +891,32 @@ cmd_report() {
   exec bash "$LIB_DIR/report.sh" "$@"
 }
 
+cmd_lessons() {
+  parse_target "$@"
+  case "${REST_ARGS[0]-}" in
+    -h|--help)
+      cat <<'EOF'
+Uso: loop-enginner lessons [--target DIR] [list | keep ID... | discard ID...]
+Lista as licoes pendentes por padrao. Use IDs numericos ou all para decidir
+quais manter em .loop-enginner/lessons.md ou descartar.
+EOF
+      return 0 ;;
+  esac
+  ROOT="$(target_root "$TARGET_ARG")"
+  check_runtime_paths
+  # shellcheck source=/dev/null
+  source "$LIB_DIR/lessons.sh" || die "nao foi possivel carregar lib/lessons.sh"
+  local LESSONS_DIR="$ROOT/.loop-enginner"
+  case "${REST_ARGS[0]-list}" in
+    list)
+      [ "${#REST_ARGS[@]}" -le 1 ] || die "list nao aceita IDs"
+      lessons_list ;;
+    keep)    lessons_keep "${REST_ARGS[@]:1}" ;;
+    discard) lessons_discard "${REST_ARGS[@]:1}" ;;
+    *) die "subcomando de lessons invalido: ${REST_ARGS[0]}" ;;
+  esac
+}
+
 cmd_resume() {
   parse_target "$@"
   [ -z "$TARGET_ARG" ] || enter_target "$TARGET_ARG"
@@ -1098,6 +1125,7 @@ main() {
     pause)     shift; cmd_pause "$@" ;;
     supervise) shift; cmd_supervise "$@" ;;
     report)    shift; cmd_report "$@" ;;
+    lessons)   shift; cmd_lessons "$@" ;;
     watch)     shift; cmd_watch "$@" ;;
     status)    shift; cmd_status "$@" ;;
     doctor)    shift; cmd_doctor "$@" ;;

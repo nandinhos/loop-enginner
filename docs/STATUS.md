@@ -32,6 +32,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   evento `debug_start`, encerramento sem retomar e trilha intacta quando
   a gravação de `last-cause.txt` falha. A suíte
   `test-supervisor-report.sh` preserva a prova de retomada por trava.
+- **Curadoria das lições de debug:** as lições pendentes e o resultado dos
+  gates da rodada ficam em `.loop-enginner/state/lessons.tsv` e aparecem
+  no relatório. A suíte `test-lessons.sh` exercita extração em texto e
+  JSON, rodadas aprovadas e reprovadas com mock, ausência de marcadores,
+  validação de todos os IDs, curadoria, reaproveitamento no prompt e
+  preservação no uninstall. O juiz lacrado da fase 2, base `482dfff`,
+  confirmou a falha da suíte nova no código-base (J3) e aprovou
+  57 suítes, com zero falhas e saída 0 (J4).
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.

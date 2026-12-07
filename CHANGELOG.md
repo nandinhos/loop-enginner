@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- Registra as lições das rodadas de debug e informa se os gates passaram
+  na mesma rodada. O relatório lista as pendentes. O comando
+  `loop-enginner lessons` permite mantê-las ou descartá-las. As mantidas
+  ficam disponíveis nos prompts das próximas rodadas. A prova com mock
+  está registrada no [STATUS](docs/STATUS.md).
 - Abre uma rodada de Debug Sistemático ao esgotar os ciclos de uma fase,
   com trilha de causas e correção da classe de falha. A quantidade é
   configurável por `--debug-rounds` ou `LOOP_ENGINNER_DEBUG_ROUNDS`. A fase

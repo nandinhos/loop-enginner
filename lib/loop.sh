@@ -272,6 +272,9 @@ LOOP_ENGINNER_LOG="$LOG_DIR/loop.log"
 # shellcheck source=/dev/null
 source "$LOOP_HOME_DIR/lib/recovery.sh"
 
+# shellcheck source=/dev/null
+source "$LOOP_HOME_DIR/lib/lessons.sh"
+
 ACTIVE_WATCHDOG_PID=""
 ACTIVE_WATCHDOG_STAMP=""
 ACTIVE_CHILD_PID=""
@@ -1616,6 +1619,10 @@ build_debug_prompt() {
     echo
     echo "## Trilha completa das causas"
     cat "$causes_file" || return 1
+    if [ -f .loop-enginner/lessons.md ] && [ ! -L .loop-enginner/lessons.md ]; then
+      printf '\n## Licoes mantidas pelo usuario\n\n'
+      tail -n 80 .loop-enginner/lessons.md || return 1
+    fi
     cat <<'DEBUG'
 
 ## Protocolo da rodada (sessao sem humano)
@@ -2446,6 +2453,7 @@ run_phase() {
     state_gate "$phase_num" 0 run
     state_meta activity "${debug_activity:-executando sessao do engine (${ACTIVE_PROVIDER:-$ENGINE})}"
     run_engine "$prompt_file" "$log_file" impl || rc=$?
+    local session_provider="${ACTIVE_PROVIDER:-$ENGINE}"
     phase_git_unchanged || return 1
 
     state_absorb_live "$phase_num"
@@ -2524,6 +2532,16 @@ run_phase() {
     fi
 
     phase_git_unchanged || return 1
+    if [ "$debug_round" -gt 0 ]; then
+      local validated=nao lesson_rc=0
+      [ "$gate_verdict" != green ] || validated=sim
+      LESSONS_DIR=.loop-enginner lessons_record "$phase_num" "$phase_title" "$session_provider" "$validated" "$log_file" || lesson_rc=$?
+      case "$lesson_rc" in
+        1) warn "Rodada de debug $debug_round/$DEBUG_ROUNDS sem licao (LOOP-LESSON) no log da sessao" ;;
+        0) ;;
+        *) warn "Nao foi possivel registrar a licao da rodada de debug $debug_round/$DEBUG_ROUNDS" ;;
+      esac
+    fi
     if [ "$gate_verdict" = "red" ]; then
       state_meta last_error "$(printf '%s' "$GATE_CAUSE" | head -n 1 | cut -c1-70)"
       local cause_file="$RECOVERY_DIR/${phase_slug}-last-cause.txt"
