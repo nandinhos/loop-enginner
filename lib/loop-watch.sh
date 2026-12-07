@@ -713,6 +713,9 @@ draw_panels() {
   [ "$health" != "active" ] && [ "$health" != "healthy" ] && health_color="$C_DANGER"
 
   local cyc="${META[cycle]:-—}/${META[cycle_max]:-—}"
+  if [ -n "${META[debug_round]:-}" ]; then
+    cyc="${META[cycle_max]:-—}/${META[cycle_max]:-—} · debug ${META[debug_round]}"
+  fi
   printf -v tmp '%sFase:%s      %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_TEXT_PRIMARY" "$fase_txt" "$C_RESET"; R+=("$tmp")
   printf -v tmp 'Fase:      %s' "$fase_txt"; RP+=("$tmp")
   printf -v tmp '%sCiclo:%s     %s%s%s    %sGate:%s %s%s%s' \
@@ -1219,6 +1222,9 @@ collect_gate_rows() { # <rows> <inner_width>
   fi
 
   local cyc="${META[cycle]:-—}/${META[cycle_max]:-—}"
+  if [ -n "${META[debug_round]:-}" ]; then
+    cyc="${META[cycle_max]:-—}/${META[cycle_max]:-—} · debug ${META[debug_round]}"
+  fi
   local state_desc="aguardando"
   if [ -n "$active_txt" ]; then
     state_desc="$active_txt"

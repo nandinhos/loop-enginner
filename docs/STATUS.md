@@ -24,6 +24,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   teste lia isso como credencial perdida. Na v0.10.0 o caso só cobra a
   promoção quando a sessão comprovadamente rotacionou, e repete com vigia
   de 4 s e 8 s quando não; reproduzido com atraso de 3 s e com 3 mutantes.
+- **Rodada de Debug Sistemático:** após esgotar os ciclos de uma fase, o
+  loop abre por padrão uma rodada com a trilha de causas dos gates.
+  Se a fase continuar reprovada, o supervisor gera o relatório e encerra
+  com `gates_exhausted`. A suíte `test-debug-round.sh` cobre a conclusão
+  com commit na rodada, filtragem da trilha, configuração e retomada,
+  evento `debug_start`, encerramento sem retomar e trilha intacta quando
+  a gravação de `last-cause.txt` falha. A suíte
+  `test-supervisor-report.sh` preserva a prova de retomada por trava.
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.

@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+- Abre uma rodada de Debug Sistemático ao esgotar os ciclos de uma fase,
+  com trilha de causas e correção da classe de falha. A quantidade é
+  configurável por `--debug-rounds` ou `LOOP_ENGINNER_DEBUG_ROUNDS`. A fase
+  encerra com erro antes de acrescentar um bloco à trilha se a gravação de
+  `last-cause.txt` falhar.
+- O supervisor encerra com relatório e estado `gates_exhausted` quando
+  a fase esgota ciclos e rodadas com os gates vermelhos.
 - Registra os layouts verificados para Codex 0.172.0, AGY 1.5.25,
   Claude Code 2.1.337 e OpenCode 1.18.33. Os snapshots de shell do Codex
   passam a ser descartáveis sob `--isolate`.

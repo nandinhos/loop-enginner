@@ -33,7 +33,7 @@ run_falha() {
   git -C "$repo" add PHASES.md
   git -C "$repo" commit -qm base
   if (cd "$repo" && PATH="$TMP/bin:/usr/bin:/bin" bash "$ROOT/bin/loop-enginner" run \
-      --no-supervise --engine codex --fallback-chain= --max-cycles 1 "$@" PHASES.md) > "$TMP/$caso.log" 2>&1; then
+      --no-supervise --engine codex --fallback-chain= --max-cycles 1 --debug-rounds 0 "$@" PHASES.md) > "$TMP/$caso.log" 2>&1; then
     fail "$caso: run passou apesar da falha do provider"
   fi
   grep -qF 'Gate 0 vermelho' "$TMP/$caso.log" ||

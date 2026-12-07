@@ -102,7 +102,7 @@ if (
   MOCK_P2_FAIL_ONCE_FLAG="$FAIL_ONCE_1" \
   MOCK_PROMPT_LOG_DIR="$PROMPTS1" \
   PATH="$BIN:$PATH" \
-    bash "$CLI" run --no-supervise --engine codex --max-cycles 1 --no-verify \
+    bash "$CLI" run --no-supervise --engine codex --max-cycles 1 --debug-rounds 0 --no-verify \
       --test-cmd 'bash -c "if [ -f partial-p2.txt ]; then echo teste falhou por parcial; exit 1; fi; test -f p1.txt"' \
       PHASES.md > "$TMP/run1-fail.log" 2>&1
 ); then
@@ -167,7 +167,7 @@ init_repo "$REPO2B" "# Plano
 if (
   cd "$REPO2B"
   MOCK_P1_MODE="fail_with_pause_flag" PATH="$BIN:$PATH" \
-    bash "$CLI" run --engine codex --max-cycles 1 --no-verify --test-cmd false PHASES.md > /dev/null 2>&1
+    bash "$CLI" run --engine codex --max-cycles 1 --debug-rounds 0 --no-verify --test-cmd false PHASES.md > /dev/null 2>&1
 ); then
   :
 fi

@@ -27,12 +27,13 @@ if [ -n "${MOCK_COUNT_FILE:-}" ]; then
 fi
 
 case "${MOCK_SCENARIO:-normal}" in
-  fail_once_then_debug_ok)
+  stall_once_then_debug_ok)
     if [ ! -f "$MOCK_FLAG" ]; then
       : > "$MOCK_FLAG"
       printf 'trabalho parcial que falhou\n' > partial-s1.txt
       printf 'erro proposital tentativa 0\n'
       printf 'tokens used\n10\n'
+      sleep 20
       exit 1
     fi
     case "$prompt" in
@@ -57,9 +58,10 @@ case "${MOCK_SCENARIO:-normal}" in
     printf 'recuperado de trava\n' > stall-ok.txt
     exit 0
     ;;
-  always_fail)
+  always_stall)
     printf 'erro continuo %s\n' "$(date +%s)" > partial-always.txt
     printf 'falha persistente simulada\n'
+    sleep 20
     exit 1
     ;;
   pause_2_phases)
@@ -129,7 +131,7 @@ init_repo() {
   git -C "$dir" commit -qm "plano inicial"
 }
 
-# 1. Supervisor padrao ativo no run recupera falha na tentativa 0
+# 1. Supervisor padrao ativo no run recupera trava na tentativa 0
 REPO1="$TMP/repo-1"
 init_repo "$REPO1" "# Plano supervisor
 ## Phase 1: Entrega recuperada
@@ -137,13 +139,14 @@ init_repo "$REPO1" "# Plano supervisor
 
 (
   cd "$REPO1"
-  MOCK_SCENARIO="fail_once_then_debug_ok" \
+  MOCK_SCENARIO="stall_once_then_debug_ok" \
   MOCK_FLAG="$TMP/flag-1" \
+  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT=2 \
   LOOP_ENGINNER_SUPERVISOR_INTERVAL=1 \
   PATH="$BIN:$PATH" \
     bash "$CLI" run --engine codex --max-cycles 1 --no-verify --test-cmd "test -f ok-s1.txt" PHASES.md \
     > "$TMP/r1.log" 2>&1
-) || { cat "$TMP/r1.log"; fail "cenario 1: supervisor nao recuperou falha unica"; }
+) || { cat "$TMP/r1.log"; fail "cenario 1: supervisor nao recuperou a primeira trava"; }
 
 [ -f "$REPO1/ok-s1.txt" ] || fail "cenario 1: ok-s1.txt ausente"
 [ ! -e "$REPO1/partial-s1.txt" ] || fail "cenario 1: partial-s1.txt nao limpo pelo resume automatico"
@@ -157,7 +160,7 @@ mapfile -t attempt_logs < <(find "$log_root" -mindepth 2 -maxdepth 2 -name 'phas
 grep -l 'erro proposital tentativa 0' "${attempt_logs[@]}" >/dev/null || fail 'cenario 1: log da primeira tentativa ausente'
 grep -l 'tokens used' "${attempt_logs[@]}" | wc -l | grep -qx 2 || fail 'cenario 1: metricas ausentes em tentativa'
 grep -q 'total=30' "$REPO1/.loop-enginner/state/report.md" || fail 'cenario 1: relatorio nao agregou tentativas'
-printf 'ok: supervisor padrao ativo retoma falha com Debug Sistematico e gera report.md\n'
+printf 'ok: supervisor padrao ativo retoma trava com Debug Sistematico e gera report.md\n'
 
 # 2. Deteccao de trava silenciosa + retomada automatica
 REPO2="$TMP/repo-2"
@@ -194,13 +197,14 @@ printf 'ok: supervisor detecta trava silenciosa, encerra processo e retoma com s
 # 3. Limite de 3 tentativas esgotado -> recovery_required
 REPO3="$TMP/repo-3"
 init_repo "$REPO3" "# Plano limite 3
-## Phase 1: Sempre falhar
+## Phase 1: Sempre travar
 - [ ] Impossivel"
 COUNT3="$TMP/count3"
 if (
   cd "$REPO3"
-  MOCK_SCENARIO="always_fail" \
+  MOCK_SCENARIO="always_stall" \
   MOCK_COUNT_FILE="$COUNT3" \
+  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT=2 \
   LOOP_ENGINNER_MAX_RECOVERIES=3 \
   LOOP_ENGINNER_SUPERVISOR_INTERVAL=1 \
   PATH="$BIN:$PATH" \

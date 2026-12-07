@@ -30,7 +30,7 @@ run_case() (
   cd "$repo"
   export MOCK_ARGS="$TMP/$name.args" MOCK_FLAG="$TMP/$name.flag" PATH="$TMP/bin:/usr/bin:/bin"
   if bash "$ROOT/bin/loop-enginner" run --no-supervise --no-verify --engine opencode \
-    --model opencode-go/modelo-original --effort high --max-cycles 1 \
+    --model opencode-go/modelo-original --effort high --max-cycles 1 --debug-rounds 0 \
     --test-cmd 'test -s resultado.txt' PHASES.md > "$TMP/$name.run.log" 2>&1; then
     printf 'FAIL: primeira tentativa deveria falhar\n' >&2; return 1
   fi

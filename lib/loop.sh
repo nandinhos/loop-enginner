@@ -29,6 +29,7 @@
 #   --from N                 comeca na fase N (limpa do progresso as fases >= N)
 #   --keep-going             continua apos uma fase falhar (default: para)
 #   --max-cycles N           ciclos de correcao por fase (default: 3)
+#   --debug-rounds N         rodadas de debug apos os ciclos (default: 1; 0 desliga)
 #   --no-verify              desliga o gate 3 (equivale a LOOP_ENGINNER_VERIFY=off)
 #   --test-cmd "<cmd>"       comando de teste do projeto (gate 2)
 #   --fallback-chain LIST    cadeia de fallback (ex: "auto" ou "codex agy")
@@ -101,6 +102,7 @@
 #   LOOP_ENGINNER_VERIFY             gate 3: always (default) | auto | off
 #   LOOP_ENGINNER_VERIFY_MODEL       modelo do verificador (default: sonnet no claude)
 #   LOOP_ENGINNER_MAX_CYCLES         ciclos de correcao por fase (default: 3)
+#   LOOP_ENGINNER_DEBUG_ROUNDS       rodadas de debug apos os ciclos (default: 1)
 #   LOOP_ENGINNER_MAX_LIMIT_WAITS    esperas consecutivas por limite, por fase (default: 20)
 #   LOOP_ENGINNER_LIMIT_WAIT_DEFAULT fallback de espera em segundos (default: 1800)
 #   LOOP_ENGINNER_LIMIT_BUFFER       segundos extras apos o reset (default: 60)
@@ -189,6 +191,7 @@ FROM_PHASE=0
 KEEP_GOING=false
 TEST_CMD_FLAG="${LOOP_ENGINNER_TEST_CMD:-}"
 MAX_CYCLES="${LOOP_ENGINNER_MAX_CYCLES:-3}"
+DEBUG_ROUNDS="${LOOP_ENGINNER_DEBUG_ROUNDS:-1}"
 VERIFY_MODE="${LOOP_ENGINNER_VERIFY:-always}"
 VERIFY_MODEL=""
 DASHBOARD=false
@@ -201,6 +204,7 @@ CLI_SET_INPUT=0
 CLI_SET_TEST_CMD=0
 CLI_SET_VERIFY=0
 CLI_SET_MAX_CYCLES=0
+CLI_SET_DEBUG_ROUNDS=0
 CLI_SET_MODEL=0
 CLI_SET_EFFORT=0
 CLI_MODEL=""
@@ -208,7 +212,7 @@ CLI_EFFORT=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --engine|--fallback-chain|--model|--effort|--from|--max-cycles|--test-cmd)
+    --engine|--fallback-chain|--model|--effort|--from|--max-cycles|--debug-rounds|--test-cmd)
       [ "$#" -ge 2 ] && [[ "$2" != --* ]] || { printf 'loop-enginner: erro: %s exige um valor\n' "$1" >&2; exit 1; }
       ;;
   esac
@@ -225,6 +229,8 @@ while [[ $# -gt 0 ]]; do
     --from=*)           FROM_PHASE="${1#*=}"; shift ;;
     --max-cycles)       MAX_CYCLES="$2"; CLI_SET_MAX_CYCLES=1; shift 2 ;;
     --max-cycles=*)     MAX_CYCLES="${1#*=}"; CLI_SET_MAX_CYCLES=1; shift ;;
+    --debug-rounds)     DEBUG_ROUNDS="$2"; CLI_SET_DEBUG_ROUNDS=1; shift 2 ;;
+    --debug-rounds=*)   DEBUG_ROUNDS="${1#*=}"; CLI_SET_DEBUG_ROUNDS=1; shift ;;
     --test-cmd)         TEST_CMD_FLAG="$2"; CLI_SET_TEST_CMD=1; shift 2 ;;
     --test-cmd=*)       TEST_CMD_FLAG="${1#*=}"; CLI_SET_TEST_CMD=1; shift ;;
     --keep-going)       KEEP_GOING=true; shift ;;
@@ -233,7 +239,7 @@ while [[ $# -gt 0 ]]; do
     --no-supervise)     shift ;;
     --dashboard)        DASHBOARD=true; shift ;;
     --isolate)          ISOLATE_MODE=bwrap; CLI_SET_ISOLATE=1; shift ;;
-    -h|--help)          sed -n '2,89p' "$0"; exit 0 ;;
+    -h|--help)          sed -n '2,90p' "$0"; exit 0 ;;
     -*)                 printf 'loop-enginner: erro: opcao desconhecida: %s\n' "$1" >&2; exit 1 ;;
     *)                  [ "$CLI_SET_INPUT" -eq 0 ] || { printf 'loop-enginner: erro: informe apenas um plano\n' >&2; exit 1; }
                         INPUT_FILE="$1"; CLI_SET_INPUT=1; shift ;;
@@ -617,6 +623,9 @@ restore_session_defaults() {
   if [ "$CLI_SET_MAX_CYCLES" -eq 0 ] && [ -z "${LOOP_ENGINNER_MAX_CYCLES+x}" ] && [ -n "${SESSION_META[max_cycles]:-}" ]; then
     MAX_CYCLES="${SESSION_META[max_cycles]}"
   fi
+  if [ "$CLI_SET_DEBUG_ROUNDS" -eq 0 ] && [ -z "${LOOP_ENGINNER_DEBUG_ROUNDS+x}" ] && [ -n "${SESSION_META[debug_rounds]:-}" ]; then
+    DEBUG_ROUNDS="${SESSION_META[debug_rounds]}"
+  fi
 }
 
 preflight_checks() {
@@ -652,6 +661,12 @@ preflight_checks() {
     fail "Valor invalido para --max-cycles: '$MAX_CYCLES'. Use um inteiro >= 1."
     exit 1
   fi
+
+  if ! [[ "$DEBUG_ROUNDS" =~ ^[0-9]+$ ]] || ! [ "$DEBUG_ROUNDS" -ge 0 ] 2>/dev/null; then
+    fail "Valor invalido para --debug-rounds: '$DEBUG_ROUNDS'. Use um inteiro >= 0."
+    exit 1
+  fi
+  DEBUG_ROUNDS=$((10#$DEBUG_ROUNDS))
 
   case "$VERIFY_MODE" in
     auto|always|off) ;;
@@ -1006,6 +1021,8 @@ state_init() {
     [pid]="$$"
     [run]="$attempt"
     [cycle_max]="$MAX_CYCLES"
+    [debug_round]=""
+    [fail_kind]=""
     [test_cmd]="${TEST_CMD:-—}"
     [phase_cur]=""
     [cycle]=""
@@ -1109,6 +1126,7 @@ state_phase_begin() {
 state_phase_end() {
   local num="$1" status="$2"
   PH_STATUS[$num]="$status"
+  META[debug_round]=""
   META[activity]=""
   if [ "$status" = "done" ]; then
     local i
@@ -1579,6 +1597,56 @@ INTRO
     echo "## Fase a completar"
     cat "$PHASES_DIR/$phase_file"
   } > "$prompt_file"
+
+  echo "$prompt_file"
+}
+
+build_debug_prompt() {
+  local phase_file="$1" cycle="$2" round="$3" rounds="$4"
+  local prompt_file="$PROMPT_DIR/${phase_file%.md}.cycle-${cycle}.txt"
+  local causes_file="$RECOVERY_DIR/$(_rec_phase_slug "${SESSION_META[phase_num]}")-causes.md"
+
+  {
+    echo "Você é um engenheiro sênior na rodada $round/$rounds de Debug Sistemático."
+    echo
+    context_preamble
+    task_protocol_block
+    echo "## Situação"
+    echo "A fase reprovou em $MAX_CYCLES ciclos. Esta é uma sessão nova. Leia o código atual antes de mudar qualquer coisa."
+    echo
+    echo "## Trilha completa das causas"
+    cat "$causes_file" || return 1
+    cat <<'DEBUG'
+
+## Protocolo da rodada (sessao sem humano)
+
+1. **Isolar**: compare as causas de todos os ciclos e diga se são casos de uma mesma
+   classe de falha. Reproduza a falha com o menor comando ou teste possível e veja-o falhar.
+2. **Hipóteses**: formule pelo menos duas hipóteses falsificáveis. Para cada uma,
+   indique o teste que a refutaria e cole a evidência (saída do comando ou arquivo:linha).
+3. **Documentação oficial**: consulte o Context7 quando disponível nesta sessão.
+   Senão, consulte a documentação local e o `--help` das ferramentas, sem bloquear a rodada.
+4. **Causa raiz**: classifique em logica, dados, concorrencia, config, dependencia,
+   ambiente, integracao ou especificacao. Use especificacao quando a fase admitir
+   leituras diferentes. Adote a leitura mais conservadora (na dúvida, falhe fechado)
+   e aplique-a à classe inteira de casos.
+5. **Corrigir a classe**: trate todos os casos da classe identificada. Prove a correção
+   com um teste que falha sem ela e passa com ela. Rode a suíte do projeto e deixe-a verde.
+
+Se a skill systematic-debugging estiver disponível, siga-a sem triagem de responsável
+ou prazo, sem escalar e sem a pergunta final. Não faça perguntas: ninguém responde
+nesta sessão. Não crie commits.
+
+Ao final, emita cinco linhas, uma por campo, começando com o marcador seguido pelo
+nome do campo e dois-pontos. Use o formato `LOOP-LESSON <campo>: <texto>` para os
+campos tipo, sintoma, causa, correcao e prevencao, nessa ordem. O texto de cada
+campo deve ficar sem aspas duplas e sem barra invertida. No campo tipo, registre a
+classificação da causa raiz.
+
+## Fase a completar
+DEBUG
+    cat "$PHASES_DIR/$phase_file"
+  } > "$prompt_file" || return 1
 
   echo "$prompt_file"
 }
@@ -2284,6 +2352,12 @@ run_phase() {
   local phase_base_head phase_slug before_untracked
   phase_base_head="$(git rev-parse HEAD 2>/dev/null || true)"
   phase_slug="$(_rec_phase_slug "$phase_num")"
+  local causes_file="$RECOVERY_DIR/${phase_slug}-causes.md"
+  if ! : > "$causes_file"; then
+    fail "Nao foi possivel iniciar a trilha de causas em $causes_file."
+    return 1
+  fi
+  META[debug_round]=""
   before_untracked="$RECOVERY_DIR/${phase_slug}-untracked-before.txt"
   recovery_snapshot_untracked "$before_untracked"
 
@@ -2323,6 +2397,7 @@ run_phase() {
     [verify_mode]="$VERIFY_MODE"
     [isolate]="${ISOLATE_MODE:-off}"
     [max_cycles]="$MAX_CYCLES"
+    [debug_rounds]="$DEBUG_ROUNDS"
     [last_gate]="$resume_gate"
     [last_cause_file]="${RESUME_LAST_CAUSE_FILE:-}"
     [last_diff_file]="$resume_diff"
@@ -2336,10 +2411,16 @@ run_phase() {
   log "[$seq/$total] Phase $phase_num: $phase_title"
   emit_hook phase_start "[$seq/$total] $phase_title"
 
-  local cycle=1
-  while [ "$cycle" -le "$MAX_CYCLES" ]; do
+  local cycle=1 debug_round=0 debug_activity=""
+  while [ "$cycle" -le "$MAX_CYCLES" ] || [ "$debug_round" -lt "$DEBUG_ROUNDS" ]; do
     export LOOP_ENGINNER_PHASE_ATTEMPT="$cycle"
-    if [ "$cycle" -gt 1 ]; then
+    if [ "$cycle" -gt "$MAX_CYCLES" ]; then
+      debug_round=$((debug_round + 1))
+      META[debug_round]="$debug_round/$DEBUG_ROUNDS"
+      debug_activity="rodada de debug sistematico ${META[debug_round]}"
+      warn "Rodada de debug sistematico ${META[debug_round]}..."
+      emit_hook debug_start "rodada ${META[debug_round]} em '$phase_title' — ultima causa: $LAST_GATE"
+    elif [ "$cycle" -gt 1 ]; then
       warn "Ciclo de correcao $cycle/$MAX_CYCLES..."
       emit_hook cycle_start "ciclo $cycle/$MAX_CYCLES em '$phase_title' — ultima causa: $LAST_GATE"
     fi
@@ -2349,7 +2430,13 @@ run_phase() {
     local prompt_file log_file rc=0 sig_before
     log_file="$LOG_DIR/${phase_file%.md}.cycle-${cycle}.log"
 
-    if [ "$cycle" -eq 1 ]; then
+    if [ "$debug_round" -gt 0 ]; then
+      prompt_file=$(build_debug_prompt "$phase_file" "$cycle" "$debug_round" "$DEBUG_ROUNDS") || {
+        fail "Nao foi possivel gerar o prompt da rodada de debug."
+        state_phase_end "$phase_num" failed
+        return 1
+      }
+    elif [ "$cycle" -eq 1 ]; then
       prompt_file=$(build_impl_prompt "$phase_file" "$cycle" "$resume_gate" "$resume_cause" "$resume_diff" "$resume_lessons")
     else
       prompt_file=$(build_fix_prompt "$phase_file" "$cycle" "$LAST_GATE" "$GATE_CAUSE" "${SESSION_META[last_diff_file]:-}" "${SESSION_META[lessons_file]:-}")
@@ -2357,7 +2444,7 @@ run_phase() {
 
     sig_before=$(tree_signature)
     state_gate "$phase_num" 0 run
-    state_meta activity "executando sessao do engine (${ACTIVE_PROVIDER:-$ENGINE})"
+    state_meta activity "${debug_activity:-executando sessao do engine (${ACTIVE_PROVIDER:-$ENGINE})}"
     run_engine "$prompt_file" "$log_file" impl || rc=$?
     phase_git_unchanged || return 1
 
@@ -2440,7 +2527,20 @@ run_phase() {
     if [ "$gate_verdict" = "red" ]; then
       state_meta last_error "$(printf '%s' "$GATE_CAUSE" | head -n 1 | cut -c1-70)"
       local cause_file="$RECOVERY_DIR/${phase_slug}-last-cause.txt"
-      printf '%s\n' "$GATE_CAUSE" > "$cause_file"
+      if ! printf '%s\n' "$GATE_CAUSE" > "$cause_file"; then
+        fail "Nao foi possivel gravar a ultima causa em $cause_file."
+        state_phase_end "$phase_num" failed
+        return 1
+      fi
+      if ! {
+        printf '### Ciclo %s — %s\n' "$cycle" "$LAST_GATE" &&
+          tail -n 60 "$cause_file" | sed -E '/LOOP-LESSON[[:blank:]]+(tipo|sintoma|causa|correcao|prevencao):/d' &&
+          printf '\n'
+      } >> "$causes_file"; then
+        fail "Nao foi possivel atualizar a trilha de causas em $causes_file."
+        state_phase_end "$phase_num" failed
+        return 1
+      fi
       local rec_lesson
       rec_lesson="$(recovery_record_lesson "$phase_num" "$LAST_GATE" "$cause_file" "${SESSION_META[last_diff_file]:-}")"
       SESSION_META[active_provider]="${ACTIVE_PROVIDER:-$ENGINE}"
@@ -2521,11 +2621,16 @@ run_phase() {
 
   local phase_duration=$(($(date +%s) - phase_start))
   state_phase_end "$phase_num" failed
+  state_meta fail_kind gates
   SESSION_META[state]="failed"
   recovery_checkpoint || return 1
   recovery_session_write
-  fail "Phase $phase_num: $phase_title — FALHOU apos $MAX_CYCLES ciclos ($(format_duration "$phase_duration"))"
-  emit_hook phase_failed "$phase_title — falhou apos $MAX_CYCLES ciclos ($LAST_GATE)"
+  local debug_summary=""
+  if [ "$DEBUG_ROUNDS" -gt 0 ]; then
+    debug_summary=" e $DEBUG_ROUNDS rodada(s) de debug"
+  fi
+  fail "Phase $phase_num: $phase_title — FALHOU apos $MAX_CYCLES ciclos$debug_summary ($(format_duration "$phase_duration"))"
+  emit_hook phase_failed "$phase_title — falhou apos $MAX_CYCLES ciclos$debug_summary ($LAST_GATE)"
   fail "Ultima causa ($LAST_GATE):"
   printf '%s\n' "$GATE_CAUSE" | head -n 20 | sed 's/^/    /'
   fail "Logs em: $LOG_DIR/${phase_file%.md}.*"

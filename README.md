@@ -102,11 +102,21 @@ loop-enginner config --help   # opções e exemplos, sem criar arquivos
 
 ### Supervisor, retomada e pausa
 
-- **Supervisor (`lib/supervisor.sh`), ligado por padrão:** vigia o loop contra
-  falhas e travas silenciosas (`LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT`,
-  default `1800s`) e retoma sozinho em até **3 tentativas**
-  (`LOOP_ENGINNER_MAX_RECOVERIES=3`). Desligue com `--no-supervise` ou
+- **Supervisor (`lib/supervisor.sh`), ligado por padrão:** retoma interrupções
+  e travas silenciosas (`LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT`, padrão
+  `1800s`) em até **3 tentativas** (`LOOP_ENGINNER_MAX_RECOVERIES=3`).
+  Quando uma fase esgota os ciclos e as rodadas de debug com os gates
+  vermelhos, o supervisor encerra o run com o relatório e o estado
+  `gates_exhausted`. Desligue o supervisor com `--no-supervise` ou
   `LOOP_ENGINNER_SUPERVISE=off`.
+- **Rodada de Debug Sistemático:** se a fase esgotar os ciclos sem passar
+  pelos gates, o loop abre uma sessão nova com o fim de cada causa anterior.
+  A rodada pede hipóteses falsificáveis, classificação da causa raiz e uma
+  correção que cubra toda a classe de falhas. A rodada passa pelos mesmos
+  gates da fase. Configure a quantidade com `--debug-rounds N` ou
+  `LOOP_ENGINNER_DEBUG_ROUNDS` (padrão `1`, `0` desliga).
+  Se a última causa não puder ser gravada, a tentativa encerra a fase
+  com erro antes de acrescentar um bloco à trilha.
 - **Debug Sistemático e retomada segura (`lib/recovery.sh`):** nos ciclos de
   correção e nas retomadas, o prompt injeta o protocolo de Debug Sistemático,
   com consulta à documentação oficial via Context7 (quando disponível) e
@@ -235,7 +245,7 @@ do uninstall, `git status` volta exatamente ao que era antes do install.
   `run.tsv` anterior se o número e o título coincidirem. Sem registro
   compatível, os gates dessa fase aparecem como pendentes.
 - Eventos do run (`run_start`, `phase_done`, `gate_fail`, `limit_wait`,
-  `provider_fallback`, `supervisor_retry`, `run_paused`, …) podem chamar
+  `provider_fallback`, `debug_start`, `supervisor_retry`, `run_paused`, …) podem chamar
   `.loop-enginner/hook.sh` — modelo em
   [templates/hook.example.sh](templates/hook.example.sh).
 

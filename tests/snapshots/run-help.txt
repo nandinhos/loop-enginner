@@ -28,6 +28,7 @@
 #   --from N                 comeca na fase N (limpa do progresso as fases >= N)
 #   --keep-going             continua apos uma fase falhar (default: para)
 #   --max-cycles N           ciclos de correcao por fase (default: 3)
+#   --debug-rounds N         rodadas de debug apos os ciclos (default: 1; 0 desliga)
 #   --no-verify              desliga o gate 3 (equivale a LOOP_ENGINNER_VERIFY=off)
 #   --test-cmd "<cmd>"       comando de teste do projeto (gate 2)
 #   --fallback-chain LIST    cadeia de fallback (ex: "auto" ou "codex agy")

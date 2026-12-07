@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# supervisor.sh — monitor de continuidade com retomada automatica (ate 3x) e
-# deteccao de trava silenciosa para o Loop Enginner.
+# supervisor.sh — monitor com retomada automatica (ate 3x) de travas silenciosas
+# e interrupcoes. Encerra quando a fase esgota os gates.
 set -euo pipefail
 
 HOME_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -291,6 +291,13 @@ main() {
         rm -f "$RECOVERY_STATE" 2>/dev/null || true
       fi
       exit "$child_rc"
+    fi
+
+    if [ "$stalled" -eq 0 ] && [ "$(sup_meta_from_run fail_kind)" = gates ]; then
+      sup_write_recovery gates_exhausted "$retries_used" "$MAX_RECOVERIES" "fase reprovada pelos gates apos os ciclos e as rodadas de debug"
+      sup_emit_hook supervisor_stop "fase ${phase_cur:-?} reprovada pelos gates: sem retomada automatica"
+      sup_render_report
+      return 1
     fi
 
     if [ "$retries_used" -ge "$MAX_RECOVERIES" ]; then
