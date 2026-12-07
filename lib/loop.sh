@@ -1298,7 +1298,11 @@ stream_watch() {
       [ -n "$m" ] || continue
       n="${m#LOOP-TASK }"; n="${n%% *}"
       verb="${m##* }"
-      [[ "$n" =~ ^[0-9]+$ ]] || continue
+      # n vem da saida do engine: ate 3 digitos, em base 10 (08 nao e octal) e
+      # >= 1. Um numero gigante faria o laco abaixo girar sem fim.
+      [[ "$n" =~ ^[0-9]{1,3}$ ]] || continue
+      n=$((10#$n))
+      [ "$n" -ge 1 ] || continue
       if [ "$marker_used" -eq 0 ]; then
         # o protocolo textual assumiu: descarta o que a reserva inferiu
         marker_used=1
@@ -1351,16 +1355,21 @@ stream_watch() {
         ;;
       *'"task":{"id":"'*)
         val="${line#*'"task":{"id":"'}"; val="${val%%\"*}"
-        next=$((next + 1))
-        idx_of["$val"]="$next"
-        st["$next"]="pending"
-        [ ${#pending_create[@]} -gt 0 ] && pending_create=("${pending_create[@]:1}")
-        sw_flush
+        # chave vazia aborta o bash ("bad array subscript"): a linha pode ser
+        # so texto impresso pelo engine, nao um evento da lista de tarefas
+        if [ -n "$val" ]; then
+          next=$((next + 1))
+          idx_of["$val"]="$next"
+          st["$next"]="pending"
+          [ ${#pending_create[@]} -gt 0 ] && pending_create=("${pending_create[@]:1}")
+          sw_flush
+        fi
         ;;
       *'"name":"TaskUpdate"'*)
         tid=$(json_str "$line" taskId) || tid=""
         status=$(json_str "$line" status) || status=""
-        idx="${idx_of[$tid]:-$tid}"
+        idx=""   # idem: sem taskId nao ha o que atualizar
+        [ -z "$tid" ] || idx="${idx_of["$tid"]:-$tid}"
         if [[ "$idx" =~ ^[0-9]+$ ]] && [ -n "$status" ]; then
           st["$idx"]=$(agent_status_to_loop "$status")
           case "$status" in
@@ -1415,6 +1424,22 @@ stream_watch() {
       printf '%s\n' "$line"
     fi
   done
+  return 0
+}
+
+# stream_watch_contained <argumentos de stream_watch>
+#
+# O leitor so observa a sessao: se ele morrer (erro de expansao, defeito
+# futuro), a sessao nao pode morrer junto. Roda num subshell proprio (um erro
+# fatal de expansao encerra o subshell inteiro) e, se sair com erro, avisa e
+# drena o resto da entrada. Assim o tee e o engine nunca perdem o pipe, e o
+# codigo de saida da sessao continua sendo o do engine.
+stream_watch_contained() {
+  local quiet="${3:-0}" rc=0
+  ( stream_watch "$@" ) || rc=$?
+  [ "$rc" -eq 0 ] && return 0
+  warn "Leitor do stream parou (saida $rc): o painel perde o progresso das tasks desta sessao; a sessao segue e o log do ciclo continua completo."
+  if [ "$quiet" = "1" ]; then cat >/dev/null; else cat; fi
   return 0
 }
 
@@ -1959,7 +1984,7 @@ run_engine() {
         set -o pipefail
         _exec_with_pid "$pid_file" "$cur_provider" impl "$prompt_file" "" \
           | tee "$log_file" \
-          | stream_watch "$LIVE_STATE" "${LOOP_ENGINNER_PHASE_NUM:-0}" "$quiet" "$CURRENT_PHASE_FILE"
+          | stream_watch_contained "$LIVE_STATE" "${LOOP_ENGINNER_PHASE_NUM:-0}" "$quiet" "$CURRENT_PHASE_FILE"
       ) &
       ACTIVE_CHILD_PID=$!
       if wait "$ACTIVE_CHILD_PID"; then rc=0; else rc=$?; fi

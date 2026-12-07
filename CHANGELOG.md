@@ -8,6 +8,13 @@
 - O `doctor` informa divergências entre a versão instalada e a medida.
   Uma falha no gate 0 isolado com sinal recente de escrita recusada
   indica como medir novamente o layout do provider ativo.
+- Corrige a queda da sessão quando o engine imprime texto com os padrões
+  que o leitor do stream procura, como o próprio `lib/loop.sh`. Uma linha
+  com `"name":"TaskUpdate"` sem `taskId`, ou `"task":{"id":""}`, abortava
+  o leitor. Com ele caíam o `tee` e o engine, e o gate 0 reprovava sem a
+  causa no log do ciclo. O leitor agora ignora índice vazio e marcador
+  `LOOP-TASK` fora de 1 a 999. Se ele falhar mesmo assim, avisa e a sessão
+  segue até o fim, com o log completo.
 
 ## v0.12.0 — 2026-12-06
 
