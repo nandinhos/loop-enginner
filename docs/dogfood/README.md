@@ -287,3 +287,10 @@ e o `--sandbox` do `agy` no modo impl (avaliar se restringe a escrita ao workspa
   tentativa, o resultado é inconclusivo (sonda de bypass do AGY).
 - Scripts de auditoria sob `pipefail` não usam `| head` nem `grep -m1` em
   pipe: o SIGPIPE vira falha falsa (dois `.CORRIGE` na v0.9.0).
+- Uma fase que não define o modelo inteiro faz o verificador achar uma
+  lacuna nova a cada ciclo, e cada correção tapa só o caso apontado. No
+  ciclo C, faltava a resolução de caminhos do trace. A fase precisa da
+  tabela completa e de uma regra fail-closed para o que ficar de fora.
+- A autorização de cota conta ciclos, mas o supervisor de runners
+  anteriores a `v0.13.0-debug` reabre a fase esgotada. Até o runner ter a
+  rodada de debug, o run do dogfood passa `LOOP_ENGINNER_MAX_RECOVERIES=0`.

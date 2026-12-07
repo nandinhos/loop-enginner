@@ -1,0 +1,7 @@
+# fase	caminho	motivo
+1	tests/test-supervisor-report.sh	Phase 1: cenarios 1 e 3 disparam a retomada por trava silenciosa em vez de fase reprovada pelos gates (que o supervisor deixa de retomar), mantendo todas as verificacoes
+1	tests/test-recovery-pause.sh	Phase 1: so acrescenta --debug-rounds 0 aos runs que precisam da fase reprovada, sem mudar verificacao
+1	tests/test-resume-provider.sh	Phase 1: so acrescenta --debug-rounds 0 ao run cuja primeira tentativa precisa reprovar, sem mudar verificacao
+1	tests/test-isolate-drift-hint.sh	Phase 1: so acrescenta --debug-rounds 0 ao run, sem mudar verificacao
+2	tests/test-syntax.sh	Phase 2: so inclui lib/lessons.sh nas listas de bash -n, shellcheck e desacoplamento
+3	tests/test-ci-isolation.sh	Phase 3: so inclui test-isolate-sail.sh na lista de suites de isolamento exigidas no CI
