@@ -297,7 +297,10 @@ gate 2 e todo git do motor rodam num sandbox: a raiz fica somente leitura e o
   candidata fica na raiz privada para revisão e o run para com
   `isolate.alert`.
 - **Providers:** Codex, AGY, Claude Code e OpenCode rodam com `--isolate`.
-  Os quatro adapters declaram layouts de estado medidos com `strace`.
+  Os quatro adapters declaram layouts de estado medidos com `strace` e
+  registram a versão verificada em `layout_version`. O `doctor` compara
+  esse metadado com a versão instalada no PATH e informa divergências.
+  O resultado da comparação é informativo.
   A engine selecionada e a cadeia explícita recusam
   adapters sem layout no preflight. A cadeia `auto` pula esses adapters
   com aviso no log. Se a leitura dos caminhos de estado,
@@ -306,6 +309,11 @@ gate 2 e todo git do motor rodam num sandbox: a raiz fica somente leitura e o
 - **Caminhos recusados:** de estado que sobrepõem a HOME, o worktree ou
   diretórios Git protegidos, inclusive via links simbólicos; o diretório do
   runner também é protegido, mesmo fora da HOME.
+- **Deriva do layout:** se o gate 0 reprovar e houver sinal de escrita
+  recusada pelo sandbox nas últimas 40 linhas do log da sessão isolada,
+  o run avisa qual provider precisa de nova medição com
+  `tools/measure-layout.sh`. O aviso acompanha a reprovação do gate.
+  O OpenCode não emite esse sinal no log.
 - **Alerta:** se a sessão alterar os controles do git, o run para e registra
   `.loop-enginner/state/isolate.alert`, e o supervisor não retoma. Revise os
   controles Git e só então remova o alerta. `run`, `resume` e `supervise`

@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+- Registra os layouts verificados para Codex 0.172.0, AGY 1.5.25,
+  Claude Code 2.1.337 e OpenCode 1.18.33. Os snapshots de shell do Codex
+  passam a ser descartáveis sob `--isolate`.
+- O `doctor` informa divergências entre a versão instalada e a medida.
+  Uma falha no gate 0 isolado com sinal recente de escrita recusada
+  indica como medir novamente o layout do provider ativo.
+
 ## v0.12.0 — 2026-12-06
 
 Claude Code e OpenCode no `--isolate`, com layouts de estado medidos por

@@ -57,12 +57,15 @@ adapter_claude_meta() {
       printf '%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/claude"
       [ -z "${CLAUDE_CODE_TMPDIR:-}" ] || printf '%s\n' "$CLAUDE_CODE_TMPDIR"
       ;;
-    # strace de impl e verify (2026-12-06, Claude Code 2.1.337): escritas em
+    layout_version)     printf '2.1.337' ;;
+    # strace de impl e verify (2026-12-06): escritas em
     # projects, sessions, plugins/store e locks sob o state do XDG. O OAuth
     # usa .credentials.json e locks vizinhos. Caches, tarefas, histórico,
     # snapshots, ambiente de sessão, locks e temporários são descartáveis.
     # A sonda concluiu mesmo com a criação do temporário para substituir
     # ~/.claude.json na HOME recusada pelo sandbox.
+    # Em 2026-12-07, strace -ff das sessões isoladas impl e verify não
+    # mostrou escritas recusadas dentro dos diretórios de estado.
     state_layout)
       local config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}" entry
       printf 'cred\t%s/.credentials.json\n' "$config"

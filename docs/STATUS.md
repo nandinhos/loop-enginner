@@ -151,15 +151,18 @@ As evidências dos aceites reais da v0.9.0 ficam fora do repo, lacradas, em
 `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`.
 Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --verificar`.
 
+O `doctor` compara a versão instalada com o `layout_version` de cada
+adapter e informa divergências. Se o gate 0 reprovar sob `--isolate` e
+o log recente indicar escrita recusada, o run sugere medir o layout do
+provider ativo. O OpenCode não emite esse sinal. As suítes
+`test-provider-version` e `test-isolate-drift-hint` cobrem os avisos com mocks.
+
 ## Não provado ou fora da proteção
 
 - O `--isolate` mascara sockets de arquivo vivos visíveis na montagem, inclusive sob `~`. Rede, loopback do host e sockets UNIX abstratos ficam fora da proteção. A medição de IPC e rede anterior à máscara em `~` está no [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
 - O layout do Claude foi medido sem `CLAUDE_CONFIG_DIR`. Com ele definido,
   o `.claude.json` fica dentro do diretório de configuração, e esse caso não
   foi medido nem exercitado com o provider real.
-- Os layouts valem para as versões medidas (Claude Code 2.1.337 e o
-  OpenCode 1.18.33). Uma atualização de provider pode gravar em
-  entrada nova; ela falha no sandbox em vez de vazar.
 - Sockets de arquivo vivos sob a `$HOME` recebem a mesma máscara que os
   demais sockets visíveis. A suíte `test-isolate-home-sockets` compara a
   resposta do mesmo daemon no host e no sandbox.

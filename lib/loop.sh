@@ -2360,6 +2360,11 @@ run_phase() {
       state_gate "$phase_num" 0 fail
       LAST_GATE="gate 0 — engine nao concluiu"
       fail "Gate 0 vermelho"
+      if [ -n "$ISOLATE_MODE" ] &&
+         tail -n 40 "$log_file" | grep -iE 'read-only file system|EROFS|os error 30' >/dev/null; then
+        local cur_provider="${ACTIVE_PROVIDER:-$ENGINE}"
+        warn "Isolamento: a sessao de '$cur_provider' parou com escrita recusada pelo sandbox; o layout de estado pode estar desatualizado: rode tools/measure-layout.sh $cur_provider"
+      fi
       emit_hook gate_fail "gate 0 (engine nao concluiu) em '$phase_title'"
       gate_verdict="red"
     else
