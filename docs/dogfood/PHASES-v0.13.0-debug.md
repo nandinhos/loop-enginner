@@ -22,6 +22,7 @@ consolidado, salvo a autorização desta fase em
 entra no `CHANGELOG.md`, em `## Não lançado`, e no `README.md` e no
 `docs/STATUS.md` no mesmo commit. **Não edite `docs/HANDOFF.md`**: quem
 cuida dele é o operador.
+As saídas visíveis estão congeladas em `tests/snapshots/`, que também é consolidado: ajuda geral, ajuda do `run` (as linhas do cabeçalho de `lib/loop.sh` que o `-h|--help` imprime), `config --help`, `status`, relatório e painel. Nesta fase, só muda `run-help.txt`, como a primeira tarefa manda; não mexa nas outras ajudas.
 
 Contexto: hoje, quando os `MAX_CYCLES` ciclos de uma fase reprovam, o loop
 encerra a fase e o supervisor retoma o run inteiro até 3 vezes, cada vez
@@ -61,6 +62,7 @@ e rejeita teste novo (`tests/test-*.sh`) que passe no código de base.
 Mudança de comportamento entra no `CHANGELOG.md`, em `## Não lançado`, e no
 `README.md` e no `docs/STATUS.md` no mesmo commit. **Não edite
 `docs/HANDOFF.md`**: quem cuida dele é o operador.
+As saídas visíveis estão congeladas em `tests/snapshots/`, que também é consolidado: ajuda geral, ajuda do `run` (as linhas do cabeçalho de `lib/loop.sh` que o `-h|--help` imprime), `config --help`, `status`, relatório e painel. Nesta fase, só muda `help.txt`, como a tarefa da CLI manda.
 
 Contexto: a rodada de debug da Phase 1 termina com cinco linhas
 `LOOP-LESSON <campo>: <texto>` no log da sessão. O motor não grava nada que
@@ -94,6 +96,7 @@ teste novo (`tests/test-*.sh`) que passe no código de base. Mudança de
 comportamento entra no `CHANGELOG.md`, em `## Não lançado`, e no
 `README.md` e no `docs/STATUS.md` no mesmo commit. **Não edite
 `docs/HANDOFF.md`**: quem cuida dele é o operador.
+As saídas visíveis estão congeladas em `tests/snapshots/`, que também é consolidado: ajuda geral, ajuda do `run` (as linhas do cabeçalho de `lib/loop.sh` que o `-h|--help` imprime), `config --help`, `status`, relatório e painel. Esta fase não muda nenhuma: documente a recusa no `README.md` e no `docs/STATUS.md`, não nas linhas do cabeçalho de `lib/loop.sh` que a ajuda do `run` imprime (a lista de detecção do comando de teste, com a linha do Laravel Sail, está entre elas).
 
 Contexto: sob `--isolate`, o gate 2 roda dentro do sandbox, porque o código
 do worktree é escrito pelo modelo. Mas, quando o comando de teste usa o
