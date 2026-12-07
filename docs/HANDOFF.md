@@ -9,17 +9,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - v0.12.0 publicada (ciclo B, Claude e OpenCode no `--isolate`): CI verde
   na `dev` (run `47715790993`), `main` em `3a9193f`, tag `v0.12.0`.
   `--isolate` real aprovado nos quatro providers sobre o código integrado.
-- Sobras locais: runners `/tmp/le-runner-fb564cf` e `/tmp/le-runner-f75d348`,
-  worktree `~/projects/loop-enginner-dogfood` (branch `dogfood/v0.12.0`,
-  integrada) e auditoria vazia `v0.10.6-fb564cf` (arquivos com `chattr`;
-  apagar pede `sudo chattr -a/-i`).
 
 ## Próxima ação
 
-- Ciclo C (aviso de deriva de layout): registrar a versão do provider em
-  cada verificação real e fazer o `doctor` avisar quando ela mudar. Ainda
-  sem plano; Claude Code 2.1.337 e OpenCode 1.18.33 são as versões medidas.
-  Fora do escopo dele: medir o Claude com `CLAUDE_CONFIG_DIR` (não provado).
+- Ciclo C (deriva do layout de estado): [plano](dogfood/PLANO-v0.13.0.md)
+  validado pelo humano em 2026-12-07. O humano roda
+  `bash ~/projects/loop-enginner-audit/operador/prepara.sh`; depois o
+  operador dispara o `ciclo.sh`.
 
 ## Decisões pendentes do humano
 

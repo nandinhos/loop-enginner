@@ -1,0 +1,3 @@
+# fase	caminho	motivo
+1	tests/test-syntax.sh	Phase 1: so inclui lib/provider-version.sh nas listas de bash -n, shellcheck e desacoplamento
+1	tests/test-ci-isolation.sh	Phase 1: so inclui test-isolate-drift-hint.sh na lista de suites de isolamento exigidas no CI
