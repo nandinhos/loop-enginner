@@ -36,6 +36,30 @@ estado e prompts, e `worktree-runtime.sha256`).
   memória, uma hipótese). As "lições" gravadas em `state/recovery/` eram só
   o começo da causa e o patch de cada tentativa, sem causa raiz.
 
+## Primeiro run, abortado (2026-12-07, base `9cb8b94`)
+
+Pasta: `~/projects/loop-enginner-audit/v0.13.0-debug-9cb8b94`.
+
+- No ciclo 1 da fase 1, o gate 0 reprovou em 1,5 min. O codex imprimiu
+  um trecho de `lib/loop.sh` com o código do leitor do stream. A linha
+  `*'"name":"TaskUpdate"'*)` casou no próprio leitor, que abortou com
+  `lib/loop.sh: line 1363: idx_of: bad array subscript`, um erro que só
+  aparece no `run.log`. Com o `pipefail`, o `tee` e o engine perderam o
+  pipe. O log do ciclo ficou truncado, e a causa entregue ao ciclo 2 não
+  citava o erro.
+- O operador interrompeu o run no ciclo 2: a fase lê essa região de
+  `lib/loop.sh` o tempo todo. A correção está na `dev`, antes da nova
+  base: guardas no leitor e falha dele contida, com
+  `tests/test-stream-watch-safety.sh` vermelho em `9cb8b94` nas três
+  seções.
+- O juiz final, sobre o trabalho parcial do ciclo 2, reprovou o J4 em
+  `test-snapshots.sh`. A linha nova no cabeçalho de `lib/loop.sh` muda a
+  ajuda do `run`, congelada em `tests/snapshots/run-help.txt`, que é
+  consolidado e não estava autorizado. A fase 2 tem o mesmo caso com
+  `help.txt`. Fases e autorizações foram corrigidas. Medido: com a linha
+  nova e o intervalo da ajuda em `2,90p`, o único snapshot que muda é
+  `run-help.txt`, com uma linha.
+
 ## Decisões (propostas; validar com o humano)
 
 - A rodada entra só quando os ciclos esgotam pelos gates. Nunca depois de

@@ -22,6 +22,24 @@ retomada, confronte este arquivo com `git status` e `git log`.
   - o painel mostra sempre `proc 0 · heartbeat parado`, porque
     `watch_process_count` exige `META[pid_start]`, que o loop nunca grava
     (desde `49da058`; também na v0.12.0 publicada).
+- Primeiro run do ciclo `v0.13.0-debug` (base `9cb8b94`) abortado pelo
+  operador no ciclo 2 da fase 1, por um defeito do runner:
+  - no ciclo 1, o codex imprimiu um trecho de `lib/loop.sh` com o código
+    do leitor do stream;
+  - a linha `*'"name":"TaskUpdate"'*)` casou no próprio leitor, que
+    abortou com `bad array subscript`;
+  - com ele caíram o `tee` e o engine. O gate 0 reprovou sem a causa no
+    log do ciclo.
+
+  Corrigido na `dev`: guardas no leitor, falha dele contida, e o teste
+  `test-stream-watch-safety` vermelho na base. O juiz final, rodado sobre
+  o trabalho parcial do ciclo 2, mostrou que a especificação não
+  autorizava os snapshots da ajuda que as fases 1 e 2 mudam. Fases e
+  autorizações foram corrigidas. Evidência:
+  `~/projects/loop-enginner-audit/v0.13.0-debug-9cb8b94` (`run.log`,
+  `ciclo.out`, `juiz-final.txt`, `worktree-runtime/`,
+  `worktree-parcial-ciclo2.*`, `licoes-candidatas.md`). Worktree e branch
+  removidos.
 - Revisão automática de segurança (2026-12-07), sobre código anterior a C:
   - com `--isolate` e teste via Sail, o preflight executa no host o
     `vendor/bin/sail` do worktree. Vai para a fase 3 do ciclo
@@ -36,9 +54,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
    - lições curadas pelo usuário (`loop-enginner lessons`);
    - Sail recusado sob `--isolate`.
 
-   Depois da validação e do ok de cota do humano, ele roda o
-   `prepara.sh`; o operador dispara o `ciclo.sh` (`vars.sh` já aponta para
-   `v0.13.0-debug`).
+   Refazer do zero sobre a `dev` com a correção do leitor:
+   - o humano roda o `prepara.sh`. O `vars.sh` gera sozinho o runner e a
+     auditoria da nova base;
+   - o operador dispara o `ciclo.sh` com o ok de cota do humano. O run
+     abortado já consumiu cerca de 1,5 ciclo.
 2. Refazer a fase 2 do ciclo C, com o runner novo (3 ciclos + 1 rodada).
    O plano precisa da tabela completa de resolução de caminhos:
    - absoluto, como está;

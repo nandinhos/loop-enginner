@@ -3,5 +3,7 @@
 1	tests/test-recovery-pause.sh	Phase 1: so acrescenta --debug-rounds 0 aos runs que precisam da fase reprovada, sem mudar verificacao
 1	tests/test-resume-provider.sh	Phase 1: so acrescenta --debug-rounds 0 ao run cuja primeira tentativa precisa reprovar, sem mudar verificacao
 1	tests/test-isolate-drift-hint.sh	Phase 1: so acrescenta --debug-rounds 0 ao run, sem mudar verificacao
+1	tests/snapshots/run-help.txt	Phase 1: so a linha nova de --debug-rounds na ajuda do run (cabecalho de lib/loop.sh), sem mudar outro snapshot
 2	tests/test-syntax.sh	Phase 2: so inclui lib/lessons.sh nas listas de bash -n, shellcheck e desacoplamento
+2	tests/snapshots/help.txt	Phase 2: so as linhas do comando lessons na ajuda geral da CLI, sem mudar outro snapshot
 3	tests/test-ci-isolation.sh	Phase 3: so inclui test-isolate-sail.sh na lista de suites de isolamento exigidas no CI
