@@ -51,6 +51,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
    Trace com `strace -ff -y --seccomp-bpf -qq -e trace=%file,fchdir`. As
    linhas reais de fixture estão em
    `~/projects/loop-enginner-audit/v0.13.0-7bbbdec/fixtures-strace-y.txt`.
+   Nos ciclos que já rodam com a rodada, arquive
+   `.loop-enginner/state/lessons.tsv` do worktree antes do `uninstall`
+   (que apaga o `state/`): é a entrada da curadoria do humano. Com o
+   supervisor novo, o `ciclo.sh` passa de `MAX_RECOVERIES=0` para `1`
+   (só a trava é retomada, uma vez); o ok de cota precisa contar isso.
 3. Release v0.13.0 (minor) com C e a rodada de debug: medição dos quatro
    providers com `tools/measure-layout.sh` (pede o ok de cota do humano),
    `doctor`, CI, `main`, tag.
