@@ -296,8 +296,13 @@ máquina como exposta a tudo que o modelo decidir fazer.
   | opencode | `XDG_CONFIG_HOME` próprio e vazio (a config do projeto continua) |
 
   Efeito colateral: codex e opencode não leem mais a sua configuração pessoal
-  nessas sessões; defina o modelo em `.loop-enginner/config.env` ou com
-  `--model`. `LOOP_ENGINNER_ALLOW_MCP=1` volta ao comportamento anterior.
+  nessas sessões. O modelo e o esforço do `config.toml` do Codex, por
+  exemplo, ficam de fora. Defina-os em `.loop-enginner/config.env` ou com
+  `--model` e `--effort`, que valem para a sessão de implementação. A sessão
+  de verificação do Codex não recebe nenhum dos dois: ela usa
+  `LOOP_ENGINNER_VERIFY_MODEL`, se estiver definida, ou o modelo padrão do
+  Codex, sempre com o esforço padrão dele. `LOOP_ENGINNER_ALLOW_MCP=1` volta
+  ao comportamento anterior.
 - **Na prática:** rode em branch descartável (ou num `git worktree`), não
   deixe ao alcance do seu usuário credenciais que o modelo não deva ver e
   revise o diff antes do merge.

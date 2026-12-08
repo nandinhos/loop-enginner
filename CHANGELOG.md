@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- O README diz que o esforço do `config.toml` do Codex também fica de fora
+  nas sessões do loop. Diz ainda que a sessão de verificação do Codex não
+  recebe `--model` nem `--effort`, e apresenta `LOOP_ENGINNER_VERIFY_MODEL`.
 - O painel mostra `processo ativo` durante o run. Antes, mostrava
   `heartbeat parado` com o loop rodando, porque o estado nunca gravava o
   `pid_start` que o painel compara com `/proc/<pid>/stat` (desde `49da058`).
