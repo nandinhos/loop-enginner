@@ -1682,6 +1682,15 @@ testes, rotas, migrations — o que a task exigir) e emita EXATAMENTE UMA linha:
 TASK <n>: DONE
 TASK <n>: INCOMPLETE — <o que falta>
 
+A fase abaixo foi escrita para a sessao de implementacao, que ja rodou antes
+de voce. Uma task escrita como acao ("crie", "execute", "rode", "migre")
+descreve o estado que essa acao deve ter deixado no repositorio: confira esse
+estado (arquivo, conteudo, codigo, teste) em vez de repetir a acao. Nunca
+repita uma acao que escreve e nunca reprove uma task so porque repeti-la
+exigiria escrever. O log da fase so serve de evidencia quando o criterio e o
+resultado de um comando (como "suite verde"); ele nunca substitui conferir um
+arquivo ou conteudo que a task nomeia.
+
 Regras:
 - <n> e o indice da task na fase, comecando em 1.
 - Uma linha TASK para cada task, sem excecao, sem agrupar.
@@ -1708,7 +1717,7 @@ Execucao (headless — leia com atencao):
   evidencia suficiente para alguma task, emita INCOMPLETE para ela — nunca
   termine o turno anunciando que vai aguardar algo.
 
-## Fase a verificar
+## Fase a verificar (escrita para a implementacao: confira o resultado, nao execute)
 VERIFY
     cat "$PHASES_DIR/$phase_file"
   } > "$prompt_file"

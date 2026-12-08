@@ -224,7 +224,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 
 | Área | Prova automatizada | Prova real |
 |---|---|---|
-| Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety`, `test-runtime-safety`, `test-stream-watch-safety` (texto do engine não derruba o leitor do stream nem a sessão) | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
+| Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety`, `test-runtime-safety`, `test-stream-watch-safety` (texto do engine não derruba o leitor do stream nem a sessão), `test-verify-prompt` (o prompt do gate 3 manda conferir o estado de task escrita como ação e mantém as barreiras de somente leitura e de desempate) | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
 | Install/uninstall reversível, exclude entre worktrees | `test-install`, `test-install-worktree`, `test-install-exclude-manual` | — |
 | CLI e `config` fail-closed, menu com estado de login e confirmação | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader`, `test-cli-provider-facts`, `test-config-wizard`, `test-cli-tty` | `doctor`, `status`, `version` |
 | Adapters (codex, claude, agy, opencode) no contrato comum | `test-adapters-codex-claude`, `test-adapter-agy`, `test-adapter-opencode`, `test-provider-*` | runs de 2 fases com os quatro (Etapa 2 e 22/11) |
@@ -268,6 +268,16 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   Corrigido na v0.10.1 (`test-isolate-sockets`, 10 mutantes pegos). As
   versões v0.10.1 a v0.10.3 não tiveram run real próprio; a verificação
   real seguinte foi a da v0.10.4 (2026-12-05).
+- A regra do gate 3 para task escrita como ação tem prova real só com o
+  Codex 0.172.0 (gpt-6.2-sol, esforço none). O A/B pré-registrado teve 9
+  sessões do verify, rodadas pela função do adapter sem bwrap:
+  - prompt antigo: 3 de 3 INCOMPLETE, sem nenhum comando;
+  - prompt novo com `ola.txt`: 3 de 3 DONE, cada um com uma leitura do
+    arquivo;
+  - prompt novo sem `ola.txt` e com os logs intactos: 3 de 3 INCOMPLETE.
+
+  Evidência em `~/projects/loop-enginner-audit/ab-prompt-verify-7bd9355`.
+  Claude, AGY e OpenCode recebem o mesmo prompt, mas não têm prova real.
 - A rodada de Debug Sistemático e a extração de lições (`LOOP-LESSON`)
   só foram exercitadas com mock (`test-debug-round`, `test-lessons`). No
   dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.

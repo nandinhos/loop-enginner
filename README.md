@@ -180,7 +180,10 @@ Claude.
 Contrato: heading `## Phase N: <titulo>`; `### Phase N.M:` é sub-fase;
 qualquer outro `## ` encerra a fase; com o gate 3 ligado, toda fase precisa
 de ao menos uma task `- [ ]`. Cada fase roda em sessão **nova**: o texto
-precisa ser autocontido (contexto, aceite, como testar). Modelo completo em
+precisa ser autocontido (contexto, aceite, como testar). O verificador do
+gate 3 é somente leitura: confere o estado que cada task descreve, sem
+repetir a ação. Por isso, escreva a task pelo resultado que se pode
+conferir (arquivo, conteúdo, teste). Modelo completo em
 [templates/PHASES.example.md](templates/PHASES.example.md).
 
 Sem argumento, o loop procura o plano nesta ordem: `.loop-enginner/PHASES.md`

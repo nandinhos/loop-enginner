@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- O prompt do verificador (gate 3) diz que a fase foi escrita para a
+  implementação. Uma task escrita como ação descreve o estado que ela deve
+  ter deixado, e o verificador confere esse estado em vez de repetir a
+  ação ou reprovar por não poder escrever. O log da fase só conta quando o
+  critério é o resultado de um comando, como "suite verde". Antes, o
+  verificador do Codex reprovava a task "execute `printf … > ola.txt`" sem
+  conferir o arquivo. A prova está no [STATUS](docs/STATUS.md).
+
 ## v0.13.0 — 2026-12-09
 
 Rodada de Debug Sistemático no limite de ciclos, versão verificada do

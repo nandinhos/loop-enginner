@@ -312,3 +312,9 @@ e o `--sandbox` do `agy` no modo impl (avaliar se restringe a escrita ao workspa
   ola.txt`" levou o verificador somente leitura do Codex a recusar
   executar e responder INCOMPLETE sem conferir o arquivo (2 de 2). Com
   redação de resultado, o mesmo modelo aprovou 4 de 4.
+- Um remendo que trata um caso indica uma classe. Do lado do motor, o
+  prompt do gate 3 já traduzia "suite verde", um caso de task escrita como
+  ação, e o exemplo de plano tinha outro ("Rodar a suite…"). A correção
+  generaliza a classe e prova o comportamento com um braço de controle
+  negativo: sem o estado, o verificador continua reprovando, mesmo com o
+  log da fase mostrando o comando.
