@@ -33,9 +33,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Os três defeitos da ferramenta achados na medição estão corrigidos num
   commit do operador, fora do juiz (prova no [STATUS](STATUS.md)): o DIR
   mantém os logs e o estado da sessão, as versões saem sem `<n>` e as
-  linhas são agrupadas depois da máscara. A remedição usa o script
-  `mede.sh SUFIXO PROVIDER...` do operador, que grava em
-  `medicao-PROVIDER-SUFIXO` sem tocar nas pastas anteriores.
+  linhas são agrupadas depois da máscara. A remedição usa
+  `~/projects/loop-enginner-audit/operador/mede.sh SUFIXO PROVIDER...`,
+  que grava em `medicao-PROVIDER-SUFIXO` sem tocar nas pastas anteriores.
+  A prova da correção está em `correcao-8cbe6a2/`, na pasta de evidência.
 - A rodada de debug ainda não foi exercitada com engine real: nenhuma fase
   esgotou os ciclos.
 - Lições do operador (L1–L4): o humano decidiu manter todas. Estão na
@@ -58,7 +59,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 1. Humano: ok de cota para medir de novo o Codex e o OpenCode (até 4
    sessões curtas). Se o Codex sair 4 de novo, os logs da sessão no DIR
-   permitem fechar a causa antes de qualquer outra medição.
+   permitem fechar a causa antes de qualquer outra medição. Depois do run,
+   conferir por metadado que o DIR não guarda cópia da credencial (nenhum
+   `auth.json` e nenhum arquivo com o mesmo sha256 da credencial do host).
 2. Com os quatro em saída 0:
    - atualizar o `layout_version` do Claude (2.1.339) e do AGY (1.5.26),
      junto com as versões fixadas em `tests/test-provider-version.sh`;
