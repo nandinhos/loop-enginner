@@ -296,6 +296,8 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   marcadores do agente do run `482dfff`. As 7 diferenças do Codex eram
   marcadores ou listas de tarefas impressos dentro de blocos `exec` ou
   `apply patch`. Evidência em `~/projects/loop-enginner-audit/defeitos-v0.13.1/`.
+  Limite conhecido: no Codex, uma linha de saída de comando que seja
+  exatamente `codex` abre um bloco do agente até a próxima linha de papel.
 - A rodada de Debug Sistemático e a extração de lições (`LOOP-LESSON`)
   só foram exercitadas com mock (`test-debug-round`, `test-lessons`). No
   dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.
