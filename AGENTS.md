@@ -105,6 +105,7 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `adapters/` | Adapters de provider por contrato de sessão (`codex.sh`, `claude.sh`, `agy.sh`, `opencode.sh`) |
 | `lib/loop.sh` | Núcleo do loop (preflight, gates 0–3, sessões, Debug Sistemático, pausa, commits) |
 | `lib/fallback.sh` | Cadeia de fallback configurável, gatilhos pós-falha e vigia por provider |
+| `lib/provider-version.sh` | Leitura da versão instalada do provider para diagnóstico e medição |
 | `lib/duration.sh` | `duration_to_seconds`, compartilhada por adapters e fallback (carregada também dentro do bwrap) |
 | `lib/proc.sh` | `kill_tree`, sinal para uma árvore de processos (vigia do fallback e supervisor) |
 | `lib/term.sh` | Formatação comum de painel e relatório (`term_plain`, `pad_v`, `repeat_v`, `fmt_duration`, bordas das caixas) |
@@ -116,6 +117,7 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `templates/` | `PHASES`, `config.env` e `hook` de exemplo copiados no install |
 | `tests/run-tests.sh` | Suíte completa (sintaxe, install, run com mock, juiz) |
 | `tests/lib.sh` | Helpers comuns da suíte (`fail`, `assert*`, `git_init_repo`, `require_isolation`) |
+| `tools/measure-layout.sh` | Mede escritas recusadas no estado do provider e analisa traces de uma medição anterior |
 | `tools/dogfood-judge.sh` | Juiz mecânico (gate 2) do dogfooding: testes consolidados imutáveis, autorização por feature, gates protegidos, teste novo precisa provar o defeito |
 | `tools/dogfood-audit-hook.sh` | Hook auditor do dogfooding: eventos, selo do runner (alerta + pausa) e ledger do consolidado |
 | `tools/dogfood-evidence.sh` | Registrador de evidências (PRE antes de RES, só-acréscimo, `--verificar`) |

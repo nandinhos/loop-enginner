@@ -5,8 +5,6 @@ e as provas, no [STATUS](STATUS.md).
 
 ## Isolamento (continuação da Fase E)
 
-- Repetir as sondas de layout a cada atualização de provider, registrando a
-  versão e o diff contra o layout declarado.
 - Namespace de rede próprio (opção 2 do
   [inventário](arquivo/IPC-INVENTARIO-2026-12.md)), só se disparar o
   gatilho do README: serviço sensível em loopback ou socket abstrato.

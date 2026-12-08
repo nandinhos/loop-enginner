@@ -324,10 +324,8 @@ gate 2 e todo git do motor rodam num sandbox: a raiz fica somente leitura e o
   candidata fica na raiz privada para revisão e o run para com
   `isolate.alert`.
 - **Providers:** Codex, AGY, Claude Code e OpenCode rodam com `--isolate`.
-  Os quatro adapters declaram layouts de estado medidos com `strace` e
-  registram a versão verificada em `layout_version`. O `doctor` compara
-  esse metadado com a versão instalada no PATH e informa divergências.
-  O resultado da comparação é informativo.
+  Os quatro adapters declaram layouts de estado medidos com `strace`.
+  Veja [Compatibilidade de providers](#compatibilidade-de-providers).
   A engine selecionada e a cadeia explícita recusam
   adapters sem layout no preflight. A cadeia `auto` pula esses adapters
   com aviso no log. Se a leitura dos caminhos de estado,
@@ -336,11 +334,6 @@ gate 2 e todo git do motor rodam num sandbox: a raiz fica somente leitura e o
 - **Caminhos recusados:** de estado que sobrepõem a HOME, o worktree ou
   diretórios Git protegidos, inclusive via links simbólicos; o diretório do
   runner também é protegido, mesmo fora da HOME.
-- **Deriva do layout:** se o gate 0 reprovar e houver sinal de escrita
-  recusada pelo sandbox nas últimas 40 linhas do log da sessão isolada,
-  o run avisa qual provider precisa de nova medição com
-  `tools/measure-layout.sh`. O aviso acompanha a reprovação do gate.
-  O OpenCode não emite esse sinal no log.
 - **Alerta:** se a sessão alterar os controles do git, o run para e registra
   `.loop-enginner/state/isolate.alert`, e o supervisor não retoma. Revise os
   controles Git e só então remova o alerta. `run`, `resume` e `supervise`
@@ -397,6 +390,46 @@ Limites do isolamento:
 - a `$HOME` continua legível e a rede, aberta: não há proteção de
   confidencialidade. O worktree não pode ter repositório aninhado que não
   seja submódulo.
+
+## Compatibilidade de providers
+
+O `layout_version` de cada adapter registra a versão verificada do
+provider. O `doctor` informa divergências entre essa versão e a instalada
+no PATH. Se o gate 0 reprovar sob `--isolate` e as últimas 40 linhas do log
+mostrarem escrita recusada, o run indica qual provider medir. O OpenCode
+não emite esse sinal no log.
+
+```bash
+tools/measure-layout.sh PROVIDER
+tools/measure-layout.sh PROVIDER --analisar DIR
+```
+
+O primeiro comando exige `strace` e isolamento com bubblewrap. Ele consome
+cota ao rodar uma fase em um repositório descartável, com limite de
+30 minutos. O diretório privado `medicao-layout.*`, sob
+`${TMPDIR:-/tmp}`, guarda os traces e os metadados. O resumo exibe o
+caminho com a mesma máscara dos demais dados. O segundo comando
+reanalisa esses arquivos com a HOME do ambiente e o `layout_version` do
+adapter, sem executar o provider.
+
+- `dentro` aponta uma escrita recusada no estado e pede mudança de layout.
+- `indeterminado` pede leitura do trace. Threads compartilham o diretório
+  de trabalho e o arquivo de uma thread não mostra o `chdir` da outra.
+- `fora` é informação pessoal de diagnóstico. Mantenha essas linhas e os
+  traces brutos fora do repositório.
+
+A saída 2 indica uma recusa ou dados insuficientes para analisar. A saída
+4 indica run incompleto, sem commit, com alerta ou com problema na
+credencial. A saída 3 indica que há linhas `dentro` ou `indeterminado` após
+um run concluído. A saída 0 confirma a medição e indica quando atualizar o
+`layout_version`.
+
+Meça os quatro providers a cada release, com aprovação humana para o
+consumo de cota. Registre no `CHANGELOG.md` as versões verificadas. A
+release é patch quando só muda o `layout_version` e minor quando muda um
+layout ou entra um provider. Se uma versão precisar de uma recusa
+intencional dentro de um diretório de estado, acrescente um tipo explícito
+somente leitura ao layout. Esse tipo ainda não existe.
 
 ## Desenvolvimento
 

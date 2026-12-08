@@ -10,8 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar shellcheck e bubblewrap
-        run: sudo apt-get update && sudo apt-get install -y shellcheck bubblewrap
+      - name: Instalar shellcheck, bubblewrap e strace
+        run: sudo apt-get update && sudo apt-get install -y shellcheck bubblewrap strace
 
       - name: Rodar a suite
         env:

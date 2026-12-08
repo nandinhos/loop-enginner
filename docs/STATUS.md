@@ -177,18 +177,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI) | — |
 | `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, refeito na v0.9.1 e na v0.10.4; run real isolado aprovado nos quatro na v0.12.0. |
 | Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |
+| Compatibilidade de providers (`layout_version`, avisos e medição de escritas recusadas) | `test-provider-version`, `test-isolate-drift-hint` e `test-measure-layout` (fixtures de trace e run isolado com `strace` e Codex mockado) | — |
 | Juiz, hook auditor e registrador do dogfood | `test-dogfood-judge`, `test-dogfood-audit`, `test-dogfood-evidence` | run v0.7.0-fix aprovado (C1–C7, R1–R5) |
 | Suíte hermética e desacoplamento do upstream | `test-hermetic*`, `test-syntax` | — |
 
 As evidências dos aceites reais da v0.9.0 ficam fora do repo, lacradas, em
 `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`.
 Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --verificar`.
-
-O `doctor` compara a versão instalada com o `layout_version` de cada
-adapter e informa divergências. Se o gate 0 reprovar sob `--isolate` e
-o log recente indicar escrita recusada, o run sugere medir o layout do
-provider ativo. O OpenCode não emite esse sinal. As suítes
-`test-provider-version` e `test-isolate-drift-hint` cobrem os avisos com mocks.
 
 ## Não provado ou fora da proteção
 

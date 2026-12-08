@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+- Adiciona `tools/measure-layout.sh` para medir escritas recusadas em uma
+  fase isolada e reanalisar traces sem consumir cota. O resumo mascara
+  dados pessoais, verifica a integridade básica das credenciais e indica
+  quando atualizar o `layout_version`. O CI instala `strace` para validar
+  a medição com um provider mockado.
+
 - Recusa Laravel Sail no preflight com `--isolate` antes de executar a
   sonda no host. O gate 2 isolado roda sem o socket do Docker. A prova com
   mocks está registrada no [STATUS](docs/STATUS.md).
