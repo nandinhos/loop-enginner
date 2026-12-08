@@ -57,6 +57,18 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   código que o engine imprimia. A correção é `833d447`. Neste run, o leitor
   não falhou nenhuma vez. Na `dev` integrada (`5d59d8a`), a suíte
   `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` dá 58 de 58, com saída 0.
+- **Dogfood v0.13.0-medicao (2026-12-08, base `3a8e436`, Codex):** refazer
+  da fase 2 do ciclo C, a ferramenta de medição do layout. Passou no 1º
+  ciclo, em 38 min. Resultado do `ciclo.sh`: `VEREDITO: APROVADO`, com juiz
+  final de 59 suítes verdes. Revisão R1–R5 sem bloqueio. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436`. Na `dev`
+  integrada (`6079d46`), a suíte `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`
+  dá 59 de 59, com saída 0, e o modo real de `test-measure-layout` roda
+  (não sai `PULADO`).
+- **Medição real da v0.13.0 (2026-12-08), incompleta:** Claude 2.1.339 e
+  AGY 1.5.26 saíram 0, sem linha `dentro`. O Codex 0.172.0 saiu 4 (run
+  falho no gate de verificação, sem causa fechada) e o OpenCode não rodou.
+  Detalhes em `medicao-NOTAS.md`, na mesma pasta de evidência.
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.

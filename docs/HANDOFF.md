@@ -7,8 +7,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Onde estamos (2026-12-07)
 
 - v0.12.0 publicada: `main` em `3a9193f`, tag `v0.12.0`.
-- `dev` publicada em `8d82de4`, com o CI verde (run `47963404165`). Desde a
-  v0.12.0, ela tem:
+- `dev` local em `6079d46`, à frente da `origin/dev` (`8d82de4`, CI verde no
+  run `47963404165`), sem push. Desde a v0.12.0, ela tem:
   - fase 1 do ciclo C, a versão verificada do layout e o aviso de deriva
     (`41ac614`);
   - correção do leitor do stream (`833d447`). Commit do operador, fora do
@@ -24,6 +24,14 @@ retomada, confronte este arquivo com `git status` e `git log`.
     em `~/projects/loop-enginner-audit/v0.13.0-debug-482dfff`, com
     `revisao-R1-R5.md`. O primeiro run, abortado por defeito do runner,
     está em `v0.13.0-debug-9cb8b94`.
+  - ciclo `v0.13.0-medicao`: `6079d46`, `tools/measure-layout.sh`,
+    `VEREDITO: APROVADO` no 1º ciclo, juiz final 59/59, R1–R5 sem bloqueio
+    (`~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436`).
+- Release v0.13.0 parada na medição real: Claude e AGY saíram 0, o Codex
+  saiu 4 (verificação falhou, causa não fechada) e o OpenCode não rodou
+  (`medicao-NOTAS.md` na pasta acima). A ferramenta apaga os logs da
+  sessão junto com o repo descartável, mascara números de versão com `<n>`
+  e repete linhas iguais depois da máscara.
 - A rodada de debug ainda não foi exercitada com engine real: nenhuma fase
   esgotou os ciclos.
 - Lições do operador (L1–L4): o humano decidiu manter todas. Estão na
@@ -44,22 +52,21 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. Humano: `bash ~/projects/loop-enginner-audit/operador/prepara.sh`. O
-   `vars.sh` já aponta para o ciclo `v0.13.0-medicao`, o refazer da fase 2
-   do ciclo C ([roteiro](dogfood/PLANO-v0.13.0.md#refazer-da-fase-2-ciclo-v0130-medicao)).
-   O "pronto" dele é o ok de cota. Teto:
-   - 3 ciclos e 1 rodada de debug, ou seja, até 4 sessões de implementação
-     e 4 de verificação;
-   - mais 1 retomada, só por trava ou interrupção.
-2. Operador: `bash ~/projects/loop-enginner-audit/operador/ciclo.sh`. O
-   juiz final agora grava `juiz-final.log` enquanto roda, para acompanhar
-   com `tail -f`. Antes do `uninstall`, arquivar
-   `.loop-enginner/state/lessons.tsv` se a rodada rodar. Com
-   `VEREDITO: APROVADO` e R1–R5 sem bloqueio, integrar na `dev`.
-3. Release v0.13.0 (minor) com C e a rodada de debug: medição dos quatro
-   providers com `tools/measure-layout.sh` (cota), `doctor`, CI, `main` e
-   tag. O humano autorizou os próximos passos em 2026-12-07; a medição e a
-   publicação seguem os critérios do plano.
+1. Humano: decidir como seguir com a medição do Codex.
+   - Recomendado: corrigir na ferramenta os três defeitos achados na
+     medição, sem cota e com teste vermelho na base:
+     - manter os logs e o estado do repo descartável no `DIR`;
+     - não mascarar números de versão;
+     - agrupar depois da máscara.
+
+     Depois, medir de novo o Codex e o OpenCode (cota).
+   - Alternativa: medir de novo só o Codex agora, sem os logs.
+2. Com os quatro em saída 0:
+   - atualizar o `layout_version` do Claude (2.1.339) e do AGY (1.5.26),
+     junto com as versões fixadas em `tests/test-provider-version.sh`;
+   - suíte completa e `doctor` com `ok` nos quatro;
+   - commit de release, push, CI verde (modo real de `test-measure-layout`
+     sem `PULADO`), `main` e tag `v0.13.0`.
 
 ## Decisões pendentes do humano
 
