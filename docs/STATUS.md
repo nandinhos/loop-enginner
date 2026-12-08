@@ -77,7 +77,17 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   com a correção, com o modo real rodando. O `--analisar` dos traces reais
   manteve as saídas (Claude 0, AGY 0, Codex 4), juntou as 5 linhas
   repetidas do Claude numa só e passou a indicar `2.1.337` para `2.1.339`
-  e `1.5.25` para `1.5.26`.
+  e `1.5.25` para `1.5.26`. Claude e AGY foram medidos com `6079d46` e
+  reanalisados com `8cbe6a2`.
+- **Causa do Codex com saída 4 (remedição `r2`, 2026-12-08):** a falha se
+  repetiu, e os logs guardados no DIR fecharam a causa. A implementação
+  criou `ola.txt` e o gate 2 passou. O verificador (`--sandbox read-only`)
+  não rodou comando e respondeu `TASK 1: INCOMPLETE — O comando não foi
+  executado, pois criaria ou sobrescreveria ola.txt`: leu a task, escrita
+  como comando de escrita, como uma ordem para ele mesmo. A task do plano
+  descartável agora começa pelo estado conferível (`ola.txt` existe e
+  contém `ola`). O mock sempre confirma, então não há vermelho na base: a
+  prova é a medição real com a redação nova.
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.

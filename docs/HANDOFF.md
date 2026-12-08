@@ -28,8 +28,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
     `VEREDITO: APROVADO` no 1º ciclo, juiz final 59/59, R1–R5 sem bloqueio
     (`~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436`).
 - Release v0.13.0 parada na medição real: Claude e AGY saíram 0, o Codex
-  saiu 4 (verificação falhou, causa não fechada) e o OpenCode não rodou
-  (`medicao-NOTAS.md` na pasta acima).
+  saiu 4 duas vezes e o OpenCode não rodou (`medicao-NOTAS.md` na pasta
+  acima). Causa fechada na remedição `r2`: o verificador leu a task,
+  escrita como comando de escrita, como ordem para ele e recusou. A task
+  do plano descartável agora diz o estado conferível; falta a prova real.
 - Os três defeitos da ferramenta achados na medição estão corrigidos num
   commit do operador, fora do juiz (prova no [STATUS](STATUS.md)): o DIR
   mantém os logs e o estado da sessão, as versões saem sem `<n>` e as
@@ -43,6 +45,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
   memória do operador e, as de protocolo, em
   [Lições acumuladas](dogfood/README.md#lições-acumuladas).
 - Defeitos conhecidos, sem correção:
+  - o prompt de verificação (`lib/loop.sh`) não diz que a task descreve
+    trabalho já feito, a conferir e não executar: uma task imperativa de
+    escrita pode tomar um INCOMPLETE falso no Codex. Proposta: fase de um
+    ciclo de dogfood, porque o prompt é contrato do núcleo;
   - o painel mostra sempre `heartbeat parado`, porque `META[pid_start]`
     nunca é gravado (desde `49da058`, também na v0.12.0);
   - código impresso pelo engine com `LOOP-TASK n START` ou `TodoWrite`
@@ -57,11 +63,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. Humano: ok de cota para medir de novo o Codex e o OpenCode (até 4
-   sessões curtas). Se o Codex sair 4 de novo, os logs da sessão no DIR
-   permitem fechar a causa antes de qualquer outra medição. Depois do run,
-   conferir por metadado que o DIR não guarda cópia da credencial (nenhum
-   `auth.json` e nenhum arquivo com o mesmo sha256 da credencial do host).
+1. Humano: ok de cota novo para o Codex (`mede.sh r3 codex`) e depois o
+   OpenCode (`mede.sh r3 opencode`): até 4 sessões curtas. O ok anterior
+   (4 sessões, parar na primeira falha) parou no Codex `r2`, que gastou 2.
+   Depois de cada run, `operador/confere-cred.sh CREDENCIAL DIR` confirma
+   por metadado que o DIR não guarda cópia da credencial (nem pelo nome,
+   nem pelo conteúdo).
 2. Com os quatro em saída 0:
    - atualizar o `layout_version` do Claude (2.1.339) e do AGY (1.5.26),
      junto com as versões fixadas em `tests/test-provider-version.sh`;

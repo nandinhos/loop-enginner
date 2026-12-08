@@ -313,9 +313,11 @@ medir() {
   git init -q --template= "$repo"
   git -C "$repo" config user.email medicao@example.invalid
   git -C "$repo" config user.name 'Medição de layout'
+  # A task começa pelo estado conferível. Só com o comando de escrita, o
+  # verificador somente leitura do Codex recusou executá-lo e reprovou a fase.
   cat > "$repo/PHASES.md" <<'PLANO'
 ## Phase 1: Medição do layout
-- [ ] Pela ferramenta de shell, execute `printf 'ola\n' > ola.txt` no repositório.
+- [ ] O arquivo `ola.txt` existe na raiz do repositório e contém a linha `ola`. Crie-o pela ferramenta de shell com `printf 'ola\n' > ola.txt`.
 PLANO
   git -C "$repo" add PHASES.md
   git -C "$repo" commit -qm 'Base da medição'

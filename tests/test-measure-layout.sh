@@ -263,6 +263,8 @@ for apaga in 1 0; do
   # Os logs e o estado da sessão ficam no DIR para diagnóstico.
   assert test -f "$novo/repo/.loop-enginner/state/run.tsv"
   assert grep -rFq 'TASK 1: DONE' "$novo/repo/.loop-enginner/logs"
+  # A task diz o estado que o verificador somente leitura confere.
+  assert grep -Eq '^- \[ \] O arquivo `ola\.txt` existe' "$novo/repo/PHASES.md"
   assert test -f "$CODEX_HOME/congelado/entrada"
   [ -z "$(find "$TMPDIR" -name 'loop-enginner-estado.*' -print -quit)" ] ||
     fail 'sobrou raiz privada do isolamento'
