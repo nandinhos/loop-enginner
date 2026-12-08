@@ -88,6 +88,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   descartável agora começa pelo estado conferível (`ola.txt` existe e
   contém `ola`). O mock sempre confirma, então não há vermelho na base: a
   prova é a medição real com a redação nova.
+- **Remedição `r3` do Codex (2026-12-08, `5decb2a`):** o run passou, com
+  `TASK 1: DONE` e commit, mas a análise saiu 2. Com `-ff`, uma thread
+  encerrada no meio de `newfstatat` fecha o próprio arquivo com
+  `<unfinished ...>) = ?`, e a regra lia isso como trace partido. Agora
+  essa forma, sem resultado, é ignorada; `resumed>` e `<unfinished ...>`
+  sem `= ?` continuam recusados. Teste vermelho contra `5decb2a`, verde com
+  a correção, suíte com `CI_REQUIRE_BWRAP=1` em 59 de 59. O `--analisar` do
+  DIR do `r3` saiu 0, com a versão 0.172.0 igual ao `layout_version`.
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.

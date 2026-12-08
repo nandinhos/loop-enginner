@@ -27,11 +27,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
   - ciclo `v0.13.0-medicao`: `6079d46`, `tools/measure-layout.sh`,
     `VEREDITO: APROVADO` no 1º ciclo, juiz final 59/59, R1–R5 sem bloqueio
     (`~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436`).
-- Release v0.13.0 parada na medição real: Claude e AGY saíram 0, o Codex
-  saiu 4 duas vezes e o OpenCode não rodou (`medicao-NOTAS.md` na pasta
-  acima). Causa fechada na remedição `r2`: o verificador leu a task,
-  escrita como comando de escrita, como ordem para ele e recusou. A task
-  do plano descartável agora diz o estado conferível; falta a prova real.
+- Release v0.13.0 em medição: Claude e AGY saíram 0 (medidos com
+  `6079d46`, reanalisados com `8cbe6a2`) e o Codex saiu 0 na remedição
+  `r3` (reanalisada com a correção da thread encerrada). Falta o OpenCode
+  (`medicao-NOTAS.md` na pasta acima). O Codex tinha saído 4 duas vezes: o
+  verificador leu a task, escrita como comando de escrita, como ordem
+  para ele e recusou (corrigido no plano descartável em `5decb2a`).
 - Os três defeitos da ferramenta achados na medição estão corrigidos num
   commit do operador, fora do juiz (prova no [STATUS](STATUS.md)): o DIR
   mantém os logs e o estado da sessão, as versões saem sem `<n>` e as
@@ -47,8 +48,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Defeitos conhecidos, sem correção:
   - o prompt de verificação (`lib/loop.sh`) não diz que a task descreve
     trabalho já feito, a conferir e não executar: uma task imperativa de
-    escrita pode tomar um INCOMPLETE falso no Codex. Proposta: fase de um
-    ciclo de dogfood, porque o prompt é contrato do núcleo;
+    escrita pode tomar um INCOMPLETE falso no Codex. Debug sistemático em
+    andamento (relatório ao humano); a correção passa por decisão de rota
+    (commit do operador ou ciclo de dogfood) e por um A/B com cota;
   - o painel mostra sempre `heartbeat parado`, porque `META[pid_start]`
     nunca é gravado (desde `49da058`, também na v0.12.0);
   - código impresso pelo engine com `LOOP-TASK n START` ou `TodoWrite`
@@ -63,12 +65,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. Humano: ok de cota novo para o Codex (`mede.sh r3 codex`) e depois o
-   OpenCode (`mede.sh r3 opencode`): até 4 sessões curtas. O ok anterior
-   (4 sessões, parar na primeira falha) parou no Codex `r2`, que gastou 2.
-   Depois de cada run, `operador/confere-cred.sh CREDENCIAL DIR` confirma
-   por metadado que o DIR não guarda cópia da credencial (nem pelo nome,
-   nem pelo conteúdo).
+1. Humano: ok de cota para o OpenCode (`mede.sh r3 opencode`, 2 sessões
+   curtas). Depois do run, `operador/confere-cred.sh CREDENCIAL DIR`
+   confirma por metadado que o DIR não guarda cópia da credencial.
 2. Com os quatro em saída 0:
    - atualizar o `layout_version` do Claude (2.1.339) e do AGY (1.5.26),
      junto com as versões fixadas em `tests/test-provider-version.sh`;

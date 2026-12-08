@@ -141,6 +141,9 @@ contar() (
     function ler(linha,    decoracoes, resultado, chamada, texto, at, primeiro, ultimo, args, fim) {
       decoracoes = linha
       gsub(citado, "", decoracoes)
+      # Com -ff, a thread encerrada no meio da chamada fecha o próprio arquivo
+      # com "<unfinished ...>) = ?": não há resultado nem trace partido.
+      if (decoracoes ~ /<unfinished \.\.\.>\) += \?[[:space:]]*$/) return
       if (decoracoes ~ /<unfinished \.\.\.>|resumed>/) return 2
       resultado = decoracoes
       gsub(/(AT_FDCWD|[0-9]+)<[^>]*>/, "", resultado)

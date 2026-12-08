@@ -145,6 +145,13 @@ assert grep -Fq -- '-ff' "$TMP/err"
 printf '%s\n' '<... mkdir resumed>) = -1 EROFS (Read-only file system)' > "$D/tr.13"
 analyze 2
 rm -- "$D/tr.13"
+# Com -ff, a thread encerrada no meio de uma chamada fecha o próprio arquivo
+# com uma linha sem resultado. Isso não parte o trace nem conta como recusa.
+printf '%s\n' 'newfstatat(AT_FDCWD</h/w>, "/h/.codex/x",  <unfinished ...>) = ?' > "$D/tr.13"
+printf '%s\n' 'mkdir("/h/.codex/morto", 0700 <unfinished ...>) = ?' > "$D/tr.15"
+analyze 3
+assert_not grep -Fq morto "$TMP/out"
+rm -- "$D/tr.13" "$D/tr.15"
 analyze 2 /á
 printf '/h/á\n' >> "$D/dirs"
 analyze 2

@@ -306,3 +306,9 @@ e o `--sandbox` do `agy` no modo impl (avaliar se restringe a escrita ao workspa
   dessas saídas diz a mudança exata, manda regenerar o snapshot e o
   autoriza no `.tsv`. As outras fases dizem que não mudam nenhum. O
   protótipo do operador cobre também as tarefas de documentação.
+- Cada task do plano começa pelo estado que se pode conferir (arquivo,
+  conteúdo, saída ou teste), e o comando fica como instrução para a
+  implementação. Na medição da v0.13.0, a task "execute `printf … >
+  ola.txt`" levou o verificador somente leitura do Codex a recusar
+  executar e responder INCOMPLETE sem conferir o arquivo (2 de 2). Com
+  redação de resultado, o mesmo modelo aprovou 4 de 4.
