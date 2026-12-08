@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- O painel mostra `processo ativo` durante o run. Antes, mostrava
+  `heartbeat parado` com o loop rodando, porque o estado nunca gravava o
+  `pid_start` que o painel compara com `/proc/<pid>/stat` (desde `49da058`).
+  O teste antigo preenchia esse campo à mão. A prova está no
+  [STATUS](docs/STATUS.md).
 - O painel só move as tasks com o que o agente diz. O texto que o engine
   imprime não conta mais: saída de comando, código, patch e o próprio
   prompt. Antes, um `printf 'LOOP-TASK 1 DONE'` impresso numa saída de

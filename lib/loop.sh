@@ -1006,6 +1006,14 @@ state_init() {
   mkdir -p "$LOG_DIR"
   LOOP_ENGINNER_LOG="$LOG_DIR/loop.log"
 
+  # Inicio deste processo, lido como o painel le (lib/loop-watch.sh,
+  # watch_process_count): o par pid + pid_start reconhece o loop vivo mesmo
+  # com reuso de pid. Sem /proc, fica vazio e o painel nao confirma o processo.
+  local stat_proprio="" inicio_proprio=""
+  if stat_proprio="$(cat "/proc/$$/stat" 2>/dev/null)"; then
+    inicio_proprio="$(awk '{print $20}' <<< "${stat_proprio##*) }")"
+  fi
+
   META=(
     [project]="$(basename "$(pwd)")"
     [branch]="$(git branch --show-current 2>/dev/null || printf 'detached')"
@@ -1028,6 +1036,7 @@ state_init() {
     [started]="$started"
     [ended]=""
     [pid]="$$"
+    [pid_start]="$inicio_proprio"
     [run]="$attempt"
     [cycle_max]="$MAX_CYCLES"
     [debug_round]=""
