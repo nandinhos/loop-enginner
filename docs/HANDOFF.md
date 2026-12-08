@@ -47,37 +47,35 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Lições do operador (L1–L4): o humano decidiu manter todas. Estão na
   memória do operador e, as de protocolo, em
   [Lições acumuladas](dogfood/README.md#lições-acumuladas).
-- Correção do prompt de verificação, pronta na branch `fix/prompt-verify`
-  (sem worktree), com base em `7bd9355` e ainda fora da `dev`:
-  - `ff3da61`: regra nova no prompt, detector e docs;
-  - `fb00b40`: exemplo de plano e guia escritos pelo estado conferível.
+- Correções para a v0.13.1 prontas na branch `fix/v0.13.1` (antiga
+  `fix/prompt-verify`, rebaseada sobre `236d970`, sem worktree), ainda fora
+  da `dev`. Rota: commit do operador, depois da release.
+  - `be412c2`, `32b2eab`: o verificador confere o estado de task escrita
+    como ação. Detector `test-verify-prompt`; A/B com o Codex: antigo 3/3
+    INCOMPLETE, novo 3/3 DONE com `ola.txt`, 3/3 INCOMPLETE sem ele
+    (`~/projects/loop-enginner-audit/ab-prompt-verify-7bd9355`).
+  - `ea653ce`: tokens do relatório só pelo formato de cada provider
+    (`test-report-tokens`).
+  - `0b7b621`: o painel só move tasks com o que o agente diz
+    (`test-stream-markers`; campos `transcript_agent`/`transcript_other` do
+    adapter do Codex).
+  - `661886b`: `pid_start` gravado, painel com `processo ativo`
+    (`test-watch-heartbeat`).
+  - `0a5ab8e`: README com o modelo e o esforço da verificação do Codex.
 
-  Na ponta da branch, a suíte com `CI_REQUIRE_BWRAP=1` deu 60 de 60,
-  com saída 0 e sem `PULADO`. Rota: commit do operador para a v0.13.1, depois da
-  release. Foi a recomendação do operador, aceita no ok geral do humano. Debug sistemático com causa fechada: o
-  prompt tratava só o caso "suite verde" de task escrita como ação. A
-  regra nova manda conferir o estado que a task descreve, sem repetir a
-  ação. O log só vale para critério que é resultado de comando.
-  - Detector: `tests/test-verify-prompt.sh`, vermelho na base.
-  - A/B pré-registrado com o Codex (gpt-6.2-sol, esforço none):
-    - prompt antigo: 3 de 3 INCOMPLETE;
-    - prompt novo com `ola.txt`: 3 de 3 DONE;
-    - prompt novo sem `ola.txt` e com os logs intactos: 3 de 3 INCOMPLETE.
-
-    Evidência em `~/projects/loop-enginner-audit/ab-prompt-verify-7bd9355`.
+  Os detectores falham contra a `dev`. A comparação antes/depois nos logs
+  reais da auditoria está em `~/projects/loop-enginner-audit/defeitos-v0.13.1`.
+  Na ponta da branch, a suíte com `CI_REQUIRE_BWRAP=1` deu 63 de 63, com
+  saída 0 e sem `PULADO`.
 - Lição do debug salva na memória do operador por decisão do humano:
   quando um remendo trata um caso, generalize a classe e prove com um
   controle negativo.
-- Defeitos conhecidos, sem correção:
-  - o painel mostra sempre `heartbeat parado`, porque `META[pid_start]`
-    nunca é gravado (desde `49da058`, também na v0.12.0);
-  - código impresso pelo engine com `LOOP-TASK n START` ou `TodoWrite`
-    ainda mexe no estado das tasks do painel. É cosmético e não derruba a
-    sessão;
-  - o `report.md` conta tokens de texto que o engine imprime: no run
-    `482dfff`, ele mostrou os números de uma fixture de
-    `test-supervisor-report.sh` (`in=1200 · custo=$0.0425`). O total real
-    sai da linha final `tokens used` de cada sessão.
+- Defeitos conhecidos: os três que estavam abertos (heartbeat, marcadores
+  impressos e tokens do relatório) estão corrigidos na `fix/v0.13.1`. Até a
+  integração, a `dev` ainda tem esses defeitos, e a v0.13.0 sai com eles.
+  Limite conhecido da correção dos marcadores: no Codex, uma linha de saída
+  de comando que seja exatamente `codex` abre um bloco do agente até a
+  próxima linha de papel.
 - Sockets UNIX abstratos continuam como risco residual documentado, por
   decisão do humano.
 
@@ -93,17 +91,18 @@ retomada, confronte este arquivo com `git status` e `git log`.
    - suíte completa e `doctor` com `ok` nos quatro;
    - commit de release, push, CI verde (modo real de `test-measure-layout`
      sem `PULADO`), `main` e tag `v0.13.0`.
-3. Depois da release: rebase de `fix/prompt-verify` sobre a `dev`, com o
-   bullet do CHANGELOG no novo "Não lançado". Em seguida, suíte, integração
-   na `dev` e v0.13.1.
+3. Depois da release: rebase de `fix/v0.13.1` sobre a `dev`, com os bullets
+   do CHANGELOG no novo "Não lançado". Em seguida, suíte, integração na
+   `dev`, CI e v0.13.1.
 
 ## Decisões pendentes do humano
 
 - Repetir a sonda de bypass do AGY: exige aprovação no AGY ou desligar o
   hook do CEH. Não contornar.
 - Apagar o backup `plugins.bak-agy_iso_home` do AGY.
-- Apagar as branches já integradas (`feat/isolamento`, `integra/v0.8.0`,
-  `dev-fase-*`, `fix/isolamento-sockets`).
+- Branches integradas: as locais foram apagadas em 2026-12-08, com o ok do
+  humano. Restam no remoto `feat/isolamento`, `fix/isolamento-sockets` e
+  `fix/isolate-sockets`, para apagar junto com o push da release.
 - Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
   [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
 - **Segurança, fora deste repo: resolvido em 2026-12-01.** O humano
