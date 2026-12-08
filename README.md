@@ -256,7 +256,11 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
 - Ao concluir, pausar ou esgotar retomadas, `lib/report.sh` salva
   `.loop-enginner/state/report.md` e mostra o relatório no terminal: duração,
   commits, diffstat por fase, provider e modelo efetivos e tokens observados
-  (`n/d (modo text)` quando o provider em modo texto não informa).
+  (`n/d (modo text)` quando o provider em modo texto não informa). Cada log é
+  lido pelo formato do provider que o escreveu: do Codex conta só o último
+  rodapé `tokens used`, e do stream JSON do Claude, só as linhas de evento.
+  Texto que o engine imprime, como código, fixtures ou logs antigos, não
+  entra na contagem.
   Ao retomar, uma fase já concluída mantém os gates registrados no
   `run.tsv` anterior se o número e o título coincidirem. Sem registro
   compatível, os gates dessa fase aparecem como pendentes.

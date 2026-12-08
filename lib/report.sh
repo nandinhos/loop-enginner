@@ -204,19 +204,30 @@ rep_parse_tokens() {
   path="$(realpath -m "$REPO/${META[logs_root]}")"
   case "$path" in "$REPO/.loop-enginner/logs/"*) ;; *) return 0 ;; esac
   [ -d "$path" ] || return 0
+  # Cada log e lido pelo formato do provider que o escreveu, decidido pelo
+  # inicio do arquivo, que o provider escreve antes de qualquer saida do
+  # modelo: um objeto JSON nas 10 primeiras linhas faz "j" (stream JSON: so
+  # linhas que sao objetos JSON contam); o resto faz "t" (transcript em
+  # texto: so o ultimo rodape "tokens used" conta, com ou sem o prefixo
+  # "[<provider>] " que o adapter poe no verify). Codigo, fixtures e logs
+  # antigos impressos pelo engine nao entram na contagem.
+  local modos=""
   while IFS= read -r -d '' f; do
     [ -s "$f" ] || continue
     case "$f" in *.test-*.log) continue ;; esac
     logs+=("$f")
     TOK_LOGS=$((TOK_LOGS+1))
-    if grep -qE '"(input_tokens|output_tokens|total_tokens)"[[:space:]]*:[[:space:]]*[0-9]|tokens used' "$f"; then
-      TOK_COVERED=$((TOK_COVERED+1))
+    if awk 'NR > 10 { exit } /^\{"/ { j = 1; exit } END { exit !j }' "$f"; then
+      modos+="j "
+    else
+      modos+="t "
     fi
   done < <(find "$path" -mindepth 2 -maxdepth 2 -type f -name 'phase-*.log' -print0)
   [ "${#logs[@]}" -gt 0 ] || return 0
 
   local parsed
-  parsed="$(awk '
+  parsed="$(awk -v modos="$modos" '
+    BEGIN { split(modos, modo_de, " ") }
     function clean_num(s) {
       gsub(/,/, "", s)
       return s + 0
@@ -243,22 +254,35 @@ rep_parse_tokens() {
       }
       return -1
     }
+    # Fecha o arquivo anterior: no formato "t", soma o ultimo rodape.
+    function fim_arquivo() {
+      if (narq == 0) return
+      if (modo == "t" && rodape >= 0) { tot_tok += rodape; has_data = 1; com_dados = 1 }
+      if (com_dados) cobertos++
+    }
     FNR == 1 {
+      fim_arquivo()
+      narq++; modo = modo_de[narq]
       begin_in=in_tok; begin_out=out_tok; begin_cr=cr_tok; begin_cc=cc_tok
       begin_total=tot_tok; begin_cost=cost; begin_has=has_data
-      result_seen=0; expect_codex_val=0
+      result_seen=0; expect_codex_val=0; rodape=-1; com_dados=0
     }
-    {
+    modo == "t" {
+      linha = $0
+      sub(/^\[[a-z0-9_-]+\] /, "", linha)
       if (expect_codex_val) {
         expect_codex_val = 0
-        if (match($0, /^[[:space:]]*[0-9][0-9,]*[[:space:]]*$/)) {
-          val = clean_num($0)
-          tot_tok += val
-          has_data = 1
-          next
-        }
+        if (linha ~ /^[[:space:]]*[0-9][0-9,]*[[:space:]]*$/) { rodape = clean_num(linha); next }
       }
-
+      if (linha ~ /^tokens used[[:space:]]*$/) expect_codex_val = 1
+      else if (linha ~ /^tokens used[[:space:]:]+[0-9][0-9,]*[[:space:]]*$/) {
+        sub(/^tokens used[[:space:]:]+/, "", linha)
+        rodape = clean_num(linha)
+      }
+      next
+    }
+    $0 !~ /^[{]"/ { next }
+    {
       if ($0 ~ /"type"[[:space:]]*:[[:space:]]*"result"/) {
         in_tok=begin_in; out_tok=begin_out; cr_tok=begin_cr; cc_tok=begin_cc
         tot_tok=begin_total; cost=begin_cost; has_data=begin_has; result_seen=1
@@ -275,6 +299,7 @@ rep_parse_tokens() {
         if (v >= 0) { cc_tok += v; has_data = 1 }
         c = extract_float($0, "total_cost_usd")
         if (c >= 0) { cost += c; has_data = 1 }
+        if (has_data) com_dados = 1
         if (match($0, /"modelUsage"[[:space:]]*:[[:space:]]*[{][[:space:]]*"[^"]+"/)) {
           m = substr($0, RSTART, RLENGTH)
           sub(/^"modelUsage"[[:space:]]*:[[:space:]]*[{][[:space:]]*"/, "", m)
@@ -300,30 +325,21 @@ rep_parse_tokens() {
         if (vt >= 0) tot_tok += vt
         else {if (vi >= 0) tot_tok += vi; if (vo >= 0) tot_tok += vo}
         has_data = 1
+        com_dados = 1
         next
-      }
-
-      if (tolower($0) ~ /tokens used/) {
-        if (match($0, /tokens used[^0-9]*[0-9][0-9,]*/)) {
-          seg = substr($0, RSTART, RLENGTH)
-          sub(/^[^0-9]*/, "", seg)
-          tot_tok += clean_num(seg)
-          has_data = 1
-        } else {
-          expect_codex_val = 1
-        }
       }
     }
     END {
+      fim_arquivo()
       if (tot_tok == 0 && (in_tok + out_tok) > 0) {
         tot_tok = in_tok + out_tok
       }
-      printf "%d\t%d\t%d\t%d\t%d\t%d\t%.4f\t%s\n", has_data, in_tok, out_tok, cr_tok, cc_tok, tot_tok, cost, models
+      printf "%d\t%d\t%d\t%d\t%d\t%d\t%.4f\t%d\t%s\n", has_data, in_tok, out_tok, cr_tok, cc_tok, tot_tok, cost, cobertos, models
     }
   ' "${logs[@]}" 2>/dev/null || true)"
 
   if [ -n "$parsed" ]; then
-    IFS=$'\t' read -r TOK_HAS_DATA TOK_IN TOK_OUT TOK_CACHE_READ TOK_CACHE_CREATE TOK_TOTAL TOK_COST TOK_MODELS <<< "$parsed"
+    IFS=$'\t' read -r TOK_HAS_DATA TOK_IN TOK_OUT TOK_CACHE_READ TOK_CACHE_CREATE TOK_TOTAL TOK_COST TOK_COVERED TOK_MODELS <<< "$parsed"
     TOK_MODELS="$(printf '%s' "$TOK_MODELS" | term_plain)"
   fi
 }

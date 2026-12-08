@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+- O relatório lê os tokens de cada log pelo formato do provider que o
+  escreveu. Antes, o texto que o engine imprimia entrava na conta, e a
+  contagem real se perdia. O caso visto foi uma fixture de teste no run
+  `482dfff` (`in=1200 · custo=$0.0425`, no lugar de 148.738). Também
+  entravam rodapés de logs antigos impressos (até 103 num log só). O rodapé
+  `[codex] tokens used` das sessões de verificação, que ficava de fora,
+  passa a contar. A prova está no [STATUS](docs/STATUS.md).
 - O prompt do verificador (gate 3) diz que a fase foi escrita para a
   implementação. Uma task escrita como ação descreve o estado que ela deve
   ter deixado, e o verificador confere esse estado em vez de repetir a
