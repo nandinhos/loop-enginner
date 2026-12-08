@@ -9,6 +9,9 @@
   critério é o resultado de um comando, como "suite verde". Antes, o
   verificador do Codex reprovava a task "execute `printf … > ola.txt`" sem
   conferir o arquivo. A prova está no [STATUS](docs/STATUS.md).
+- O exemplo de plano e o guia escrevem as tasks pelo estado que se pode
+  conferir. O comando, quando existe, fica como instrução para a
+  implementação.
 
 ## v0.13.0 — 2026-12-09
 

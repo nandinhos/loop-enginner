@@ -10,6 +10,9 @@ Contrato validado no preflight:
   `- [ ]` — sem checkbox a verificacao independente nao tem o que checar;
 - cada fase roda numa sessao NOVA da engine: o texto da fase precisa ser
   auto-contido (contexto, caminhos, limites, criterio de aceite e como testar);
+- cada task diz o estado que se confere no repositorio (arquivo, conteudo,
+  teste); o comando, se houver, vem como instrucao para a implementacao. O
+  verificador do gate 3 e somente leitura: confere o resultado, nao executa;
 - o plano pertence ao projeto e tambem pode ser usado sem o wrapper; nao inclua
   dependencias do loop no trabalho de dominio;
 - o nucleo faz o commit: a sessao nao deve criar commits nem trocar de branch.
@@ -20,13 +23,13 @@ Troque o conteudo abaixo pelo seu plano e rode:
 
 Objetivo: criar a estrutura minima do modulo de exemplo.
 
-- [ ] Criar o arquivo principal do modulo com uma funcao `soma(a, b)`
-- [ ] Adicionar teste cobrindo `soma(2, 3) == 5`
-- [ ] Rodar a suite do projeto e garantir verde
+- [ ] O arquivo principal do modulo existe e define a funcao `soma(a, b)`
+- [ ] Um teste cobre `soma(2, 3) == 5`
+- [ ] A suite do projeto passa com os testes novos
 
 ## Phase 2: Estender o exemplo
 
 Objetivo: evoluir o modulo sem quebrar a fase 1.
 
-- [ ] Adicionar `subtrai(a, b)` com teste
-- [ ] Atualizar o README do modulo com os dois exemplos de uso
+- [ ] `subtrai(a, b)` existe e tem teste
+- [ ] O README do modulo mostra os dois exemplos de uso
