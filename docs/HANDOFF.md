@@ -33,7 +33,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
     nunca é gravado (desde `49da058`, também na v0.12.0);
   - código impresso pelo engine com `LOOP-TASK n START` ou `TodoWrite`
     ainda mexe no estado das tasks do painel. É cosmético e não derruba a
-    sessão.
+    sessão;
+  - o `report.md` conta tokens de texto que o engine imprime: no run
+    `482dfff`, ele mostrou os números de uma fixture de
+    `test-supervisor-report.sh` (`in=1200 · custo=$0.0425`). O total real
+    sai da linha final `tokens used` de cada sessão.
 - Sockets UNIX abstratos continuam como risco residual documentado, por
   decisão do humano.
 
