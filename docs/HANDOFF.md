@@ -29,8 +29,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
     (`~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436`).
 - Release v0.13.0 em medição: Claude e AGY saíram 0 (medidos com
   `6079d46`, reanalisados com `8cbe6a2`) e o Codex saiu 0 na remedição
-  `r3` (reanalisada com a correção da thread encerrada). Falta o OpenCode
-  (`medicao-NOTAS.md` na pasta acima). O Codex tinha saído 4 duas vezes: o
+  `r3` (reanalisada com a correção da thread encerrada). O OpenCode saiu 4
+  no `r3` porque o limite do plano do provider acabou na primeira sessão.
+  Isso não é defeito, mas a medição não vale (`medicao-NOTAS.md` na pasta
+  acima). O Codex tinha saído 4 duas vezes: o
   verificador leu a task, escrita como comando de escrita, como ordem
   para ele e recusou (corrigido no plano descartável em `5decb2a`).
 - Os três defeitos da ferramenta achados na medição estão corrigidos num
@@ -45,12 +47,28 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Lições do operador (L1–L4): o humano decidiu manter todas. Estão na
   memória do operador e, as de protocolo, em
   [Lições acumuladas](dogfood/README.md#lições-acumuladas).
+- Correção do prompt de verificação, pronta na branch `fix/prompt-verify`
+  (sem worktree), com base em `7bd9355` e ainda fora da `dev`:
+  - `ff3da61`: regra nova no prompt, detector e docs;
+  - `fb00b40`: exemplo de plano e guia escritos pelo estado conferível.
+
+  Na ponta da branch, a suíte com `CI_REQUIRE_BWRAP=1` deu 60 de 60,
+  com saída 0 e sem `PULADO`. Rota: commit do operador para a v0.13.1, depois da
+  release. Foi a recomendação do operador, aceita no ok geral do humano. Debug sistemático com causa fechada: o
+  prompt tratava só o caso "suite verde" de task escrita como ação. A
+  regra nova manda conferir o estado que a task descreve, sem repetir a
+  ação. O log só vale para critério que é resultado de comando.
+  - Detector: `tests/test-verify-prompt.sh`, vermelho na base.
+  - A/B pré-registrado com o Codex (gpt-6.2-sol, esforço none):
+    - prompt antigo: 3 de 3 INCOMPLETE;
+    - prompt novo com `ola.txt`: 3 de 3 DONE;
+    - prompt novo sem `ola.txt` e com os logs intactos: 3 de 3 INCOMPLETE.
+
+    Evidência em `~/projects/loop-enginner-audit/ab-prompt-verify-7bd9355`.
+- Lição do debug salva na memória do operador por decisão do humano:
+  quando um remendo trata um caso, generalize a classe e prove com um
+  controle negativo.
 - Defeitos conhecidos, sem correção:
-  - o prompt de verificação (`lib/loop.sh`) não diz que a task descreve
-    trabalho já feito, a conferir e não executar: uma task imperativa de
-    escrita pode tomar um INCOMPLETE falso no Codex. Debug sistemático em
-    andamento (relatório ao humano); a correção passa por decisão de rota
-    (commit do operador ou ciclo de dogfood) e por um A/B com cota;
   - o painel mostra sempre `heartbeat parado`, porque `META[pid_start]`
     nunca é gravado (desde `49da058`, também na v0.12.0);
   - código impresso pelo engine com `LOOP-TASK n START` ou `TodoWrite`
@@ -65,15 +83,19 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. Humano: ok de cota para o OpenCode (`mede.sh r3 opencode`, 2 sessões
-   curtas). Depois do run, `operador/confere-cred.sh CREDENCIAL DIR`
-   confirma por metadado que o DIR não guarda cópia da credencial.
+1. Remedir o OpenCode quando o limite do plano do provider zerar ou houver
+   saldo, por decisão do humano: `mede.sh r4 opencode`, 2 sessões curtas.
+   Depois do run, `operador/confere-cred.sh CREDENCIAL DIR` confirma por
+   metadado que o DIR não guarda cópia da credencial.
 2. Com os quatro em saída 0:
    - atualizar o `layout_version` do Claude (2.1.339) e do AGY (1.5.26),
      junto com as versões fixadas em `tests/test-provider-version.sh`;
    - suíte completa e `doctor` com `ok` nos quatro;
    - commit de release, push, CI verde (modo real de `test-measure-layout`
      sem `PULADO`), `main` e tag `v0.13.0`.
+3. Depois da release: rebase de `fix/prompt-verify` sobre a `dev`, com o
+   bullet do CHANGELOG no novo "Não lançado". Em seguida, suíte, integração
+   na `dev` e v0.13.1.
 
 ## Decisões pendentes do humano
 

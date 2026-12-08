@@ -96,6 +96,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   sem `= ?` continuam recusados. Teste vermelho contra `5decb2a`, verde com
   a correção, suíte com `CI_REQUIRE_BWRAP=1` em 59 de 59. O `--analisar` do
   DIR do `r3` saiu 0, com a versão 0.172.0 igual ao `layout_version`.
+- **Medição `r3` do OpenCode (2026-12-08, `7bd9355`), sem valor:** saiu 4.
+  A primeira sessão parou no aviso de limite do plano do provider
+  esgotado, antes de criar `ola.txt`. A versão 1.18.33 é igual ao
+  `layout_version`. A credencial não ficou copiada no DIR. Remedir depois
+  que o limite zerar.
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.
