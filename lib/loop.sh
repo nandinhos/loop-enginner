@@ -488,6 +488,12 @@ check_sail_running() {
   [ -n "$SAIL_BIN" ] || return 0
   test_cmd_uses_sail || return 0
 
+  if [ -n "$ISOLATE_MODE" ]; then
+    fail "Laravel Sail com --isolate: o gate 2 roda no sandbox, sem o socket do Docker, e o preflight nao executa binario do worktree no host."
+    fail "Rode sem --isolate ou com um --test-cmd que nao use o sail."
+    exit 1
+  fi
+
   if [ ! -x "$SAIL_BIN" ]; then
     fail "Laravel Sail detectado, mas $SAIL_BIN nao existe."
     fail "Rode a instalacao de dependencias do projeto (ex: composer install) antes."

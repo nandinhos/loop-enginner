@@ -301,6 +301,10 @@ máquina como exposta a tudo que o modelo decidir fazer.
 gate 2 e todo git do motor rodam num sandbox: a raiz fica somente leitura e o
 `/tmp` é privado.
 
+- **Laravel Sail:** o preflight recusa comandos de teste via Sail com
+  `--isolate` e não executa o binário do worktree no host. O gate 2 isolado
+  roda sem acesso ao socket do Docker. Para manter o isolamento, informe um
+  `--test-cmd` que dispense o Sail.
 - **Graváveis no host:** só o worktree e o git-dir. `.loop-enginner/`, config
   e hooks do git ficam somente leitura.
 - **Estado do provider:** a raiz de cada diretório de estado vira um

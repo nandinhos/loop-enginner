@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- Recusa Laravel Sail no preflight com `--isolate` antes de executar a
+  sonda no host. O gate 2 isolado roda sem o socket do Docker. A prova com
+  mocks está registrada no [STATUS](docs/STATUS.md).
 - Registra as lições das rodadas de debug e informa se os gates passaram
   na mesma rodada. O relatório lista as pendentes. O comando
   `loop-enginner lessons` permite mantê-las ou descartá-las. As mantidas

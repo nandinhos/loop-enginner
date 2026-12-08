@@ -40,6 +40,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   preservação no uninstall. O juiz lacrado da fase 2, base `482dfff`,
   confirmou a falha da suíte nova no código-base (J3) e aprovou
   57 suítes, com zero falhas e saída 0 (J4).
+- **Sail sob isolamento:** o preflight recusa Sail com `--isolate` antes da
+  sonda no host, pois o gate 2 roda sem o socket do Docker.
+  `test-isolate-sail.sh` verifica a saída de erro e a ausência de chamadas
+  à engine simulada e de um arquivo-marca fora do repositório. Sem
+  isolamento, a sonda cria esse arquivo. O juiz lacrado (base `482dfff`)
+  confirmou a falha no código-base (J3) e aprovou 58 suítes, com zero
+  falhas e saída 0 (J4).
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.
