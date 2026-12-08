@@ -7,7 +7,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Onde estamos (2026-12-07)
 
 - v0.12.0 publicada: `main` em `3a9193f`, tag `v0.12.0`.
-- A `dev` local está à frente da `origin/dev`, sem push. Ela tem:
+- `dev` publicada em `8d82de4`, com o CI verde (run `47963404165`). Desde a
+  v0.12.0, ela tem:
   - fase 1 do ciclo C, a versão verificada do layout e o aviso de deriva
     (`41ac614`);
   - correção do leitor do stream (`833d447`). Commit do operador, fora do
@@ -43,34 +44,22 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. Push da `dev`, sem `main` e sem tag, autorizado pelo humano. Conferir o
-   CI remoto verde na `dev`.
-2. Refazer a fase 2 do ciclo C sobre a `dev` nova, já com a rodada de
-   debug (teto de 3 ciclos + 1 rodada). O plano precisa da tabela completa
-   de resolução de caminhos:
-   - absoluto, como está;
-   - `*at` relativo, contra o próprio `AT_FDCWD</d>` ou `N</d>`;
-   - sem `at`, contra o último diretório conhecido, por `chdir` absoluto,
-     relativo a partir de um conhecido ou `fchdir(N</d>)`;
-   - normalização léxica;
-   - o que não resolve vira linha `indeterminado`, saída 3.
-
-   Trace com `strace -ff -y --seccomp-bpf -qq -e trace=%file,fchdir`. As
-   linhas reais de fixture estão em
-   `~/projects/loop-enginner-audit/v0.13.0-7bbbdec/fixtures-strace-y.txt`.
-
-   Antes do run:
-   - listar as saídas visíveis que a fase muda e autorizar os snapshots
-     correspondentes;
-   - decidir se o `ciclo.sh` passa de `MAX_RECOVERIES=0` para `1` (só a
-     trava é retomada, uma vez). O ok de cota precisa contar isso.
-
-   Antes do `uninstall`, arquivar `.loop-enginner/state/lessons.tsv` do
-   worktree, que é a entrada da curadoria. Pede `prepara.sh` e ok de cota
-   do humano.
+1. Humano: `bash ~/projects/loop-enginner-audit/operador/prepara.sh`. O
+   `vars.sh` já aponta para o ciclo `v0.13.0-medicao`, o refazer da fase 2
+   do ciclo C ([roteiro](dogfood/PLANO-v0.13.0.md#refazer-da-fase-2-ciclo-v0130-medicao)).
+   O "pronto" dele é o ok de cota. Teto:
+   - 3 ciclos e 1 rodada de debug, ou seja, até 4 sessões de implementação
+     e 4 de verificação;
+   - mais 1 retomada, só por trava ou interrupção.
+2. Operador: `bash ~/projects/loop-enginner-audit/operador/ciclo.sh`. O
+   juiz final agora grava `juiz-final.log` enquanto roda, para acompanhar
+   com `tail -f`. Antes do `uninstall`, arquivar
+   `.loop-enginner/state/lessons.tsv` se a rodada rodar. Com
+   `VEREDITO: APROVADO` e R1–R5 sem bloqueio, integrar na `dev`.
 3. Release v0.13.0 (minor) com C e a rodada de debug: medição dos quatro
-   providers com `tools/measure-layout.sh` (ok de cota do humano),
-   `doctor`, CI, `main`, tag.
+   providers com `tools/measure-layout.sh` (cota), `doctor`, CI, `main` e
+   tag. O humano autorizou os próximos passos em 2026-12-07; a medição e a
+   publicação seguem os critérios do plano.
 
 ## Decisões pendentes do humano
 

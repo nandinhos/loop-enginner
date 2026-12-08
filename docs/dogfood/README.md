@@ -292,8 +292,10 @@ e o `--sandbox` do `agy` no modo impl (avaliar se restringe a escrita ao workspa
   ciclo C, faltava a resolução de caminhos do trace. A fase precisa da
   tabela completa e de uma regra fail-closed para o que ficar de fora.
 - A autorização de cota conta ciclos, mas o supervisor de runners
-  anteriores a `v0.13.0-debug` reabre a fase esgotada. Até o runner ter a
-  rodada de debug, o run do dogfood passa `LOOP_ENGINNER_MAX_RECOVERIES=0`.
+  anteriores a `v0.13.0-debug` reabre a fase esgotada. Nesses runners, o
+  run do dogfood passa `LOOP_ENGINNER_MAX_RECOVERIES=0`. Desde
+  `v0.13.0-debug`, a rodada de debug substitui a retomada, e o `ciclo.sh`
+  passa `1`: uma retomada, só por trava silenciosa ou interrupção.
 - Num dogfood, o engine imprime o código e as fixtures do próprio projeto.
   Quem lê a saída da sessão tem que tratá-la como texto não confiável e
   falhar sem derrubar a sessão. Em `v0.13.0-debug`, o leitor do stream caiu

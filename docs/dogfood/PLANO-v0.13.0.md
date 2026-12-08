@@ -99,6 +99,48 @@ recusas: ela substitui o `verifica-real` neste ciclo e nas releases.
   da v0.13.0 lista as versões verificadas. A mudança de layout do Codex faz
   desta release uma minor.
 
+## Refazer da fase 2 (ciclo `v0.13.0-medicao`)
+
+O primeiro run (base `7bbbdec`, evidência em
+`~/projects/loop-enginner-audit/v0.13.0-7bbbdec`) integrou a fase 1 e
+esgotou os 3 ciclos na fase 2. A cada ciclo, o verificador achou uma
+lacuna nova na resolução de caminhos do trace:
+- caminho relativo e `..`;
+- diretório de trabalho herdado;
+- `chdir` relativo.
+
+E também a precedência entre as saídas 3 e 4. Causa: a fase não definia o
+modelo inteiro (lição em [Lições acumuladas](README.md#lições-acumuladas)).
+
+O refazer é um ciclo próprio, com uma fase só:
+- fases em `PHASES-v0.13.0-medicao.md`;
+- autorizações em `AUTHORIZATIONS-v0.13.0-medicao.tsv`, vazio: a fase não
+  muda arquivo consolidado nem snapshot.
+
+O que muda em relação à fase original:
+- tabela completa de resolução, provada pelo operador contra um trace real
+  de `strace -ff -y`. O que ela não cobre vira `indeterminado` (saída 3),
+  nunca um palpite;
+- trace com `-y` e `fchdir`;
+- precedência das saídas: 2 > 4 > 3 > 0;
+- formato de saída fixo: ordem da máscara, `LC_ALL=C sort` e saída 2 para
+  HOME fora do ASCII.
+
+Conferência sem cota: `tests/test-isolate-run.sh`, com mock, sob
+`strace -ff -y --seccomp-bpf`. Foram 69 mil arquivos de processo, nenhum
+caminho `indeterminado` e nenhuma chamada partida. As 23 recusas resolvidas
+foram as que a suíte provoca de propósito.
+
+Teto de cota:
+- 3 ciclos e 1 rodada de debug;
+- até 4 sessões de implementação e 4 de verificação;
+- mais uma retomada, só por trava silenciosa ou interrupção:
+  `ciclo.sh` com `MAX_RECOVERIES=1`. O supervisor do runner novo não
+  reabre fase reprovada pelos gates.
+
+Antes do `uninstall`, arquivar `.loop-enginner/state/lessons.tsv`, se a
+rodada rodar: é a entrada da curadoria.
+
 ## Fora deste ciclo
 
 - Tipo somente leitura explícito no layout: só se uma medição mostrar
