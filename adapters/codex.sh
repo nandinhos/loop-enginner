@@ -36,6 +36,12 @@ adapter_codex_meta() {
     profile)            printf '%s' "${LOOP_ENGINNER_CODEX_PROFILE:-—}" ;;
     inactivity_timeout) duration_to_seconds "$inactivity" | tr -d '\n' || printf '300' ;;
     layout_version)     printf '0.172.0' ;;
+    # transcript em texto da sessao impl: cada bloco abre com uma linha de
+    # papel. O agente fala nos blocos "codex"; os outros sao o prompt, os
+    # comandos com a saida, os patches, o raciocinio e o rodape (medido nos
+    # logs reais da 0.172.0). O painel so le marcadores no bloco do agente.
+    transcript_agent)   printf 'codex' ;;
+    transcript_other)   printf 'user|exec|thinking|apply patch|tokens used' ;;
     # estado gravavel sob --isolate (medido no aceite A2)
     state_dirs)         printf '%s\n' "${CODEX_HOME:-$HOME/.codex}" ;;
     # protecao do estado sob --isolate: o resto do diretorio fica somente

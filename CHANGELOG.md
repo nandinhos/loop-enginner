@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- O painel só move as tasks com o que o agente diz. O texto que o engine
+  imprime não conta mais: saída de comando, código, patch e o próprio
+  prompt. Antes, um `printf 'LOOP-TASK 1 DONE'` impresso numa saída de
+  comando marcava a task como feita, e um JSON de lista de tarefas impresso
+  zerava o estado. O adapter do Codex declara os blocos do transcript
+  (`transcript_agent`, `transcript_other`). No stream JSON, só o texto do
+  assistente conta. Em texto puro (AGY, OpenCode), nada muda. A prova está
+  no [STATUS](docs/STATUS.md).
 - O relatório lê os tokens de cada log pelo formato do provider que o
   escreveu. Antes, o texto que o engine imprimia entrava na conta, e a
   contagem real se perdia. O caso visto foi uma fixture de teste no run

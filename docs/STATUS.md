@@ -232,7 +232,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
 | Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-term` | supervisor fez 3 retomadas num run real do codex |
-| Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI) | — |
+| Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI), `test-stream-markers` (só o que o agente diz move as tasks) | — |
 | `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, refeito na v0.9.1 e na v0.10.4; run real isolado aprovado nos quatro na v0.12.0. |
 | Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |
 | Compatibilidade de providers (`layout_version`, avisos e medição de escritas recusadas) | `test-provider-version`, `test-isolate-drift-hint` e `test-measure-layout` (fixtures de trace e run isolado com `strace` e Codex mockado) | — |
@@ -290,6 +290,12 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 
   Evidência em `~/projects/loop-enginner-audit/defeitos-v0.13.1/`. AGY e
   OpenCode não informam tokens, e o texto deles não conta.
+- O estado final das tasks do painel foi comparado, antes e depois da
+  correção, nas 96 sessões impl reais da auditoria. Ficaram iguais as 54 em
+  texto puro, as 4 do Claude e 31 das 38 do Codex. Nessas 31 estão os 8
+  marcadores do agente do run `482dfff`. As 7 diferenças do Codex eram
+  marcadores ou listas de tarefas impressos dentro de blocos `exec` ou
+  `apply patch`. Evidência em `~/projects/loop-enginner-audit/defeitos-v0.13.1/`.
 - A rodada de Debug Sistemático e a extração de lições (`LOOP-LESSON`)
   só foram exercitadas com mock (`test-debug-round`, `test-lessons`). No
   dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.

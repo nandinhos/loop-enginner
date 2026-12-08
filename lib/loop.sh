@@ -1228,6 +1228,12 @@ stream_watch() {
   local -a decl_task=() decl_lvl=() decl_path=()
   local next=0 activity="" line tool val tid status idx
   local agent_list_used=0 inferred_max=0 marker_used=0
+  local papel="" evento=0 aceita=1 cab_agente="" cab_outros=""
+  # Transcript em blocos com linha de papel (campos opcionais do adapter).
+  if [ -n "${LOOP_ENGINNER_PROVIDER:-}" ]; then
+    cab_agente="$(fallback_provider_meta_opt "$LOOP_ENGINNER_PROVIDER" transcript_agent 2>/dev/null)" || cab_agente=""
+    cab_outros="$(fallback_provider_meta_opt "$LOOP_ENGINNER_PROVIDER" transcript_other 2>/dev/null)" || cab_outros=""
+  fi
 
   # Titulos das tasks, para casar caminho de arquivo -> task.
   if [ -n "$phase_file" ]; then
@@ -1362,87 +1368,109 @@ stream_watch() {
   sw_flush
 
   while IFS= read -r line; do
-    # marcadores podem vir em qualquer bloco de texto do assistente
-    case "$line" in
-      *LOOP-TASK*) sw_markers "$line" ;;
-    esac
+    # So o que o agente diz move as tasks; texto que o engine imprime (saida
+    # de comando, codigo, patch, o proprio prompt) nao.
+    # - Transcript em blocos (o adapter declara transcript_agent e
+    #   transcript_other): depois da primeira linha de papel, so o bloco do
+    #   agente vale, e nenhuma linha e evento JSON.
+    # - Stream JSON: cada evento e uma linha que comeca por {"; marcador so no
+    #   texto do assistente.
+    # - Texto puro: marcador em qualquer linha, como antes.
+    if [ -n "$cab_agente" ]; then
+      if [ "$line" = "$cab_agente" ]; then papel=agente
+      elif [[ "|$cab_outros|" == *"|$line|"* ]]; then papel=outro
+      fi
+    fi
+    evento=0; aceita=1
+    if [ -n "$papel" ]; then
+      [ "$papel" = agente ] || aceita=0
+    else
+      case "$line" in
+        '{"type":"assistant"'*'"content":[{"type":"text"'*) evento=1 ;;
+        '{"'*) evento=1; aceita=0 ;;
+      esac
+    fi
+    if [ "$aceita" -eq 1 ] && [[ "$line" == *LOOP-TASK* ]]; then sw_markers "$line"; fi
     [ "$marker_used" -eq 1 ] && agent_list_used=1   # a reserva por arquivo cala
-    case "$line" in
-      # --- lista de tarefas: TaskCreate / TaskUpdate (CLI 2.x) --------------
-      *'"name":"TaskCreate"'*)
-        val=$(json_str "$line" subject) || val=""
-        pending_create+=("$val")
-        activity="planejando: $val"
-        # A lista do agente assumiu: descarta o que a reserva tinha inferido.
-        if [ "$agent_list_used" -eq 0 ]; then
+    # A lista de tarefas e a atividade vem so de eventos do stream JSON.
+    if [ "$evento" -eq 1 ]; then
+      case "$line" in
+        # --- lista de tarefas: TaskCreate / TaskUpdate (CLI 2.x) --------------
+        *'"name":"TaskCreate"'*)
+          val=$(json_str "$line" subject) || val=""
+          pending_create+=("$val")
+          activity="planejando: $val"
+          # A lista do agente assumiu: descarta o que a reserva tinha inferido.
+          if [ "$agent_list_used" -eq 0 ]; then
+            agent_list_used=1
+            st=()
+          fi
+          sw_flush
+          ;;
+        *'"task":{"id":"'*)
+          val="${line#*'"task":{"id":"'}"; val="${val%%\"*}"
+          # chave vazia aborta o bash ("bad array subscript"): a linha pode ser
+          # so texto impresso pelo engine, nao um evento da lista de tarefas
+          if [ -n "$val" ]; then
+            next=$((next + 1))
+            idx_of["$val"]="$next"
+            st["$next"]="pending"
+            [ ${#pending_create[@]} -gt 0 ] && pending_create=("${pending_create[@]:1}")
+            sw_flush
+          fi
+          ;;
+        *'"name":"TaskUpdate"'*)
+          tid=$(json_str "$line" taskId) || tid=""
+          status=$(json_str "$line" status) || status=""
+          idx=""   # idem: sem taskId nao ha o que atualizar
+          [ -z "$tid" ] || idx="${idx_of["$tid"]:-$tid}"
+          if [[ "$idx" =~ ^[0-9]+$ ]] && [ -n "$status" ]; then
+            st["$idx"]=$(agent_status_to_loop "$status")
+            case "$status" in
+              in_progress) sw_say "task $idx em execucao" ;;
+              completed)   sw_say "task $idx concluida" ;;
+            esac
+            sw_flush
+          fi
+          ;;
+        # --- lista de tarefas: TodoWrite (CLI anterior) -----------------------
+        *'"name":"TodoWrite"'*)
+          local rest="$line" chunk i2=0
           agent_list_used=1
           st=()
-        fi
-        sw_flush
-        ;;
-      *'"task":{"id":"'*)
-        val="${line#*'"task":{"id":"'}"; val="${val%%\"*}"
-        # chave vazia aborta o bash ("bad array subscript"): a linha pode ser
-        # so texto impresso pelo engine, nao um evento da lista de tarefas
-        if [ -n "$val" ]; then
-          next=$((next + 1))
-          idx_of["$val"]="$next"
-          st["$next"]="pending"
-          [ ${#pending_create[@]} -gt 0 ] && pending_create=("${pending_create[@]:1}")
+          while [[ "$rest" == *'"status":"'* ]]; do
+            chunk="${rest#*'"status":"'}"
+            status="${chunk%%\"*}"
+            i2=$((i2 + 1))
+            st["$i2"]=$(agent_status_to_loop "$status")
+            rest="$chunk"
+          done
+          activity="atualizou a lista de tarefas"
           sw_flush
-        fi
-        ;;
-      *'"name":"TaskUpdate"'*)
-        tid=$(json_str "$line" taskId) || tid=""
-        status=$(json_str "$line" status) || status=""
-        idx=""   # idem: sem taskId nao ha o que atualizar
-        [ -z "$tid" ] || idx="${idx_of["$tid"]:-$tid}"
-        if [[ "$idx" =~ ^[0-9]+$ ]] && [ -n "$status" ]; then
-          st["$idx"]=$(agent_status_to_loop "$status")
-          case "$status" in
-            in_progress) sw_say "task $idx em execucao" ;;
-            completed)   sw_say "task $idx concluida" ;;
+          ;;
+        # --- atividade corrente ----------------------------------------------
+        *'"type":"tool_use"'*)
+          tool=$(json_str "$line" name) || tool=""
+          case "$tool" in
+            Bash)
+              val=$(json_text "$line" description) || val=$(json_text "$line" command) || val=""
+              activity="bash: ${val:0:60}"
+              ;;
+            Edit|Write|NotebookEdit)
+              val=$(json_str "$line" file_path) || val=""
+              activity="$tool: $(basename -- "${val:-?}")"
+              [ -n "$val" ] && sw_infer_from_file "$val"
+              ;;
+            Read|Glob|Grep)
+              activity="lendo o projeto ($tool)"
+              ;;
+            ToolSearch|"") ;;
+            *) activity="$tool" ;;
           esac
           sw_flush
-        fi
-        ;;
-      # --- lista de tarefas: TodoWrite (CLI anterior) -----------------------
-      *'"name":"TodoWrite"'*)
-        local rest="$line" chunk i2=0
-        agent_list_used=1
-        st=()
-        while [[ "$rest" == *'"status":"'* ]]; do
-          chunk="${rest#*'"status":"'}"
-          status="${chunk%%\"*}"
-          i2=$((i2 + 1))
-          st["$i2"]=$(agent_status_to_loop "$status")
-          rest="$chunk"
-        done
-        activity="atualizou a lista de tarefas"
-        sw_flush
-        ;;
-      # --- atividade corrente ----------------------------------------------
-      *'"type":"tool_use"'*)
-        tool=$(json_str "$line" name) || tool=""
-        case "$tool" in
-          Bash)
-            val=$(json_text "$line" description) || val=$(json_text "$line" command) || val=""
-            activity="bash: ${val:0:60}"
-            ;;
-          Edit|Write|NotebookEdit)
-            val=$(json_str "$line" file_path) || val=""
-            activity="$tool: $(basename -- "${val:-?}")"
-            [ -n "$val" ] && sw_infer_from_file "$val"
-            ;;
-          Read|Glob|Grep)
-            activity="lendo o projeto ($tool)"
-            ;;
-          ToolSearch|"") ;;
-          *) activity="$tool" ;;
-        esac
-        sw_flush
-        ;;
-    esac
+          ;;
+      esac
+    fi
     # Reemite a linha original quando quiet=0 para que o stdout do loop-enginner
     # continue contendo o texto do provider (fallback, logs) e o teste
     # legado possa capturar via $(loop-enginner ...). No dashboard (quiet=1) suprime

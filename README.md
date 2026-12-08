@@ -463,8 +463,12 @@ bash tests/run-tests.sh   # suíte completa (a mesma do CI no GitHub Actions)
     `config`, `status` e `doctor`;
   - opcionais: `_gate0`, `_result_failed`, `_escalate`, `_models` (catálogo
     do menu do `config`), `_auth_args` (autenticação no `doctor`), além dos
-    campos `verify_default_model`, `task_protocol` e `limit_pattern` do
-    `_meta`;
+    campos `verify_default_model`, `task_protocol`, `limit_pattern`,
+    `transcript_agent` e `transcript_other` do `_meta`. Os dois últimos
+    descrevem um transcript em texto com blocos abertos por uma linha de
+    papel: a linha do bloco em que o agente fala e as linhas, separadas por
+    `|`, dos blocos que não são dele. O painel só aceita marcador `LOOP-TASK`
+    no bloco do agente;
   - nem o núcleo nem a CLI têm caso por provider. A CLI guarda só listas de
     ordem (`CLI_PROVIDERS`, menu do `config`, autenticação do `doctor`) e
     textos de ajuda e de menu que citam providers. `test-cli-provider-facts`
