@@ -25,9 +25,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
     está em `v0.13.0-debug-9cb8b94`.
 - A rodada de debug ainda não foi exercitada com engine real: nenhuma fase
   esgotou os ciclos.
-- Lições candidatas do operador (L1–L3) aguardam a curadoria do humano, em
-  `~/projects/loop-enginner-audit/v0.13.0-debug-9cb8b94/licoes-candidatas.md`.
-  Não vão para a memória nem para o repositório sem a escolha dele.
+- Lições do operador (L1–L4): o humano decidiu manter todas. Estão na
+  memória do operador e, as de protocolo, em
+  [Lições acumuladas](dogfood/README.md#lições-acumuladas).
 - Defeitos conhecidos, sem correção:
   - o painel mostra sempre `heartbeat parado`, porque `META[pid_start]`
     nunca é gravado (desde `49da058`, também na v0.12.0);
@@ -43,8 +43,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. Humano: curadoria das lições candidatas e ok de push da `dev`, sem tag.
-   Push só com o ok dele.
+1. Push da `dev`, sem `main` e sem tag, autorizado pelo humano. Conferir o
+   CI remoto verde na `dev`.
 2. Refazer a fase 2 do ciclo C sobre a `dev` nova, já com a rodada de
    debug (teto de 3 ciclos + 1 rodada). O plano precisa da tabela completa
    de resolução de caminhos:
