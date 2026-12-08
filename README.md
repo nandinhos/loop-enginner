@@ -407,8 +407,12 @@ tools/measure-layout.sh PROVIDER --analisar DIR
 O primeiro comando exige `strace` e isolamento com bubblewrap. Ele consome
 cota ao rodar uma fase em um repositório descartável, com limite de
 30 minutos. O diretório privado `medicao-layout.*`, sob
-`${TMPDIR:-/tmp}`, guarda os traces e os metadados. O resumo exibe o
-caminho com a mesma máscara dos demais dados. O segundo comando
+`${TMPDIR:-/tmp}`, guarda os traces, os metadados e o repositório
+descartável, com os logs e o estado da sessão para diagnóstico. O resumo
+exibe esse caminho e as versões só com a máscara de HOME, usuário e
+máquina. As demais linhas também mascaram identificadores e números
+longos, e as que ficam iguais depois da máscara somam a contagem. O
+`--analisar` recusa uma `versao` fora do formato numérico. O segundo comando
 reanalisa esses arquivos com a HOME do ambiente e o `layout_version` do
 adapter, sem executar o provider.
 

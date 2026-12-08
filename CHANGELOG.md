@@ -6,7 +6,10 @@
   fase isolada e reanalisar traces sem consumir cota. O resumo mascara
   dados pessoais, verifica a integridade básica das credenciais e indica
   quando atualizar o `layout_version`. O CI instala `strace` para validar
-  a medição com um provider mockado.
+  a medição com um provider mockado. O diretório da medição mantém os logs
+  e o estado da sessão. As versões e esse caminho saem sem a máscara
+  numérica, e as linhas que ficam iguais depois da máscara somam a
+  contagem.
 
 - Recusa Laravel Sail no preflight com `--isolate` antes de executar a
   sonda no host. O gate 2 isolado roda sem o socket do Docker. A prova com

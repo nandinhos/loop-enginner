@@ -5,8 +5,10 @@ export LC_ALL=C
 unset CDPATH
 umask 077
 
+# Modos: padrão mascara tudo; literal troca só HOME, usuário e máquina
+# (versões e caminho do DIR); chave preserva a contagem do último campo.
 mascarar() {
-  MEDIDA_USUARIO="$usuario" MEDIDA_MAQUINA="$maquina" awk '
+  MEDIDA_MODO="${1:-}" MEDIDA_USUARIO="$usuario" MEDIDA_MAQUINA="$maquina" awk '
     function literal(s, de, para,    i, r) {
       if (de == "") return s
       while ((i = index(s, de))) {
@@ -19,6 +21,7 @@ mascarar() {
       h = ENVIRON["HOME"]
       usuario = ENVIRON["MEDIDA_USUARIO"]
       maquina = ENVIRON["MEDIDA_MAQUINA"]
+      modo = ENVIRON["MEDIDA_MODO"]
       hex = "[[:xdigit:]]"
       uuid = hex hex hex hex
       uuid = uuid uuid "-" uuid "-" uuid "-" uuid "-" uuid uuid uuid
@@ -26,13 +29,21 @@ mascarar() {
       for (i = 2; i <= 12; i++) longo = longo hex
     }
     {
-      s = literal($0, h, "~")
+      s = $0
+      fim = ""
+      if (modo == "chave" && match(s, /\t[0-9]+$/)) {
+        fim = substr(s, RSTART)
+        s = substr(s, 1, RSTART - 1)
+      }
+      s = literal(s, h, "~")
       s = literal(s, usuario, "<usuario>")
       s = literal(s, maquina, "<maquina>")
-      gsub(uuid, "<id>", s)
-      gsub(longo hex "*", "<id>", s)
-      gsub(/[0-9][0-9][0-9]+/, "<n>", s)
-      print s
+      if (modo != "literal") {
+        gsub(uuid, "<id>", s)
+        gsub(longo hex "*", "<id>", s)
+        gsub(/[0-9][0-9][0-9]+/, "<n>", s)
+      }
+      print s fim
     }'
 }
 
@@ -202,18 +213,24 @@ analisar() {
   done
   validar_dirs "$dir/dirs"
   versao="$(cat -- "$dir/versao")" || recusar 'Não foi possível ler versao.'
+  # A versão sai sem a máscara numérica, então só passa no formato numérico.
+  [[ -z "$versao" || "$versao" = ausente || "$versao" =~ ^[0-9]+(\.[0-9]+)+$ ]] ||
+    recusar 'versao fora do formato numérico.'
   local resumo
   resumo="$(cat -- "$dir/run")" || recusar 'Não foi possível ler run.'
   linhas="$(contar "$dir" 2>/dev/null)" || {
     [ "$?" != 3 ] || recusar 'Trace partido: use strace com -ff.'
     recusar 'Não foi possível analisar o trace.'
   }
-  {
-    printf 'versao\t%s\nlayout_version\t%s\n' "${versao:-ausente}" "$layout_version"
-    printf '%s\n' "$resumo"
-  } | mascarar
+  printf 'versao\t%s\nlayout_version\t%s\n' "${versao:-ausente}" "$layout_version" |
+    mascarar literal
+  printf '%s\n' "$resumo" | mascarar
   if [ -n "$linhas" ]; then
-    printf '%s\n' "$linhas" | mascarar | LC_ALL=C sort | cut -f2-
+    # Agrupa depois da máscara: chaves que ficam iguais somam a contagem.
+    printf '%s\n' "$linhas" | mascarar chave |
+      awk -F '\t' '{ n = $NF; sub(/\t[0-9]+$/, ""); soma[$0] += n }
+        END { for (k in soma) print k "\t" soma[k] }' |
+      LC_ALL=C sort | cut -f2-
   fi
   status='' commit='' alerta='' credencial=''
   local chave valor
@@ -239,7 +256,7 @@ analisar() {
   fi
   if [ -n "$versao" ] && [ "$versao" != ausente ] && [ "$versao" != "$layout_version" ]; then
     printf 'atualize layout_version de %s para %s em adapters/%s.sh\n' \
-      "$layout_version" "$versao" "$provider" | mascarar
+      "$layout_version" "$versao" "$provider" | mascarar literal
   fi
 }
 
@@ -277,8 +294,9 @@ medir() {
   fi
   dir="$(mktemp -d -- "${base%/}/medicao-layout.XXXXXXXX")" || recusar 'Não foi possível criar o diretório privado.'
   repo="$dir/repo"
-  # A medição guarda metadados e traces. O checkout e os logs da sessão são descartáveis.
-  trap 'rm -rf -- "$repo"; printf "diretorio\t%s\n" "$dir" | mascarar' EXIT
+  # O DIR guarda metadados, traces e o repo descartável com os logs e o
+  # estado da sessão, para diagnosticar um run que falhou.
+  trap 'printf "diretorio\t%s\n" "$dir" | mascarar literal' EXIT
 
   printf '%s\n' "$dirs" > "$dir/dirs"
   validar_dirs "$dir/dirs"

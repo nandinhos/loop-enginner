@@ -69,6 +69,15 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   AGY 1.5.26 saíram 0, sem linha `dentro`. O Codex 0.172.0 saiu 4 (run
   falho no gate de verificação, sem causa fechada) e o OpenCode não rodou.
   Detalhes em `medicao-NOTAS.md`, na mesma pasta de evidência.
+- **Correção da ferramenta depois da medição (commit do operador, fora do
+  juiz):** o DIR mantém o repositório descartável com os logs e o estado
+  da sessão; versões e caminho do DIR saem só com a máscara literal; as
+  linhas são agrupadas depois da máscara, sem mascarar a contagem. Prova:
+  `test-measure-layout` vermelho nas três classes contra `8f28e1a` e verde
+  com a correção, com o modo real rodando. O `--analisar` dos traces reais
+  manteve as saídas (Claude 0, AGY 0, Codex 4), juntou as 5 linhas
+  repetidas do Claude numa só e passou a indicar `2.1.337` para `2.1.339`
+  e `1.5.25` para `1.5.26`.
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.

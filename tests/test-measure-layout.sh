@@ -54,8 +54,8 @@ TRACE
 sed 's|"/tmp"|"/h"|g' "$D/tr.2" > "$D/tr.3"
 analyze 3
 cat > "$TMP/esperado" <<'TSV'
-versao	0.<n>.0
-layout_version	0.<n>.0
+versao	0.172.0
+layout_version	0.172.0
 status	finished
 commit	sim
 alerta	nao
@@ -113,7 +113,19 @@ mkdir("/h/.codex/Z-38d4f87b-32b4-4fa2-93f1-771e987b0cf8", 0700) = -1 EROFS (Read
 mkdir("/h/.codex/A-abcDEF012345", 0700) = -1 EROFS (Read-only file system)
 mkdir("/h/.codex/n-123", 0700) = -1 EROFS (Read-only file system)
 TRACE
+# Chaves iguais depois da máscara viram uma linha, e a contagem não é mascarada.
+cat > "$D/tr.14" <<'TRACE'
+mkdir("/h/.codex/tmp.1234", 0700) = -1 EROFS (Read-only file system)
+mkdir("/h/.codex/tmp.5678", 0700) = -1 EROFS (Read-only file system)
+TRACE
+for _ in $(seq 150); do
+  printf '%s\n' 'mkdir("/h/.codex/repetido", 0700) = -1 EROFS (Read-only file system)'
+done >> "$D/tr.14"
 analyze 3
+assert grep -Fxq $'dentro\t~/.codex\ttmp.<n>\t2' "$TMP/out"
+assert grep -Fxq $'dentro\t~/.codex\trepetido\t150' "$TMP/out"
+[ -z "$(awk -F '\t' -v OFS='\t' 'NF > 2 { NF--; print }' "$TMP/out" | LC_ALL=C sort | uniq -d)" ] ||
+  fail 'chave repetida depois da máscara'
 for entry in . x cwd-preservado origem destino link-duro link-simbolico arquivo criado removido truncado A-\<id\> Z-\<id\> n-\<n\>; do
   assert grep -Fxq $'dentro\t~/.codex\t'"$entry"$'\t1' "$TMP/out"
 done
@@ -159,9 +171,15 @@ assert grep -Fq credencial "$TMP/err"
 run_fixture
 analyze 0
 assert_not grep -Fq 'atualize layout_version' "$TMP/out"
-printf '9.8.7\n' > "$D/versao"
+printf '0.173.0\n' > "$D/versao"
 analyze 0
-assert grep -Fxq 'atualize layout_version de 0.<n>.0 para 9.8.7 em adapters/codex.sh' "$TMP/out"
+assert grep -Fxq $'versao\t0.173.0' "$TMP/out"
+assert grep -Fxq 'atualize layout_version de 0.172.0 para 0.173.0 em adapters/codex.sh' "$TMP/out"
+# Versão fora do formato numérico é recusada, nunca impressa sem máscara.
+printf 'pessoa007-1.2.3\n' > "$D/versao"
+analyze 2
+assert grep -Fq versao "$TMP/err"
+assert_not grep -Fq pessoa007 "$TMP/out" "$TMP/err"
 : > "$D/versao"
 analyze 0
 assert grep -Fxq $'versao\tausente' "$TMP/out"
@@ -199,7 +217,8 @@ if ! why="$(isolate_check 2>&1)"; then
 fi
 _isolation_lock "$BASHPID"
 
-export HOME="$TMP/home" CODEX_HOME="$TMP/home/.codex" TMPDIR="$TMP/runtime"
+# Três dígitos no TMPDIR: o caminho do DIR sai só com a máscara literal.
+export HOME="$TMP/home" CODEX_HOME="$TMP/home/.codex" TMPDIR="$TMP/runtime-123"
 mkdir -p "$CODEX_HOME" "$TMPDIR"
 printf 'credencial-fixture-privada\n' > "$CODEX_HOME/auth.json"
 chmod 600 "$CODEX_HOME/auth.json"
@@ -228,7 +247,11 @@ chmod +x "$TMP/bin/codex"
 
 for apaga in 1 0; do
   rc=0
+  antes="$(find "$TMPDIR" -maxdepth 1 -name 'medicao-layout.*' | LC_ALL=C sort)"
   MEDICAO_APAGA="$apaga" "$TOOL" codex > "$TMP/out" 2> "$TMP/err" || rc=$?
+  novo="$(find "$TMPDIR" -maxdepth 1 -name 'medicao-layout.*' | LC_ALL=C sort |
+    comm -13 <(printf '%s\n' "$antes") -)"
+  [ -n "$novo" ] && [ "$novo" = "${novo%%$'\n'*}" ] || fail "medição sem DIR novo único: $novo"
   case "$apaga:$rc" in
     1:3) assert grep -Eq '^dentro[[:space:]]+~/\.codex[[:space:]]+congelado[[:space:]]+1$' "$TMP/out" ;;
     0:0) assert_not grep -Eq '^(dentro|indeterminado)[[:space:]]' "$TMP/out" ;;
@@ -236,7 +259,10 @@ for apaga in 1 0; do
   esac
   assert grep -Fxq $'versao\t9.8.7' "$TMP/out"
   assert grep -Fxq $'credencial\tok' "$TMP/out"
-  assert grep -q "^diretorio[[:space:]]" "$TMP/out"
+  assert grep -Fxq $'diretorio\t'"$novo" "$TMP/out"
+  # Os logs e o estado da sessão ficam no DIR para diagnóstico.
+  assert test -f "$novo/repo/.loop-enginner/state/run.tsv"
+  assert grep -rFq 'TASK 1: DONE' "$novo/repo/.loop-enginner/logs"
   assert test -f "$CODEX_HOME/congelado/entrada"
   [ -z "$(find "$TMPDIR" -name 'loop-enginner-estado.*' -print -quit)" ] ||
     fail 'sobrou raiz privada do isolamento'

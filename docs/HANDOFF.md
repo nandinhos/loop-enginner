@@ -4,10 +4,10 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-07)
+## Onde estamos (2026-12-08)
 
 - v0.12.0 publicada: `main` em `3a9193f`, tag `v0.12.0`.
-- `dev` local em `6079d46`, à frente da `origin/dev` (`8d82de4`, CI verde no
+- `dev` local à frente da `origin/dev` (`8d82de4`, CI verde no
   run `47963404165`), sem push. Desde a v0.12.0, ela tem:
   - fase 1 do ciclo C, a versão verificada do layout e o aviso de deriva
     (`41ac614`);
@@ -29,9 +29,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
     (`~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436`).
 - Release v0.13.0 parada na medição real: Claude e AGY saíram 0, o Codex
   saiu 4 (verificação falhou, causa não fechada) e o OpenCode não rodou
-  (`medicao-NOTAS.md` na pasta acima). A ferramenta apaga os logs da
-  sessão junto com o repo descartável, mascara números de versão com `<n>`
-  e repete linhas iguais depois da máscara.
+  (`medicao-NOTAS.md` na pasta acima).
+- Os três defeitos da ferramenta achados na medição estão corrigidos num
+  commit do operador, fora do juiz (prova no [STATUS](STATUS.md)): o DIR
+  mantém os logs e o estado da sessão, as versões saem sem `<n>` e as
+  linhas são agrupadas depois da máscara. A remedição usa o script
+  `mede.sh SUFIXO PROVIDER...` do operador, que grava em
+  `medicao-PROVIDER-SUFIXO` sem tocar nas pastas anteriores.
 - A rodada de debug ainda não foi exercitada com engine real: nenhuma fase
   esgotou os ciclos.
 - Lições do operador (L1–L4): o humano decidiu manter todas. Estão na
@@ -52,15 +56,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. Humano: decidir como seguir com a medição do Codex.
-   - Recomendado: corrigir na ferramenta os três defeitos achados na
-     medição, sem cota e com teste vermelho na base:
-     - manter os logs e o estado do repo descartável no `DIR`;
-     - não mascarar números de versão;
-     - agrupar depois da máscara.
-
-     Depois, medir de novo o Codex e o OpenCode (cota).
-   - Alternativa: medir de novo só o Codex agora, sem os logs.
+1. Humano: ok de cota para medir de novo o Codex e o OpenCode (até 4
+   sessões curtas). Se o Codex sair 4 de novo, os logs da sessão no DIR
+   permitem fechar a causa antes de qualquer outra medição.
 2. Com os quatro em saída 0:
    - atualizar o `layout_version` do Claude (2.1.339) e do AGY (1.5.26),
      junto com as versões fixadas em `tests/test-provider-version.sh`;
