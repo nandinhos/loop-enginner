@@ -47,6 +47,16 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolamento, a sonda cria esse arquivo. O juiz lacrado (base `482dfff`)
   confirmou a falha no código-base (J3) e aprovou 58 suítes, com zero
   falhas e saída 0 (J4).
+- **Dogfood v0.13.0-debug (2026-12-07, base `482dfff`, Codex):** 3 fases
+  em 2h 39m, com 2, 1 e 2 ciclos. Todos os segundos ciclos vieram do
+  gate 3; nenhuma fase chegou à rodada de debug. Resultado do `ciclo.sh`:
+  `VEREDITO: APROVADO`, com juiz final de 58 suítes verdes, selo intacto,
+  `alerts.tsv` vazio e revisão R1–R5 sem bloqueio. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.0-debug-482dfff`. O primeiro run,
+  sobre `9cb8b94`, foi abortado no ciclo 2: o leitor do stream caía com o
+  código que o engine imprimia. A correção é `833d447`. Neste run, o leitor
+  não falhou nenhuma vez. Na `dev` integrada (`5d59d8a`), a suíte
+  `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` dá 58 de 58, com saída 0.
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.
@@ -205,6 +215,9 @@ provider ativo. O OpenCode não emite esse sinal. As suítes
   Corrigido na v0.10.1 (`test-isolate-sockets`, 10 mutantes pegos). As
   versões v0.10.1 a v0.10.3 não tiveram run real próprio; a verificação
   real seguinte foi a da v0.10.4 (2026-12-05).
+- A rodada de Debug Sistemático e a extração de lições (`LOOP-LESSON`)
+  só foram exercitadas com mock (`test-debug-round`, `test-lessons`). No
+  dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).

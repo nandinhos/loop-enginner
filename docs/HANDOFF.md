@@ -7,60 +7,43 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Onde estamos (2026-12-07)
 
 - v0.12.0 publicada: `main` em `3a9193f`, tag `v0.12.0`.
-- Ciclo C (deriva do layout, [plano](dogfood/PLANO-v0.13.0.md)) parou na
-  fase 2. A fase 1 passou (juiz final APROVADO, 54 suítes verdes, revisão
-  R1–R5 sem bloqueio) e está na `dev` em `41ac614`, sem push. A fase 2
-  (`tools/measure-layout.sh`) reprovou no gate 3 nos três ciclos. Cada
-  ciclo achou uma lacuna nova na resolução de caminhos, que a
-  especificação não definia. Evidência: `~/projects/loop-enginner-audit/v0.13.0-7bbbdec`
-  (logs, estado e prompts em `worktree-runtime/`). Worktree e branch do
-  ciclo removidos depois do arquivamento.
-- Defeitos de produto achados no ciclo C:
-  - o supervisor retoma às cegas a fase esgotada pelos gates, até 3 vezes
-    com 3 ciclos cada. O operador interrompeu a retomada 1/3. Agora o
-    `ciclo.sh` passa `LOOP_ENGINNER_MAX_RECOVERIES=0`;
-  - o painel mostra sempre `proc 0 · heartbeat parado`, porque
-    `watch_process_count` exige `META[pid_start]`, que o loop nunca grava
-    (desde `49da058`; também na v0.12.0 publicada).
-- Primeiro run do ciclo `v0.13.0-debug` (base `9cb8b94`) abortado pelo
-  operador no ciclo 2 da fase 1, por um defeito do runner:
-  - no ciclo 1, o codex imprimiu um trecho de `lib/loop.sh` com o código
-    do leitor do stream;
-  - a linha `*'"name":"TaskUpdate"'*)` casou no próprio leitor, que
-    abortou com `bad array subscript`;
-  - com ele caíram o `tee` e o engine. O gate 0 reprovou sem a causa no
-    log do ciclo.
+- A `dev` local está à frente da `origin/dev`, sem push. Ela tem:
+  - fase 1 do ciclo C, a versão verificada do layout e o aviso de deriva
+    (`41ac614`);
+  - correção do leitor do stream (`833d447`). Commit do operador, fora do
+    juiz; prova: `test-stream-watch-safety` vermelho na base e suíte verde;
+  - ciclo `v0.13.0-debug` ([plano](dogfood/PLANO-v0.13.0-debug.md)),
+    integrado por fast-forward:
+    - `331cbd7`: rodada de debug no limite de ciclos; o supervisor não
+      retoma fase reprovada pelos gates;
+    - `f200b5d`: lições `LOOP-LESSON` e `loop-enginner lessons`;
+    - `5d59d8a`: Sail recusado sob `--isolate`.
 
-  Corrigido na `dev`: guardas no leitor, falha dele contida, e o teste
-  `test-stream-watch-safety` vermelho na base. O juiz final, rodado sobre
-  o trabalho parcial do ciclo 2, mostrou que a especificação não
-  autorizava os snapshots da ajuda que as fases 1 e 2 mudam. Fases e
-  autorizações foram corrigidas. Evidência:
-  `~/projects/loop-enginner-audit/v0.13.0-debug-9cb8b94` (`run.log`,
-  `ciclo.out`, `juiz-final.txt`, `worktree-runtime/`,
-  `worktree-parcial-ciclo2.*`, `licoes-candidatas.md`). Worktree e branch
-  removidos.
-- Revisão automática de segurança (2026-12-07), sobre código anterior a C:
-  - com `--isolate` e teste via Sail, o preflight executa no host o
-    `vendor/bin/sail` do worktree. Vai para a fase 3 do ciclo
-    `v0.13.0-debug`;
-  - sockets UNIX abstratos: risco residual já documentado, por decisão
-    do humano.
+    `VEREDITO: APROVADO`, juiz final 58/58, R1–R5 sem bloqueio. Evidência
+    em `~/projects/loop-enginner-audit/v0.13.0-debug-482dfff`, com
+    `revisao-R1-R5.md`. O primeiro run, abortado por defeito do runner,
+    está em `v0.13.0-debug-9cb8b94`.
+- A rodada de debug ainda não foi exercitada com engine real: nenhuma fase
+  esgotou os ciclos.
+- Lições candidatas do operador (L1–L3) aguardam a curadoria do humano, em
+  `~/projects/loop-enginner-audit/v0.13.0-debug-9cb8b94/licoes-candidatas.md`.
+  Não vão para a memória nem para o repositório sem a escolha dele.
+- Defeitos conhecidos, sem correção:
+  - o painel mostra sempre `heartbeat parado`, porque `META[pid_start]`
+    nunca é gravado (desde `49da058`, também na v0.12.0);
+  - código impresso pelo engine com `LOOP-TASK n START` ou `TodoWrite`
+    ainda mexe no estado das tasks do painel. É cosmético e não derruba a
+    sessão.
+- Sockets UNIX abstratos continuam como risco residual documentado, por
+  decisão do humano.
 
 ## Próxima ação
 
-1. Ciclo `v0.13.0-debug` ([plano](dogfood/PLANO-v0.13.0-debug.md)):
-   - rodada de Debug Sistemático no limite de ciclos;
-   - lições curadas pelo usuário (`loop-enginner lessons`);
-   - Sail recusado sob `--isolate`.
-
-   Refazer do zero sobre a `dev` com a correção do leitor:
-   - o humano roda o `prepara.sh`. O `vars.sh` gera sozinho o runner e a
-     auditoria da nova base;
-   - o operador dispara o `ciclo.sh` com o ok de cota do humano. O run
-     abortado já consumiu cerca de 1,5 ciclo.
-2. Refazer a fase 2 do ciclo C, com o runner novo (3 ciclos + 1 rodada).
-   O plano precisa da tabela completa de resolução de caminhos:
+1. Humano: curadoria das lições candidatas e ok de push da `dev`, sem tag.
+   Push só com o ok dele.
+2. Refazer a fase 2 do ciclo C sobre a `dev` nova, já com a rodada de
+   debug (teto de 3 ciclos + 1 rodada). O plano precisa da tabela completa
+   de resolução de caminhos:
    - absoluto, como está;
    - `*at` relativo, contra o próprio `AT_FDCWD</d>` ou `N</d>`;
    - sem `at`, contra o último diretório conhecido, por `chdir` absoluto,
@@ -71,13 +54,18 @@ retomada, confronte este arquivo com `git status` e `git log`.
    Trace com `strace -ff -y --seccomp-bpf -qq -e trace=%file,fchdir`. As
    linhas reais de fixture estão em
    `~/projects/loop-enginner-audit/v0.13.0-7bbbdec/fixtures-strace-y.txt`.
-   Nos ciclos que já rodam com a rodada, arquive
-   `.loop-enginner/state/lessons.tsv` do worktree antes do `uninstall`
-   (que apaga o `state/`): é a entrada da curadoria do humano. Com o
-   supervisor novo, o `ciclo.sh` passa de `MAX_RECOVERIES=0` para `1`
-   (só a trava é retomada, uma vez); o ok de cota precisa contar isso.
+
+   Antes do run:
+   - listar as saídas visíveis que a fase muda e autorizar os snapshots
+     correspondentes;
+   - decidir se o `ciclo.sh` passa de `MAX_RECOVERIES=0` para `1` (só a
+     trava é retomada, uma vez). O ok de cota precisa contar isso.
+
+   Antes do `uninstall`, arquivar `.loop-enginner/state/lessons.tsv` do
+   worktree, que é a entrada da curadoria. Pede `prepara.sh` e ok de cota
+   do humano.
 3. Release v0.13.0 (minor) com C e a rodada de debug: medição dos quatro
-   providers com `tools/measure-layout.sh` (pede o ok de cota do humano),
+   providers com `tools/measure-layout.sh` (ok de cota do humano),
    `doctor`, CI, `main`, tag.
 
 ## Decisões pendentes do humano
