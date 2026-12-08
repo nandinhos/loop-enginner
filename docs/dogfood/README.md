@@ -294,3 +294,13 @@ e o `--sandbox` do `agy` no modo impl (avaliar se restringe a escrita ao workspa
 - A autorização de cota conta ciclos, mas o supervisor de runners
   anteriores a `v0.13.0-debug` reabre a fase esgotada. Até o runner ter a
   rodada de debug, o run do dogfood passa `LOOP_ENGINNER_MAX_RECOVERIES=0`.
+- Num dogfood, o engine imprime o código e as fixtures do próprio projeto.
+  Quem lê a saída da sessão tem que tratá-la como texto não confiável e
+  falhar sem derrubar a sessão. Em `v0.13.0-debug`, o leitor do stream caiu
+  com o próprio código (corrigido em `833d447`), e o `report.md` contou os
+  tokens de uma fixture de teste (ainda aberto, no HANDOFF).
+- A ajuda, o `status`, o relatório e o painel estão congelados em
+  `tests/snapshots/`, que o J1 trata como consolidado. A fase que muda uma
+  dessas saídas diz a mudança exata, manda regenerar o snapshot e o
+  autoriza no `.tsv`. As outras fases dizem que não mudam nenhum. O
+  protótipo do operador cobre também as tarefas de documentação.
