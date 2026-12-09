@@ -61,21 +61,20 @@ retomada, confronte este arquivo com `git status` e `git log`.
     adapter do Codex).
   - `661886b`: `pid_start` gravado, painel com `processo ativo`
     (`test-watch-heartbeat`).
-  - `0a5ab8e`: README com o modelo e o esforço da verificação do Codex.
+  - `0a5ab8e`: README com o modelo e o esforço da verificação do Codex;
+  - `f05cf53`: STATUS com o limite conhecido da leitura dos marcadores.
 
   Os detectores falham contra a `dev`. A comparação antes/depois nos logs
   reais da auditoria está em `~/projects/loop-enginner-audit/defeitos-v0.13.1`.
-  Na ponta da branch, a suíte com `CI_REQUIRE_BWRAP=1` deu 63 de 63, com
-  saída 0 e sem `PULADO`.
+  Na ponta da branch (`f05cf53`), a suíte com `CI_REQUIRE_BWRAP=1` deu 63
+  de 63, com saída 0 e sem `PULADO`.
 - Lição do debug salva na memória do operador por decisão do humano:
   quando um remendo trata um caso, generalize a classe e prove com um
   controle negativo.
 - Defeitos conhecidos: os três que estavam abertos (heartbeat, marcadores
   impressos e tokens do relatório) estão corrigidos na `fix/v0.13.1`. Até a
   integração, a `dev` ainda tem esses defeitos, e a v0.13.0 sai com eles.
-  Limite conhecido da correção dos marcadores: no Codex, uma linha de saída
-  de comando que seja exatamente `codex` abre um bloco do agente até a
-  próxima linha de papel.
+  O limite conhecido da correção dos marcadores está no STATUS da branch.
 - Sockets UNIX abstratos continuam como risco residual documentado, por
   decisão do humano.
 
