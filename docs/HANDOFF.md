@@ -20,17 +20,50 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Implementação do ciclo encerrada por decisão do humano: nada obrigatório
   em aberto.
 
-## Próxima ação
+## Próxima ação — plano para a v0.13.2 (cota autorizada pelo humano em 2026-12-09)
 
-Nenhuma obrigatória. Opcionais, cada uma com o ok do humano:
+Ordem: A (debug real no `spadaer`), B (remedir Claude e AGY), C (release
+patch). Parar e reportar na primeira falha que não seja a esperada.
 
-1. Remedir Claude e AGY nas versões instaladas (2.1.340 e 1.5.27; layouts
-   verificados em 2.1.339 e 1.5.26, o `doctor` avisa a deriva):
-   `~/projects/loop-enginner-audit/operador/mede.sh r5 claude agy` e
-   atualizar os `layout_version` (patch). Consome cota.
-2. Exercitar a rodada de Debug Sistemático com engine real (até hoje só
-   com mock): um plano descartável cuja fase esgote os ciclos. Consome
-   cota.
+**A. Rodada de Debug Sistemático com engine real no `spadaer`**
+(`~/projects/spadaer`, branch `dev` limpa em `9d2f7df`).
+- Fatos levantados: Laravel 12 + Livewire 4 com Sail (`vendor/bin/sail`)
+  e MySQL no Docker (`DB_HOST=mysql`). Os testes de `tests/Unit/Services`
+  usam banco, então o gate 2 roda via Sail (`detect_sail`, lib/loop.sh),
+  com os containers de pé. Como o `--isolate` recusa Sail, o run é sem
+  `--isolate`.
+- A0. Antes de desenhar, ler o gatilho exato da rodada (lib/loop.sh,
+  `DEBUG_ROUNDS`; `tests/test-debug-round.sh`) e o fluxo `LOOP-LESSON`.
+- A1. Preparar: `vendor/bin/sail up -d`, conferir que
+  `vendor/bin/sail test --testsuite Unit` fica verde, e criar a branch
+  descartável `loop/debug-real` a partir da `dev`.
+- A2. Defeito semeado num commit da branch descartável: um bug sutil num
+  service (`BoxService` ou `CommissionService`) com teste que falha. A task
+  descreve só o sintoma, de forma que o remendo óbvio não passe no gate 2.
+- A3. `loop-enginner install`; run com
+  `--engine codex --max-cycles 1 --debug-rounds 1 --test-cmd '<o teste>'`.
+  Entregar ao humano o comando do `watch`.
+- A4. Critério: a rodada abriu (estado `debug_round`, `causes.md` e
+  `last-cause.txt`) e houve lição pendente. Um resultado final verde ou
+  `gates_exhausted` vale como prova, desde que registrado. Se a rodada não
+  abrir porque o ciclo 1 passou, endurecer o defeito e repetir.
+- A5. Evidência em `~/projects/loop-enginner-audit/debug-real-spadaer/`.
+  Depois: `loop-enginner uninstall`, voltar para a `dev` e apagar a branch
+  descartável. O `git status` do `spadaer` tem que ficar igual ao de antes.
+
+**B. Remedir Claude e AGY**
+- `~/projects/loop-enginner-audit/operador/mede.sh r5 claude agy`. Os
+  dois têm que sair 0, sem `dentro` e com credencial `ok`, e o
+  `confere-cred.sh` tem que dar 0 nos dois.
+- O novo `layout_version` é a versão de cada um no `stdout.txt` da
+  medição (podem já ter mudado de novo). Atualizar
+  `tests/test-provider-version.sh` e a nota em `medicao-NOTAS.md`.
+
+**C. Release v0.13.2**
+- STATUS: tirar "Não provado" da rodada de debug e citar a prova do passo
+  A; registrar o layout remedido. CHANGELOG, `VERSION`, suíte completa,
+  push da `dev`, CI, `main` por fast-forward e tag. O humano já autorizou
+  publicar ao fim deste plano.
 
 ## Decisões pendentes do humano
 
