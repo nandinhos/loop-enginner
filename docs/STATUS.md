@@ -4,13 +4,16 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.0 em 2026-12-09. Traz a rodada de Debug Sistemático
+- **Versão:** 0.13.1 em 2026-12-09, patch que corrige quatro defeitos da
+  0.13.0 no painel, no relatório e no verificador. A 0.13.0, do mesmo dia, traz a rodada de Debug Sistemático
   no limite de ciclos, com lições `LOOP-LESSON`, e a versão verificada do
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 59 de 59
-  local e no CI remoto na release v0.13.0, com saída 0 e sem `PULADO`: run
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 63 de 63
+  local na release v0.13.1, com saída 0 e sem `PULADO`. O CI remoto da
+  v0.13.1 fica registrado no [HANDOFF](HANDOFF.md). Na v0.13.0, deu 59 de 59
+  local e no CI remoto, com saída 0 e sem `PULADO`: run
   `48230860582` na `dev` e `48231982844` na `main`, ambos em `80a87aa`,
   com a tag `v0.13.0`. O modo real de `test-measure-layout` rodou no CI. Na v0.12.0, deu 52 de 52 local e no CI remoto (run `47715790993`, `main` em `3a9193f`), com
   `test-isolate-claude` e `test-isolate-opencode` exercitados no CI e sem
@@ -302,17 +305,12 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   só foram exercitadas com mock (`test-debug-round`, `test-lessons`). No
   dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
-- Defeitos conhecidos da v0.13.0, corrigidos para a v0.13.1 na branch
-  `fix/v0.13.1`:
-  - o painel mostra sempre `heartbeat parado`, porque o estado não grava
-    `pid_start`;
-  - texto impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexe nas
-    tasks do painel;
-  - o `report.md` conta tokens de texto impresso pelo engine;
-  - o verificador reprova uma task escrita como ação sem conferir o estado
-    que ela pede.
-- O Claude e o AGY se atualizaram sozinhos depois da medição: no dia da
-  release, estavam instalados o 2.1.340 e o 1.5.27. O `doctor` mostra o
+- Até a v0.13.0, o painel mostrava sempre `heartbeat parado`, e texto
+  impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexia nas tasks. O
+  `report.md` contava tokens de texto impresso, e o verificador reprovava
+  task escrita como ação sem conferir o estado. Corrigido na v0.13.1.
+- O Claude e o AGY se atualizaram sozinhos depois da medição: em
+  2026-12-09, estavam instalados o 2.1.340 e o 1.5.27. O `doctor` mostra o
   aviso de deriva para os dois até uma nova medição.
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).

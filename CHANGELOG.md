@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+## v0.13.1 — 2026-12-09
+
+Corrige quatro defeitos da v0.13.0: o painel com `heartbeat parado`, as
+tasks movidas por texto impresso, os tokens contados de texto impresso e o
+verificador que reprovava task escrita como ação.
+
 - O README diz que o esforço do `config.toml` do Codex também fica de fora
   nas sessões do loop. Diz ainda que a sessão de verificação do Codex não
   recebe `--model` nem `--effort`, e apresenta `LOOP_ENGINNER_VERIFY_MODEL`.
