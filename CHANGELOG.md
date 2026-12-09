@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+## v0.13.2 — 2026-12-09
+
+Corrige o verificador que não achava o log do gate 2 e reprovava "a suíte
+passa" com a suíte verde, defeito achado no primeiro debug com engine real
+num projeto real (clone do `spadaer`). Remede o layout do Claude Code e do
+AGY.
+
 - O prompt do verificador (gate 3) traz o caminho absoluto do log do gate 2
   do ciclo. Antes, mandava conferir "o log de teste da própria fase" sem
   dizer onde ele fica. O log mora em `.loop-enginner/`, que fica no

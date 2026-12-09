@@ -4,14 +4,20 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.1 em 2026-12-09, patch que corrige quatro defeitos da
-  0.13.0 no painel, no relatório e no verificador. A 0.13.0, do mesmo dia, traz a rodada de Debug Sistemático
+- **Versão:** 0.13.2 em 2026-12-09, patch que dá ao verificador o caminho
+  do log do gate 2, defeito achado no primeiro debug com engine real num
+  projeto real, e remede o layout do Claude Code e do AGY. A 0.13.1, do
+  mesmo dia, corrige quatro defeitos da 0.13.0 no painel, no relatório e no
+  verificador. A 0.13.0 traz a rodada de Debug Sistemático
   no limite de ciclos, com lições `LOOP-LESSON`, e a versão verificada do
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 63 de 63
-  local e no CI remoto na release v0.13.1, com saída 0 e sem `PULADO`: run
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 64 de 64
+  local na release v0.13.2 (`test-verify-log-path` nova), com saída 0 e sem
+  `PULADO`, em 8m 26s; o CI remoto entra no registro de pós-publicação. Na
+  v0.13.1, deu 63 de 63
+  local e no CI remoto, com saída 0 e sem `PULADO`: run
   `48238593575` na `dev` e `48239819330` na `main`, ambos em `4dde301`,
   com a tag `v0.13.1`. Na v0.13.0, deu 59 de 59
   local e no CI remoto, com saída 0 e sem `PULADO`: run
@@ -48,7 +54,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   preservação no uninstall. O juiz lacrado da fase 2, base `482dfff`,
   confirmou a falha da suíte nova no código-base (J3) e aprovou
   57 suítes, com zero falhas e saída 0 (J4).
-- **Caminho do log do gate 2 no prompt do verify (não lançado):** no run
+- **Caminho do log do gate 2 no prompt do verify (v0.13.2):** no run
   real 2 do debug no clone do `spadaer` (Claude haiku, verify sonnet), o
   gate 2 deu verde e o verificador reprovou duas vezes a task "a suíte do
   projeto passa", com "Não havia log da fase". Ele tentou rodar os testes
@@ -64,7 +70,25 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   (`<nenhum>`, gate 3 reprovado com o gate 2 verde), verde com a correção.
   Dois mutantes são pegos: caminho sempre do ciclo 1 e caminho relativo. O
   bloco de recuperação do prompt de correção nomeia os diretórios, e o rg
-  com caminho explícito os lista (6 e 4 arquivos).
+  com caminho explícito os lista (6 e 4 arquivos). Prova real (run 3, runner
+  `c77ccdf`, a mesma configuração do run 2): o prompt do verify trouxe o
+  caminho absoluto do log, que existia e terminava em `exit=0`, e o
+  verificador confirmou as 3 tasks; a fase passou no ciclo 1, em 2m 11s. O
+  log do Claude não guarda a trilha de ferramentas: a prova é a virada do
+  resultado com a mesma configuração.
+- **Debug real no clone do `spadaer` (2026-12-09):** 3 runs com engine
+  real, `--max-cycles 1 --debug-rounds 1`, sobre o lote de caixas com
+  colisão de número (defeito real, nada plantado). Run 1, Codex
+  gpt-6.2-sol: verde no ciclo 1, em 5m 02s. Run 2, Claude haiku com verify
+  sonnet: o ciclo 1 ficou vermelho no gate 3 por falso negativo do
+  verificador (item acima); a rodada 1/1 abriu de verdade, com o protocolo
+  e a trilha no prompt, a lição extraída com os cinco campos e
+  `validada=nao`, e o relatório com a lição. `lessons list` e `lessons keep`
+  funcionaram, e a lição mantida entrou no prompt de debug seguinte
+  (gerado sem cota com `LOOP_ENGINNER_LIB_ONLY=1`). Run 3: verde no ciclo 1
+  com a correção. O `spadaer` original ficou igual à linha de base, e a
+  evidência tem 0 valores sensíveis do `.env`. Evidência em
+  `~/projects/loop-enginner-audit/debug-real-spadaer` (`RESULTADO.md`).
 - **Sail sob isolamento:** o preflight recusa Sail com `--isolate` antes da
   sonda no host, pois o gate 2 roda sem o socket do Docker.
   `test-isolate-sail.sh` verifica a saída de erro e a ausência de chamadas
@@ -324,9 +348,17 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   `apply patch`. Evidência em `~/projects/loop-enginner-audit/defeitos-v0.13.1/`.
   Limite conhecido: no Codex, uma linha de saída de comando que seja
   exatamente `codex` abre um bloco do agente até a próxima linha de papel.
-- A rodada de Debug Sistemático e a extração de lições (`LOOP-LESSON`)
-  só foram exercitadas com mock (`test-debug-round`, `test-lessons`). No
-  dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.
+- A rodada de Debug Sistemático sobre um vermelho com causa no código ou
+  na especificação não foi provada com engine real. A mecânica foi provada
+  no run 2 do debug real no clone do `spadaer` (Claude haiku), mas o
+  gatilho foi o falso negativo do verificador, corrigido na v0.13.2. Nos
+  runs 1 e 3, e no dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.
+- No relatório, o rodapé de tokens do verify do Codex pode sair intercalado
+  com as linhas `TASK` do stdout (`[codex] tokens used`, `TASK 3: DONE`,
+  `[codex] 31,395`). O parser espera o número na linha seguinte e mostra
+  `parcial (1/2 logs com contagem)`. No modo texto, o modelo do cabeçalho
+  do Codex (`model: gpt-6.2-sol`) não é lido, e sai `Observado: n/d nos
+  logs`. Visto no run 1 do debug real, sem correção.
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Até a v0.13.0, o painel mostrava sempre `heartbeat parado`, e texto
   impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexia nas tasks. O
