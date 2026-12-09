@@ -6,56 +6,31 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-09)
 
-- v0.13.0 publicada em 2026-12-09: `main` e `origin/main` em `80a87aa`,
-  com a tag anotada `v0.13.0`. O CI ficou verde na `dev` (run
-  `48230860582`, 59 de 59, com o modo real de `test-measure-layout`) e na
-  `main` (run `48231982844`). O conteúdo está no
-  [CHANGELOG](../CHANGELOG.md); a medição dos quatro providers e os
-  defeitos conhecidos, no [STATUS](STATUS.md).
-- A `dev` é a `main` mais este registro de pós-publicação.
-- As branches remotas integradas (`feat/isolamento`,
-  `fix/isolamento-sockets` e `fix/isolate-sockets`) foram apagadas no push
-  da release, depois de conferir que eram ancestrais da `origin/main`. No
-  remoto ficaram só `dev` e `main`.
-- O Claude e o AGY se atualizaram sozinhos depois da medição: estão
-  instalados o 2.1.340 e o 1.5.27, e os layouts foram verificados em
-  2.1.339 e 1.5.26. O `doctor` mostra o aviso de deriva para os dois.
-- Correções para a v0.13.1 prontas na branch local `fix/v0.13.1` (base
-  `236d970`, sem push):
-  - `be412c2`, `32b2eab`: o verificador confere o estado de task escrita
-    como ação (`test-verify-prompt`; A/B com o Codex em
-    `~/projects/loop-enginner-audit/ab-prompt-verify-7bd9355`);
-  - `ea653ce`: tokens do relatório só pelo formato de cada provider
-    (`test-report-tokens`);
-  - `0b7b621`: o painel só move tasks com o que o agente diz
-    (`test-stream-markers`);
-  - `661886b`: `pid_start` gravado, painel com `processo ativo`
-    (`test-watch-heartbeat`);
-  - `0a5ab8e`, `f05cf53`: README da verificação do Codex e limite
-    conhecido dos marcadores no STATUS.
-
-  Os detectores falham contra a `dev`. A evidência está em
-  `~/projects/loop-enginner-audit/defeitos-v0.13.1`. Na ponta da branch
-  (`f05cf53`), a suíte com `CI_REQUIRE_BWRAP=1` deu 63 de 63.
-- A rodada de debug ainda não foi exercitada com engine real: nenhuma fase
-  esgotou os ciclos.
-- Sockets UNIX abstratos continuam como risco residual documentado, por
-  decisão do humano.
+- v0.13.1 publicada em 2026-12-09: `main` e `origin/main` em `4dde301`,
+  tag anotada `v0.13.1`. CI verde na `dev` (run `48238593575`, 63 de 63)
+  e na `main` (run `48239819330`). Ela corrige quatro defeitos da v0.13.0: o
+  painel com `heartbeat parado`, as tasks movidas por texto impresso, os
+  tokens contados de texto impresso e o verificador que reprovava task
+  escrita como ação. Provas no [STATUS](STATUS.md); evidência em
+  `~/projects/loop-enginner-audit/defeitos-v0.13.1`.
+- A v0.13.0 saiu no mesmo dia (`80a87aa`, tag `v0.13.0`), com os quatro
+  providers medidos sob `--isolate`.
+- A `dev` é a `main` mais este registro. Branches: só `dev` e `main`, no
+  local e no remoto; nenhuma worktree.
+- Implementação do ciclo encerrada por decisão do humano: nada obrigatório
+  em aberto.
 
 ## Próxima ação
 
-1. v0.13.1: rebase da `fix/v0.13.1` sobre a `dev`. São esperados
-   conflitos em dois arquivos:
-   - `CHANGELOG.md`: os bullets da branch estão no "Não lançado" antigo,
-     que virou a v0.13.0. Eles vão para o novo "Não lançado".
-   - `docs/STATUS.md`: na linha da suíte e em "Não provado", os defeitos
-     corrigidos saem da lista de defeitos conhecidos.
+Nenhuma obrigatória. Opcionais, cada uma com o ok do humano:
 
-   Em seguida: suíte (63 ou mais), push da `dev` com o ok do humano, CI,
-   `main` e tag `v0.13.1`.
-2. Opcional, com ok de cota: remedir Claude e AGY nas versões instaladas
-   (`~/projects/loop-enginner-audit/operador/mede.sh r5 claude agy`) e
-   atualizar os `layout_version` (patch).
+1. Remedir Claude e AGY nas versões instaladas (2.1.340 e 1.5.27; layouts
+   verificados em 2.1.339 e 1.5.26, o `doctor` avisa a deriva):
+   `~/projects/loop-enginner-audit/operador/mede.sh r5 claude agy` e
+   atualizar os `layout_version` (patch). Consome cota.
+2. Exercitar a rodada de Debug Sistemático com engine real (até hoje só
+   com mock): um plano descartável cuja fase esgote os ciclos. Consome
+   cota.
 
 ## Decisões pendentes do humano
 

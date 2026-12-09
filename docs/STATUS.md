@@ -11,8 +11,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 63 de 63
-  local na release v0.13.1, com saída 0 e sem `PULADO`. O CI remoto da
-  v0.13.1 fica registrado no [HANDOFF](HANDOFF.md). Na v0.13.0, deu 59 de 59
+  local e no CI remoto na release v0.13.1, com saída 0 e sem `PULADO`: run
+  `48238593575` na `dev` e `48239819330` na `main`, ambos em `4dde301`,
+  com a tag `v0.13.1`. Na v0.13.0, deu 59 de 59
   local e no CI remoto, com saída 0 e sem `PULADO`: run
   `48230860582` na `dev` e `48231982844` na `main`, ambos em `80a87aa`,
   com a tag `v0.13.0`. O modo real de `test-measure-layout` rodou no CI. Na v0.12.0, deu 52 de 52 local e no CI remoto (run `47715790993`, `main` em `3a9193f`), com
