@@ -10,8 +10,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 59 de 59
-  local na release v0.13.0, com saída 0 e sem `PULADO`. O CI remoto da
-  release fica registrado no [HANDOFF](HANDOFF.md). Na v0.12.0, deu 52 de 52 local e no CI remoto (run `47715790993`, `main` em `3a9193f`), com
+  local e no CI remoto na release v0.13.0, com saída 0 e sem `PULADO`: run
+  `48230860582` na `dev` e `48231982844` na `main`, ambos em `80a87aa`,
+  com a tag `v0.13.0`. O modo real de `test-measure-layout` rodou no CI. Na v0.12.0, deu 52 de 52 local e no CI remoto (run `47715790993`, `main` em `3a9193f`), com
   `test-isolate-claude` e `test-isolate-opencode` exercitados no CI e sem
   `Terminate orphan process`. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
