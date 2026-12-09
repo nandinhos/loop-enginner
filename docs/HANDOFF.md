@@ -27,12 +27,14 @@ retomada, confronte este arquivo com `git status` e `git log`.
   - ciclo `v0.13.0-medicao`: `6079d46`, `tools/measure-layout.sh`,
     `VEREDITO: APROVADO` no 1º ciclo, juiz final 59/59, R1–R5 sem bloqueio
     (`~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436`).
-- Release v0.13.0 em medição: Claude e AGY saíram 0 (medidos com
-  `6079d46`, reanalisados com `8cbe6a2`) e o Codex saiu 0 na remedição
-  `r3` (reanalisada com a correção da thread encerrada). O OpenCode saiu 4
-  no `r3` porque o limite do plano do provider acabou na primeira sessão.
-  Isso não é defeito, mas a medição não vale (`medicao-NOTAS.md` na pasta
-  acima). O Codex tinha saído 4 duas vezes: o
+- Medição da release v0.13.0 concluída, com os quatro providers em saída
+  0. Claude e AGY foram medidos com `6079d46` e reanalisados com
+  `8cbe6a2`. O Codex saiu 0 na remedição `r3`, reanalisada com a correção
+  da thread encerrada. O OpenCode saiu 0 na `r4` (2026-12-09, `989f2a1`),
+  depois do login do humano num novo provider, com o modelo fixado em
+  `LOOP_ENGINNER_OPENCODE_MODEL=openai/gpt-6.1-terra-fast`. No `r3`, o
+  plano esgotado do provider anterior tinha parado a primeira sessão.
+  Detalhes em `medicao-NOTAS.md`, na pasta acima. O Codex tinha saído 4 duas vezes: o
   verificador leu a task, escrita como comando de escrita, como ordem
   para ele e recusou (corrigido no plano descartável em `5decb2a`).
 - Os três defeitos da ferramenta achados na medição estão corrigidos num
@@ -80,17 +82,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. Remedir o OpenCode quando o limite do plano do provider zerar ou houver
-   saldo, por decisão do humano: `mede.sh r4 opencode`, 2 sessões curtas.
-   Depois do run, `operador/confere-cred.sh CREDENCIAL DIR` confirma por
-   metadado que o DIR não guarda cópia da credencial.
-2. Com os quatro em saída 0:
+1. Os quatro saíram 0. Falta, com o ok do humano para a release:
    - atualizar o `layout_version` do Claude (2.1.339) e do AGY (1.5.26),
      junto com as versões fixadas em `tests/test-provider-version.sh`;
    - suíte completa e `doctor` com `ok` nos quatro;
    - commit de release, push, CI verde (modo real de `test-measure-layout`
      sem `PULADO`), `main` e tag `v0.13.0`.
-3. Depois da release: rebase de `fix/v0.13.1` sobre a `dev`, com os bullets
+2. Depois da release: rebase de `fix/v0.13.1` sobre a `dev`, com os bullets
    do CHANGELOG no novo "Não lançado". Em seguida, suíte, integração na
    `dev`, CI e v0.13.1.
 
