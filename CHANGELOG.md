@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- Os `layout_version` do Claude Code e do AGY passam para 2.1.340 e
+  1.5.27, remedidos de verdade sob `--isolate` em 2026-12-09 (`r5`). O
+  `doctor` deixa de mostrar o aviso de deriva para os dois. A prova está no
+  [STATUS](docs/STATUS.md).
+
 ## v0.13.1 — 2026-12-09
 
 Corrige quatro defeitos da v0.13.0: o painel com `heartbeat parado`, as

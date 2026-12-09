@@ -80,6 +80,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   - Codex 0.172.0 na remedição `r3`.
   - OpenCode 1.18.33 na `r4`, com o modelo fixado em
     `LOOP_ENGINNER_OPENCODE_MODEL`.
+  - Claude 2.1.340 e AGY 1.5.27 na remedição `r5` (2026-12-09, runner
+    `f7f6c07`), depois que os dois se atualizaram sozinhos. Os dois saíram
+    0, sem `dentro` nem `indeterminado`, com credencial `ok` e
+    `confere-cred.sh` em 0. Os `layout_version` passaram para essas versões
+    e o `doctor` mostra `layout verificado nesta versao` nos quatro.
 
   O caminho até aí está nos itens abaixo. Detalhes em `medicao-NOTAS.md`,
   na mesma pasta de evidência.
@@ -310,9 +315,6 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexia nas tasks. O
   `report.md` contava tokens de texto impresso, e o verificador reprovava
   task escrita como ação sem conferir o estado. Corrigido na v0.13.1.
-- O Claude e o AGY se atualizaram sozinhos depois da medição: em
-  2026-12-09, estavam instalados o 2.1.340 e o 1.5.27. O `doctor` mostra o
-  aviso de deriva para os dois até uma nova medição.
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).
 - Install global nesta máquina (`./install-global.sh`) não foi feito.

@@ -57,9 +57,10 @@ adapter_claude_meta() {
       printf '%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/claude"
       [ -z "${CLAUDE_CODE_TMPDIR:-}" ] || printf '%s\n' "$CLAUDE_CODE_TMPDIR"
       ;;
-    layout_version)     printf '2.1.339' ;;
+    layout_version)     printf '2.1.340' ;;
     # Em 2026-12-08, tools/measure-layout.sh (strace -ff de impl e verify
     # sob --isolate) nao achou escrita recusada no estado do provider.
+    # Remedido em 2026-12-09 (r5), com o mesmo resultado.
     # strace de impl e verify (2026-12-06): escritas em
     # projects, sessions, plugins/store e locks sob o state do XDG. O OAuth
     # usa .credentials.json e locks vizinhos. Caches, tarefas, histórico,
