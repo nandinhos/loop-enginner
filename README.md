@@ -183,7 +183,10 @@ de ao menos uma task `- [ ]`. Cada fase roda em sessão **nova**: o texto
 precisa ser autocontido (contexto, aceite, como testar). O verificador do
 gate 3 é somente leitura: confere o estado que cada task descreve, sem
 repetir a ação. Por isso, escreva a task pelo resultado que se pode
-conferir (arquivo, conteúdo, teste). Modelo completo em
+conferir (arquivo, conteúdo, teste). Para "a suíte passa", ele lê o log do
+gate 2 do ciclo, cujo caminho absoluto vem no prompt: o diretório
+`.loop-enginner/` fica no `.git/info/exclude`, e buscas com ripgrep não o
+listam. Modelo completo em
 [templates/PHASES.example.md](templates/PHASES.example.md).
 
 Sem argumento, o loop procura o plano nesta ordem: `.loop-enginner/PHASES.md`

@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- O prompt do verificador (gate 3) traz o caminho absoluto do log do gate 2
+  do ciclo. Antes, mandava conferir "o log de teste da própria fase" sem
+  dizer onde ele fica. O log mora em `.loop-enginner/`, que fica no
+  `.git/info/exclude`, e buscas com ripgrep não o listam. No debug real no
+  clone do `spadaer`, o verificador do Claude respondeu "Não havia log da
+  fase" com o gate 2 verde e reprovou duas vezes a task "a suíte do projeto
+  passa". Sem log (gate 2 sem comando), o prompt diz que não há log. A prova
+  está no [STATUS](docs/STATUS.md).
 - Os `layout_version` do Claude Code e do AGY passam para 2.1.340 e
   1.5.27, remedidos de verdade sob `--isolate` em 2026-12-09 (`r5`). O
   `doctor` deixa de mostrar o aviso de deriva para os dois. A prova está no

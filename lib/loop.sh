@@ -1701,6 +1701,30 @@ DEBUG
   echo "$prompt_file"
 }
 
+# Log do gate 2 de uma fase num ciclo. O gate 2 grava nele e o prompt do
+# verificador aponta para ele: os dois usam esta funcao para nao divergir.
+gate2_log_path() {
+  printf '%s/%s.test-%s.log' "$LOG_DIR" "${1%.md}" "$2"
+}
+
+# Linha do prompt do verificador sobre o log do gate 2 deste ciclo. O caminho
+# vai absoluto e explicito porque .loop-enginner/ fica no .git/info/exclude, e
+# buscas com ripgrep (Glob, Grep, rg --files, mesmo com --hidden) nao o
+# listam; sem o caminho, o verificador nao acha a prova do gate 2 (run real 2
+# do debug no clone do spadaer, 2026-12-09). Sem log, nao cita caminho.
+verify_gate2_log_line() {
+  local log
+  log="$(gate2_log_path "$1" "$2")"
+  case "$log" in /*) ;; *) log="$PWD/$log" ;; esac
+  if [ -f "$log" ]; then
+    printf -- '- Log de testes desta fase (gate 2 deste ciclo): `%s`. Ele fica num\n' "$log"
+    printf '%s\n' '  diretorio fora do Git, que buscas como Glob, Grep e rg nao listam: leia-o' \
+      '  direto por esse caminho.'
+  else
+    printf '%s\n' '- Nao ha log de testes desta fase: o gate 2 nao rodou neste ciclo.'
+  fi
+}
+
 build_verify_prompt() {
   local phase_file="$1" cycle="$2"
   local prompt_file="$PROMPT_DIR/${phase_file%.md}.verify-${cycle}.txt"
@@ -1749,6 +1773,9 @@ Execucao (headless — leia com atencao):
   teste da propria fase, e emita o veredito com base nisso.
 - No log de testes, `LOOP-ENGINNER-GATE2 exit=0` registra que o comando
   executado pelo loop terminou com sucesso, inclusive quando nao imprimiu saida.
+VERIFY
+    verify_gate2_log_line "$phase_file" "$cycle"
+    cat <<'VERIFY'
 - Emitir as linhas TASK e a ULTIMA coisa que voce faz e e OBRIGATORIO. Terminar o
   turno sem elas reprova a fase, mesmo que o codigo esteja correto. Se ficou sem
   evidencia suficiente para alguma task, emita INCOMPLETE para ela — nunca
@@ -2551,7 +2578,7 @@ run_phase() {
         state_gate "$phase_num" 2 skip
       fi
 
-      if ! gate2_tests_pass "$LOG_DIR/${phase_file%.md}.test-${cycle}.log"; then
+      if ! gate2_tests_pass "$(gate2_log_path "$phase_file" "$cycle")"; then
         state_gate "$phase_num" 2 fail
         LAST_GATE="gate 2 — suite de testes do projeto"
         GATE_CAUSE="${no_change_note}${GATE_CAUSE}"

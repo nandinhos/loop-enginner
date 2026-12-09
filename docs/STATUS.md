@@ -48,6 +48,23 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   preservação no uninstall. O juiz lacrado da fase 2, base `482dfff`,
   confirmou a falha da suíte nova no código-base (J3) e aprovou
   57 suítes, com zero falhas e saída 0 (J4).
+- **Caminho do log do gate 2 no prompt do verify (não lançado):** no run
+  real 2 do debug no clone do `spadaer` (Claude haiku, verify sonnet), o
+  gate 2 deu verde e o verificador reprovou duas vezes a task "a suíte do
+  projeto passa", com "Não havia log da fase". Ele tentou rodar os testes
+  no host, onde `DB_HOST=mysql` não resolve (exit 124). O log existia e
+  terminava em `LOOP-ENGINNER-GATE2 exit=0`, mas o prompt não dava o
+  caminho, e `.loop-enginner/` fica no `.git/info/exclude`: no clone,
+  `rg --files`, com ou sem `--hidden`, lista 0 arquivos dele, e com
+  `--no-ignore-vcs` lista 27. O mecanismo foi confirmado no rg, sem trilha
+  de ferramentas do verify: o log do Claude guarda só a resposta final.
+  Agora o prompt traz o caminho absoluto do log do ciclo e, sem log, diz
+  que não há. `test-verify-log-path` roda o loop com um verificador mock
+  que só acha o log pelo caminho do prompt: vermelho contra `dc14bb5`
+  (`<nenhum>`, gate 3 reprovado com o gate 2 verde), verde com a correção.
+  Dois mutantes são pegos: caminho sempre do ciclo 1 e caminho relativo. O
+  bloco de recuperação do prompt de correção nomeia os diretórios, e o rg
+  com caminho explícito os lista (6 e 4 arquivos).
 - **Sail sob isolamento:** o preflight recusa Sail com `--isolate` antes da
   sonda no host, pois o gate 2 roda sem o socket do Docker.
   `test-isolate-sail.sh` verifica a saída de erro e a ausência de chamadas
