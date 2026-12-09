@@ -4,13 +4,16 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.12.0 em 2026-12-06: os quatro providers (Codex, AGY,
-  Claude e OpenCode) rodam sob `--isolate`, cada um com layout de estado
-  medido por `strace`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 52 de 52
-  local e no CI remoto (run `47715790993`, `main` em `3a9193f`, tag
-  `v0.12.0`), com `test-isolate-claude` e `test-isolate-opencode`
-  exercitados no CI e sem `Terminate orphan process`. O runner não permite bwrap aninhado: lá o alias de ponta a
+- **Versão:** 0.13.0 em 2026-12-09. Traz a rodada de Debug Sistemático
+  no limite de ciclos, com lições `LOOP-LESSON`, e a versão verificada do
+  layout de cada provider, com aviso de deriva no `doctor` e no gate 0
+  isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
+  providers de verdade sob `--isolate`.
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 59 de 59
+  local na release v0.13.0, com saída 0 e sem `PULADO`. O CI remoto da
+  release fica registrado no [HANDOFF](HANDOFF.md). Na v0.12.0, deu 52 de 52 local e no CI remoto (run `47715790993`, `main` em `3a9193f`), com
+  `test-isolate-claude` e `test-isolate-opencode` exercitados no CI e sem
+  `Terminate orphan process`. O runner não permite bwrap aninhado: lá o alias de ponta a
   ponta do `test-isolate-sockets` é pulado com aviso. Para a v0.10.4,
   `test-isolate-alias` exercita a ligação entre o cálculo do alias e a
   máscara com sandboxes irmãos, e `test-ci-isolation` exige a suíte no CI.
@@ -65,10 +68,16 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   integrada (`6079d46`), a suíte `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`
   dá 59 de 59, com saída 0, e o modo real de `test-measure-layout` roda
   (não sai `PULADO`).
-- **Medição real da v0.13.0 (2026-12-08), incompleta:** Claude 2.1.339 e
-  AGY 1.5.26 saíram 0, sem linha `dentro`. O Codex 0.172.0 saiu 4 (run
-  falho no gate de verificação, sem causa fechada) e o OpenCode não rodou.
-  Detalhes em `medicao-NOTAS.md`, na mesma pasta de evidência.
+- **Medição real da v0.13.0 (2026-12-08 e 2026-12-09), completa:** os
+  quatro saíram 0, sem linha `dentro`.
+  - Claude 2.1.339 e AGY 1.5.26 na primeira medição. Os `layout_version`
+    deles passaram para essas versões.
+  - Codex 0.172.0 na remedição `r3`.
+  - OpenCode 1.18.33 na `r4`, com o modelo fixado em
+    `LOOP_ENGINNER_OPENCODE_MODEL`.
+
+  O caminho até aí está nos itens abaixo. Detalhes em `medicao-NOTAS.md`,
+  na mesma pasta de evidência.
 - **Correção da ferramenta depois da medição (commit do operador, fora do
   juiz):** o DIR mantém o repositório descartável com os logs e o estado
   da sessão; versões e caminho do DIR saem só com a máscara literal; as
@@ -99,8 +108,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **Medição `r3` do OpenCode (2026-12-08, `7bd9355`), sem valor:** saiu 4.
   A primeira sessão parou no aviso de limite do plano do provider
   esgotado, antes de criar `ola.txt`. A versão 1.18.33 é igual ao
-  `layout_version`. A credencial não ficou copiada no DIR. Remedir depois
-  que o limite zerar.
+  `layout_version`. A credencial não ficou copiada no DIR.
+- **Medição `r4` do OpenCode (2026-12-09, `989f2a1`):** saiu 0, com
+  `status finished`, commit e `TASK 1: DONE` no verify. O humano fez
+  login num novo provider, e o modelo ficou fixado em
+  `openai/gpt-6.1-terra-fast`. Só uma linha `fora`, sem `dentro` nem
+  `indeterminado`. A credencial não ficou copiada no DIR nem na evidência.
 - **Phase 1 da v0.10.4:** juiz lacrado local com `CI_REQUIRE_BWRAP=1`.
   No código base, o alias respondeu `PONG` de dentro do sandbox. Com a
   mudança, J3 confirmou a falha no base e J4 aprovou 46 suítes, com saída 0.
@@ -258,6 +271,18 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   só foram exercitadas com mock (`test-debug-round`, `test-lessons`). No
   dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
+- Defeitos conhecidos da v0.13.0, corrigidos para a v0.13.1 na branch
+  `fix/v0.13.1`:
+  - o painel mostra sempre `heartbeat parado`, porque o estado não grava
+    `pid_start`;
+  - texto impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexe nas
+    tasks do painel;
+  - o `report.md` conta tokens de texto impresso pelo engine;
+  - o verificador reprova uma task escrita como ação sem conferir o estado
+    que ela pede.
+- O Claude e o AGY se atualizaram sozinhos depois da medição: no dia da
+  release, estavam instalados o 2.1.340 e o 1.5.27. O `doctor` mostra o
+  aviso de deriva para os dois até uma nova medição.
 - Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
   ficou inconclusiva (o modelo não executou o comando).
 - Install global nesta máquina (`./install-global.sh`) não foi feito.

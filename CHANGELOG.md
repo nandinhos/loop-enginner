@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+## v0.13.0 — 2026-12-09
+
+Rodada de Debug Sistemático no limite de ciclos, versão verificada do
+layout de cada provider com aviso de deriva e ferramenta de medição do
+layout. Os quatro providers foram medidos de verdade sob `--isolate`.
+
 - Adiciona `tools/measure-layout.sh` para medir escritas recusadas em uma
   fase isolada e reanalisar traces sem consumir cota. O resumo mascara
   dados pessoais, verifica a integridade básica das credenciais e indica
@@ -26,9 +32,11 @@
   `last-cause.txt` falhar.
 - O supervisor encerra com relatório e estado `gates_exhausted` quando
   a fase esgota ciclos e rodadas com os gates vermelhos.
-- Registra os layouts verificados para Codex 0.172.0, AGY 1.5.25,
-  Claude Code 2.1.337 e OpenCode 1.18.33. Os snapshots de shell do Codex
-  passam a ser descartáveis sob `--isolate`.
+- Registra os layouts verificados para Codex 0.172.0, AGY 1.5.26,
+  Claude Code 2.1.339 e OpenCode 1.18.33. Os de AGY e Claude Code vêm da
+  medição real com `tools/measure-layout.sh`, em 2026-12-08, sem escrita
+  recusada no estado. Os snapshots de shell do Codex passam a ser
+  descartáveis sob `--isolate`.
 - O `doctor` informa divergências entre a versão instalada e a medida.
   Uma falha no gate 0 isolado com sinal recente de escrita recusada
   indica como medir novamente o layout do provider ativo.

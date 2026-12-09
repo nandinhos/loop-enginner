@@ -81,7 +81,9 @@ adapter_agy_meta() {
     limit_pattern)      printf '%s' 'Individual quota reached|RESOURCE_EXHAUSTED|"error_code"[[:space:]]*:[[:space:]]*429' ;;
     print_timeout)      printf '%s' "$timeout" ;;
     inactivity_timeout) duration_to_seconds "$inactivity" | tr -d '\n' || printf '1800' ;;
-    layout_version)     printf '1.5.25' ;;
+    layout_version)     printf '1.5.26' ;;
+    # Em 2026-12-08, tools/measure-layout.sh (strace -ff de impl e verify
+    # sob --isolate) nao achou escrita recusada no estado do provider.
     # estado gravavel sob --isolate (medido no aceite A2)
     state_dirs)         printf '%s\n' "$HOME/.gemini/antigravity-cli" "$HOME/.gemini/antigravity" "$HOME/.config/antigravity" ;;
     # protecao do estado sob --isolate: o resto fica somente leitura (bin,
