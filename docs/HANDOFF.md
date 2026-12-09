@@ -6,47 +6,64 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-09)
 
-- v0.13.1 publicada em 2026-12-09: `main` e `origin/main` em `4dde301`,
-  tag anotada `v0.13.1`. CI verde na `dev` (run `48238593575`, 63 de 63)
-  e na `main` (run `48239819330`). Ela corrige quatro defeitos da v0.13.0: o
-  painel com `heartbeat parado`, as tasks movidas por texto impresso, os
-  tokens contados de texto impresso e o verificador que reprovava task
-  escrita como ação. Provas no [STATUS](STATUS.md); evidência em
-  `~/projects/loop-enginner-audit/defeitos-v0.13.1`.
-- A v0.13.0 saiu no mesmo dia (`80a87aa`, tag `v0.13.0`), com os quatro
-  providers medidos sob `--isolate`.
-- A `dev` é a `main` mais este registro. Branches: só `dev` e `main`, no
-  local e no remoto; nenhuma worktree.
-- Implementação do ciclo encerrada por decisão do humano: nada obrigatório
-  em aberto.
+- O [PLANO-v0.13.2](PLANO-v0.13.2.md) rodou A e B e preparou C. A `dev`
+  local está 6 commits à frente da `origin/dev` (`2c30f28`): os 2 do plano,
+  `dc14bb5`, `c77ccdf`, a preparação da release `4e8126e` e este registro.
+  `main` e `origin/main` seguem em `4dde301` (v0.13.1). Árvore limpa.
+- **A (debug real no clone do `spadaer`):** 3 runs de engine real.
+  - Run 1 (Codex): verde no ciclo 1.
+  - Run 2 (Claude haiku): abriu a rodada por falso negativo do verificador,
+    que não achava o log do gate 2. Esse defeito do loop foi corrigido em
+    `c77ccdf`.
+  - Run 3: a mesma configuração do run 2 com a correção, verde no ciclo 1.
+
+  A mecânica da rodada ficou provada com engine real. A rodada sobre um
+  vermelho de código segue não provada: o critério A4 não foi cumprido, e
+  isso está registrado no STATUS. Evidência em
+  `~/projects/loop-enginner-audit/debug-real-spadaer` (`RESULTADO.md`,
+  `SHA256SUMS`). O `spadaer` original ficou igual à linha de base.
+- **B (remedição r5):** Claude 2.1.340 e AGY 1.5.27 saíram 0 e passaram a
+  ser os `layout_version` (`dc14bb5`). As notas estão em
+  `v0.13.0-medicao-3a8e436/medicao-NOTAS.md`.
+- **C:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` deu 64 de 64, com
+  saída 0 e sem `PULADO`. O `doctor` mostra `layout verificado nesta versao`
+  nos quatro providers. `VERSION` está em 0.13.2, e o CHANGELOG tem
+  `## v0.13.2 — 2026-12-09`.
 
 ## Próxima ação
 
-Executar o [PLANO-v0.13.2](PLANO-v0.13.2.md):
-- A: rodada de Debug Sistemático com engine real num clone descartável do
-  `spadaer`, sobre um defeito real (lote de caixas com colisão de número);
-- B: remedir o Claude e o AGY;
-- C: release v0.13.2.
+Publicar a v0.13.2, **com o ok do humano** (pedido na sessão de
+2026-12-09, ainda sem resposta):
 
-A cota está autorizada pelo humano para A e B, com as palavras dele
-registradas no plano. A publicação é confirmada com o humano na etapa C.
+1. `git push origin dev` e esperar o CI verde no SHA da `dev`.
+2. `git switch main && git merge --ff-only dev`, depois a tag anotada
+   `v0.13.2` na `main`.
+3. `git push origin main v0.13.2` e esperar o CI verde na `main`.
+4. Commit de pós-publicação na `dev`, com os runs do CI no STATUS e no
+   HANDOFF. Mover o plano para `docs/arquivo/` e indexá-lo no
+   `docs/arquivo/README.md`.
 
 ## Decisões pendentes do humano
 
+- Defeito do relatório visto no run 1, sem correção: o rodapé de tokens do
+  verify do Codex intercalado e o modelo `n/d` no modo texto (STATUS, "Não
+  provado"). Corrigir num patch ou deixar como limite conhecido?
+- Apagar o clone `~/projects/le-debug-spadaer`. Containers, volume e rede
+  dele já foram removidos.
+- Lições do operador candidatas a memória, ainda não gravadas:
+  1. um prompt que cita artefato do loop dá o caminho absoluto, porque
+     `.loop-enginner/` fica no exclude e o ripgrep não o lista;
+  2. nesta máquina, os pools de rede do Docker estão esgotados, e um clone
+     com Sail precisa de uma sub-rede explícita num override excluído;
+  3. um clone Laravel descartável precisa de `vendor/`, `.env` e
+     `public/build`.
+- `./install-global.sh`: a CLI não está no PATH. Os runs usaram o caminho
+  absoluto.
 - Repetir a sonda de bypass do AGY: exige aprovação no AGY ou desligar o
   hook do CEH. Não contornar.
 - Apagar o backup `plugins.bak-agy_iso_home` do AGY.
 - Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
   [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
-- **Segurança, fora deste repo: resolvido em 2026-12-01.** O humano
-  revogou e rotacionou os tokens antigos (Context7 e Nexusyn). A troca
-  para `${CONTEXT7_API_KEY}` foi commitada e está na `origin/main` dos
-  quatro repos públicos (`aidev-superpowers-v3-1`, `design-system-pro`,
-  `personal_fin`, `spadaer`), sem `ctx7sk-` no HEAD remoto. No
-  `design-system-pro` foi enviada só a correção (`078ec2b`); a `main` local
-  dele segue com 22 commits antigos não publicados mais a correção
-  (`013ccde`), que um rebase sobre a `origin/main` descarta como
-  duplicada.
 
 ## Regras que não mudam
 
