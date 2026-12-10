@@ -44,8 +44,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   cadeia, e o `run.tsv` registra `verify_model` e `verify_effort` iguais ao
   argv do verify, também depois de um fallback. Prova com mock, sem engine
   real: `bash tests/test-verify-effort.sh`, verde com a mudança e vermelha no
-  código-base `72243aa`. Não está provado com engine real que cada CLI aplica
-  o esforço recebido.
+  código-base `72243aa`. Com engine real, só o Claude tem prova (run 4 no
+  clone do `spadaer`, abaixo). Para Codex, AGY e OpenCode, não está provado
+  com engine real que a CLI aplica o esforço recebido.
 - **Modelo e esforço no painel (sem release):** a caixa ENGINE mostra
   `Modelo:`, `Esforço:` e `Verificador:` (modelo e esforço do gate 3, ou
   `desligado`), com `padrão` quando o loop não passa a opção e `—` em run
@@ -53,6 +54,22 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   com mock, sem engine real: `bash tests/test-watch-engine-box.sh`, verde com
   a mudança e vermelha no código-base `72243aa`; nos snapshots do painel
   mudam só as duas linhas renomeadas.
+- **Run 4 no clone do `spadaer` (2026-12-10, `e70cceb`, Claude 2.1.341):**
+  implementador `sonnet`/`medium`, verificador `sonnet` com
+  `LOOP_ENGINNER_VERIFY_EFFORT=high`, `--max-cycles 1 --debug-rounds 1`.
+  Ficou verde no ciclo 1, em 1m33s, com o gate 3 em "3/3 tasks confirmadas".
+  - As sessões gravadas pelo próprio Claude Code registram o
+    `output_config.effort` de cada pedido à API: 8 pedidos `medium` na
+    implementação e 3 `high` no verify, todos com `claude-sonnet-5-5`.
+  - O `run.tsv` traz `verify_effort high` e `verify_mode always`.
+  - O painel real mostra `Modelo: sonnet`, `Esforço: medium` e
+    `Verificador: sonnet, esforço high`.
+
+  A fachada prevista no plano não foi chamada, por erro do operador no
+  `PATH`, e as sessões a substituem. O `spadaer` original ficou igual à
+  linha de base. Evidência em
+  `~/projects/loop-enginner-audit/debug-real-spadaer/run4/` e na seção
+  "Run 4" do `RESULTADO.md`.
 - **Rodada de Debug Sistemático:** após esgotar os ciclos de uma fase, o
   loop abre por padrão uma rodada com a trilha de causas dos gates.
   Se a fase continuar reprovada, o supervisor gera o relatório e encerra
@@ -413,6 +430,13 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   Na tentativa 1 do dogfood v0.13.2-verify, a rodada abriu sobre um
   vermelho de ambiente (o `CLAUDE_MODEL` herdado) e gravou a causa certa,
   mas ele não estava no código nem na especificação.
+  No run 4 do `spadaer` (sonnet/medium, verify em `high`), o ciclo 1 passou
+  e a rodada não abriu.
+- O verify do Claude recebe `--allowedTools "Read,Glob,Grep"` junto com
+  `--dangerously-skip-permissions`, e isso não restringe as ferramentas: no
+  run 4, a sessão do verify usou `Bash` em 2 chamadas, ambas só leitura
+  (`git status`/`diff`, `cat`, `grep`). A barreira de somente leitura do
+  verify do Claude é só o prompt. Isso já valia antes da v0.13.2.
 - Lançado de dentro de uma sessão do Claude Code, o loop passa às sessões
   as variáveis dela (por exemplo `CLAUDE_EFFORT`). O adapter só remove
   `CLAUDECODE`. Não foi medido se a CLI usa `CLAUDE_EFFORT` quando não

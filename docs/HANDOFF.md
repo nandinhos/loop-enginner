@@ -6,10 +6,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-10)
 
-- O [PLANO-v0.13.2](PLANO-v0.13.2.md) rodou A e B e preparou C, e a onda
-  [PLANO-v0.13.2-verify](dogfood/PLANO-v0.13.2-verify.md), aprovada pelo
-  humano ("aprovo"), está nas etapas 0 a 4. A `dev` local está à frente da
-  `origin/dev` (`2c30f28`), e `main` e `origin/main` seguem em
+- A onda [PLANO-v0.13.2-verify](dogfood/PLANO-v0.13.2-verify.md), aprovada
+  pelo humano ("aprovo"), cumpriu as etapas 0 a 6. A `dev` local está à
+  frente da `origin/dev` (`2c30f28`), e `main` e `origin/main` seguem em
   `4dde301` (v0.13.1). Nada foi publicado.
 - **Dogfood aprovado (tentativa 2, base `72243aa`, Claude sonnet/medium):**
   2 fases no 1º ciclo, em 17m26s, com `VEREDITO: APROVADO`, revisão R1–R5
@@ -18,34 +17,35 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - A tentativa 1 (base `0cc85cb`) reprovou por ambiente: o `CLAUDE_MODEL`
   vazava para a suíte. A correção é `b2cc865`, e a evidência está em
   `~/projects/loop-enginner-audit/v0.13.2-verify-0cc85cb/tentativa-1/`.
-- O worktree `~/projects/loop-enginner-dogfood` e a branch
-  `dogfood/v0.13.2-verify` (já integrada) continuam lá. Os runners
-  `/tmp/le-runner-0cc85cb` e `/tmp/le-runner-72243aa` também.
-- **A (debug real no `spadaer`):** 3 runs reais. A mecânica da rodada
-  ficou provada, mas o critério A4 (vermelho de código) não. Evidência em
-  `~/projects/loop-enginner-audit/debug-real-spadaer`.
-- **B:** `layout_version` do Claude em 2.1.340 e do AGY em 1.5.27
-  (`dc14bb5`). O Claude já está em 2.1.341, e a remedição `r6` é a
-  etapa 6 do plano.
+- **Run 4 no clone do `spadaer` (etapa 5):** verde no ciclo 1, em 1m33s.
+  As sessões gravadas pelo Claude Code mostram `output_config.effort`
+  `medium` na implementação e `high` no verify. O painel real mostra as
+  três linhas novas. O A4 segue não provado. Evidência em
+  `debug-real-spadaer/run4/` (`RESULTADO.md`, `SHA256SUMS`). Clone
+  resetado e reinstalado, Sail desligado com `down -v`, original igual à
+  linha de base.
+- **Remedição `r6` do Claude (etapa 6):** 2.1.341, saída 0, sem
+  `dentro` (`85d74e0`). **O AGY se atualizou sozinho para 1.5.28** e o
+  `doctor` mostra deriva só nele (verificado em 1.5.27). O critério de
+  release "`doctor` com `ok` nos quatro" depende de uma remedição do AGY,
+  que gasta cota e não estava no plano.
+- O worktree `~/projects/loop-enginner-dogfood`, a branch
+  `dogfood/v0.13.2-verify` (já integrada) e os runners em `/tmp` continuam
+  lá.
 
 ## Próxima ação
 
-1. **Etapa 5, run 4 no clone do `spadaer`**, pela seção "Etapa 5" do
-   plano: preparação sem cota (reset para `9d2f7df`, `uninstall --purge`,
-   reinstalação com o `bin/loop-enginner` da `dev`, `PHASES.md` da A2,
-   Sail com linha de base de 95 testes) e fachada do `claude` no PATH.
-   Depois, o run com `LOOP_ENGINNER_VERIFY_EFFORT=high`, lançado pela regra
-   das variáveis da sessão (abaixo). Por último, os critérios, a evidência
-   em `debug-real-spadaer/run4/` e a limpeza (`sail down -v`, linha de base
-   do original).
-2. **Etapa 6:** `mede.sh r6 claude`, também pela regra das variáveis da
-   sessão, e `layout_version` atualizado, com
-   `tests/test-provider-version.sh` vermelho antes e verde depois.
-3. **Etapa 7:** release v0.13.2 (CHANGELOG, STATUS, suíte, `doctor` com
-   `ok` nos quatro). Para publicar, o ok do humano numa linha antes do
-   push: `git push origin dev` com o CI verde, `main` por fast-forward,
-   tag anotada `v0.13.2`, `git push origin main v0.13.2` com o CI verde e
-   o commit de pós-publicação (plano para `docs/arquivo/`).
+1. **Decisão do humano:** ok para a remedição do AGY 1.5.28
+   (`mede.sh r6 agy`, cerca de 3 min de cota, lançada pela regra das
+   variáveis da sessão), ou publicar a v0.13.2 com a deriva do AGY
+   registrada no STATUS.
+2. **Etapa 7:** release v0.13.2. As entradas de `## Não lançado` sobem para
+   `## v0.13.2` (CHANGELOG), o STATUS ganha o resumo da versão e a suíte
+   roda com `CI_REQUIRE_BWRAP=1`.
+3. **Publicação, com o ok do humano numa linha antes do push:**
+   `git push origin dev` com o CI verde, `main` por fast-forward, tag
+   anotada `v0.13.2`, `git push origin main v0.13.2` com o CI verde e o
+   commit de pós-publicação (planos para `docs/arquivo/`).
 
 ## Decisões pendentes do humano
 
@@ -59,6 +59,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
      `public/build`.
 - Apagar o worktree do dogfood, a branch `dogfood/v0.13.2-verify` e os
   runners em `/tmp` depois da release.
+- Verify do Claude sem restrição real de ferramentas (`--allowedTools` com
+  `--dangerously-skip-permissions`; no run 4, 2 chamadas `Bash` só
+  leitura). Proposta: v0.13.3, com `--tools` no lugar de `--allowedTools`,
+  depois de conferir na documentação do Claude Code.
 - Variáveis da sessão do Claude Code herdadas pelo loop (`CLAUDE_EFFORT`
   etc.): o adapter só remove `CLAUDECODE`. Está no STATUS, em "Não
   provado". Proposta: medir na v0.13.3.
