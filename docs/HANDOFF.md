@@ -16,8 +16,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
     release` passaram para `v0.13.2`. O A4 está registrado como não
     provado. A barreira do verify do Claude ficou precisa: sem `--isolate`,
     é só o prompt.
-  - README e guia: o verificador "tem a instrução de só ler", e o modelo de
-    ameaça descreve a barreira do verify de cada provider.
+  - README, guia e `templates/PHASES.example.md`: o verificador "tem a
+    instrução de só ler", e o modelo de ameaça do README descreve a barreira
+    do verify de cada provider (o template entrou num commit seguinte,
+    `docs (release)`).
 - Provas da etapa 7, sem as variáveis `CLAUDE*` da sessão:
   - `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` deu 66 de 66, com saída 0
     e sem `PULADO`, duas vezes: na base `16c041a` (5m 23s) e na árvore da
@@ -58,11 +60,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Verify do Claude sem restrição real de ferramentas (`--allowedTools` com
   `--dangerously-skip-permissions`; no run 4, 2 chamadas `Bash` só
   leitura). Proposta: v0.13.3, com `--tools` no lugar de `--allowedTools`,
-  depois de conferir na documentação do Claude Code. A ajuda do `run`, o
-  painel e o `templates/PHASES.example.md` ainda dizem "read-only"/"somente
-  leitura" do verificador. O README e o guia já foram corrigidos na
-  `b9cfbb0`. A ajuda e o painel mudam com essa correção, porque mexem nos
-  snapshots.
+  depois de conferir na documentação do Claude Code. A ajuda do `run` e o
+  painel ainda dizem "read-only" do verificador. O README, o guia e o
+  exemplo de plano já foram corrigidos na release. A ajuda e o painel mudam
+  com essa correção, porque mexem nos snapshots.
 - Variáveis da sessão do Claude Code herdadas pelo loop (`CLAUDE_EFFORT`
   etc.): o adapter só remove `CLAUDECODE`. Está no STATUS, em "Não
   provado". Proposta: medir na v0.13.3.

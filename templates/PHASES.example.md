@@ -12,7 +12,8 @@ Contrato validado no preflight:
   auto-contido (contexto, caminhos, limites, criterio de aceite e como testar);
 - cada task diz o estado que se confere no repositorio (arquivo, conteudo,
   teste); o comando, se houver, vem como instrucao para a implementacao. O
-  verificador do gate 3 e somente leitura: confere o resultado, nao executa;
+  verificador do gate 3 tem a instrucao de so ler: confere o resultado, nao
+  executa;
 - o plano pertence ao projeto e tambem pode ser usado sem o wrapper; nao inclua
   dependencias do loop no trabalho de dominio;
 - o nucleo faz o commit: a sessao nao deve criar commits nem trocar de branch.

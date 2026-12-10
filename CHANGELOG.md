@@ -42,9 +42,9 @@ layout do Claude Code e do AGY.
   da própria árvore congelada, e `test-cli-provider-facts` chama o
   `hermetic_reset`, porque o juiz e a sessão do loop a rodam direto. A prova
   está no [STATUS](docs/STATUS.md).
-- O README e o guia deixam de dizer que o verificador do gate 3 é somente
-  leitura em todos os providers: o prompt manda só ler, e a barreira de fato
-  muda por provider. O verify do Claude recebe `--allowedTools
+- O README, o guia e o exemplo de plano (`templates/PHASES.example.md`)
+  deixam de dizer que o verificador do gate 3 é somente leitura em todos os
+  providers: o prompt manda só ler, e a barreira de fato muda por provider. O verify do Claude recebe `--allowedTools
   "Read,Glob,Grep"` junto com `--dangerously-skip-permissions`, e isso não
   restringe as ferramentas. Sem `--isolate`, a barreira dele é só o prompt.
   O README descreve a barreira de cada provider. A prova está no

@@ -450,9 +450,9 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   (`META isolate off`), a barreira de somente leitura do verify do Claude é
   só o prompt. Com `--isolate`, o worktree fica somente leitura no sandbox
   (`test-isolate`, sem engine real). Isso já valia antes da v0.13.2. Desde
-  a release, o README e o guia dizem isso; a ajuda do `run`, o painel e o
-  `templates/PHASES.example.md` ainda dizem "read-only"/"somente leitura",
-  porque mudar a ajuda e o painel mexe nos snapshots.
+  a release, o README, o guia e o exemplo de plano dizem isso; a ajuda do
+  `run` e o painel ainda dizem "read-only", porque mudá-los mexe nos
+  snapshots.
 - Lançado de dentro de uma sessão do Claude Code, o loop passa às sessões
   as variáveis dela (por exemplo `CLAUDE_EFFORT`). O adapter só remove
   `CLAUDECODE`. Não foi medido se a CLI usa `CLAUDE_EFFORT` quando não
