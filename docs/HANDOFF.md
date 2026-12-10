@@ -23,11 +23,16 @@ retomada, confronte este arquivo com `git status` e `git log`.
   fica em `docs/dogfood/`, junto com as fases e as autorizações dele, como
   nas ondas anteriores. O HANDOFF anterior mandava mover os dois.
 - A `dev` é a `main` mais este registro.
-- Ainda existem, à espera do humano:
-  - o worktree `~/projects/loop-enginner-dogfood` e a branch local
-    `dogfood/v0.13.2-verify` (em `f1a7484`, já integrada);
-  - 6 runners `/tmp/le-runner-*`;
+- Limpeza feita em 2026-12-10, a pedido do humano. Foram apagados:
+  - o worktree `~/projects/loop-enginner-dogfood`;
+  - a branch `dogfood/v0.13.2-verify` (`f1a7484`, já integrada);
+  - os 6 runners `/tmp/le-runner-*`;
   - o clone `~/projects/le-debug-spadaer`.
+
+  Antes disso, o `.loop-enginner/` do worktree foi copiado para
+  `~/projects/loop-enginner-audit/v0.13.2-verify-72243aa/worktree-runtime/`
+  (29 arquivos, `diff -r` sem diferença), como nas ondas anteriores. Não
+  sobrou container, rede nem volume do clone.
 
 ## Próxima ação
 
@@ -48,6 +53,10 @@ Nenhuma é obrigatória. Candidatas à v0.13.3, cada uma com o ok do humano:
 4. Rodada de Debug Sistemático sobre um vermelho de código ou de
    especificação, com engine real. É o critério A4, ainda não provado.
    Consome cota.
+5. OpenCode com o provider da OpenAI: o humano informou em 2026-12-10 o
+   modelo `openai/gpt-6.1-terra`, que aparece em `opencode models openai`.
+   Falta conferir o modelo numa sessão real, com
+   `LOOP_ENGINNER_OPENCODE_MODEL=openai/gpt-6.1-terra`. Consome cota.
 
 ## Decisões pendentes do humano
 
@@ -59,11 +68,6 @@ Nenhuma é obrigatória. Candidatas à v0.13.3, cada uma com o ok do humano:
      com Sail precisa de uma sub-rede explícita num override excluído;
   3. um clone Laravel descartável precisa de `vendor/`, `.env` e
      `public/build`.
-- Limpeza depois da release: apagar o worktree do dogfood, a branch
-  `dogfood/v0.13.2-verify`, os runners em `/tmp` e o clone
-  `~/projects/le-debug-spadaer`. A evidência do run 4 está na auditoria.
-- OpenCode: o humano conectou um provider em 2026-12-09, mas não disse
-  qual.
 - `./install-global.sh`: a CLI não está no PATH.
 - Repetir a sonda de bypass do AGY. Exige aprovação no AGY ou desligar o
   hook do CEH. Não contornar.
