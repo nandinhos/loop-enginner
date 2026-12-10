@@ -148,6 +148,23 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   integrada (`6079d46`), a suíte `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh`
   dá 59 de 59, com saída 0, e o modo real de `test-measure-layout` roda
   (não sai `PULADO`).
+- **Dogfood v0.13.2-verify (2026-12-10, base `72243aa`, Claude `sonnet`,
+  esforço `medium`):** é o primeiro dogfood com Claude como engine. As 2
+  fases passaram no 1º ciclo, em 17m26s: a Phase 1 em 9m26s e a Phase 2 em
+  8m00s. O verificador rodou com `sonnet` no esforço padrão, porque o
+  runner lacrado é anterior à variável nova. O `ciclo.sh` deu
+  `VEREDITO: APROVADO`:
+  - 10 de 10 checagens;
+  - juiz final com 66 suítes verdes e 0 vermelhas;
+  - J3 confirmou que os dois testes novos falham na base;
+  - os três snapshots do painel mudaram só nas linhas autorizadas.
+
+  A revisão R1–R5 não teve bloqueio. Na `dev` integrada (`f1a7484`),
+  `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` dá 66 de 66, com saída 0 e
+  sem `PULADO`. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.2-verify-72243aa`. A tentativa 1,
+  sobre `0cc85cb`, reprovou por ambiente (ver "Suíte hermética para
+  variáveis de provider").
 - **Medição real da v0.13.0 (2026-12-08 e 2026-12-09), completa:** os
   quatro saíram 0, sem linha `dentro`.
   - Claude 2.1.339 e AGY 1.5.26 na primeira medição. Os `layout_version`
