@@ -601,6 +601,17 @@ banner_centered() {
   printf '%s' "${out%$'\n'}"
 }
 
+# meta_choice_v <destino> <chave>: modelo ou esforco como a caixa ENGINE mostra.
+# '—' no run.tsv quer dizer que nenhum flag foi passado (vale o padrao do
+# provider); chave ausente e run antigo, que nao registrou nada.
+meta_choice_v() {
+  case "${META[$2]:-}" in
+    '—') printf -v "$1" '%s' 'padrão' ;;
+    '')  printf -v "$1" '%s' '—' ;;
+    *)   printf -v "$1" '%s' "${META[$2]}" ;;
+  esac
+}
+
 draw_header() {
   local now elapsed
   now=$(date +%s)
@@ -639,12 +650,25 @@ draw_header() {
   R+=("$tmp"); printf -v tmp 'Engine: %s' "${META[engine]:-—}"; RP+=("$tmp")
   printf -v tmp '%sProvider:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$prov_color" "$effective_provider" "$C_RESET"
   R+=("$tmp"); printf -v tmp 'Provider: %s' "$effective_provider"; RP+=("$tmp")
-  printf -v tmp '%sConfigurado:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_TEXT_PRIMARY" "${META[model]:-—}" "$C_RESET"
-  R+=("$tmp"); printf -v tmp 'Configurado: %s' "${META[model]:-—}"; RP+=("$tmp")
-  printf -v tmp '%sEsforço:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_WARNING" "${META[reasoning_effort]:-—}" "$C_RESET"
-  R+=("$tmp"); printf -v tmp 'Esforço: %s' "${META[reasoning_effort]:-—}"; RP+=("$tmp")
-  printf -v tmp '%sProfile:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_TEXT_PRIMARY" "${META[profile]:-—}" "$C_RESET"
-  R+=("$tmp"); printf -v tmp 'Profile: %s' "${META[profile]:-—}"; RP+=("$tmp")
+  local model effort verifier v_model v_effort
+  meta_choice_v model model
+  [ -n "${META[profile]:-}" ] && [ "${META[profile]}" != '—' ] && model+=" · profile ${META[profile]}"
+  meta_choice_v effort reasoning_effort
+  if [ "${META[verify_mode]:-}" = off ]; then
+    verifier='desligado'
+  elif [ -z "${META[verify_model]:-}${META[verify_effort]:-}" ]; then
+    verifier='—'
+  else
+    meta_choice_v v_model verify_model
+    meta_choice_v v_effort verify_effort
+    verifier="$v_model, esforço $v_effort"
+  fi
+  printf -v tmp '%sModelo:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_TEXT_PRIMARY" "$model" "$C_RESET"
+  R+=("$tmp"); printf -v tmp 'Modelo: %s' "$model"; RP+=("$tmp")
+  printf -v tmp '%sEsforço:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_WARNING" "$effort" "$C_RESET"
+  R+=("$tmp"); printf -v tmp 'Esforço: %s' "$effort"; RP+=("$tmp")
+  printf -v tmp '%sVerificador:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$C_TEXT_PRIMARY" "$verifier" "$C_RESET"
+  R+=("$tmp"); printf -v tmp 'Verificador: %s' "$verifier"; RP+=("$tmp")
 
   local top_l top_r bot_l bot_r
   box_top_v top_l "$li" 'EXECUÇÃO'; box_top_v top_r "$ri" 'ENGINE'

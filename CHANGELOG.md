@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+- A caixa ENGINE do painel mostra o modelo e o esforço em uso, do
+  implementador e do verificador. `Configurado:` vira `Modelo:` (com o
+  profile na mesma linha, quando há um) e a linha `Profile:` dá lugar a
+  `Verificador:`. Sem a opção, aparece `padrão` no lugar de `—`, que fica só
+  para run antigo, sem o dado. O `run.tsv` ganha `META verify_mode`.
+  Detalhes no [README](README.md).
 - `LOOP_ENGINNER_VERIFY_EFFORT` define o esforço só da sessão verificadora
   (gate 3), nos quatro providers; vazia, os argumentos continuam os de antes.
   Valor que não sirva ao engine ou a um provider da cadeia de fallback aborta

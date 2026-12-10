@@ -282,6 +282,19 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   com ou sem painel. Sob locale POSIX/C (container, cron, ssh sem `LANG`) o
   painel escolhe sozinho um `LC_CTYPE` UTF-8 disponível (`C.UTF-8`,
   `en_US.UTF-8`, …) para manter as colunas alinhadas.
+- A caixa **ENGINE** do painel mostra o que está em uso:
+
+  | Linha | O que mostra |
+  |---|---|
+  | `Engine:` | o engine pedido no run |
+  | `Provider:` | o provider em uso; em cor de aviso quando um fallback trocou o engine |
+  | `Modelo:` | o modelo da implementação, seguido de `· profile <nome>` quando há profile |
+  | `Esforço:` | o esforço da implementação |
+  | `Verificador:` | `<modelo>, esforço <esforço>` da sessão do gate 3, ou `desligado` (`--no-verify` ou `LOOP_ENGINNER_VERIFY=off`) |
+
+  `padrão` quer dizer que o loop não passa aquela opção, e vale o padrão do
+  provider. `—` quer dizer que o `run.tsv` não registrou o dado (run de uma
+  versão anterior). Texto que não cabe é cortado com `…`.
 - Ao concluir, pausar ou esgotar retomadas, `lib/report.sh` salva
   `.loop-enginner/state/report.md` e mostra o relatório no terminal: duração,
   commits, diffstat por fase, provider e modelo efetivos e tokens observados

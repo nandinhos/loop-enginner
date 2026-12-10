@@ -1058,6 +1058,7 @@ state_init() {
     [profile]="$(fallback_provider_meta "$cur" profile)"
     [reasoning_effort]="$(fallback_provider_meta "$cur" reasoning_effort)"
     [fallback_chain]="$fb_chain"
+    [verify_mode]="$VERIFY_MODE"
     [verify_model]="$(fallback_provider_meta "$cur" verify_model)"
     [verify_effort]="$(fallback_provider_meta "$cur" verify_effort)"
     [isolate]="${ISOLATE_MODE:-off}"

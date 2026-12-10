@@ -46,6 +46,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   real: `bash tests/test-verify-effort.sh`, verde com a mudança e vermelha no
   código-base `72243aa`. Não está provado com engine real que cada CLI aplica
   o esforço recebido.
+- **Modelo e esforço no painel (sem release):** a caixa ENGINE mostra
+  `Modelo:`, `Esforço:` e `Verificador:` (modelo e esforço do gate 3, ou
+  `desligado`), com `padrão` quando o loop não passa a opção e `—` em run
+  antigo. O `run.tsv` publica `META verify_mode`, mantido na retomada. Prova
+  com mock, sem engine real: `bash tests/test-watch-engine-box.sh`, verde com
+  a mudança e vermelha no código-base `72243aa`; nos snapshots do painel
+  mudam só as duas linhas renomeadas.
 - **Rodada de Debug Sistemático:** após esgotar os ciclos de uma fase, o
   loop abre por padrão uma rodada com a trilha de causas dos gates.
   Se a fase continuar reprovada, o supervisor gera o relatório e encerra
