@@ -181,8 +181,8 @@ Contrato: heading `## Phase N: <titulo>`; `### Phase N.M:` é sub-fase;
 qualquer outro `## ` encerra a fase; com o gate 3 ligado, toda fase precisa
 de ao menos uma task `- [ ]`. Cada fase roda em sessão **nova**: o texto
 precisa ser autocontido (contexto, aceite, como testar). O verificador do
-gate 3 é somente leitura: confere o estado que cada task descreve, sem
-repetir a ação. Por isso, escreva a task pelo resultado que se pode
+gate 3 tem a instrução de só ler: confere o estado que cada task descreve,
+sem repetir a ação. Por isso, escreva a task pelo resultado que se pode
 conferir (arquivo, conteúdo, teste). Para "a suíte passa", ele lê o log do
 gate 2 do ciclo, cujo caminho absoluto vem no prompt: o diretório
 `.loop-enginner/` fica no `.git/info/exclude`, e buscas com ripgrep não o
@@ -201,7 +201,7 @@ plano para o runtime: `loop-enginner run docs/PHASES.md`.
 | 0 | A engine terminou de verdade? | exit code / JSON da sessão |
 | 1 | A sessão escreveu código? | sinal, não veredito |
 | 2 | A suíte do projeto passa? | o loop, fora da sessão |
-| 3 | As tasks foram cumpridas? | sessão verificadora independente, read-only |
+| 3 | As tasks foram cumpridas? | sessão verificadora independente, instruída a só ler |
 
 - Gate vermelho → ciclo de correção com a causa (default: 3 ciclos). Tudo
   verde → commit `feat(phase-N): <titulo>`; falha final →
@@ -320,7 +320,16 @@ máquina como exposta a tudo que o modelo decidir fazer.
   `codex --sandbox danger-full-access`, `claude --dangerously-skip-permissions`,
   `agy --dangerously-skip-permissions`, `opencode run --auto`. Ela escreve em
   qualquer lugar que o seu usuário escreve e acessa a rede.
-- **Sessão `verify`** (gate 3): na agy roda com `--mode plan --sandbox` e
+- **Sessão `verify`** (gate 3): o prompt manda só ler, e a barreira de fato
+  muda por provider. No codex, é o `--sandbox read-only`. No claude, o
+  `--allowedTools "Read,Glob,Grep"` vai junto com
+  `--dangerously-skip-permissions` e não restringe as ferramentas: num run
+  real sem `--isolate`, o verify usou `Bash`, só para ler (ver
+  [STATUS](docs/STATUS.md)). Sem `--isolate`, a barreira do claude é só o
+  prompt; com ele, o worktree fica somente leitura no sandbox. No opencode,
+  o verify usa o agente `plan` (padrão de
+  `LOOP_ENGINNER_OPENCODE_VERIFY_AGENT`). Na agy, roda com
+  `--mode plan --sandbox` e
   libera terminal só para a sessão (`--settings`, `command(*)`), para não ser
   negada em headless. Uma sonda real (2026-11-28, agy 1.5.18) mostrou o repo
   e a `$HOME` somente leitura, a rede recusada pelo proxy do sandbox e o

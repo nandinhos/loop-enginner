@@ -4,18 +4,24 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.2 em 2026-12-09, patch que dá ao verificador o caminho
+- **Versão:** 0.13.2 em 2026-12-10, patch que dá ao verificador o caminho
   do log do gate 2, defeito achado no primeiro debug com engine real num
-  projeto real, e remede o layout do Claude Code e do AGY. A 0.13.1, do
-  mesmo dia, corrige quatro defeitos da 0.13.0 no painel, no relatório e no
-  verificador. A 0.13.0 traz a rodada de Debug Sistemático
+  projeto real. Dá também esforço próprio à sessão verificadora
+  (`LOOP_ENGINNER_VERIFY_EFFORT`), mostra no painel o modelo e o esforço do
+  implementador e do verificador, isola a suíte e o juiz das variáveis de
+  provider e remede o layout do Claude Code (2.1.341) e do AGY (1.5.28). A
+  0.13.1, de 2026-12-09, corrige quatro defeitos da 0.13.0 no painel, no
+  relatório e no verificador. A 0.13.0 traz a rodada de Debug Sistemático
   no limite de ciclos, com lições `LOOP-LESSON`, e a versão verificada do
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 64 de 64
-  local na release v0.13.2 (`test-verify-log-path` nova), com saída 0 e sem
-  `PULADO`, em 8m 26s; o CI remoto entra no registro de pós-publicação. Na
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 66 de 66
+  local na release v0.13.2 (2026-12-10, sem as variáveis `CLAUDE*` da
+  sessão do Claude Code; novas desde a v0.13.1: `test-verify-log-path`,
+  `test-verify-effort` e `test-watch-engine-box`), com saída 0 e sem
+  `PULADO`, em 5m 12s; o `doctor` mostra `ok` nos quatro providers. O
+  CI remoto entra no registro de pós-publicação. Na
   v0.13.1, deu 63 de 63
   local e no CI remoto, com saída 0 e sem `PULADO`: run
   `48238593575` na `dev` e `48239819330` na `main`, ambos em `4dde301`,
@@ -38,7 +44,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   teste lia isso como credencial perdida. Na v0.10.0 o caso só cobra a
   promoção quando a sessão comprovadamente rotacionou, e repete com vigia
   de 4 s e 8 s quando não; reproduzido com atraso de 3 s e com 3 mutantes.
-- **Esforço próprio do verificador (sem release):**
+- **Esforço próprio do verificador (v0.13.2):**
   `LOOP_ENGINNER_VERIFY_EFFORT` vale só para a sessão do gate 3 nos quatro
   providers, é recusada no preflight quando não serve a algum provider da
   cadeia, e o `run.tsv` registra `verify_model` e `verify_effort` iguais ao
@@ -47,7 +53,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   código-base `72243aa`. Com engine real, só o Claude tem prova (run 4 no
   clone do `spadaer`, abaixo). Para Codex, AGY e OpenCode, não está provado
   com engine real que a CLI aplica o esforço recebido.
-- **Modelo e esforço no painel (sem release):** a caixa ENGINE mostra
+- **Modelo e esforço no painel (v0.13.2):** a caixa ENGINE mostra
   `Modelo:`, `Esforço:` e `Verificador:` (modelo e esforço do gate 3, ou
   `desligado`), com `padrão` quando o loop não passa a opção e `—` em run
   antigo. O `run.tsv` publica `META verify_mode`, mantido na retomada. Prova
@@ -100,7 +106,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   que não há. `test-verify-log-path` roda o loop com um verificador mock
   que só acha o log pelo caminho do prompt: vermelho contra `dc14bb5`
   (`<nenhum>`, gate 3 reprovado com o gate 2 verde), verde com a correção.
-- **Suíte hermética para variáveis de provider (2026-12-10, sem release):**
+- **Suíte hermética para variáveis de provider (v0.13.2, 2026-12-10):**
   a tentativa 1 do dogfood v0.13.2-verify (base `0cc85cb`, Claude `sonnet`,
   esforço `medium`) reprovou a Phase 1 nos 3 ciclos e na rodada de debug,
   sempre no gate 2, com `test-snapshots` e `test-cli-provider-facts`
@@ -434,12 +440,19 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   vermelho de ambiente (o `CLAUDE_MODEL` herdado) e gravou a causa certa,
   mas ele não estava no código nem na especificação.
   No run 4 do `spadaer` (sonnet/medium, verify em `high`), o ciclo 1 passou
-  e a rodada não abriu.
+  e a rodada não abriu. Por isso, o critério A4 do plano da v0.13.2 (rodada
+  aberta por vermelho de código ou de especificação, com engine real) fica
+  registrado como não provado.
 - O verify do Claude recebe `--allowedTools "Read,Glob,Grep"` junto com
   `--dangerously-skip-permissions`, e isso não restringe as ferramentas: no
   run 4, a sessão do verify usou `Bash` em 2 chamadas, ambas só leitura
-  (`git status`/`diff`, `cat`, `grep`). A barreira de somente leitura do
-  verify do Claude é só o prompt. Isso já valia antes da v0.13.2.
+  (`git status`/`diff`, `cat`, `grep`). Sem `--isolate`, o caso do run 4
+  (`META isolate off`), a barreira de somente leitura do verify do Claude é
+  só o prompt. Com `--isolate`, o worktree fica somente leitura no sandbox
+  (`test-isolate`, sem engine real). Isso já valia antes da v0.13.2. Desde
+  a release, o README e o guia dizem isso; a ajuda do `run`, o painel e o
+  `templates/PHASES.example.md` ainda dizem "read-only"/"somente leitura",
+  porque mudar a ajuda e o painel mexe nos snapshots.
 - Lançado de dentro de uma sessão do Claude Code, o loop passa às sessões
   as variáveis dela (por exemplo `CLAUDE_EFFORT`). O adapter só remove
   `CLAUDECODE`. Não foi medido se a CLI usa `CLAUDE_EFFORT` quando não

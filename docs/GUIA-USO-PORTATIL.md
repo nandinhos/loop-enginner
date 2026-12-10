@@ -47,8 +47,8 @@ histórico de depuração é externo e não faz parte da distribuição do wrapp
 - Escreva cada tarefa pelo estado que se confere no repositório (arquivo,
   conteúdo, teste ou saída de comando) e deixe o comando como instrução para a
   implementação: "`ola.txt` existe e contém `ola`; crie-o com `printf`", e não
-  só "execute `printf`". O verificador do gate 3 roda somente leitura e confere
-  o resultado; ele não executa a tarefa.
+  só "execute `printf`". O verificador do gate 3 tem a instrução de só ler e
+  confere o resultado; ele não executa a tarefa.
 - Uma sessão nova recebe cada fase. Inclua em cada uma objetivo, contexto,
   caminhos relevantes, limites, dependências, critérios de aceite e comando de
   verificação. Referências a documentos do projeto são bem-vindas, mas não

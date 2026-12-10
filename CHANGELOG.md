@@ -2,17 +2,23 @@
 
 ## Não lançado
 
-- Os `layout_version` do Claude Code e do AGY passam para 2.1.341 e
-  1.5.28, remedidos de verdade sob `--isolate` em 2026-12-10 (`r6`), sem
-  escrita recusada no estado do provider. O `doctor` mostra `ok` nos
-  quatro providers. A prova está no [STATUS](docs/STATUS.md).
+## v0.13.2 — 2026-12-10
 
-- A caixa ENGINE do painel mostra o modelo e o esforço em uso, do
-  implementador e do verificador. `Configurado:` vira `Modelo:` (com o
-  profile na mesma linha, quando há um) e a linha `Profile:` dá lugar a
-  `Verificador:`. Sem a opção, aparece `padrão` no lugar de `—`, que fica só
-  para run antigo, sem o dado. O `run.tsv` ganha `META verify_mode`.
-  Detalhes no [README](README.md).
+Corrige o verificador que não achava o log do gate 2 e reprovava "a suíte
+passa" com a suíte verde, defeito achado no primeiro debug com engine real
+num projeto real (clone do `spadaer`). Dá esforço próprio à sessão
+verificadora, mostra no painel o modelo e o esforço do implementador e do
+verificador, isola a suíte e o juiz das variáveis de provider e remede o
+layout do Claude Code e do AGY.
+
+- O prompt do verificador (gate 3) traz o caminho absoluto do log do gate 2
+  do ciclo. Antes, mandava conferir "o log de teste da própria fase" sem
+  dizer onde ele fica. O log mora em `.loop-enginner/`, que fica no
+  `.git/info/exclude`, e buscas com ripgrep não o listam. No debug real no
+  clone do `spadaer`, o verificador do Claude respondeu "Não havia log da
+  fase" com o gate 2 verde e reprovou duas vezes a task "a suíte do projeto
+  passa". Sem log (gate 2 sem comando), o prompt diz que não há log. A prova
+  está no [STATUS](docs/STATUS.md).
 - `LOOP_ENGINNER_VERIFY_EFFORT` define o esforço só da sessão verificadora
   (gate 3), nos quatro providers; vazia, os argumentos continuam os de antes.
   Valor que não sirva ao engine ou a um provider da cadeia de fallback aborta
@@ -20,6 +26,12 @@
   `verify_model` passa a registrar o modelo que o verificador recebe de fato,
   inclusive o herdado da implementação no AGY e no OpenCode e o do provider
   em uso depois de um fallback. Detalhes no [README](README.md).
+- A caixa ENGINE do painel mostra o modelo e o esforço em uso, do
+  implementador e do verificador. `Configurado:` vira `Modelo:` (com o
+  profile na mesma linha, quando há um) e a linha `Profile:` dá lugar a
+  `Verificador:`. Sem a opção, aparece `padrão` no lugar de `—`, que fica só
+  para run antigo, sem o dado. O `run.tsv` ganha `META verify_mode`.
+  Detalhes no [README](README.md).
 - A suíte e o juiz do dogfood passam a limpar, além das `LOOP_ENGINNER_*`,
   as variáveis de provider que os adapters declaram fora do prefixo
   (`CLAUDE_MODEL`, `CLAUDE_CODE_TMPDIR`, `CLAUDE_CONFIG_DIR`). Com
@@ -30,25 +42,18 @@
   da própria árvore congelada, e `test-cli-provider-facts` chama o
   `hermetic_reset`, porque o juiz e a sessão do loop a rodam direto. A prova
   está no [STATUS](docs/STATUS.md).
-
-## v0.13.2 — 2026-12-09
-
-Corrige o verificador que não achava o log do gate 2 e reprovava "a suíte
-passa" com a suíte verde, defeito achado no primeiro debug com engine real
-num projeto real (clone do `spadaer`). Remede o layout do Claude Code e do
-AGY.
-
-- O prompt do verificador (gate 3) traz o caminho absoluto do log do gate 2
-  do ciclo. Antes, mandava conferir "o log de teste da própria fase" sem
-  dizer onde ele fica. O log mora em `.loop-enginner/`, que fica no
-  `.git/info/exclude`, e buscas com ripgrep não o listam. No debug real no
-  clone do `spadaer`, o verificador do Claude respondeu "Não havia log da
-  fase" com o gate 2 verde e reprovou duas vezes a task "a suíte do projeto
-  passa". Sem log (gate 2 sem comando), o prompt diz que não há log. A prova
-  está no [STATUS](docs/STATUS.md).
-- Os `layout_version` do Claude Code e do AGY passam para 2.1.340 e
-  1.5.27, remedidos de verdade sob `--isolate` em 2026-12-09 (`r5`). O
-  `doctor` deixa de mostrar o aviso de deriva para os dois. A prova está no
+- O README e o guia deixam de dizer que o verificador do gate 3 é somente
+  leitura em todos os providers: o prompt manda só ler, e a barreira de fato
+  muda por provider. O verify do Claude recebe `--allowedTools
+  "Read,Glob,Grep"` junto com `--dangerously-skip-permissions`, e isso não
+  restringe as ferramentas. Sem `--isolate`, a barreira dele é só o prompt.
+  O README descreve a barreira de cada provider. A prova está no
+  [STATUS](docs/STATUS.md).
+- Os `layout_version` do Claude Code e do AGY passam para 2.1.341 e
+  1.5.28, remedidos de verdade sob `--isolate` em 2026-12-09 (`r5`, sobre
+  2.1.340 e 1.5.27) e de novo em 2026-12-10 (`r6`), depois de atualizações
+  automáticas dos dois, sem escrita recusada no estado do provider. O
+  `doctor` mostra `ok` nos quatro providers. A prova está no
   [STATUS](docs/STATUS.md).
 
 ## v0.13.1 — 2026-12-09
