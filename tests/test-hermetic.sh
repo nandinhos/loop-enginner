@@ -55,3 +55,43 @@ bash "$ROOT/tests/test-loop-mock.sh" >/dev/null 2>&1 \
   || fail "test-loop-mock.sh falhou apos hermetic_reset sob ambiente hostil"
 
 printf 'ok: test-loop-mock.sh passa sob ambiente hostil apos hermetic_reset\n'
+
+# 4. (d) Variaveis de provider que os adapters declaram (model_var, effort_var,
+# env_vars) tambem saem, com ou sem o prefixo. Com --model, o adapter do Claude
+# exporta CLAUDE_MODEL, e o gate 2 do dogfood herdou a variavel (2026-12-10).
+mapfile -t provider_vars < <(
+  for a in "$ROOT"/adapters/*.sh; do
+    p="$(basename "$a" .sh)"
+    (
+      # shellcheck source=/dev/null
+      . "$a"
+      for f in model_var effort_var env_vars; do
+        "adapter_${p}_meta" "$f" 2>/dev/null || true
+        echo
+      done
+    )
+  done | tr ' ' '\n' | grep -E '^[A-Za-z_][A-Za-z0-9_]*$' | sort -u
+)
+fora="$(printf '%s\n' "${provider_vars[@]}" | grep -v '^LOOP_ENGINNER_' | tr '\n' ' ' || true)"
+[ -n "$fora" ] || fail "nenhum adapter declara variavel fora do prefixo: o teste ficou vazio"
+for v in "${provider_vars[@]}"; do export "$v=veneno"; done
+export OUTRA_VAR_PRESERVADA="ok"
+hermetic_reset
+for v in "${provider_vars[@]}"; do
+  [ -z "${!v+x}" ] || fail "hermetic_reset nao limpou $v, declarada por um adapter"
+done
+[ "${OUTRA_VAR_PRESERVADA:-}" = "ok" ] || fail "variavel nao declarada por adapter foi afetada"
+unset OUTRA_VAR_PRESERVADA
+printf 'ok: hermetic_reset limpa as variaveis declaradas pelos adapters (fora do prefixo: %s)\n' "${fora% }"
+
+# 5. (e) Caminho real: as duas suites que ficaram vermelhas no J4 do dogfood
+# com --model sonnet passam rodadas direto, como o juiz e a sessao as rodam,
+# com CLAUDE_MODEL e as demais variaveis de provider herdadas do chamador.
+veneno="$(mktemp -d)"
+trap 'rm -rf "$veneno"' EXIT
+for t in test-snapshots test-cli-provider-facts; do
+  env CLAUDE_MODEL=sonnet CLAUDE_CONFIG_DIR="$veneno/nao-existe" CLAUDE_CODE_TMPDIR="$veneno/nao-existe" \
+    bash "$ROOT/tests/$t.sh" </dev/null >/dev/null 2>&1 \
+    || fail "$t.sh vermelha rodada direto com CLAUDE_MODEL herdada"
+done
+printf 'ok: suites que leem a configuracao passam com variaveis de provider herdadas\n'

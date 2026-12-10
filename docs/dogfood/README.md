@@ -57,7 +57,9 @@ Verificação adversarial e auditoria são coisas diferentes:
 | **J4** suíte verde | Suíte vermelha, ou menos suítes verdes que as consolidadas (harness do juiz, não o do alvo) | Validar com evidências |
 
 A fase vem de `LOOP_ENGINNER_PHASE_NUM`, que o motor exporta no gate 2. O juiz
-a lê antes de descartar as demais `LOOP_ENGINNER_*` (ele é hermético). A
+a lê antes de ficar hermético: ele descarta as `LOOP_ENGINNER_*` e as
+variáveis de provider pelo `tests/hermetic.sh` da própria árvore congelada,
+e também as `DOGFOOD_*`. A
 reprovação volta para a engine como causa do próximo ciclo (últimas 200 linhas).
 
 Provas: `tests/test-dogfood-judge.sh` (12 cenários) e

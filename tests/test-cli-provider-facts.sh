@@ -10,6 +10,11 @@ trap 'rm -rf "$TMP"' EXIT
 
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
+# Rodada direto (juiz, sessao do loop), a suite nao herda a configuracao do
+# chamador: o status abaixo leria um CLAUDE_MODEL exportado no lugar do arquivo.
+# shellcheck source=tests/hermetic.sh
+. "$ROOT/tests/hermetic.sh"
+hermetic_reset
 
 export HOME="$TMP/home" NO_COLOR=1 LC_ALL=C.UTF-8
 mkdir -p "$HOME" "$TMP/bin" "$TMP/args"

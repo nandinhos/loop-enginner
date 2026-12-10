@@ -40,8 +40,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EOF
 cat > "$REPO/tests/test-env.sh" <<'EOF'
 #!/usr/bin/env bash
-# vermelho se qualquer LOOP_ENGINNER_* ou DOGFOOD_* vazar do chamador para a suite
-[ -z "$(compgen -v LOOP_ENGINNER_ || true; compgen -v DOGFOOD_ || true)" ]
+# vermelho se qualquer LOOP_ENGINNER_*, DOGFOOD_* ou variavel de provider vazar
+# do chamador para a suite
+[ -z "$(compgen -v LOOP_ENGINNER_ || true; compgen -v DOGFOOD_ || true)" ] &&
+  [ -z "${CLAUDE_MODEL+x}${CLAUDE_CONFIG_DIR+x}${CLAUDE_CODE_TMPDIR+x}" ]
 EOF
 printf '#!/usr/bin/env bash\necho harness\n' > "$REPO/tests/run-tests.sh"
 chmod +x "$REPO/tests/"*.sh
@@ -157,9 +159,10 @@ sed -i 's/+ \$2/- $2/' "$REPO/lib/calc.sh"
 expect_fail "regressao" 'J4 suite vermelha: tests/test-soma.sh'
 reset_repo
 LOOP_ENGINNER_TEST_CMD=false LOOP_ENGINNER_FALLBACK_CHAIN=nao-existe \
-  DOGFOOD_AUDIT_DIR="$TMP/auditoria-real" DOGFOOD_RUNNER_DIR=x DOGFOOD_RUNNER_SEAL=x expect_ok
+  DOGFOOD_AUDIT_DIR="$TMP/auditoria-real" DOGFOOD_RUNNER_DIR=x DOGFOOD_RUNNER_SEAL=x \
+  CLAUDE_MODEL=sonnet CLAUDE_CONFIG_DIR="$TMP/nao-existe" CLAUDE_CODE_TMPDIR="$TMP/nao-existe" expect_ok
 [ ! -e "$TMP/auditoria-real" ] || fail "suite gravou na auditoria do run"
-printf 'ok: juiz reprova regressao e ignora LOOP_ENGINNER_* e DOGFOOD_* herdadas\n'
+printf 'ok: juiz reprova regressao e ignora LOOP_ENGINNER_*, DOGFOOD_* e variaveis de provider herdadas\n'
 
 # 11. fail-closed em argumentos e autorizacoes malformadas
 run_raw() { (cd "$REPO" && bash "$JUDGE" "$@" >/dev/null 2>&1); }

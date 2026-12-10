@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+- A suíte e o juiz do dogfood passam a limpar, além das `LOOP_ENGINNER_*`,
+  as variáveis de provider que os adapters declaram fora do prefixo
+  (`CLAUDE_MODEL`, `CLAUDE_CODE_TMPDIR`, `CLAUDE_CONFIG_DIR`). Com
+  `--model`, o adapter do Claude exporta `CLAUDE_MODEL`, e o gate 2 herdava
+  a variável. No primeiro dogfood com Claude (`sonnet`), `test-snapshots` e
+  `test-cli-provider-facts` ficaram vermelhas em todos os ciclos, e também
+  ficam no código-base com a variável. O juiz carrega o `tests/hermetic.sh`
+  da própria árvore congelada, e `test-cli-provider-facts` chama o
+  `hermetic_reset`, porque o juiz e a sessão do loop a rodam direto. A prova
+  está no [STATUS](docs/STATUS.md).
+
 ## v0.13.2 — 2026-12-09
 
 Corrige o verificador que não achava o log do gate 2 e reprovava "a suíte

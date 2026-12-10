@@ -68,6 +68,25 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   que não há. `test-verify-log-path` roda o loop com um verificador mock
   que só acha o log pelo caminho do prompt: vermelho contra `dc14bb5`
   (`<nenhum>`, gate 3 reprovado com o gate 2 verde), verde com a correção.
+- **Suíte hermética para variáveis de provider (2026-12-10, sem release):**
+  a tentativa 1 do dogfood v0.13.2-verify (base `0cc85cb`, Claude `sonnet`,
+  esforço `medium`) reprovou a Phase 1 nos 3 ciclos e na rodada de debug,
+  sempre no gate 2, com `test-snapshots` e `test-cli-provider-facts`
+  vermelhas. A causa era o `CLAUDE_MODEL=sonnet` que o adapter do Claude
+  exporta com `--model` (`adapters/claude.sh`): o comando de teste herdava
+  a variável, e o juiz e o `hermetic_reset` só limpavam `LOOP_ENGINNER_*`.
+  As duas suítes falham igual no código-base com `CLAUDE_MODEL=sonnet` e
+  passam sem ela. O juiz final do `ciclo.sh`, que roda fora do ambiente do
+  loop, aprovou o mesmo código da fase com 65 suítes verdes. A rodada de
+  debug, com engine real, gravou a causa certa na lição (categoria
+  `ambiente`). Detectores: `test-hermetic` (variáveis declaradas pelos
+  adapters, e as duas suítes rodadas direto com a variável herdada) e
+  `test-dogfood-judge` (cenário 10 com as variáveis de provider). Eles ficam
+  vermelhos sem a correção e verdes com ela, com um controle negativo para
+  cada parte da correção. Com as três variáveis envenenadas,
+  `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` dá 64 de 64, com saída 0 e
+  sem `PULADO`, e as 64 suítes rodadas direto, uma a uma, dão 0 vermelhas.
+  Evidência em `~/projects/loop-enginner-audit/v0.13.2-verify-0cc85cb/tentativa-1/`.
   Dois mutantes são pegos: caminho sempre do ciclo 1 e caminho relativo. O
   bloco de recuperação do prompt de correção nomeia os diretórios, e o rg
   com caminho explícito os lista (6 e 4 arquivos). Prova real (run 3, runner
@@ -287,7 +306,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |
 | Compatibilidade de providers (`layout_version`, avisos e medição de escritas recusadas) | `test-provider-version`, `test-isolate-drift-hint` e `test-measure-layout` (fixtures de trace e run isolado com `strace` e Codex mockado) | — |
 | Juiz, hook auditor e registrador do dogfood | `test-dogfood-judge`, `test-dogfood-audit`, `test-dogfood-evidence` | run v0.7.0-fix aprovado (C1–C7, R1–R5) |
-| Suíte hermética e desacoplamento do upstream | `test-hermetic*`, `test-syntax` | — |
+| Suíte hermética e desacoplamento do upstream | `test-hermetic*`, `test-syntax` | suíte completa e as 64 suítes rodadas direto com `CLAUDE_MODEL` envenenado (2026-12-10) |
 
 As evidências dos aceites reais da v0.9.0 ficam fora do repo, lacradas, em
 `~/projects/loop-enginner-audit/aceites-isolamento-20261129/evidencia/`.
@@ -353,6 +372,14 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   no run 2 do debug real no clone do `spadaer` (Claude haiku), mas o
   gatilho foi o falso negativo do verificador, corrigido na v0.13.2. Nos
   runs 1 e 3, e no dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.
+  Na tentativa 1 do dogfood v0.13.2-verify, a rodada abriu sobre um
+  vermelho de ambiente (o `CLAUDE_MODEL` herdado) e gravou a causa certa,
+  mas ele não estava no código nem na especificação.
+- Lançado de dentro de uma sessão do Claude Code, o loop passa às sessões
+  as variáveis dela (por exemplo `CLAUDE_EFFORT`). O adapter só remove
+  `CLAUDECODE`. Não foi medido se a CLI usa `CLAUDE_EFFORT` quando não
+  recebe `--effort`, o que é o caso do verify. Os runs do dogfood são
+  lançados sem essas variáveis.
 - No relatório, o rodapé de tokens do verify do Codex pode sair intercalado
   com as linhas `TASK` do stdout (`[codex] tokens used`, `TASK 3: DONE`,
   `[codex] 31,395`). O parser espera o número na linha seguinte e mostra

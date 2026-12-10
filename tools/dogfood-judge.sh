@@ -31,10 +31,18 @@ set -euo pipefail
 die() { printf 'JUIZ: erro: %s\n' "$*" >&2; exit 2; }
 
 # A fase vem do loop; capturada ANTES de o juiz ficar hermetico.
+# O isolamento das suites e o de tests/hermetic.sh da propria arvore congelada
+# do juiz (LOOP_ENGINNER_* e variaveis de provider, como o CLAUDE_MODEL que o
+# adapter do Claude exporta com --model), nunca o do worktree avaliado.
 # DOGFOOD_* (ambiente do hook auditor) tambem sai: vazando para as suites do
 # J4, faria o hook delas gravar na auditoria real e o gate 2 ficar vermelho.
 PHASE="${LOOP_ENGINNER_PHASE_NUM:-}"
-while IFS= read -r v; do unset "$v"; done < <(compgen -v LOOP_ENGINNER_ || true; compgen -v DOGFOOD_ || true)
+JUDGE_HERMETIC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tests/hermetic.sh"
+[ -f "$JUDGE_HERMETIC" ] || die "isolamento ausente ao lado do juiz: $JUDGE_HERMETIC"
+# shellcheck source=tests/hermetic.sh
+. "$JUDGE_HERMETIC"
+hermetic_reset
+while IFS= read -r v; do unset "$v"; done < <(compgen -v DOGFOOD_ || true)
 
 BASE="" OLD_TREE="" TIMEOUT=600 DEFAULT_PROTECT=1 AUTH_FILE="" LEDGER=""
 declare -a PROTECT=()
