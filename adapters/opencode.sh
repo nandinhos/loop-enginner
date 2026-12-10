@@ -45,6 +45,9 @@ adapter_opencode_meta() {
     output_mode)        printf 'batch' ;;
     model)              printf '%s' "${LOOP_ENGINNER_OPENCODE_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_OPENCODE_VARIANT:-—}" ;;
+    # o que a sessao verify recebe no argv ('—' = sem o flag)
+    verify_model)       printf '%s' "${LOOP_ENGINNER_VERIFY_MODEL:-${LOOP_ENGINNER_OPENCODE_MODEL:-—}}" ;;
+    verify_effort)      printf '%s' "${LOOP_ENGINNER_VERIFY_EFFORT:-${LOOP_ENGINNER_OPENCODE_VARIANT:-—}}" ;;
     # fatos lidos pela CLI (config, status, doctor)
     bin)                adapter_opencode_bin ;;
     model_var)          printf 'LOOP_ENGINNER_OPENCODE_MODEL' ;;
@@ -105,6 +108,7 @@ adapter_opencode_run() {
   fi
 
   local args=(run --format default)
+  local variant="${LOOP_ENGINNER_OPENCODE_VARIANT:-}"
 
   case "$mode" in
     verify)
@@ -113,6 +117,7 @@ adapter_opencode_run() {
       if [ -n "$eff_model" ]; then
         args+=(--model "$eff_model")
       fi
+      variant="${LOOP_ENGINNER_VERIFY_EFFORT:-$variant}"
       ;;
     impl)
       args+=(--auto)
@@ -129,8 +134,8 @@ adapter_opencode_run() {
       ;;
   esac
 
-  if [ -n "${LOOP_ENGINNER_OPENCODE_VARIANT:-}" ]; then
-    args+=(--variant "$LOOP_ENGINNER_OPENCODE_VARIANT")
+  if [ -n "$variant" ]; then
+    args+=(--variant "$variant")
   fi
 
   if [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ]; then

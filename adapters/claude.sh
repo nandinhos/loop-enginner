@@ -32,6 +32,9 @@ adapter_claude_meta() {
     output_mode)          printf 'streaming' ;;
     model)                printf '%s' "${CLAUDE_MODEL:-—}" ;;
     reasoning_effort)     printf '%s' "${LOOP_ENGINNER_CLAUDE_EFFORT:-—}" ;;
+    # o que a sessao verify recebe no argv ('—' = sem o flag)
+    verify_model)         printf '%s' "${LOOP_ENGINNER_VERIFY_MODEL:-$(adapter_claude_meta verify_default_model)}" ;;
+    verify_effort)        printf '%s' "${LOOP_ENGINNER_VERIFY_EFFORT:-—}" ;;
     # fatos lidos pela CLI (config, status, doctor)
     bin)                  printf 'claude' ;;
     model_var)            printf 'CLAUDE_MODEL' ;;
@@ -121,6 +124,7 @@ adapter_claude_run() {
   case "$mode" in
     verify)
       [ -z "$verify_model" ] || args+=(--model "$verify_model")
+      [ -z "${LOOP_ENGINNER_VERIFY_EFFORT:-}" ] || args+=(--effort "$LOOP_ENGINNER_VERIFY_EFFORT")
       env -u CLAUDECODE claude --dangerously-skip-permissions \
         "${args[@]}" \
         -p "$(cat "$prompt_file")" \

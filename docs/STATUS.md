@@ -38,6 +38,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   teste lia isso como credencial perdida. Na v0.10.0 o caso só cobra a
   promoção quando a sessão comprovadamente rotacionou, e repete com vigia
   de 4 s e 8 s quando não; reproduzido com atraso de 3 s e com 3 mutantes.
+- **Esforço próprio do verificador (sem release):**
+  `LOOP_ENGINNER_VERIFY_EFFORT` vale só para a sessão do gate 3 nos quatro
+  providers, é recusada no preflight quando não serve a algum provider da
+  cadeia, e o `run.tsv` registra `verify_model` e `verify_effort` iguais ao
+  argv do verify, também depois de um fallback. Prova com mock, sem engine
+  real: `bash tests/test-verify-effort.sh`, verde com a mudança e vermelha no
+  código-base `72243aa`. Não está provado com engine real que cada CLI aplica
+  o esforço recebido.
 - **Rodada de Debug Sistemático:** após esgotar os ciclos de uma fase, o
   loop abre por padrão uma rodada com a trilha de causas dos gates.
   Se a fase continuar reprovada, o supervisor gera o relatório e encerra

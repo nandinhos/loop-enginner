@@ -28,6 +28,9 @@ adapter_codex_meta() {
     output_mode)        printf 'streaming' ;;
     model)              printf '%s' "${LOOP_ENGINNER_CODEX_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_CODEX_REASONING_EFFORT:-—}" ;;
+    # o que a sessao verify recebe no argv ('—' = sem o flag)
+    verify_model)       printf '%s' "${LOOP_ENGINNER_VERIFY_MODEL:-—}" ;;
+    verify_effort)      printf '%s' "${LOOP_ENGINNER_VERIFY_EFFORT:-—}" ;;
     # fatos lidos pela CLI (config, status, doctor)
     bin)                printf 'codex' ;;
     model_var)          printf 'LOOP_ENGINNER_CODEX_MODEL' ;;
@@ -101,6 +104,7 @@ adapter_codex_run() {
     verify)
       args=(--sandbox read-only)
       [ -z "$verify_model" ] || args+=(--model "$verify_model")
+      [ -z "${LOOP_ENGINNER_VERIFY_EFFORT:-}" ] || args+=(-c "model_reasoning_effort=$LOOP_ENGINNER_VERIFY_EFFORT")
       ;;
     impl)
       args=(--sandbox danger-full-access)

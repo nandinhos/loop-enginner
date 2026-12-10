@@ -219,6 +219,32 @@ plano para o runtime: `loop-enginner run docs/PHASES.md`.
   comando não produz saída. Todas as variáveis:
   [templates/config.env.example](templates/config.env.example).
 
+### Modelo e esforço do verificador (gate 3)
+
+`LOOP_ENGINNER_VERIFY_MODEL` escolhe o modelo da sessão verificadora e
+`LOOP_ENGINNER_VERIFY_EFFORT` escolhe o esforço dela. A variável de esforço
+não muda a sessão de implementação. Por exemplo, implementar com `sonnet` em
+`medium` e verificar em `high`:
+
+```bash
+LOOP_ENGINNER_VERIFY_EFFORT=high loop-enginner run --engine claude --model sonnet --effort medium
+```
+
+| Provider | Sem `LOOP_ENGINNER_VERIFY_EFFORT` | `LOOP_ENGINNER_VERIFY_EFFORT=v` |
+|---|---|---|
+| claude | sem `--effort` | `--effort v` |
+| codex | sem `model_reasoning_effort` | `-c model_reasoning_effort=v` |
+| agy | `--effort` de `LOOP_ENGINNER_AGY_EFFORT`, se definida | `--effort v` |
+| opencode | `--variant` de `LOOP_ENGINNER_OPENCODE_VARIANT`, se definida | `--variant v` |
+
+claude, codex e agy aceitam `low`, `medium`, `high`, `xhigh` ou `max`; o
+opencode aceita um nome de variante com letras, números, `.`, `_` ou `-`. O
+valor precisa servir ao engine e a todos os providers da cadeia de fallback,
+porque a verificação pode rodar em qualquer um deles: fora disso, o run
+aborta no preflight, antes de qualquer sessão. O `run.tsv` registra em
+`verify_model` e `verify_effort` o que o verificador do provider em uso
+recebe (`—` quando o flag não é passado).
+
 ## O que vive no seu projeto (e como sai)
 
 Tudo fica em `.loop-enginner/`, ignorado via `.git/info/exclude` (ou o
@@ -304,8 +330,9 @@ máquina como exposta a tudo que o modelo decidir fazer.
   `--model` e `--effort`, que valem para a sessão de implementação. A sessão
   de verificação do Codex não recebe nenhum dos dois: ela usa
   `LOOP_ENGINNER_VERIFY_MODEL`, se estiver definida, ou o modelo padrão do
-  Codex, sempre com o esforço padrão dele. `LOOP_ENGINNER_ALLOW_MCP=1` volta
-  ao comportamento anterior.
+  Codex, e o esforço de `LOOP_ENGINNER_VERIFY_EFFORT`, se estiver definida,
+  ou o esforço padrão dele. `LOOP_ENGINNER_ALLOW_MCP=1` volta ao
+  comportamento anterior.
 - **Na prática:** rode em branch descartável (ou num `git worktree`), não
   deixe ao alcance do seu usuário credenciais que o modelo não deva ver e
   revise o diff antes do merge.

@@ -70,6 +70,9 @@ adapter_agy_meta() {
     output_mode)        printf 'batch' ;;
     model)              printf '%s' "${LOOP_ENGINNER_AGY_MODEL:-—}" ;;
     reasoning_effort)   printf '%s' "${LOOP_ENGINNER_AGY_EFFORT:-—}" ;;
+    # o que a sessao verify recebe no argv ('—' = sem o flag)
+    verify_model)       printf '%s' "${LOOP_ENGINNER_VERIFY_MODEL:-${LOOP_ENGINNER_AGY_MODEL:-—}}" ;;
+    verify_effort)      printf '%s' "${LOOP_ENGINNER_VERIFY_EFFORT:-${LOOP_ENGINNER_AGY_EFFORT:-—}}" ;;
     # fatos lidos pela CLI (config, status, doctor)
     bin)                adapter_agy_bin ;;
     model_var)          printf 'LOOP_ENGINNER_AGY_MODEL' ;;
@@ -165,6 +168,7 @@ adapter_agy_run() {
   fi
 
   local args=(--print-timeout "$timeout" --output-format text)
+  local effort="${LOOP_ENGINNER_AGY_EFFORT:-}"
 
   case "$mode" in
     verify)
@@ -173,6 +177,7 @@ adapter_agy_run() {
       if [ -n "$eff_model" ]; then
         args+=(--model "$eff_model")
       fi
+      effort="${LOOP_ENGINNER_VERIFY_EFFORT:-$effort}"
       ;;
     impl)
       args+=(--dangerously-skip-permissions)
@@ -187,8 +192,8 @@ adapter_agy_run() {
       ;;
   esac
 
-  if [ -n "${LOOP_ENGINNER_AGY_EFFORT:-}" ]; then
-    args+=(--effort "$LOOP_ENGINNER_AGY_EFFORT")
+  if [ -n "$effort" ]; then
+    args+=(--effort "$effort")
   fi
 
   prompt_text="$(cat "$prompt_file")"

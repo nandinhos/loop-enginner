@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+- `LOOP_ENGINNER_VERIFY_EFFORT` define o esforço só da sessão verificadora
+  (gate 3), nos quatro providers; vazia, os argumentos continuam os de antes.
+  Valor que não sirva ao engine ou a um provider da cadeia de fallback aborta
+  o run no preflight. O `run.tsv` ganha `META verify_effort`, e o
+  `verify_model` passa a registrar o modelo que o verificador recebe de fato,
+  inclusive o herdado da implementação no AGY e no OpenCode e o do provider
+  em uso depois de um fallback. Detalhes no [README](README.md).
 - A suíte e o juiz do dogfood passam a limpar, além das `LOOP_ENGINNER_*`,
   as variáveis de provider que os adapters declaram fora do prefixo
   (`CLAUDE_MODEL`, `CLAUDE_CODE_TMPDIR`, `CLAUDE_CONFIG_DIR`). Com

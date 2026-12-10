@@ -101,6 +101,7 @@
 #   LOOP_ENGINNER_TEST_CMD           comando de teste (gate 2); --test-cmd tem prioridade
 #   LOOP_ENGINNER_VERIFY             gate 3: always (default) | auto | off
 #   LOOP_ENGINNER_VERIFY_MODEL       modelo do verificador (default: sonnet no claude)
+#   LOOP_ENGINNER_VERIFY_EFFORT      esforco do verificador (default: o do provider)
 #   LOOP_ENGINNER_MAX_CYCLES         ciclos de correcao por fase (default: 3)
 #   LOOP_ENGINNER_DEBUG_ROUNDS       rodadas de debug apos os ciclos (default: 1)
 #   LOOP_ENGINNER_MAX_LIMIT_WAITS    esperas consecutivas por limite, por fase (default: 20)
@@ -637,6 +638,26 @@ restore_session_defaults() {
   fi
 }
 
+# LOOP_ENGINNER_VERIFY_EFFORT contra o effort_kind de cada provider da cadeia.
+# Provider sem adapter pronto fica de fora.
+validate_verify_effort() {
+  local value="${LOOP_ENGINNER_VERIFY_EFFORT:-}" p accepted
+  local LC_ALL=C
+  [ -n "$value" ] || return 0
+  for p in "${FALLBACK_PROVIDERS[@]}"; do
+    fallback_adapter_ready "$p" || continue
+    if [ "$(fallback_provider_meta "$p" effort_kind)" = variant ]; then
+      [[ "$value" =~ ^[A-Za-z0-9._-]+$ ]] && continue
+      accepted="um nome com letras, numeros, ponto, _ ou -"
+    else
+      case "$value" in low|medium|high|xhigh|max) continue ;; esac
+      accepted="low, medium, high, xhigh ou max"
+    fi
+    fail "Valor invalido para LOOP_ENGINNER_VERIFY_EFFORT: '$value' no provider '$p'. Use $accepted."
+    return 1
+  done
+}
+
 preflight_checks() {
   if [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
     fail "Existe alerta de isolamento pendente em $STATE_DIR/isolate.alert. Revise os controles Git antes de remover o alerta."
@@ -733,6 +754,12 @@ preflight_checks() {
       fi
     done
     FALLBACK_PROVIDERS=("${kept[@]}")
+  fi
+
+  # A sessao verificadora pode rodar em qualquer provider da cadeia (o engine
+  # e o primeiro): o esforco dela tem que valer em todos.
+  if ! validate_verify_effort; then
+    exit 1
   fi
 
   resolve_input_file
@@ -981,6 +1008,8 @@ state_sync_provider() {
   META[model]="$(fallback_provider_meta "$cur" model)"
   META[profile]="$(fallback_provider_meta "$cur" profile)"
   META[reasoning_effort]="$(fallback_provider_meta "$cur" reasoning_effort)"
+  META[verify_model]="$(fallback_provider_meta "$cur" verify_model)"
+  META[verify_effort]="$(fallback_provider_meta "$cur" verify_effort)"
 }
 
 state_init() {
@@ -1029,7 +1058,8 @@ state_init() {
     [profile]="$(fallback_provider_meta "$cur" profile)"
     [reasoning_effort]="$(fallback_provider_meta "$cur" reasoning_effort)"
     [fallback_chain]="$fb_chain"
-    [verify_model]="${VERIFY_MODEL:-—}"
+    [verify_model]="$(fallback_provider_meta "$cur" verify_model)"
+    [verify_effort]="$(fallback_provider_meta "$cur" verify_effort)"
     [isolate]="${ISOLATE_MODE:-off}"
     [input]="$INPUT_FILE"
     [status]="running"
