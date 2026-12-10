@@ -12,4 +12,5 @@ original dos arquivos.
 | `ESTADO-PROVIDERS.md` | Alternativas e desenho do estado dos providers (o adotado está no README) |
 | `deep-analysis/` | Auditoria de 21/11 sobre `67d21fb` (achados F01–F18, integrados na v0.8.0) |
 | `PLANO-CONTEXT-MODE.md` | Investigação adiada de OpenCode com Context Mode |
+| `PLANO-v0.13.2.md` | Plano da v0.13.2: verify com o caminho do log do gate 2, debug real no clone do `spadaer` e remedição `r5`; a onda seguinte está em `dogfood/PLANO-v0.13.2-verify.md` |
 | `HANDOFF-VARREDURA-SEGREDOS.md` | Roteiro de varredura de segredos (pendente, fora deste repo) |

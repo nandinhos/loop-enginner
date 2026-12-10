@@ -6,46 +6,48 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-10)
 
-- A etapa 7 da onda [PLANO-v0.13.2-verify](dogfood/PLANO-v0.13.2-verify.md)
-  foi feita localmente, sem push. O commit é `b9cfbb0`, `chore (release):
-  publica a v0.13.2 (verify, painel, suíte e layout)`, na `dev`, seguido
-  do `915d8e0`, `docs (release): corrige o verificador no exemplo de
-  plano`.
-  - CHANGELOG: `## v0.13.2 — 2026-12-10` junta as entradas de `Não
-    lançado`, que ficou vazio. Os dois bullets de layout viraram um só
-    (2.1.341 e 1.5.28, `r5` e `r6`).
-  - STATUS: itens "Versão" e "Suíte" atualizados. Os três itens `sem
-    release` passaram para `v0.13.2`. O A4 está registrado como não
-    provado. A barreira do verify do Claude ficou precisa: sem `--isolate`,
-    é só o prompt.
-  - README, guia e `templates/PHASES.example.md`: o verificador "tem a
-    instrução de só ler", e o modelo de ameaça do README descreve a barreira
-    do verify de cada provider (o template entrou no `915d8e0`).
-- Provas da etapa 7, sem as variáveis `CLAUDE*` da sessão:
-  - `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` deu 66 de 66, com saída 0
-    e sem `PULADO`, na base `16c041a` (5m 23s) e no `915d8e0` limpo, que
-    tem todas as edições da release (5m 20s). O commit seguinte muda só este
-    HANDOFF, que nenhuma suíte lê.
-  - `bin/loop-enginner doctor` mostra `ok` nos quatro providers: Codex
-    0.172.0, Claude 2.1.341, AGY 1.5.28 e OpenCode 1.18.33.
-- A `dev` local está à frente da `origin/dev` (`2c30f28`). A `main` e a
-  `origin/main` seguem em `4dde301` (v0.13.1). Não há tag `v0.13.2`, e
-  nada foi publicado.
-- O worktree `~/projects/loop-enginner-dogfood`, a branch
-  `dogfood/v0.13.2-verify` (já integrada) e os runners em `/tmp` continuam
-  lá.
+- A v0.13.2 foi publicada em 2026-12-10. A `main` e a `origin/main` estão
+  em `51416ab`, com a tag anotada `v0.13.2`. O CI deu verde, 66 de 66, na
+  `dev` (run `48643194706`), na `main` (`48645357597`) e na tag
+  (`48645356529`). A versão traz:
+  - o caminho do log do gate 2 no prompt do verify;
+  - o esforço próprio do verificador;
+  - o modelo e o esforço no painel;
+  - a suíte hermética para variáveis de provider;
+  - os layouts do Claude 2.1.341 e do AGY 1.5.28.
+
+  Provas no [STATUS](STATUS.md).
+- A onda [PLANO-v0.13.2-verify](dogfood/PLANO-v0.13.2-verify.md) cumpriu as
+  etapas 0 a 7. O plano de nível superior foi para
+  [arquivo/PLANO-v0.13.2.md](arquivo/PLANO-v0.13.2.md). O plano do dogfood
+  fica em `docs/dogfood/`, junto com as fases e as autorizações dele, como
+  nas ondas anteriores. O HANDOFF anterior mandava mover os dois.
+- A `dev` é a `main` mais este registro.
+- Ainda existem, à espera do humano:
+  - o worktree `~/projects/loop-enginner-dogfood` e a branch local
+    `dogfood/v0.13.2-verify` (em `f1a7484`, já integrada);
+  - 6 runners `/tmp/le-runner-*`;
+  - o clone `~/projects/le-debug-spadaer`.
 
 ## Próxima ação
 
-1. **Publicação, com o ok do humano numa linha antes do push:**
-   - `git push origin dev` e o CI verde no SHA da `dev`;
-   - `git switch main && git merge --ff-only dev`;
-   - tag anotada `v0.13.2` na `main`;
-   - `git push origin main v0.13.2` e o CI verde na `main`.
-2. **Pós-publicação, na `dev`:** os runs do CI no STATUS (item "Suíte") e
-   no HANDOFF. Mover `docs/PLANO-v0.13.2.md` e
-   `docs/dogfood/PLANO-v0.13.2-verify.md` para `docs/arquivo/`, indexados
-   no `docs/arquivo/README.md`, e consertar os links que apontam para eles.
+Nenhuma é obrigatória. Candidatas à v0.13.3, cada uma com o ok do humano:
+
+1. Verify do Claude com restrição real de ferramentas: `--tools` no lugar
+   de `--allowedTools`, depois de conferir na documentação do Claude Code.
+   Hoje, junto com `--dangerously-skip-permissions`, a opção não restringe
+   nada: no run 4, houve 2 chamadas `Bash`, só de leitura. A ajuda do
+   `run` e o painel ainda dizem "read-only" e mudam junto, com os
+   snapshots.
+2. Variáveis da sessão do Claude Code herdadas pelo loop (`CLAUDE_EFFORT`
+   etc.): o adapter só remove `CLAUDECODE`. Medir. Está no STATUS, em "Não
+   provado".
+3. Defeito do relatório visto no run 1 do `spadaer`: o rodapé de tokens do
+   verify do Codex sai intercalado, e o modelo fica `n/d` no modo texto.
+   Corrigir junto com o modelo observado no painel.
+4. Rodada de Debug Sistemático sobre um vermelho de código ou de
+   especificação, com engine real. É o critério A4, ainda não provado.
+   Consome cota.
 
 ## Decisões pendentes do humano
 
@@ -57,25 +59,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
      com Sail precisa de uma sub-rede explícita num override excluído;
   3. um clone Laravel descartável precisa de `vendor/`, `.env` e
      `public/build`.
-- Apagar o worktree do dogfood, a branch `dogfood/v0.13.2-verify` e os
-  runners em `/tmp` depois da release.
-- Verify do Claude sem restrição real de ferramentas (`--allowedTools` com
-  `--dangerously-skip-permissions`; no run 4, 2 chamadas `Bash` só
-  leitura). Proposta: v0.13.3, com `--tools` no lugar de `--allowedTools`,
-  depois de conferir na documentação do Claude Code. A ajuda do `run` e o
-  painel ainda dizem "read-only" do verificador. O README, o guia e o
-  exemplo de plano já foram corrigidos na release. A ajuda e o painel mudam
-  com essa correção, porque mexem nos snapshots.
-- Variáveis da sessão do Claude Code herdadas pelo loop (`CLAUDE_EFFORT`
-  etc.): o adapter só remove `CLAUDECODE`. Está no STATUS, em "Não
-  provado". Proposta: medir na v0.13.3.
-- Defeito do relatório visto no run 1 do `spadaer`, ainda sem correção:
-  o rodapé de tokens do verify do Codex sai intercalado, e o modelo fica
-  `n/d` no modo texto. Proposta: v0.13.3, junto com o modelo observado no
-  painel.
+- Limpeza depois da release: apagar o worktree do dogfood, a branch
+  `dogfood/v0.13.2-verify`, os runners em `/tmp` e o clone
+  `~/projects/le-debug-spadaer`. A evidência do run 4 está na auditoria.
 - OpenCode: o humano conectou um provider em 2026-12-09, mas não disse
   qual.
-- Apagar o clone `~/projects/le-debug-spadaer`: o run 4 já terminou, e a evidência está na auditoria.
 - `./install-global.sh`: a CLI não está no PATH.
 - Repetir a sonda de bypass do AGY. Exige aprovação no AGY ou desligar o
   hook do CEH. Não contornar.

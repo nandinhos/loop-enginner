@@ -2,7 +2,7 @@
 
 Roteiro do operador. As fases estão em `PHASES-v0.13.2-verify.md`
 (autorizações em `AUTHORIZATIONS-v0.13.2-verify.tsv`); o protocolo está no
-[README do dogfood](README.md). Continua o [plano da v0.13.2](../PLANO-v0.13.2.md):
+[README do dogfood](README.md). Continua o [plano da v0.13.2](../arquivo/PLANO-v0.13.2.md):
 as duas mudanças entram na v0.13.2, que ainda não foi publicada.
 
 ## Pedido do humano (palavras dele, 2026-12-09)
@@ -147,7 +147,7 @@ de qualquer `resume`.
 O objetivo é provar ponta a ponta, num projeto real, a configuração que o
 humano vai usar: implementador sonnet/medium e verificador sonnet/high.
 Se o ciclo 1 ficar vermelho por causa no código ou na especificação, o
-critério A4 do [plano da v0.13.2](../PLANO-v0.13.2.md) fica provado de
+critério A4 do [plano da v0.13.2](../arquivo/PLANO-v0.13.2.md) fica provado de
 quebra. Se passar, o A4 fica registrado como não provado com engine real,
 sem trocar de defeito nem enfraquecer o modelo para forçar um vermelho.
 

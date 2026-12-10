@@ -17,11 +17,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 66 de 66
-  local na release v0.13.2 (2026-12-10, sem as variáveis `CLAUDE*` da
-  sessão do Claude Code; novas desde a v0.13.1: `test-verify-log-path`,
-  `test-verify-effort` e `test-watch-engine-box`), com saída 0 e sem
-  `PULADO`, em 5m 12s; o `doctor` mostra `ok` nos quatro providers. O
-  CI remoto entra no registro de pós-publicação. Na
+  local e no CI remoto na release v0.13.2, com saída 0 e sem `PULADO`: run
+  `48643194706` na `dev`, `48645357597` na `main` e `48645356529` na tag
+  `v0.13.2`, todos em `51416ab`. As novas desde a v0.13.1 são
+  `test-verify-log-path`, `test-verify-effort` e `test-watch-engine-box`.
+  Local, sem as variáveis `CLAUDE*` da sessão do Claude Code, levou 5m 20s
+  no `915d8e0`, e o `doctor` mostra `ok` nos quatro providers. Na
   v0.13.1, deu 63 de 63
   local e no CI remoto, com saída 0 e sem `PULADO`: run
   `48238593575` na `dev` e `48239819330` na `main`, ambos em `4dde301`,
