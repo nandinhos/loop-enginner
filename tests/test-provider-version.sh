@@ -32,7 +32,7 @@ check_parse $'aviso\n1.18.33' ''
 check_parse 'versões 1.2.3.4 e 9.8' 1.2.3.4
 printf 'ok: parser extrai a primeira versão da primeira linha\n'
 
-for entry in codex:0.172.0 agy:1.5.27 claude:2.1.341 opencode:1.18.33; do
+for entry in codex:0.172.0 agy:1.5.28 claude:2.1.341 opencode:1.18.33; do
   p="${entry%%:*}"
   # shellcheck source=/dev/null
   . "$ROOT/adapters/$p.sh"
@@ -44,7 +44,7 @@ layout="$(adapter_codex_meta state_layout)"
 grep -Fxq "scratch"$'\t'"$CODEX_HOME/shell_snapshots" <<< "$layout" || fail 'shell_snapshots ausente do scratch'
 printf 'ok: quatro versões verificadas e snapshots do Codex descartáveis\n'
 
-sed -i "/layout_version)/s/1\.5\.27/1.5.24/" "$TMP/tree/adapters/agy.sh"
+sed -i "/layout_version)/s/1\.5\.28/1.5.24/" "$TMP/tree/adapters/agy.sh"
 sed -i '/layout_version)/d' "$TMP/tree/adapters/claude.sh"
 cat > "$TMP/mock/provider" <<'MOCK'
 #!/usr/bin/env bash

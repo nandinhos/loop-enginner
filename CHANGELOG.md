@@ -2,9 +2,10 @@
 
 ## Não lançado
 
-- O `layout_version` do Claude Code passa para 2.1.341, remedido de verdade
-  sob `--isolate` em 2026-12-10 (`r6`), sem escrita recusada no estado do
-  provider. A prova está no [STATUS](docs/STATUS.md).
+- Os `layout_version` do Claude Code e do AGY passam para 2.1.341 e
+  1.5.28, remedidos de verdade sob `--isolate` em 2026-12-10 (`r6`), sem
+  escrita recusada no estado do provider. O `doctor` mostra `ok` nos
+  quatro providers. A prova está no [STATUS](docs/STATUS.md).
 
 - A caixa ENGINE do painel mostra o modelo e o esforço em uso, do
   implementador e do verificador. `Configurado:` vira `Modelo:` (com o

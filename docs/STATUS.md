@@ -197,9 +197,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   - Claude 2.1.341 na remedição `r6` (2026-12-10, `e70cceb`), depois de
     outra atualização automática. Saiu 0, sem `dentro` nem
     `indeterminado`, com credencial `ok` e `confere-cred.sh` em 0. O
-    `layout_version` passou para 2.1.341. No mesmo dia, o AGY se atualizou
-    sozinho para 1.5.28, e o `doctor` mostra deriva só nele (verificado em
-    1.5.27).
+    `layout_version` passou para 2.1.341.
+  - AGY 1.5.28 na remedição `r6` (2026-12-10, `3287638`), depois da
+    atualização automática do mesmo dia. Saiu 0, sem `dentro` nem
+    `indeterminado`, com credencial `ok` e `confere-cred.sh` em 0 nas
+    duas credenciais. O `layout_version` passou para 1.5.28, e o `doctor`
+    mostra `layout verificado nesta versao` nos quatro.
 
   O caminho até aí está nos itens abaixo. Detalhes em `medicao-NOTAS.md`,
   na mesma pasta de evidência.
