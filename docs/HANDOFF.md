@@ -8,7 +8,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 - A etapa 7 da onda [PLANO-v0.13.2-verify](dogfood/PLANO-v0.13.2-verify.md)
   foi feita localmente, sem push. O commit é `b9cfbb0`, `chore (release):
-  publica a v0.13.2 (verify, painel, suíte e layout)`, na `dev`.
+  publica a v0.13.2 (verify, painel, suíte e layout)`, na `dev`, seguido
+  do `915d8e0`, `docs (release): corrige o verificador no exemplo de
+  plano`.
   - CHANGELOG: `## v0.13.2 — 2026-12-10` junta as entradas de `Não
     lançado`, que ficou vazio. Os dois bullets de layout viraram um só
     (2.1.341 e 1.5.28, `r5` e `r6`).
@@ -18,12 +20,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
     é só o prompt.
   - README, guia e `templates/PHASES.example.md`: o verificador "tem a
     instrução de só ler", e o modelo de ameaça do README descreve a barreira
-    do verify de cada provider (o template entrou num commit seguinte,
-    `docs (release)`).
+    do verify de cada provider (o template entrou no `915d8e0`).
 - Provas da etapa 7, sem as variáveis `CLAUDE*` da sessão:
   - `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` deu 66 de 66, com saída 0
-    e sem `PULADO`, duas vezes: na base `16c041a` (5m 23s) e na árvore da
-    `b9cfbb0` (5m 12s).
+    e sem `PULADO`, na base `16c041a` (5m 23s) e no `915d8e0` limpo, que
+    tem todas as edições da release (5m 20s). O commit seguinte muda só este
+    HANDOFF, que nenhuma suíte lê.
   - `bin/loop-enginner doctor` mostra `ok` nos quatro providers: Codex
     0.172.0, Claude 2.1.341, AGY 1.5.28 e OpenCode 1.18.33.
 - A `dev` local está à frente da `origin/dev` (`2c30f28`). A `main` e a
