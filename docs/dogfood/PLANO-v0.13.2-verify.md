@@ -209,6 +209,34 @@ Com as fases integradas, o painel mostra `Modelo: sonnet`,
 - conferir que a linha de base do `spadaer` original não mudou;
 - registrar a ampliação de orçamento no `RESULTADO.md`.
 
+## Tentativa 1 do dogfood (2026-12-10): vermelho de ambiente
+
+- Run com Claude `sonnet`/`medium` sobre a base `0cc85cb`. O operador
+  lançou o `ciclo.sh` sem as variáveis da própria sessão do Claude Code
+  (`CLAUDECODE`, `CLAUDE_EFFORT`, `CLAUDE_PID` e as `CLAUDE_CODE_*` da
+  sessão). Ficou a `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE`, que vem do
+  `.zshrc` do humano.
+- `VEREDITO: REPROVADO` em 39m18s. A Phase 1 reprovou no gate 2 nos 3
+  ciclos e na rodada de debug. Gasto: 4 sessões de implementação e nenhuma
+  de verificação, porque o gate 3 não chegou a rodar.
+- Causa: o `CLAUDE_MODEL=sonnet` que o adapter exporta com `--model`
+  vazava para a suíte. O juiz final do `ciclo.sh` aprovou o mesmo código da
+  fase, com 65 suítes verdes. A prova está no STATUS.
+- A correção entra na `dev`, fora das fases (`fix (tests)`), com o ok do
+  humano em 2026-12-10, palavras dele: "utilize o /systematic-debugging
+  para corrigir e dar sequencia... isso deve estar no escopo das
+  resoluções".
+- Regra de lançamento, daqui em diante, para todo run real desta onda
+  (etapas 2, 5 e 6): sem as variáveis da sessão do Claude Code do operador,
+  calculadas na hora:
+  `env $(env | cut -d= -f1 | grep '^CLAUDE' | grep -vx CLAUDE_CODE_EXPERIMENTAL_CODE_MODE | sed 's/^/-u /') <comando>`. Sem isso, um `CLAUDE_EFFORT` herdado contaminaria a
+  prova do esforço do verify no run 4, sem aparecer na fachada, e as
+  `CLAUDE_CODE_*` da sessão sujariam a medição `r6`.
+- Sequência: as etapas 1 e 2 se repetem sobre a nova base, com o mesmo
+  `PHASES` e o mesmo teto de cota. O worktree e a branch da tentativa 1
+  saem antes do `prepara.sh`. A evidência fica em
+  `~/projects/loop-enginner-audit/v0.13.2-verify-0cc85cb/tentativa-1/`.
+
 ## Critérios de integração e release
 
 - `ciclo.sh` com `VEREDITO: APROVADO`; revisão R1–R5 sem bloqueio; suíte
