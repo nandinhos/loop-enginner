@@ -1,0 +1,4 @@
+# fase	caminho	motivo
+2	tests/snapshots/watch-120.txt	Phase 2: so as linhas Configurado -> Modelo e Profile -> Verificador da caixa ENGINE
+2	tests/snapshots/watch-80.txt	Phase 2: so as linhas Configurado -> Modelo e Profile -> Verificador da caixa ENGINE
+2	tests/snapshots/watch-80-color.txt	Phase 2: so as linhas Configurado -> Modelo e Profile -> Verificador da caixa ENGINE

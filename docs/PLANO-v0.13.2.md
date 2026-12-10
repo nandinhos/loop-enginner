@@ -159,6 +159,15 @@ o commit de base).**
   árvore copiada precisam casar com o valor novo do AGY.
 - Acrescentar a seção `r5` em `medicao-NOTAS.md`.
 
+## Onda seguinte (2026-12-09): esforço do verificador, painel e run 4
+
+O humano pediu Claude sonnet/medium com o verificador sonnet/high, e o
+modelo e o esforço visíveis no painel, implementados pelo próprio loop
+(dogfood). Roteiro em
+[dogfood/PLANO-v0.13.2-verify.md](dogfood/PLANO-v0.13.2-verify.md). Ele
+entra antes da etapa C e acrescenta o run 4 no clone do `spadaer` e a
+remedição `r6` do Claude 2.1.341.
+
 ## C. Release v0.13.2 (patch)
 
 - STATUS:
