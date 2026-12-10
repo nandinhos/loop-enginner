@@ -7,7 +7,7 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Onde estamos (2026-12-10)
 
 - A onda [PLANO-v0.13.2-verify](dogfood/PLANO-v0.13.2-verify.md), aprovada
-  pelo humano ("aprovo"), cumpriu as etapas 0 a 6. A `dev` local está à
+  pelo humano ("aprovo"), cumpriu as etapas 0 a 6, e só falta a 7 (release e publicação). A `dev` local está à
   frente da `origin/dev` (`2c30f28`), e `main` e `origin/main` seguem em
   `4dde301` (v0.13.1). Nada foi publicado.
 - **Dogfood aprovado (tentativa 2, base `72243aa`, Claude sonnet/medium):**
@@ -22,30 +22,39 @@ retomada, confronte este arquivo com `git status` e `git log`.
   `medium` na implementação e `high` no verify. O painel real mostra as
   três linhas novas. O A4 segue não provado. Evidência em
   `debug-real-spadaer/run4/` (`RESULTADO.md`, `SHA256SUMS`). Clone
-  resetado e reinstalado, Sail desligado com `down -v`, original igual à
-  linha de base.
-- **Remedição `r6` do Claude (etapa 6):** 2.1.341, saída 0, sem
-  `dentro` (`85d74e0`). **O AGY se atualizou sozinho para 1.5.28** e o
-  `doctor` mostra deriva só nele (verificado em 1.5.27). O critério de
-  release "`doctor` com `ok` nos quatro" depende de uma remedição do AGY,
-  que gasta cota e não estava no plano.
+  está no commit do run 4 (`cb5c08e`), com o Sail desligado por `down -v`.
+  O original ficou igual à linha de base.
+- **Remedições `r6` (etapa 6):** Claude 2.1.341 (`85d74e0`) e AGY 1.5.28
+  (`8d8686f`, com o ok do humano: "remedir agy"). As duas saíram 0, sem
+  `dentro`, e o `doctor` mostra `ok` nos quatro providers. Notas em
+  `v0.13.0-medicao-3a8e436/medicao-NOTAS.md`.
 - O worktree `~/projects/loop-enginner-dogfood`, a branch
   `dogfood/v0.13.2-verify` (já integrada) e os runners em `/tmp` continuam
   lá.
 
 ## Próxima ação
 
-1. **Decisão do humano:** ok para a remedição do AGY 1.5.28
-   (`mede.sh r6 agy`, cerca de 3 min de cota, lançada pela regra das
-   variáveis da sessão), ou publicar a v0.13.2 com a deriva do AGY
-   registrada no STATUS.
-2. **Etapa 7:** release v0.13.2. As entradas de `## Não lançado` sobem para
-   `## v0.13.2` (CHANGELOG), o STATUS ganha o resumo da versão e a suíte
-   roda com `CI_REQUIRE_BWRAP=1`.
-3. **Publicação, com o ok do humano numa linha antes do push:**
-   `git push origin dev` com o CI verde, `main` por fast-forward, tag
-   anotada `v0.13.2`, `git push origin main v0.13.2` com o CI verde e o
-   commit de pós-publicação (planos para `docs/arquivo/`).
+1. **Etapa 7, release v0.13.2 (sem cota, sem push):**
+   - mover as entradas de `## Não lançado` para `## v0.13.2` no CHANGELOG
+     e trocar a data do cabeçalho `## v0.13.2 — 2026-12-09` pela data real
+     da release, porque o conteúdo da versão mudou em 2026-12-10;
+   - no STATUS, atualizar o item "Versão" (o que a 0.13.2 traz agora:
+     esforço do verificador, painel, suíte hermética para variáveis de
+     provider, layouts do Claude 2.1.341 e do AGY 1.5.28) e o item "Suíte";
+   - rodar `rg -n 'Read,Glob,Grep|somente leitura|só leitura|read-only' README.md docs/GUIA-USO-PORTATIL.md docs/dogfood/README.md`
+     e corrigir qualquer texto que diga que o verify do Claude só tem
+     ferramentas de leitura (o run 4 desmentiu isso; ver STATUS);
+   - rodar a suíte completa sem as variáveis da sessão, com
+     `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` (a última foi em
+     `f1a7484`, antes de `85d74e0` e `8d8686f`), e o `doctor` com `ok` nos
+     quatro;
+   - fazer o commit `chore (release): ...`.
+2. **Publicação, com o ok do humano numa linha antes do push:**
+   `git push origin dev` com o CI verde no SHA, `git switch main && git merge --ff-only dev`,
+   tag anotada `v0.13.2`, `git push origin main v0.13.2` com o CI verde, e o
+   commit de pós-publicação na `dev`: runs do CI no STATUS e no HANDOFF, e
+   `docs/PLANO-v0.13.2.md` e `docs/dogfood/PLANO-v0.13.2-verify.md` para
+   `docs/arquivo/`, indexados no `docs/arquivo/README.md`.
 
 ## Decisões pendentes do humano
 
@@ -72,7 +81,7 @@ retomada, confronte este arquivo com `git status` e `git log`.
   painel.
 - OpenCode: o humano conectou um provider em 2026-12-09, mas não disse
   qual.
-- Apagar o clone `~/projects/le-debug-spadaer` só depois do run 4.
+- Apagar o clone `~/projects/le-debug-spadaer`: o run 4 já terminou, e a evidência está na auditoria.
 - `./install-global.sh`: a CLI não está no PATH.
 - Repetir a sonda de bypass do AGY. Exige aprovação no AGY ou desligar o
   hook do CEH. Não contornar.
