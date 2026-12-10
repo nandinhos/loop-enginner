@@ -33,6 +33,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
   `~/projects/loop-enginner-audit/v0.13.2-verify-72243aa/worktree-runtime/`
   (29 arquivos, `diff -r` sem diferença), como nas ondas anteriores. Não
   sobrou container, rede nem volume do clone.
+- Lições do ciclo, decididas pelo humano em 2026-12-10: foram gravadas na
+  memória a dos pools de rede do Docker esgotados (Sail com sub-rede
+  explícita num override excluído) e a do clone Laravel descartável
+  (`vendor/`, `.env` e `public/build`). A do caminho absoluto para
+  artefatos do loop não foi gravada, porque o README já registra o caso.
 
 ## Próxima ação
 
@@ -60,14 +65,6 @@ Nenhuma é obrigatória. Candidatas à v0.13.3, cada uma com o ok do humano:
 
 ## Decisões pendentes do humano
 
-- Lições candidatas a memória, ainda não gravadas (as do `CLAUDE_MODEL` e
-  das variáveis da sessão foram gravadas em 2026-12-10):
-  1. um prompt que cita artefato do loop dá o caminho absoluto, porque
-     `.loop-enginner/` fica no exclude e o ripgrep não o lista;
-  2. nesta máquina, os pools de rede do Docker estão esgotados, e um clone
-     com Sail precisa de uma sub-rede explícita num override excluído;
-  3. um clone Laravel descartável precisa de `vendor/`, `.env` e
-     `public/build`.
 - `./install-global.sh`: a CLI não está no PATH.
 - Repetir a sonda de bypass do AGY. Exige aprovação no AGY ou desligar o
   hook do CEH. Não contornar.
