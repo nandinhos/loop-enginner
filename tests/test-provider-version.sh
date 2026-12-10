@@ -32,7 +32,7 @@ check_parse $'aviso\n1.18.33' ''
 check_parse 'versões 1.2.3.4 e 9.8' 1.2.3.4
 printf 'ok: parser extrai a primeira versão da primeira linha\n'
 
-for entry in codex:0.172.0 agy:1.5.27 claude:2.1.340 opencode:1.18.33; do
+for entry in codex:0.172.0 agy:1.5.27 claude:2.1.341 opencode:1.18.33; do
   p="${entry%%:*}"
   # shellcheck source=/dev/null
   . "$ROOT/adapters/$p.sh"

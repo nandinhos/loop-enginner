@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- O `layout_version` do Claude Code passa para 2.1.341, remedido de verdade
+  sob `--isolate` em 2026-12-10 (`r6`), sem escrita recusada no estado do
+  provider. A prova está no [STATUS](docs/STATUS.md).
+
 - A caixa ENGINE do painel mostra o modelo e o esforço em uso, do
   implementador e do verificador. `Configurado:` vira `Modelo:` (com o
   profile na mesma linha, quando há um) e a linha `Profile:` dá lugar a
