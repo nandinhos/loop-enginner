@@ -26,6 +26,7 @@ for a in "$@"; do
   line+="<$a>"
 done
 printf '%s\n' "$line" >> "$MOCK_DIR/args"
+printf '%s\n' "${CLAUDE_CODE_EFFORT_LEVEL:-unset}" > "$MOCK_DIR/effort-level-$n"
 [ "$provider" = codex ] && cat > "$MOCK_DIR/prompt-$n"
 printf 'ok\n' > result.txt
 # Como o codex exec real: transcript (com eco da resposta) no stderr e so a
@@ -92,12 +93,31 @@ printf 'ok: codex verify mantem o transcript no log sem duplicar o veredito\n'
 run_case claude claude --model cl-model --effort high || { cat "$TMP/run-claude.log"; fail 'run claude falhou'; }
 [ "$(args_line claude 1)" = '<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local><--model><cl-model><--effort><high><-p><PROMPT><--output-format><stream-json><--verbose>' ] \
   || fail "claude impl argv: $(args_line claude 1)"
-[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local><--model><sonnet><-p><PROMPT><--allowedTools><Read,Glob,Grep><--output-format><text>' ] \
+[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local><--model><sonnet><-p><PROMPT><--tools><Read,Glob,Grep><--output-format><text>' ] \
   || fail "claude verify argv: $(args_line claude 2)"
+! grep -qF -- '--allowedTools' "$TMP/mock-claude/args" || fail 'claude ainda recebe --allowedTools, que nao restringe ferramentas'
 ! grep -q $'^claude\tclaudecode=1' "$TMP/mock-claude/args" || fail 'claude herdou CLAUDECODE'
 grep -q 'Protocolo de progresso' "$TMP/mock-claude/prompt-1" || fail 'claude impl sem protocolo LOOP-TASK'
 [ "$(git -C "$TMP/repo-claude" rev-list --count HEAD)" -eq 2 ] || fail 'claude sem commit de fase'
 printf 'ok: claude impl/verify com argumentos, sonnet no verify, sem CLAUDECODE e com protocolo LOOP-TASK\n'
+
+# 3b. CLAUDE_CODE_EFFORT_LEVEL prevalece sobre --effort na CLI do Claude
+# (medido em 2026-12-10: low com --effort high deu pedidos com esforco low).
+# A sessao que recebe --effort do loop roda sem a variavel; a que nao recebe
+# mantem a escolha do usuario.
+CLAUDE_CODE_EFFORT_LEVEL=low run_case claude-el1 claude --effort high \
+  || { cat "$TMP/run-claude-el1.log"; fail 'run claude-el1 falhou'; }
+[ "$(cat "$TMP/mock-claude-el1/effort-level-1")" = unset ] \
+  || fail 'impl com --effort herdou CLAUDE_CODE_EFFORT_LEVEL, que anularia o --effort'
+[ "$(cat "$TMP/mock-claude-el1/effort-level-2")" = low ] \
+  || fail 'verify sem esforco do loop perdeu o CLAUDE_CODE_EFFORT_LEVEL do usuario'
+CLAUDE_CODE_EFFORT_LEVEL=low LOOP_ENGINNER_VERIFY_EFFORT=high run_case claude-el2 claude \
+  || { cat "$TMP/run-claude-el2.log"; fail 'run claude-el2 falhou'; }
+[ "$(cat "$TMP/mock-claude-el2/effort-level-1")" = low ] \
+  || fail 'impl sem esforco do loop perdeu o CLAUDE_CODE_EFFORT_LEVEL do usuario'
+[ "$(cat "$TMP/mock-claude-el2/effort-level-2")" = unset ] \
+  || fail 'verify com LOOP_ENGINNER_VERIFY_EFFORT herdou CLAUDE_CODE_EFFORT_LEVEL'
+printf 'ok: claude sem CLAUDE_CODE_EFFORT_LEVEL so quando o loop passa --effort\n'
 
 # 4. claude: gate 0 reprova sessao com exit 0 sem evento de resultado
 if MOCK_NO_RESULT=1 run_case claude-nr claude --max-cycles 1; then

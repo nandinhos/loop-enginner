@@ -18,7 +18,7 @@ mkdir -p "$TMP/bin"
 cat > "$TMP/bin/claude" <<'MOCK'
 #!/usr/bin/env bash
 mode=impl
-for a in "$@"; do [ "$a" != --allowedTools ] || mode=verify; done
+for a in "$@"; do [ "$a" != --tools ] || mode=verify; done
 [ "$mode" = verify ] || printf 'ok\n' > result.txt
 printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
 printf '%s\n' '{"type":"result","is_error":false,"result":"TASK 1: DONE"}'

@@ -22,7 +22,7 @@ cat > "$TMP/bin/provider" <<'MOCK'
 provider="${0##*/}"; mode=impl; line=""; prev=""
 for a in "$@"; do
   case "$a" in
-    --allowedTools|read-only|plan) mode=verify ;;
+    --tools|read-only|plan) mode=verify ;;
   esac
   if [ "$prev" = -p ]; then line+="<PROMPT>"
   else
@@ -105,7 +105,7 @@ check_meta() {
 no_dash() { ! grep -qF '—' "$TMP/mock-$1/args" || fail "$1: '—' chegou a uma CLI: $(cat "$TMP/mock-$1/args")"; }
 
 CLAUDE_BASE='<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local>'
-CLAUDE_VERIFY_TAIL='<-p><PROMPT><--allowedTools><Read,Glob,Grep><--output-format><text>'
+CLAUDE_VERIFY_TAIL='<-p><PROMPT><--tools><Read,Glob,Grep><--output-format><text>'
 CLAUDE_IMPL="$CLAUDE_BASE<--effort><low><-p><PROMPT><--output-format><stream-json><--verbose>"
 CODEX_IMPL='<exec><--ignore-user-config><--sandbox><danger-full-access><-c><model_reasoning_effort=low><->'
 

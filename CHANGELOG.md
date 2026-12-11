@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+- O verify do Claude roda com `--tools "Read,Glob,Grep"` no lugar de
+  `--allowedTools`. Com `--dangerously-skip-permissions`, o
+  `--allowedTools` não restringia nada, e a sessão tinha `Bash`, `Edit` e
+  `Write`. O prompt do gate 3 passa a trazer o caminho de um arquivo com o
+  `git status --porcelain` e o `git diff HEAD` da fase, para conferir o
+  que mudou sem shell. A prova está no [STATUS](docs/STATUS.md).
+- Quando o loop passa um esforço ao Claude, a sessão roda sem
+  `CLAUDE_CODE_EFFORT_LEVEL`, que prevaleceria sobre o `--effort`.
+
 - O relatório lê os logs do Codex em texto como a CLI os escreve. No verify,
   o rodapé `tokens used` pode sair intercalado com o stdout, e o número é a
   próxima linha com o mesmo prefixo; antes, o verify ficava fora da conta

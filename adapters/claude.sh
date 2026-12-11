@@ -111,9 +111,17 @@ adapter_claude_set_effort() {
   export LOOP_ENGINNER_CLAUDE_EFFORT
 }
 
+# CLAUDE_CODE_EFFORT_LEVEL prevalece sobre --effort na CLI (documentacao de
+# env-vars; medido em 2026-12-10: a variavel em low com --effort high deu os
+# pedidos em low). Quando o loop passa --effort, a sessao roda sem ela; sem
+# --effort, a escolha do usuario continua valendo. Usa unset_env do chamador.
+adapter_claude_effort_env() {
+  [ -z "$1" ] || unset_env+=(-u CLAUDE_CODE_EFFORT_LEVEL)
+}
+
 adapter_claude_run() {
   local mode="$1" prompt_file="$2" verify_model="${3:-}"
-  local -a args=()
+  local -a args=() unset_env=(-u CLAUDECODE)
   # Sem humano no meio, a sessao nao recebe MCP nem conectores do claude.ai do
   # usuario (e-mail, drive, sistemas externos): so servidores de --mcp-config,
   # e nenhum e passado. Tambem nao carrega os settings de usuario (hooks e
@@ -125,16 +133,21 @@ adapter_claude_run() {
     verify)
       [ -z "$verify_model" ] || args+=(--model "$verify_model")
       [ -z "${LOOP_ENGINNER_VERIFY_EFFORT:-}" ] || args+=(--effort "$LOOP_ENGINNER_VERIFY_EFFORT")
-      env -u CLAUDECODE claude --dangerously-skip-permissions \
+      adapter_claude_effort_env "${LOOP_ENGINNER_VERIFY_EFFORT:-}"
+      # --tools restringe as ferramentas da sessao a leitura. O --allowedTools
+      # so dispensaria a confirmacao: com --dangerously-skip-permissions, a
+      # sessao ainda teria Bash, Edit e Write (medido em 2026-12-10).
+      env "${unset_env[@]}" claude --dangerously-skip-permissions \
         "${args[@]}" \
         -p "$(cat "$prompt_file")" \
-        --allowedTools "Read,Glob,Grep" \
+        --tools "Read,Glob,Grep" \
         --output-format text < /dev/null 2>&1
       ;;
     impl)
       [ -z "${CLAUDE_MODEL:-}" ] || args+=(--model "$CLAUDE_MODEL")
       [ -z "${LOOP_ENGINNER_CLAUDE_EFFORT:-}" ] || args+=(--effort "$LOOP_ENGINNER_CLAUDE_EFFORT")
-      env -u CLAUDECODE claude --dangerously-skip-permissions \
+      adapter_claude_effort_env "${LOOP_ENGINNER_CLAUDE_EFFORT:-}"
+      env "${unset_env[@]}" claude --dangerously-skip-permissions \
         "${args[@]}" \
         -p "$(cat "$prompt_file")" \
         --output-format stream-json --verbose < /dev/null 2>&1

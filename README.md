@@ -186,7 +186,9 @@ sem repetir a ação. Por isso, escreva a task pelo resultado que se pode
 conferir (arquivo, conteúdo, teste). Para "a suíte passa", ele lê o log do
 gate 2 do ciclo, cujo caminho absoluto vem no prompt: o diretório
 `.loop-enginner/` fica no `.git/info/exclude`, e buscas com ripgrep não o
-listam. Modelo completo em
+listam. O prompt também traz o caminho de um arquivo com o `git status
+--porcelain` e o `git diff HEAD` da árvore antes do commit da fase, para
+conferir o que mudou sem shell. Modelo completo em
 [templates/PHASES.example.md](templates/PHASES.example.md).
 
 Sem argumento, o loop procura o plano nesta ordem: `.loop-enginner/PHASES.md`
@@ -244,6 +246,11 @@ porque a verificação pode rodar em qualquer um deles: fora disso, o run
 aborta no preflight, antes de qualquer sessão. O `run.tsv` registra em
 `verify_model` e `verify_effort` o que o verificador do provider em uso
 recebe (`—` quando o flag não é passado).
+
+No claude, a variável `CLAUDE_CODE_EFFORT_LEVEL` prevalece sobre
+`--effort`. Quando o loop passa um esforço (`--effort` ou
+`LOOP_ENGINNER_VERIFY_EFFORT`), aquela sessão roda sem a variável; sem
+esforço do loop, a escolha do usuário continua valendo.
 
 ## O que vive no seu projeto (e como sai)
 
@@ -323,13 +330,14 @@ máquina como exposta a tudo que o modelo decidir fazer.
   `codex --sandbox danger-full-access`, `claude --dangerously-skip-permissions`,
   `agy --dangerously-skip-permissions`, `opencode run --auto`. Ela escreve em
   qualquer lugar que o seu usuário escreve e acessa a rede.
-- **Sessão `verify`** (gate 3): o prompt manda só ler, e a barreira de fato
-  muda por provider. No codex, é o `--sandbox read-only`. No claude, o
-  `--allowedTools "Read,Glob,Grep"` vai junto com
-  `--dangerously-skip-permissions` e não restringe as ferramentas: num run
-  real sem `--isolate`, o verify usou `Bash`, só para ler (ver
-  [STATUS](docs/STATUS.md)). Sem `--isolate`, a barreira do claude é só o
-  prompt; com ele, o worktree fica somente leitura no sandbox. No opencode,
+- **Sessão `verify`** (gate 3): o prompt manda só ler, a barreira de fato
+  muda por provider, e em todos o gate 3 reprova se a árvore mudar durante
+  o verify. No codex, é o `--sandbox read-only`. No claude, o
+  `--tools "Read,Glob,Grep"` deixa a sessão só com essas três ferramentas,
+  sem `Bash`, `Edit` nem `Write`. Até a v0.13.2 era `--allowedTools`, que
+  com `--dangerously-skip-permissions` não restringia nada (ver
+  [STATUS](docs/STATUS.md)). Com `--isolate`, o worktree também fica somente
+  leitura no sandbox. No opencode,
   o verify usa o agente `plan` (padrão de
   `LOOP_ENGINNER_OPENCODE_VERIFY_AGENT`). Na agy, roda com
   `--mode plan --sandbox` e

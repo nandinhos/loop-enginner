@@ -107,6 +107,32 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   que não há. `test-verify-log-path` roda o loop com um verificador mock
   que só acha o log pelo caminho do prompt: vermelho contra `dc14bb5`
   (`<nenhum>`, gate 3 reprovado com o gate 2 verde), verde com a correção.
+- **Verify do Claude só com ferramentas de leitura (sem release):** o
+  adapter passa `--tools "Read,Glob,Grep"` no lugar de `--allowedTools`. A
+  documentação do Claude Code diz que `--allowedTools` só dispensa a
+  confirmação e que `--tools` restringe as ferramentas disponíveis. Medido
+  em 2026-12-10 com as flags exatas do adapter, num repositório git
+  pequeno, pedindo `git status` pelo `Bash`: com `--allowedTools`, a
+  sessão recebeu `Bash`, `Edit`, `Write`, `Agent` e outras e usou `Bash`
+  1 vez; com `--tools`, recebeu só `Glob`, `Grep` e `Read`, não usou
+  `Bash` e respondeu que não tinha a ferramenta. Como o verificador perde o
+  shell, o prompt do gate 3 passa a trazer, para todos os providers, o
+  caminho de `phase-NN.changes-C.diff` (`git status --porcelain` e `git
+  diff HEAD`, sem drivers externos), ao lado do log do gate 2. Prova com
+  mock: `test-adapters-codex-claude` (argv com `--tools` e sem
+  `--allowedTools`) e `test-verify-changes` (o verificador mock só
+  confirma a task pelo arquivo do prompt), vermelhas na base `102be8b` e
+  verdes com a correção. Os mocks de `test-verify-effort` e
+  `test-watch-engine-box` passam a reconhecer o verify por `--tools`.
+  Evidência da medição em
+  `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
+- **`--effort` do Claude protegido de `CLAUDE_CODE_EFFORT_LEVEL` (sem
+  release):** pela documentação, a variável prevalece sobre `--effort`.
+  Medido em 2026-12-10: com ela em `low` e `--effort high`, os pedidos
+  saíram em `low`. Quando o loop passa um esforço à sessão (impl ou
+  verify), o adapter a roda sem a variável; sem esforço do loop, a escolha
+  do usuário continua. Prova com mock: o caso 3b de
+  `test-adapters-codex-claude`, vermelho na base e verde com a correção.
 - **Relatório com logs do Codex em texto (sem release):** o rodapé do
   verify sai intercalado com o stdout (`[codex] tokens used`, `TASK 3:
   DONE`, `[codex] 31,395`), e o número agora é a próxima linha com o mesmo
@@ -456,21 +482,15 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   e a rodada não abriu. Por isso, o critério A4 do plano da v0.13.2 (rodada
   aberta por vermelho de código ou de especificação, com engine real) fica
   registrado como não provado.
-- O verify do Claude recebe `--allowedTools "Read,Glob,Grep"` junto com
-  `--dangerously-skip-permissions`, e isso não restringe as ferramentas: no
-  run 4, a sessão do verify usou `Bash` em 2 chamadas, ambas só leitura
-  (`git status`/`diff`, `cat`, `grep`). Sem `--isolate`, o caso do run 4
-  (`META isolate off`), a barreira de somente leitura do verify do Claude é
-  só o prompt. Com `--isolate`, o worktree fica somente leitura no sandbox
-  (`test-isolate`, sem engine real). Isso já valia antes da v0.13.2. Desde
-  a release, o README, o guia e o exemplo de plano dizem isso; a ajuda do
-  `run` e o painel ainda dizem "read-only", porque mudá-los mexe nos
-  snapshots.
 - Lançado de dentro de uma sessão do Claude Code, o loop passa às sessões
-  as variáveis dela (por exemplo `CLAUDE_EFFORT`). O adapter só remove
-  `CLAUDECODE`. Não foi medido se a CLI usa `CLAUDE_EFFORT` quando não
-  recebe `--effort`, o que é o caso do verify. Os runs do dogfood são
-  lançados sem essas variáveis.
+  as variáveis dela; o adapter só remove `CLAUDECODE`. Medido em 2026-12-10
+  (sonnet, Claude 2.1.341): com o ambiente herdado inteiro, o esforço dos
+  pedidos foi o mesmo do ambiente limpo e o `session_id` foi outro, mas a
+  sessão filha grava uma linha `derived-from` com o id da sessão de quem a
+  lançou. `CLAUDE_EFFORT` é variável de saída (o Claude Code a define nos
+  subprocessos do Bash) e não mudou o esforço. As outras variáveis da sessão
+  não foram medidas uma a uma, e os runs reais seguem lançados sem elas.
+  Evidência em `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Até a v0.13.0, o painel mostrava sempre `heartbeat parado`, e texto
   impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexia nas tasks. O

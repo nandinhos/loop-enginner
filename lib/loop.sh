@@ -1756,6 +1756,37 @@ verify_gate2_log_line() {
   fi
 }
 
+# Arquivo com o estado da arvore antes do commit da fase, para o verificador.
+# A extensao .diff o deixa fora dos globs phase-*.log do relatorio, do painel
+# e do supervisor.
+verify_changes_path() {
+  printf '%s/%s.changes-%s.diff' "$LOG_DIR" "${1%.md}" "$2"
+}
+
+# Grava as mudancas da fase (git status --porcelain e git diff HEAD, sem
+# drivers externos) e imprime a linha do prompt do verificador. O verificador
+# do Claude so tem Read, Glob e Grep, sem shell: sem este arquivo, uma task
+# como "nao altere X" nao tem como ser conferida (no run 4 do spadaer, em
+# 2026-12-10, o verify do Claude conferiu pelo Bash, com git status/diff).
+verify_changes_line() {
+  local out
+  out="$(verify_changes_path "$1" "$2")"
+  case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
+  if {
+       printf '# git status --porcelain\n'
+       git status --porcelain
+       printf '\n# git diff HEAD\n'
+       git diff --no-ext-diff --no-textconv HEAD
+     } > "$out" 2> /dev/null; then
+    printf -- '- Mudancas desta fase, antes do commit: `%s`. O arquivo tem o\n' "$out"
+    printf '%s\n' '  `git status --porcelain` e o `git diff HEAD` da arvore; arquivo novo' \
+      '  aparece so como `??` na lista: leia-o direto. Ele fica fora do Git, como o' \
+      '  log de testes: leia-o por esse caminho.'
+  else
+    printf '%s\n' '- Nao foi possivel gravar as mudancas desta fase: confira pelos arquivos.'
+  fi
+}
+
 build_verify_prompt() {
   local phase_file="$1" cycle="$2"
   local prompt_file="$PROMPT_DIR/${phase_file%.md}.verify-${cycle}.txt"
@@ -1806,6 +1837,7 @@ Execucao (headless — leia com atencao):
   executado pelo loop terminou com sucesso, inclusive quando nao imprimiu saida.
 VERIFY
     verify_gate2_log_line "$phase_file" "$cycle"
+    verify_changes_line "$phase_file" "$cycle"
     cat <<'VERIFY'
 - Emitir as linhas TASK e a ULTIMA coisa que voce faz e e OBRIGATORIO. Terminar o
   turno sem elas reprova a fase, mesmo que o codigo esteja correto. Se ficou sem
