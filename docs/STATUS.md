@@ -107,6 +107,18 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   que não há. `test-verify-log-path` roda o loop com um verificador mock
   que só acha o log pelo caminho do prompt: vermelho contra `dc14bb5`
   (`<nenhum>`, gate 3 reprovado com o gate 2 verde), verde com a correção.
+- **Relatório com logs do Codex em texto (sem release):** o rodapé do
+  verify sai intercalado com o stdout (`[codex] tokens used`, `TASK 3:
+  DONE`, `[codex] 31,395`), e o número agora é a próxima linha com o mesmo
+  prefixo. O modelo vem do cabeçalho que a CLI escreve no início do log
+  (banner `OpenAI Codex v` na linha 1 e `model:` entre as duas linhas
+  `--------`); uma linha `model:` no corpo não conta. Prova com mock:
+  `test-report-codex-text`, com a fixture tirada do log real do run 1 do
+  `spadaer` e controles negativos, vermelha na base `eda3446` e verde com
+  a correção, também com mawk. Prova com os logs reais do run 1 copiados
+  para um repositório de rascunho: antes, `Modelos observados: n/d` e
+  `total=94365 · parcial (1/2 logs com contagem)`; depois, `gpt-6.2-sol` e
+  `total=125760`.
 - **Suíte hermética para variáveis de provider (v0.13.2, 2026-12-10):**
   a tentativa 1 do dogfood v0.13.2-verify (base `0cc85cb`, Claude `sonnet`,
   esforço `medium`) reprovou a Phase 1 nos 3 ciclos e na rodada de debug,
@@ -459,12 +471,6 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   `CLAUDECODE`. Não foi medido se a CLI usa `CLAUDE_EFFORT` quando não
   recebe `--effort`, o que é o caso do verify. Os runs do dogfood são
   lançados sem essas variáveis.
-- No relatório, o rodapé de tokens do verify do Codex pode sair intercalado
-  com as linhas `TASK` do stdout (`[codex] tokens used`, `TASK 3: DONE`,
-  `[codex] 31,395`). O parser espera o número na linha seguinte e mostra
-  `parcial (1/2 logs com contagem)`. No modo texto, o modelo do cabeçalho
-  do Codex (`model: gpt-6.2-sol`) não é lido, e sai `Observado: n/d nos
-  logs`. Visto no run 1 do debug real, sem correção.
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Até a v0.13.0, o painel mostrava sempre `heartbeat parado`, e texto
   impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexia nas tasks. O

@@ -266,15 +266,45 @@ rep_parse_tokens() {
       begin_in=in_tok; begin_out=out_tok; begin_cr=cr_tok; begin_cc=cc_tok
       begin_total=tot_tok; begin_cost=cost; begin_has=has_data
       result_seen=0; expect_codex_val=0; rodape=-1; com_dados=0
+      cab=0; cab_pfx=""; rodape_pfx=""; espera=0
     }
     modo == "t" {
       linha = $0
-      sub(/^\[[a-z0-9_-]+\] /, "", linha)
-      if (expect_codex_val) {
-        expect_codex_val = 0
-        if (linha ~ /^[[:space:]]*[0-9][0-9,]*[[:space:]]*$/) { rodape = clean_num(linha); next }
+      pfx = ""
+      if (match(linha, /^\[[a-z0-9_-]+\] /)) {
+        pfx = substr(linha, 1, RLENGTH)
+        linha = substr(linha, RLENGTH + 1)
       }
-      if (linha ~ /^tokens used[[:space:]]*$/) expect_codex_val = 1
+      # Cabecalho do Codex, escrito pela CLI antes de qualquer saida do modelo:
+      # banner "OpenAI Codex v" na linha 1, "--------", linhas "chave: valor"
+      # e outro "--------". So o "model:" desse bloco conta; uma linha
+      # "model:" no corpo (saida de comando, prompt, codigo) nao conta.
+      if (FNR == 1 && linha ~ /^OpenAI Codex v/) { cab = 1; cab_pfx = pfx; next }
+      if (cab == 1) {
+        if (FNR == 2 && pfx == cab_pfx && linha ~ /^-+$/) { cab = 2; next }
+        cab = 0
+      } else if (cab == 2) {
+        if (pfx == cab_pfx && linha ~ /^-+$/) { cab = 0; next }
+        if (pfx == cab_pfx && linha ~ /^[a-z][a-z ]*: /) {
+          if (linha ~ /^model: [A-Za-z0-9._:\/-]+[[:space:]]*$/) {
+            m = linha
+            sub(/^model: /, "", m)
+            sub(/[[:space:]]+$/, "", m)
+            add_model(m)
+          }
+          next
+        }
+        cab = 0
+      }
+      # O numero do rodape e a proxima linha com o MESMO prefixo: no verify,
+      # o stdout sem prefixo pode sair intercalado ("[codex] tokens used",
+      # "TASK 3: DONE", "[codex] 31,395"; run 1 do spadaer, 2026-12-09).
+      if (expect_codex_val) {
+        if (pfx != rodape_pfx && ++espera <= 20) next
+        expect_codex_val = 0
+        if (pfx == rodape_pfx && linha ~ /^[[:space:]]*[0-9][0-9,]*[[:space:]]*$/) { rodape = clean_num(linha); next }
+      }
+      if (linha ~ /^tokens used[[:space:]]*$/) { expect_codex_val = 1; rodape_pfx = pfx; espera = 0 }
       else if (linha ~ /^tokens used[[:space:]:]+[0-9][0-9,]*[[:space:]]*$/) {
         sub(/^tokens used[[:space:]:]+/, "", linha)
         rodape = clean_num(linha)

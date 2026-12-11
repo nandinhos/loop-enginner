@@ -300,7 +300,10 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   commits, diffstat por fase, provider e modelo efetivos e tokens observados
   (`n/d (modo text)` quando o provider em modo texto não informa). Cada log é
   lido pelo formato do provider que o escreveu: do Codex conta só o último
-  rodapé `tokens used`, e do stream JSON do Claude, só as linhas de evento.
+  rodapé `tokens used`, com o número na linha seguinte de mesmo prefixo
+  (no verify, o stdout pode sair intercalado), e o modelo vem só do
+  cabeçalho que a CLI escreve no início do log; do stream JSON do Claude,
+  só as linhas de evento.
   Texto que o engine imprime, como código, fixtures ou logs antigos, não
   entra na contagem.
   Ao retomar, uma fase já concluída mantém os gates registrados no

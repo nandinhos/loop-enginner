@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+- O relatório lê os logs do Codex em texto como a CLI os escreve. No verify,
+  o rodapé `tokens used` pode sair intercalado com o stdout, e o número é a
+  próxima linha com o mesmo prefixo; antes, o verify ficava fora da conta
+  (`parcial (1/2 logs com contagem)`). O modelo observado vem do cabeçalho
+  do log (`model:` entre as duas linhas `--------` depois do banner); antes,
+  saía `n/d`. A prova está no [STATUS](docs/STATUS.md).
+
 ## v0.13.2 — 2026-12-10
 
 Corrige o verificador que não achava o log do gate 2 e reprovava "a suíte
