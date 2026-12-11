@@ -41,7 +41,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-Nenhuma é obrigatória. Candidatas à v0.13.3, cada uma com o ok do humano:
+Em andamento (2026-12-10): a onda [PLANO-v0.13.3](PLANO-v0.13.3.md), com o ok de
+cota do humano ("execute, não tem problema o uso de cotas"). Ela cobre os
+itens abaixo, menos o modelo observado no painel.
+
+Candidatas à v0.13.3:
 
 1. Verify do Claude com restrição real de ferramentas: `--tools` no lugar
    de `--allowedTools`, depois de conferir na documentação do Claude Code.
