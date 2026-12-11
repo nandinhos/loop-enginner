@@ -333,9 +333,11 @@ máquina como exposta a tudo que o modelo decidir fazer.
 - **Sessão `verify`** (gate 3): o prompt manda só ler, a barreira de fato
   muda por provider, e em todos o gate 3 reprova se a árvore mudar durante
   o verify. No codex, é o `--sandbox read-only`. No claude, o
-  `--tools "Read,Glob,Grep"` deixa a sessão só com essas três ferramentas,
-  sem `Bash`, `Edit` nem `Write`. Até a v0.13.2 era `--allowedTools`, que
-  com `--dangerously-skip-permissions` não restringia nada (ver
+  `--tools "Read,Glob,Grep"` deixa a sessão sem `Bash`, `Edit` nem `Write`:
+  das ferramentas embutidas, só essas três. Ferramentas que a configuração
+  do usuário acrescenta podem continuar disponíveis (na medição, `advisor`).
+  Até a v0.13.2 era `--allowedTools`, que com
+  `--dangerously-skip-permissions` não restringia nada (ver
   [STATUS](docs/STATUS.md)). Com `--isolate`, o worktree também fica somente
   leitura no sandbox. No opencode,
   o verify usa o agente `plan` (padrão de

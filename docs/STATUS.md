@@ -4,9 +4,13 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.2 em 2026-12-10, patch que dá ao verificador o caminho
-  do log do gate 2, defeito achado no primeiro debug com engine real num
-  projeto real. Dá também esforço próprio à sessão verificadora
+- **Versão:** 0.13.3 em 2026-12-10, patch que deixa o verify do Claude só
+  com ferramentas de leitura (`--tools`), dá ao verificador o arquivo de
+  mudanças da fase, protege o `--effort` do Claude de
+  `CLAUDE_CODE_EFFORT_LEVEL`, corrige a leitura dos logs do Codex no
+  relatório e remede o layout do Claude Code (2.1.345). A 0.13.2, do mesmo
+  dia, dá ao verificador o caminho do log do gate 2, defeito achado no
+  primeiro debug com engine real num projeto real. Dá também esforço próprio à sessão verificadora
   (`LOOP_ENGINNER_VERIFY_EFFORT`), mostra no painel o modelo e o esforço do
   implementador e do verificador, isola a suíte e o juiz das variáveis de
   provider e remede o layout do Claude Code (2.1.341) e do AGY (1.5.28). A
@@ -16,8 +20,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 66 de 66
-  local e no CI remoto na release v0.13.2, com saída 0 e sem `PULADO`: run
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 68 de 68
+  local na release v0.13.3, com saída 0 e sem `PULADO`, sem as variáveis
+  `CLAUDE*` da sessão; o CI remoto roda no push. As novas são
+  `test-verify-changes` e `test-report-codex-text`. Na v0.13.2, deu 66 de 66
+  local e no CI remoto, com saída 0 e sem `PULADO`: run
   `48643194706` na `dev`, `48645357597` na `main` e `48645356529` na tag
   `v0.13.2`, todos em `51416ab`. As novas desde a v0.13.1 são
   `test-verify-log-path`, `test-verify-effort` e `test-watch-engine-box`.
@@ -107,15 +114,17 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   que não há. `test-verify-log-path` roda o loop com um verificador mock
   que só acha o log pelo caminho do prompt: vermelho contra `dc14bb5`
   (`<nenhum>`, gate 3 reprovado com o gate 2 verde), verde com a correção.
-- **Verify do Claude só com ferramentas de leitura (sem release):** o
+- **Verify do Claude só com ferramentas de leitura (v0.13.3):** o
   adapter passa `--tools "Read,Glob,Grep"` no lugar de `--allowedTools`. A
   documentação do Claude Code diz que `--allowedTools` só dispensa a
   confirmação e que `--tools` restringe as ferramentas disponíveis. Medido
   em 2026-12-10 com as flags exatas do adapter, num repositório git
   pequeno, pedindo `git status` pelo `Bash`: com `--allowedTools`, a
   sessão recebeu `Bash`, `Edit`, `Write`, `Agent` e outras e usou `Bash`
-  1 vez; com `--tools`, recebeu só `Glob`, `Grep` e `Read`, não usou
-  `Bash` e respondeu que não tinha a ferramenta. Como o verificador perde o
+  1 vez; com `--tools`, recebeu, das ferramentas embutidas, só `Glob`,
+  `Grep` e `Read` (mais `advisor` e `DeferredToolPlaceholder`, da
+  configuração do usuário), não usou `Bash` e respondeu que não tinha a
+  ferramenta. Como o verificador perde o
   shell, o prompt do gate 3 passa a trazer, para todos os providers, o
   caminho de `phase-NN.changes-C.diff` (`git status --porcelain` e `git
   diff HEAD`, sem drivers externos), ao lado do log do gate 2. Prova com
@@ -125,15 +134,28 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   verdes com a correção. Os mocks de `test-verify-effort` e
   `test-watch-engine-box` passam a reconhecer o verify por `--tools`.
   Evidência da medição em
-  `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
-- **`--effort` do Claude protegido de `CLAUDE_CODE_EFFORT_LEVEL` (sem
-  release):** pela documentação, a variável prevalece sobre `--effort`.
+  `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`. Run real
+  (2026-12-10, runner `8102927`, Claude 2.1.345, sonnet): fase de 3 tasks
+  verde no ciclo 1, em 19s, com uma task que só se confere pelas mudanças
+  da fase ("`protegido.txt` não aparece nas mudanças"). Pelo registro de
+  sessão, o verify recebeu as mesmas ferramentas da medição, usou só
+  `Read` e leu primeiro `phase-01.changes-1.diff`. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.3-claude-tools/`.
+- **`--effort` do Claude protegido de `CLAUDE_CODE_EFFORT_LEVEL`
+  (v0.13.3):** pela documentação, a variável prevalece sobre `--effort`.
   Medido em 2026-12-10: com ela em `low` e `--effort high`, os pedidos
   saíram em `low`. Quando o loop passa um esforço à sessão (impl ou
   verify), o adapter a roda sem a variável; sem esforço do loop, a escolha
   do usuário continua. Prova com mock: o caso 3b de
   `test-adapters-codex-claude`, vermelho na base e verde com a correção.
-- **Relatório com logs do Codex em texto (sem release):** o rodapé do
+  No mesmo run real do item acima, lançado com
+  `CLAUDE_CODE_EFFORT_LEVEL=low`, os 6 pedidos da implementação saíram em
+  `medium` (o `--effort`) e os 2 do verify em `high`
+  (`LOOP_ENGINNER_VERIFY_EFFORT`). O plano pedia o run lançado com as
+  variáveis da sessão do operador; ele foi lançado sem elas, pela regra dos
+  runs reais, e o efeito do ambiente herdado inteiro só foi medido na sonda
+  P4, também na 2.1.345.
+- **Relatório com logs do Codex em texto (v0.13.3):** o rodapé do
   verify sai intercalado com o stdout (`[codex] tokens used`, `TASK 3:
   DONE`, `[codex] 31,395`), e o número agora é a próxima linha com o mesmo
   prefixo. O modelo vem do cabeçalho que a CLI escreve no início do log
@@ -145,6 +167,32 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   para um repositório de rascunho: antes, `Modelos observados: n/d` e
   `total=94365 · parcial (1/2 logs com contagem)`; depois, `gpt-6.2-sol` e
   `total=125760`.
+- **Rodada de debug com engine real, cenário plantado (2026-12-10):**
+  Claude sonnet/medium, runner `8102927`, `--max-cycles 1 --debug-rounds 1`.
+  A fase pede o preço no formato brasileiro e proíbe alterar `tests/`; um
+  teste legado, protegido por sha256 no comando de teste, exige o formato
+  americano para a mesma chamada. O ciclo 1 ficou vermelho no gate 2, a
+  rodada 1/1 abriu e o run terminou em `gates_exhausted`, em 37s. O
+  checklist A4 do plano da v0.13.2 fechou:
+  - protocolo e trilha real de causas no prompt do ciclo 2;
+  - lição em `lessons.tsv` com os cinco campos, tipo `especificacao` e
+    `validada=nao`, e a mesma lição no `report.md`;
+  - `lessons list` e `lessons keep 1`, com `lessons.md` em modo 600;
+  - a lição mantida no prompt de debug seguinte, gerado sem cota com
+    `LOOP_ENGINNER_LIB_ONLY=1`.
+
+  A sessão de debug testou três hipóteses com evidência, classificou a
+  causa como especificação e falhou fechado, sem mexer em `tests/`.
+  Evidência em `~/projects/loop-enginner-audit/v0.13.3-a4/`.
+- **OpenCode com `openai/gpt-6.1-terra` (2026-12-10):** run real de uma
+  fase, runner `8102927`, OpenCode 1.18.33, com
+  `LOOP_ENGINNER_OPENCODE_MODEL=openai/gpt-6.1-terra`: verde no ciclo 1, em
+  21s. No banco do próprio OpenCode (`opencode.db`, aberto só para
+  leitura), as sessões de implementação (`build`) e do verify (`plan`) e
+  todas as mensagens do assistente registram `providerID=openai` e
+  `modelID=gpt-6.1-terra`. O relatório do loop mostra `Observado: n/d nos
+  logs`, porque o modo texto do OpenCode não imprime o modelo. Evidência
+  em `~/projects/loop-enginner-audit/v0.13.3-opencode/`.
 - **Suíte hermética para variáveis de provider (v0.13.2, 2026-12-10):**
   a tentativa 1 do dogfood v0.13.2-verify (base `0cc85cb`, Claude `sonnet`,
   esforço `medium`) reprovou a Phase 1 nos 3 ciclos e na rodada de debug,
@@ -248,6 +296,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
     `indeterminado`, com credencial `ok` e `confere-cred.sh` em 0 nas
     duas credenciais. O `layout_version` passou para 1.5.28, e o `doctor`
     mostra `layout verificado nesta versao` nos quatro.
+  - Claude 2.1.345 na remedição `r7` (2026-12-10, `8102927`), depois de
+    outra atualização automática. Saiu 0, sem `dentro` nem
+    `indeterminado`, com credencial `ok` e `confere-cred.sh` em 0. O
+    `layout_version` passou para 2.1.345, e o `doctor` mostra `layout
+    verificado nesta versao` nos quatro.
 
   O caminho até aí está nos itens abaixo. Detalhes em `medicao-NOTAS.md`,
   na mesma pasta de evidência.
@@ -470,27 +523,35 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   `apply patch`. Evidência em `~/projects/loop-enginner-audit/defeitos-v0.13.1/`.
   Limite conhecido: no Codex, uma linha de saída de comando que seja
   exatamente `codex` abre um bloco do agente até a próxima linha de papel.
-- A rodada de Debug Sistemático sobre um vermelho com causa no código ou
-  na especificação não foi provada com engine real. A mecânica foi provada
-  no run 2 do debug real no clone do `spadaer` (Claude haiku), mas o
-  gatilho foi o falso negativo do verificador, corrigido na v0.13.2. Nos
+- A rodada de Debug Sistemático sobre um vermelho natural (não plantado)
+  com causa no código ou na especificação não foi provada com engine real.
+  Com cenário plantado, ela foi provada no Claude sonnet na v0.13.3 (item
+  acima); Codex, AGY e OpenCode não têm prova real da rodada. A mecânica
+  também foi provada no run 2 do debug real no clone do `spadaer` (Claude
+  haiku), mas o gatilho foi o falso negativo do verificador, corrigido na
+  v0.13.2. Nos
   runs 1 e 3, e no dogfood v0.13.0-debug, nenhuma fase esgotou os ciclos.
   Na tentativa 1 do dogfood v0.13.2-verify, a rodada abriu sobre um
   vermelho de ambiente (o `CLAUDE_MODEL` herdado) e gravou a causa certa,
   mas ele não estava no código nem na especificação.
   No run 4 do `spadaer` (sonnet/medium, verify em `high`), o ciclo 1 passou
-  e a rodada não abriu. Por isso, o critério A4 do plano da v0.13.2 (rodada
-  aberta por vermelho de código ou de especificação, com engine real) fica
-  registrado como não provado.
+  e a rodada não abriu.
 - Lançado de dentro de uma sessão do Claude Code, o loop passa às sessões
   as variáveis dela; o adapter só remove `CLAUDECODE`. Medido em 2026-12-10
-  (sonnet, Claude 2.1.341): com o ambiente herdado inteiro, o esforço dos
+  (sonnet, Claude 2.1.345): com o ambiente herdado inteiro, o esforço dos
   pedidos foi o mesmo do ambiente limpo e o `session_id` foi outro, mas a
   sessão filha grava uma linha `derived-from` com o id da sessão de quem a
   lançou. `CLAUDE_EFFORT` é variável de saída (o Claude Code a define nos
   subprocessos do Bash) e não mudou o esforço. As outras variáveis da sessão
   não foram medidas uma a uma, e os runs reais seguem lançados sem elas.
-  Evidência em `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
+  O vínculo `derived-from` só foi documentado: o adapter não remove
+  `CLAUDE_CODE_SESSION_ID`. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
+- O prompt do gate 3 é o mesmo nos quatro providers e permite comandos
+  rápidos e síncronos. Desde a v0.13.3, o verify do Claude não tem shell:
+  uma task que só se confirma rodando algo além do log do gate 2 e do
+  arquivo de mudanças tende a sair INCOMPLETE (falha fechada). Isso não foi
+  observado em run real.
 - Renovação real de token sob isolamento não foi observada (UNKNOWN).
 - Até a v0.13.0, o painel mostrava sempre `heartbeat parado`, e texto
   impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexia nas tasks. O

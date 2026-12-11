@@ -6,66 +6,67 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-10)
 
-- A v0.13.2 foi publicada em 2026-12-10. A `main` e a `origin/main` estão
-  em `51416ab`, com a tag anotada `v0.13.2`. O CI deu verde, 66 de 66, na
-  `dev` (run `48643194706`), na `main` (`48645357597`) e na tag
-  (`48645356529`). A versão traz:
-  - o caminho do log do gate 2 no prompt do verify;
-  - o esforço próprio do verificador;
-  - o modelo e o esforço no painel;
-  - a suíte hermética para variáveis de provider;
-  - os layouts do Claude 2.1.341 e do AGY 1.5.28.
+- A v0.13.3 está pronta na `dev` local, no commit de release
+  `chore (release): ...` logo depois de `8102927`, com a suíte em 68 de 68
+  local. Ainda não foi publicada: a `origin/dev` está em `91bbc09`, e a
+  `main` e a `origin/main` seguem em `51416ab` (tag `v0.13.2`).
+- A onda [PLANO-v0.13.3](PLANO-v0.13.3.md) cumpriu os itens M e 1 a 5, com
+  o ok de cota do humano ("execute, não tem problema o uso de cotas"):
+  - M: medição do ambiente do Claude;
+  - 1: verify do Claude com `--tools "Read,Glob,Grep"` e o arquivo de
+    mudanças da fase no prompt do gate 3;
+  - 2: `--effort` do Claude protegido de `CLAUDE_CODE_EFFORT_LEVEL`;
+  - 3: relatório com os logs do Codex em texto;
+  - 4: A4 com engine real, cenário **plantado**, `gates_exhausted` com o
+    checklist completo;
+  - 5: OpenCode com `openai/gpt-6.1-terra`, verde, com o modelo lido do
+    banco do próprio OpenCode.
 
-  Provas no [STATUS](STATUS.md).
-- A onda [PLANO-v0.13.2-verify](dogfood/PLANO-v0.13.2-verify.md) cumpriu as
-  etapas 0 a 7. O plano de nível superior foi para
-  [arquivo/PLANO-v0.13.2.md](arquivo/PLANO-v0.13.2.md). O plano do dogfood
-  fica em `docs/dogfood/`, junto com as fases e as autorizações dele, como
-  nas ondas anteriores. O HANDOFF anterior mandava mover os dois.
-- A `dev` é a `main` mais este registro.
-- Limpeza feita em 2026-12-10, a pedido do humano. Foram apagados:
-  - o worktree `~/projects/loop-enginner-dogfood`;
-  - a branch `dogfood/v0.13.2-verify` (`f1a7484`, já integrada);
-  - os 6 runners `/tmp/le-runner-*`;
-  - o clone `~/projects/le-debug-spadaer`.
-
-  Antes disso, o `.loop-enginner/` do worktree foi copiado para
-  `~/projects/loop-enginner-audit/v0.13.2-verify-72243aa/worktree-runtime/`
-  (29 arquivos, `diff -r` sem diferença), como nas ondas anteriores. Não
-  sobrou container, rede nem volume do clone.
-- Lições do ciclo, decididas pelo humano em 2026-12-10: foram gravadas na
-  memória a dos pools de rede do Docker esgotados (Sail com sub-rede
-  explícita num override excluído) e a do clone Laravel descartável
-  (`vendor/`, `.env` e `public/build`). A do caminho absoluto para
-  artefatos do loop não foi gravada, porque o README já registra o caso.
+  A medição M e os runs reais usaram o Claude Code 2.1.345, que se
+  atualizou sozinho depois da release v0.13.2 (campo `version` dos
+  registros de sessão), e os runs reais usaram o runner congelado
+  `/tmp/le-runner-8102927`. Por isso, o layout do Claude foi remedido
+  (`r7`), fora dos itens do plano, com o ok amplo de cota, e o
+  `layout_version` passou para 2.1.345. Provas e pastas de evidência no
+  [STATUS](STATUS.md).
+- A ajuda do `run` e o painel seguem dizendo "read-only" no gate 3, por
+  decisão desta onda, o que desvia do item 1 do HANDOFF anterior (mudá-los
+  junto, com os snapshots). A barreira continua por provider, como no
+  README: o verify da AGY libera terminal e se apoia no `--sandbox`, cuja
+  sonda de bypass ficou inconclusiva, e o agente `plan` do OpenCode não
+  tem prova de somente leitura.
+- Descartáveis desta onda, com a evidência já copiada para a auditoria:
+  `/tmp/le-runner-8102927`, `/tmp/le-verifica/{claude-tools,a4,opencode}`,
+  `/tmp/le-verifica/a4-suite.sh`, `/tmp/le-verifica/a4-protecao.sha256` e o
+  DIR da `r7` `/tmp/medicao-layout.FdPWSacG`, além dos registros de sessão
+  do Claude Code em `~/.claude/projects/-tmp-le-verifica-claude-tools` e
+  `~/.claude/projects/-tmp-le-verifica-a4` (copiados para a auditoria).
+  Apagar só com o ok do humano.
 
 ## Próxima ação
 
-Em andamento (2026-12-10): a onda [PLANO-v0.13.3](PLANO-v0.13.3.md), com o ok de
-cota do humano ("execute, não tem problema o uso de cotas"). Ela cobre os
-itens abaixo, menos o modelo observado no painel.
+Publicar a v0.13.3, com o ok do humano numa linha:
 
-Candidatas à v0.13.3:
+1. `git push origin dev` e esperar o CI verde na `dev`.
+2. `git checkout main && git merge --ff-only dev`, tag anotada `v0.13.3`,
+   `git push origin main v0.13.3` e esperar o CI da `main` e da tag.
+3. Commit pós-publicação na `dev`: mover `docs/PLANO-v0.13.3.md` para
+   `docs/arquivo/`, registrar os runs do CI no STATUS e reescrever este
+   arquivo.
 
-1. Verify do Claude com restrição real de ferramentas: `--tools` no lugar
-   de `--allowedTools`, depois de conferir na documentação do Claude Code.
-   Hoje, junto com `--dangerously-skip-permissions`, a opção não restringe
-   nada: no run 4, houve 2 chamadas `Bash`, só de leitura. A ajuda do
-   `run` e o painel ainda dizem "read-only" e mudam junto, com os
-   snapshots.
-2. Variáveis da sessão do Claude Code herdadas pelo loop (`CLAUDE_EFFORT`
-   etc.): o adapter só remove `CLAUDECODE`. Medir. Está no STATUS, em "Não
-   provado".
-3. Defeito do relatório visto no run 1 do `spadaer`: o rodapé de tokens do
-   verify do Codex sai intercalado, e o modelo fica `n/d` no modo texto.
-   Corrigir junto com o modelo observado no painel.
-4. Rodada de Debug Sistemático sobre um vermelho de código ou de
-   especificação, com engine real. É o critério A4, ainda não provado.
-   Consome cota.
-5. OpenCode com o provider da OpenAI: o humano informou em 2026-12-10 o
-   modelo `openai/gpt-6.1-terra`, que aparece em `opencode models openai`.
-   Falta conferir o modelo numa sessão real, com
-   `LOOP_ENGINNER_OPENCODE_MODEL=openai/gpt-6.1-terra`. Consome cota.
+Candidatas à v0.13.4, a decidir pelo humano:
+
+1. Modelo observado no painel e no relatório: o OpenCode em modo texto dá
+   `Observado: n/d nos logs`, embora o banco dele registre o modelo.
+2. Esforço do Codex, do AGY e do OpenCode provado com engine real.
+3. Rodada de Debug Sistemático sobre um vermelho natural (não plantado), e
+   a rodada nos outros providers.
+4. `CLAUDE_CODE_SESSION_ID` herdado: a sessão filha grava `derived-from`
+   com o id da sessão de quem lançou o loop. Hoje só está documentado.
+5. Prompt do gate 3 comum aos quatro providers: permite comandos rápidos,
+   mas o verify do Claude não tem mais shell (STATUS, "Não provado").
+6. Rótulo "read-only" da ajuda do `run` e do painel: alinhar à barreira
+   por provider, com os snapshots.
 
 ## Decisões pendentes do humano
 

@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+## v0.13.3 — 2026-12-10
+
+Fecha a barreira de leitura do verify do Claude, protege o `--effort` do
+Claude de uma variável que prevalecia sobre ele e corrige a leitura dos
+logs do Codex no relatório. Prova com engine real a rodada de Debug
+Sistemático num cenário plantado e o OpenCode com `openai/gpt-6.1-terra`.
+
 - O verify do Claude roda com `--tools "Read,Glob,Grep"` no lugar de
   `--allowedTools`. Com `--dangerously-skip-permissions`, o
   `--allowedTools` não restringia nada, e a sessão tinha `Bash`, `Edit` e
@@ -10,7 +17,10 @@
   que mudou sem shell. A prova está no [STATUS](docs/STATUS.md).
 - Quando o loop passa um esforço ao Claude, a sessão roda sem
   `CLAUDE_CODE_EFFORT_LEVEL`, que prevaleceria sobre o `--effort`.
-
+- O `layout_version` do Claude Code passa para 2.1.345, remedido de
+  verdade sob `--isolate` em 2026-12-10 (`r7`), depois de uma atualização
+  automática, sem escrita recusada no estado do provider. O `doctor`
+  mostra `ok` nos quatro providers.
 - O relatório lê os logs do Codex em texto como a CLI os escreve. No verify,
   o rodapé `tokens used` pode sair intercalado com o stdout, e o número é a
   próxima linha com o mesmo prefixo; antes, o verify ficava fora da conta
