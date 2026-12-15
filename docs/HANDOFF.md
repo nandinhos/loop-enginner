@@ -6,21 +6,15 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-15)
 
-- A v0.13.3 está fechada no commit `chore (release)` de 2026-12-15, na
-  `dev`, e a publicação foi aprovada pelo humano, desde que cada gate
-  passe ("corrigir, remedir e posteriormente publicar", "adapte e
-  remeça"). A `origin/dev` está em `91bbc09`, e a `main` e a `origin/main`
-  seguem em `51416ab` (tag `v0.13.2`).
-- Entram na versão, além do que já estava no `eab96f8`:
-  - a correção do supervisor (`75e85d4`): espera o checkpoint antes do
-    `KILL` (`LOOP_ENGINNER_SUPERVISOR_TERM_GRACE`, padrão 30 s) e encerra
-    com `recovery_required` quando uma retomada é recusada;
-  - a janela de trava de 6 s do `test-supervisor-report` (`ab133bf`);
-  - o layout do Claude Code 2.1.346 (`6141f30`, `r8`) e do AGY 1.5.31
-    (`f28639f` e `aeb85e6`, `r8`), com o token OAuth novo do AGY
-    (`antigravity-oauth-token-unified`) declarado como credencial.
-- O `doctor` mostra `ok` nos quatro providers.
-- Evidências: `~/projects/loop-enginner-audit/v0.13.3-supervisor-janela/`
+- A v0.13.3 está publicada: `main`, `origin/main` e a tag anotada
+  `v0.13.3` em `09dab6c`, com a suíte em 69 de 69 local e no CI da `dev`,
+  da `main` e da tag (runs no STATUS). A `dev` segue a `main` com este
+  registro de pós-publicação.
+- O plano da versão foi para `docs/arquivo/PLANO-v0.13.3.md`.
+- O `doctor` mostra `ok` nos quatro providers: Codex 0.172.0, Claude Code
+  2.1.346, AGY 1.5.31 e OpenCode 1.18.33. Os providers se atualizam
+  sozinhos; uma deriva nova pede remedição, com cota e ok do humano.
+- Evidências da onda: `~/projects/loop-enginner-audit/v0.13.3-supervisor-janela/`
   e `~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436/`
   (`medicao-NOTAS.md`, r7 e r8).
 - Descartáveis guardados, com a evidência já na auditoria:
@@ -33,11 +27,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-Publicar a v0.13.3: `git push origin dev` e CI verde; `main` por
-fast-forward; tag anotada `v0.13.3` no topo; push da `main` e da tag, com
-CI verde. Depois, um commit na `dev` que move `docs/PLANO-v0.13.3.md` para
-`docs/arquivo/`, registra os runs do CI no STATUS e reescreve este
-arquivo. Se um gate falhar, parar e perguntar ao humano.
+Nenhuma em andamento. O humano escolhe a próxima onda entre as candidatas
+abaixo; cada uma pede plano e, se usar engine real, ok de cota.
 
 Candidatas à v0.13.4, a decidir pelo humano:
 

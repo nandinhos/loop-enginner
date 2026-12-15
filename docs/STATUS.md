@@ -24,15 +24,15 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 69 de 69
-  local em 2026-12-15, com a correção do supervisor e o teste novo
-  `test-supervisor-term-grace` (abaixo), saída 0 e sem `PULADO`. Antes, no
-  mesmo dia, só com a janela de trava do `test-supervisor-report` em 6 s,
-  deu 68 de 68. Na mesma máquina, em
-  2026-12-14, o commit da release `eab96f8` deu 67 de 68: o cenário 3 desse
-  teste falhou com `obteve 3`. Deu 68 de 68
-  local na release v0.13.3, com saída 0 e sem `PULADO`, sem as variáveis
-  `CLAUDE*` da sessão; o CI remoto roda no push. As novas são
-  `test-verify-changes` e `test-report-codex-text`. Na v0.13.2, deu 66 de 66
+  local e no CI remoto na release v0.13.3 (2026-12-15), com saída 0 e sem
+  `PULADO`: run `49464471634` na `dev`, `49465918373` na `main` e
+  `49465919928` na tag `v0.13.3`, todos em `09dab6c`. Local, sem as
+  variáveis `CLAUDE*` da sessão, e o `doctor` mostra `ok` nos quatro
+  providers. As novas desde a v0.13.2 são `test-verify-changes`,
+  `test-report-codex-text` e `test-supervisor-term-grace`. Em 2026-12-14,
+  antes da correção, o `eab96f8` deu 67 de 68 local: o cenário 3 do
+  `test-supervisor-report` falhou com `obteve 3`, pela janela de trava de
+  2 s (abaixo). Na v0.13.2, deu 66 de 66
   local e no CI remoto, com saída 0 e sem `PULADO`: run
   `48643194706` na `dev`, `48645357597` na `main` e `48645356529` na tag
   `v0.13.2`, todos em `51416ab`. As novas desde a v0.13.1 são
