@@ -105,6 +105,12 @@ loop-enginner config --help   # opções e exemplos, sem criar arquivos
 - **Supervisor (`lib/supervisor.sh`), ligado por padrão:** retoma interrupções
   e travas silenciosas (`LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT`, padrão
   `1800s`) em até **3 tentativas** (`LOOP_ENGINNER_MAX_RECOVERIES=3`).
+  Na trava, manda `TERM` e espera o loop sair, para que ele grave o
+  checkpoint da sessão, por até `LOOP_ENGINNER_SUPERVISOR_TERM_GRACE`
+  (padrão `30s`) antes do `KILL`. Se uma retomada for recusada no preflight,
+  por exemplo por uma sessão sem checkpoint, o supervisor não tenta de novo:
+  encerra com o estado `recovery_required` e o relatório, e a árvore fica
+  como estava.
   Quando uma fase esgota os ciclos e as rodadas de debug com os gates
   vermelhos, o supervisor encerra o run com o relatório e o estado
   `gates_exhausted`. Desligue o supervisor com `--no-supervise` ou

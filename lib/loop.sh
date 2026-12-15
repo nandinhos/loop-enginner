@@ -129,6 +129,7 @@
 #   LOOP_ENGINNER_MAX_RECOVERIES     maximo de retomadas do supervisor (default: 3)
 #   LOOP_ENGINNER_SUPERVISOR_INTERVAL intervalo em s entre checagens do supervisor (default: 15)
 #   LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT limite de inatividade no supervisor (default: 1800)
+#   LOOP_ENGINNER_SUPERVISOR_TERM_GRACE espera em s entre TERM e KILL na trava (default: 30)
 #
 # Exportadas para hooks (ex: hook de notificacao) durante cada sessao de engine:
 #   LOOP_ENGINNER_ENGINE             codex | claude | agy | opencode

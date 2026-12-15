@@ -20,9 +20,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 68 de 68
-  local em 2026-12-15, com a janela de trava do `test-supervisor-report`
-  em 6 s (abaixo), saída 0 e sem `PULADO`. Na mesma máquina, em
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 69 de 69
+  local em 2026-12-15, com a correção do supervisor e o teste novo
+  `test-supervisor-term-grace` (abaixo), saída 0 e sem `PULADO`. Antes, no
+  mesmo dia, só com a janela de trava do `test-supervisor-report` em 6 s,
+  deu 68 de 68. Na mesma máquina, em
   2026-12-14, o commit da release `eab96f8` deu 67 de 68: o cenário 3 desse
   teste falhou com `obteve 3`. Deu 68 de 68
   local na release v0.13.3, com saída 0 e sem `PULADO`, sem as variáveis
@@ -197,6 +199,26 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   `modelID=gpt-6.1-terra`. O relatório do loop mostra `Observado: n/d nos
   logs`, porque o modo texto do OpenCode não imprime o modelo. Evidência
   em `~/projects/loop-enginner-audit/v0.13.3-opencode/`.
+- **Supervisor espera o checkpoint antes do `KILL` (v0.13.3, 2026-12-15):**
+  na trava, o supervisor dava 1 s entre `TERM` e `KILL`. Sob carga, o
+  `on_exit` do loop levou até 0,94 s (p95 0,89 s, 192 tentativas), e o
+  `KILL` podia cortar o `recovery_checkpoint`. Visto sem atraso injetado em
+  1 de 36 execuções do `test-supervisor-report` sob 24 cópias em paralelo:
+  `session.tsv` em `running`, sem `checkpoint` e com o temporário da escrita
+  órfão. A retomada recusava ("Sessao sem checkpoint completo"), e o atalho
+  de preflight do supervisor saía sem usar as retomadas e apagava o
+  `recovery.tsv`. Agora a espera vai até o loop sair, no máximo
+  `LOOP_ENGINNER_SUPERVISOR_TERM_GRACE` (padrão 30 s), e uma retomada
+  recusada no preflight encerra com `recovery_required`, hook
+  `supervisor_stop` e relatório, sem apagar o registro. O fingerprint
+  custou 0,26 a 0,35 s num clone de 3.848 arquivos com 30 alterados e 100
+  novos, sem carga. Prova com mock, sem engine real:
+  `bash tests/test-supervisor-term-grace.sh`, com um `git` falso que atrasa
+  uma vez o fingerprint do `on_exit`. Vermelho no código-base `15116fb`
+  (cenário 1, a retomada recusou), verde com a correção; o mutante sem a
+  mudança do atalho cai no cenário 2 (`recovery.tsv` apagado) e o mutante
+  com a espera de 1 s, no cenário 1. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.3-supervisor-janela/`.
 - **Suíte hermética para variáveis de provider (v0.13.2, 2026-12-10):**
   a tentativa 1 do dogfood v0.13.2-verify (base `0cc85cb`, Claude `sonnet`,
   esforço `medium`) reprovou a Phase 1 nos 3 ciclos e na rodada de debug,
@@ -464,7 +486,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
-| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-term` | supervisor fez 3 retomadas num run real do codex |
+| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-supervisor-term-grace` (espera o checkpoint antes do `KILL`; retomada recusada encerra com `recovery_required`), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-term` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI), `test-stream-markers` (só o que o agente diz move as tasks), `test-watch-heartbeat` (frame do painel real no meio de uma sessão com mock, run saído de uma subpasta: `processo ativo`) | — |
 | `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, refeito na v0.9.1 e na v0.10.4; run real isolado aprovado nos quatro na v0.12.0. |
 | Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |
@@ -478,19 +500,11 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 
 ## Não provado ou fora da proteção
 
-- **Defeito aberto no supervisor (achado em 2026-12-14, anterior à
-  v0.13.3):** ao detectar trava, o supervisor manda `TERM` e, depois de
-  1 s, `KILL` (`lib/supervisor.sh`). Sob carga, o `on_exit` do loop levou
-  até 0,94 s (p95 0,89 s, 192 tentativas), e o `KILL` pode cortá-lo antes do
-  `recovery_checkpoint`. A retomada então recusa ("Sessao sem checkpoint
-  completo"), e o atalho de preflight do supervisor sai sem usar as
-  retomadas restantes e apaga o `recovery.tsv`. Reproduzido com atraso
-  injetado (1,5 s reproduz, 0,3 s não) e visto sem atraso (1 de 36
-  execuções do `test-supervisor-report` sob 24 cópias em paralelo, com
-  `session.tsv` em `running`, sem `checkpoint` e com o temporário da
-  escrita órfão). O custo do `recovery_fingerprint` cresce com a árvore,
-  então num repo real o risco é provável, mas não foi medido. Evidência em
-  `~/projects/loop-enginner-audit/v0.13.3-supervisor-janela/`.
+- Um `KILL` que chega antes do checkpoint (`on_exit` acima da tolerância
+  do supervisor, OOM, `kill -9`, queda da máquina) ainda deixa a sessão sem
+  checkpoint. A retomada recusa, e o supervisor encerra com
+  `recovery_required`. O custo do checkpoint em repo real só foi medido sem
+  carga e sem engine real.
 - O `--isolate` mascara sockets de arquivo vivos visíveis na montagem, inclusive sob `~`. Rede, loopback do host e sockets UNIX abstratos ficam fora da proteção. A medição de IPC e rede anterior à máscara em `~` está no [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
 - O layout do Claude foi medido sem `CLAUDE_CONFIG_DIR`. Com ele definido,
   o `.claude.json` fica dentro do diretório de configuração, e esse caso não

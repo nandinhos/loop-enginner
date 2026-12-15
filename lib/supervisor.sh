@@ -25,6 +25,7 @@ source "$LIB_DIR/proc.sh"
 MAX_RECOVERIES="${LOOP_ENGINNER_MAX_RECOVERIES:-3}"
 SUP_INTERVAL="${LOOP_ENGINNER_SUPERVISOR_INTERVAL:-15}"
 SUP_STALL_TIMEOUT="${LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT:-1800}"
+SUP_TERM_GRACE="${LOOP_ENGINNER_SUPERVISOR_TERM_GRACE:-30}"
 
 for arg in "$@"; do
   case "$arg" in
@@ -44,6 +45,10 @@ if ! [[ "$SUP_INTERVAL" =~ ^[0-9]+$ ]] || [ "$SUP_INTERVAL" -lt 1 ]; then
 fi
 if ! [[ "$SUP_STALL_TIMEOUT" =~ ^[0-9]+$ ]]; then
   printf 'loop-enginner: erro: LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT invalido: %s (use inteiro >= 0)\n' "$SUP_STALL_TIMEOUT" >&2
+  exit 1
+fi
+if ! [[ "$SUP_TERM_GRACE" =~ ^[0-9]+$ ]] || [ "$SUP_TERM_GRACE" -lt 1 ]; then
+  printf 'loop-enginner: erro: LOOP_ENGINNER_SUPERVISOR_TERM_GRACE invalido: %s (use inteiro >= 1)\n' "$SUP_TERM_GRACE" >&2
   exit 1
 fi
 
@@ -219,8 +224,11 @@ main() {
         sup_warn "Trava silenciosa detectada (${SUP_STALL_TIMEOUT}s sem atualizacao em logs/estado); encerrando tentativa para retomar."
         sup_write_recovery retrying "$retries_used" "$MAX_RECOVERIES" "trava silenciosa detectada (${SUP_STALL_TIMEOUT}s)"
         kill_tree "$CHILD_PID" TERM
+        # No TERM, o on_exit do loop grava o checkpoint da sessao (git sobre a
+        # arvore inteira). Um KILL antes disso deixa a retomada sem checkpoint,
+        # e ela recusa: a espera vai ate o loop sair, no maximo a tolerancia.
         local w=0
-        while [ "$w" -lt 5 ] && kill -0 "$CHILD_PID" 2>/dev/null; do
+        while [ "$w" -lt $((SUP_TERM_GRACE * 5)) ] && kill -0 "$CHILD_PID" 2>/dev/null; do
           sleep 0.2
           w=$((w + 1))
         done
@@ -285,12 +293,22 @@ main() {
 
     # Short-circuit de preflight: falha antes de criar/atualizar run.tsv nao consome retries.
     if [ "$stalled" -eq 0 ] && { [ ! -f "$RUN_STATE" ] || [ "$run_id_after" = "$run_id_before" ]; }; then
-      if [ "$had_prev_recovery" -eq 1 ] && [ -n "$prev_recovery_backup" ]; then
-        printf '%s\n' "$prev_recovery_backup" > "$RECOVERY_STATE"
-      elif [ "$had_prev_recovery" -eq 0 ]; then
-        rm -f "$RECOVERY_STATE" 2>/dev/null || true
+      if [ "$retries_used" -eq 0 ]; then
+        if [ "$had_prev_recovery" -eq 1 ] && [ -n "$prev_recovery_backup" ]; then
+          printf '%s\n' "$prev_recovery_backup" > "$RECOVERY_STATE"
+        elif [ "$had_prev_recovery" -eq 0 ]; then
+          rm -f "$RECOVERY_STATE" 2>/dev/null || true
+        fi
+        exit "$child_rc"
       fi
-      exit "$child_rc"
+      # Retomada recusada antes de comecar (ex.: sessao sem checkpoint): a
+      # recusa e fail-closed e se repetiria. Fica o registro para o operador.
+      sup_write_recovery recovery_required "$retries_used" "$MAX_RECOVERIES" "retomada $retries_used recusada no preflight; intervencao manual"
+      sup_fail "A retomada automatica $retries_used foi recusada no preflight (estado: recovery_required)."
+      sup_emit_hook supervisor_stop "retomada $retries_used recusada no preflight na fase ${phase_cur:-?}"
+      sup_render_report
+      sup_fail "Consulte a recusa no log acima e o relatorio em .loop-enginner/state/report.md"
+      return 1
     fi
 
     if [ "$stalled" -eq 0 ] && [ "$(sup_meta_from_run fail_kind)" = gates ]; then

@@ -2,13 +2,21 @@
 
 ## Não lançado
 
+- Na trava, o supervisor espera o loop sair depois do `TERM`, por até
+  `LOOP_ENGINNER_SUPERVISOR_TERM_GRACE` (padrão 30 s), antes do `KILL`.
+  Antes, esperava 1 s, e sob carga o `KILL` cortava o checkpoint da sessão
+  no `on_exit`. A retomada recusava a sessão sem checkpoint, e o supervisor
+  desistia sem usar as retomadas e apagava o `recovery.tsv`. Agora uma
+  retomada recusada no preflight encerra com `recovery_required`, o hook
+  `supervisor_stop` e o relatório. A prova está no
+  [STATUS](docs/STATUS.md).
 - `test-supervisor-report` usa janela de trava de 6 s, e não 2 s, nos
   cenários 1 a 3. O supervisor conta em segundos inteiros, e com 2 s
   matava retomadas saudáveis antes de o provider subir: sob carga, o
-  original falhou 23 vezes em 36 e o corrigido, 1 (o defeito do supervisor
-  registrado no [STATUS](docs/STATUS.md), em "Não provado"). No cenário 2,
-  o `sleep` do mock passa a 60 s e o teto a 40 s, porque o run com a nova
-  janela chegou a 14 s contra o teto de 15 s. O produto não muda.
+  original falhou 23 vezes em 36 e o corrigido, 1, pelo defeito do
+  supervisor do item acima. No cenário 2, o `sleep` do mock passa a 60 s e
+  o teto a 40 s, porque o run com a nova janela chegou a 14 s contra o teto
+  de 15 s.
 
 ## v0.13.3 — 2026-12-10
 
