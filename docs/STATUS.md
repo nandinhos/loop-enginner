@@ -327,10 +327,22 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
     `indeterminado`, com credencial `ok` e `confere-cred.sh` em 0. O
     `layout_version` passou para 2.1.345, e o `doctor` mostra `layout
     verificado nesta versao` nos quatro.
-  - Em 2026-12-14, depois de novas atualizações automáticas, o `doctor`
-    mostra `ok` no Codex (0.172.0) e no OpenCode (1.18.33), e deriva no
-    Claude Code (2.1.346, medido em 2.1.345) e no AGY (1.5.30, medido em
-    1.5.28). Remedir consome cota e pede o ok do humano.
+  - Claude 2.1.346 na remedição `r8` (2026-12-15, `75e85d4`), depois de
+    outra atualização automática. Saiu 0, sem `dentro` nem
+    `indeterminado`, com credencial `ok` e `confere-cred.sh` em 0. O
+    `layout_version` passou para 2.1.346.
+  - AGY 1.5.31 na remedição `r7` (2026-12-15, `75e85d4`): **saiu 4**. O
+    run terminou (`status finished`, `commit sim`, sem alerta, só linhas
+    `fora`), mas a checagem de credencial falhou: "arquivo ausente ou não
+    regular". O adapter declara `~/.gemini/antigravity-cli/antigravity-oauth-token`,
+    que não existe mais na máquina. O token do AGY agora está em
+    `antigravity-oauth-token-unified`, ao lado de um
+    `antigravity-oauth-token-unified-session` vazio. Nenhum dos dois está
+    declarado no adapter, então sob `--isolate` entram somente leitura. Se
+    o AGY precisar renovar o token no meio de um run isolado, a escrita
+    deve ser recusada; isso não foi observado nesta medição e não está
+    provado. O `layout_version` fica em 1.5.28, e o `doctor` mostra
+    deriva no AGY. Codex (0.172.0) e OpenCode (1.18.33) seguem `ok`.
 
   O caminho até aí está nos itens abaixo. Detalhes em `medicao-NOTAS.md`,
   na mesma pasta de evidência.
