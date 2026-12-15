@@ -2,9 +2,27 @@
 
 ## Não lançado
 
+## v0.13.3 — 2026-12-15
+
+Fecha a barreira de leitura do verify do Claude, protege o `--effort` do
+Claude de uma variável que prevalecia sobre ele e corrige a leitura dos
+logs do Codex no relatório. Corrige o supervisor, que podia matar o loop
+antes do checkpoint da sessão e então desistir da retomada, e remede o
+layout do Claude Code e do AGY. Prova com engine real a rodada de Debug
+Sistemático num cenário plantado e o OpenCode com `openai/gpt-6.1-terra`.
+
+- O verify do Claude roda com `--tools "Read,Glob,Grep"` no lugar de
+  `--allowedTools`. Com `--dangerously-skip-permissions`, o
+  `--allowedTools` não restringia nada, e a sessão tinha `Bash`, `Edit` e
+  `Write`. O prompt do gate 3 passa a trazer o caminho de um arquivo com o
+  `git status --porcelain` e o `git diff HEAD` da fase, para conferir o
+  que mudou sem shell. A prova está no [STATUS](docs/STATUS.md).
+- Quando o loop passa um esforço ao Claude, a sessão roda sem
+  `CLAUDE_CODE_EFFORT_LEVEL`, que prevaleceria sobre o `--effort`.
 - O `layout_version` do Claude Code passa para 2.1.346, remedido de
-  verdade sob `--isolate` em 2026-12-15 (`r8`), depois de uma atualização
-  automática, sem escrita recusada no estado do provider.
+  verdade sob `--isolate` em 2026-12-10 (`r7`, 2.1.345) e de novo em
+  2026-12-15 (`r8`, 2.1.346), depois de atualizações automáticas, sem
+  escrita recusada no estado do provider.
 - O adapter do AGY declara como credencial o `antigravity-oauth-token-unified`,
   no lugar do `antigravity-oauth-token`. Na 1.5.31, o token OAuth mudou de
   nome, e o antigo não existe mais. A remedição `r7` saiu 4 por isso, e
@@ -27,26 +45,6 @@
   supervisor do item acima. No cenário 2, o `sleep` do mock passa a 60 s e
   o teto a 40 s, porque o run com a nova janela chegou a 14 s contra o teto
   de 15 s.
-
-## v0.13.3 — 2026-12-10
-
-Fecha a barreira de leitura do verify do Claude, protege o `--effort` do
-Claude de uma variável que prevalecia sobre ele e corrige a leitura dos
-logs do Codex no relatório. Prova com engine real a rodada de Debug
-Sistemático num cenário plantado e o OpenCode com `openai/gpt-6.1-terra`.
-
-- O verify do Claude roda com `--tools "Read,Glob,Grep"` no lugar de
-  `--allowedTools`. Com `--dangerously-skip-permissions`, o
-  `--allowedTools` não restringia nada, e a sessão tinha `Bash`, `Edit` e
-  `Write`. O prompt do gate 3 passa a trazer o caminho de um arquivo com o
-  `git status --porcelain` e o `git diff HEAD` da fase, para conferir o
-  que mudou sem shell. A prova está no [STATUS](docs/STATUS.md).
-- Quando o loop passa um esforço ao Claude, a sessão roda sem
-  `CLAUDE_CODE_EFFORT_LEVEL`, que prevaleceria sobre o `--effort`.
-- O `layout_version` do Claude Code passa para 2.1.345, remedido de
-  verdade sob `--isolate` em 2026-12-10 (`r7`), depois de uma atualização
-  automática, sem escrita recusada no estado do provider. O `doctor`
-  mostra `ok` nos quatro providers.
 - O relatório lê os logs do Codex em texto como a CLI os escreve. No verify,
   o rodapé `tokens used` pode sair intercalado com o stdout, e o número é a
   próxima linha com o mesmo prefixo; antes, o verify ficava fora da conta

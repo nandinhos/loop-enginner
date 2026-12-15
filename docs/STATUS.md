@@ -4,12 +4,15 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.3 em 2026-12-10, patch que deixa o verify do Claude só
+- **Versão:** 0.13.3 em 2026-12-15, patch que deixa o verify do Claude só
   com ferramentas de leitura (`--tools`), dá ao verificador o arquivo de
   mudanças da fase, protege o `--effort` do Claude de
-  `CLAUDE_CODE_EFFORT_LEVEL`, corrige a leitura dos logs do Codex no
-  relatório e remede o layout do Claude Code (2.1.345). A 0.13.2, do mesmo
-  dia, dá ao verificador o caminho do log do gate 2, defeito achado no
+  `CLAUDE_CODE_EFFORT_LEVEL` e corrige a leitura dos logs do Codex no
+  relatório. Faz o supervisor esperar o checkpoint da sessão antes do
+  `KILL` e encerrar com `recovery_required` quando uma retomada é recusada,
+  e remede o layout do Claude Code (2.1.346) e do AGY (1.5.31), com o
+  token OAuth novo do AGY declarado. A 0.13.2, de 2026-12-10, dá ao
+  verificador o caminho do log do gate 2, defeito achado no
   primeiro debug com engine real num projeto real. Dá também esforço próprio à sessão verificadora
   (`LOOP_ENGINNER_VERIFY_EFFORT`), mostra no painel o modelo e o esforço do
   implementador e do verificador, isola a suíte e o juiz das variáveis de
