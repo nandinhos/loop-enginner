@@ -334,15 +334,17 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   - AGY 1.5.31 na remedição `r7` (2026-12-15, `75e85d4`): **saiu 4**. O
     run terminou (`status finished`, `commit sim`, sem alerta, só linhas
     `fora`), mas a checagem de credencial falhou: "arquivo ausente ou não
-    regular". O adapter declara `~/.gemini/antigravity-cli/antigravity-oauth-token`,
+    regular". O adapter declarava `~/.gemini/antigravity-cli/antigravity-oauth-token`,
     que não existe mais na máquina. O token do AGY agora está em
     `antigravity-oauth-token-unified`, ao lado de um
-    `antigravity-oauth-token-unified-session` vazio. Nenhum dos dois está
-    declarado no adapter, então sob `--isolate` entram somente leitura. Se
-    o AGY precisar renovar o token no meio de um run isolado, a escrita
-    deve ser recusada; isso não foi observado nesta medição e não está
-    provado. O `layout_version` fica em 1.5.28, e o `doctor` mostra
-    deriva no AGY. Codex (0.172.0) e OpenCode (1.18.33) seguem `ok`.
+    `antigravity-oauth-token-unified-session` vazio, e nenhum dos dois
+    estava declarado: sob `--isolate`, entravam somente leitura, e uma
+    renovação do token no meio do run seria recusada (não observado na
+    `r7`). O adapter passou a declarar `antigravity-oauth-token-unified`
+    como credencial, no lugar do nome antigo, e `test-adapters-state`
+    fixa a lista (vermelho com o nome antigo, verde depois). O
+    `-unified-session` segue somente leitura: a `r7` não mostrou escrita
+    nele. Codex (0.172.0) e OpenCode (1.18.33) seguem `ok`.
 
   O caminho até aí está nos itens abaixo. Detalhes em `medicao-NOTAS.md`,
   na mesma pasta de evidência.

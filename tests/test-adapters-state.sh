@@ -20,3 +20,13 @@ expect agy '/h/.gemini/antigravity-cli /h/.gemini/antigravity /h/.config/antigra
 expect opencode '/h/.local/share/opencode /h/.cache/opencode /h/.local/state/opencode '
 expect opencode '/d/opencode /c/opencode /s/opencode ' XDG_DATA_HOME=/d XDG_CACHE_HOME=/c XDG_STATE_HOME=/s
 printf 'ok: quatro adapters declaram os diretorios de estado medidos no A2\n'
+
+# Credenciais do AGY no state_layout: entram como copia privada sob --isolate
+# e voltam ao host se trocadas. Uma credencial nao declarada fica somente
+# leitura. Na 1.5.31 (remedicao r7, 2026-12-15) o token OAuth passou a
+# antigravity-oauth-token-unified, e o antigravity-oauth-token nao existe mais.
+creds="$(env -u XDG_CONFIG_HOME HOME=/h bash -c 'source "$1/adapters/agy.sh"; adapter_agy_meta state_layout' _ "$ROOT" \
+  | awk -F'\t' '$1 == "cred" {print $2}' | tr '\n' ' ')"
+[ "$creds" = '/h/.config/antigravity/credential-user-scope /h/.gemini/antigravity-cli/antigravity-oauth-token-unified ' ] \
+  || fail "agy cred: '$creds'"
+printf 'ok: AGY declara as credenciais medidas na 1.5.31\n'

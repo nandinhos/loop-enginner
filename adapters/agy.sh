@@ -95,9 +95,11 @@ adapter_agy_meta() {
     # (2026-11-29); a credencial e trocada por rename.
     # Em 2026-12-07, strace -ff das sessões isoladas impl e verify não
     # mostrou escritas recusadas dentro dos diretórios de estado.
+    # Na 1.5.31 (remedição r7, 2026-12-15) o token OAuth passou a
+    # antigravity-oauth-token-unified; o antigravity-oauth-token sumiu.
     state_layout)
       local c="$HOME/.gemini/antigravity-cli" a="$HOME/.gemini/antigravity" n
-      printf 'cred\t%s\n' "$HOME/.config/antigravity/credential-user-scope" "$c/antigravity-oauth-token"
+      printf 'cred\t%s\n' "$HOME/.config/antigravity/credential-user-scope" "$c/antigravity-oauth-token-unified"
       for n in conversations brain mcp cache implicit crashes log presence annotations \
                'cli.log*' '*.db' '*.db-wal' '*.db-shm' '*.db-journal' '*.pb' '*.tmp'; do
         printf 'scratch\t%s/%s\n' "$c" "$n"

@@ -4,9 +4,11 @@
 
 - O `layout_version` do Claude Code passa para 2.1.346, remedido de
   verdade sob `--isolate` em 2026-12-15 (`r8`), depois de uma atualização
-  automática, sem escrita recusada no estado do provider. O AGY continua
-  medido em 1.5.28: a remedição na 1.5.31 (`r7`) saiu 4, porque a
-  credencial declarada no adapter não existe mais (detalhes no
+  automática, sem escrita recusada no estado do provider.
+- O adapter do AGY declara como credencial o `antigravity-oauth-token-unified`,
+  no lugar do `antigravity-oauth-token`. Na 1.5.31, o token OAuth mudou de
+  nome, e o antigo não existe mais. A remedição `r7` saiu 4 por isso, e
+  sob `--isolate` o token novo entrava somente leitura (detalhes no
   [STATUS](docs/STATUS.md)).
 - Na trava, o supervisor espera o loop sair depois do `TERM`, por até
   `LOOP_ENGINNER_SUPERVISOR_TERM_GRACE` (padrão 30 s), antes do `KILL`.
