@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- `test-supervisor-report` usa janela de trava de 6 s, e não 2 s, nos
+  cenários 1 a 3. O supervisor conta em segundos inteiros, e com 2 s
+  matava retomadas saudáveis antes de o provider subir: sob carga, o
+  original falhou 23 vezes em 36 e o corrigido, 1 (o defeito do supervisor
+  registrado no [STATUS](docs/STATUS.md), em "Não provado"). No cenário 2,
+  o `sleep` do mock passa a 60 s e o teto a 40 s, porque o run com a nova
+  janela chegou a 14 s contra o teto de 15 s. O produto não muda.
+
 ## v0.13.3 — 2026-12-10
 
 Fecha a barreira de leitura do verify do Claude, protege o `--effort` do

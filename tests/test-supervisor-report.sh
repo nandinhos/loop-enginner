@@ -52,7 +52,7 @@ case "${MOCK_SCENARIO:-normal}" in
     if [ ! -f "$MOCK_FLAG" ]; then
       : > "$MOCK_FLAG"
       [ -z "${MOCK_PID_FILE:-}" ] || printf '%s\n' "$$" > "$MOCK_PID_FILE"
-      sleep 20
+      sleep 60
       exit 0
     fi
     printf 'recuperado de trava\n' > stall-ok.txt
@@ -131,6 +131,12 @@ init_repo() {
   git -C "$dir" commit -qm "plano inicial"
 }
 
+# Janela de trava dos cenarios 1 a 3. O supervisor conta em segundos inteiros
+# e mata a tentativa quando agora - ultima atividade >= janela. Sob carga, o
+# loop chegou a 3 desses segundos entre o lancamento e o provider: com janela
+# 2, retomadas saudaveis morriam antes do provider.
+STALL_JANELA=6
+
 # 1. Supervisor padrao ativo no run recupera trava na tentativa 0
 REPO1="$TMP/repo-1"
 init_repo "$REPO1" "# Plano supervisor
@@ -141,7 +147,7 @@ init_repo "$REPO1" "# Plano supervisor
   cd "$REPO1"
   MOCK_SCENARIO="stall_once_then_debug_ok" \
   MOCK_FLAG="$TMP/flag-1" \
-  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT=2 \
+  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT="$STALL_JANELA" \
   LOOP_ENGINNER_SUPERVISOR_INTERVAL=1 \
   PATH="$BIN:$PATH" \
     bash "$CLI" run --engine codex --max-cycles 1 --no-verify --test-cmd "test -f ok-s1.txt" PHASES.md \
@@ -175,7 +181,7 @@ inicio2="$(date +%s)"
   MOCK_FLAG="$TMP/flag-2" \
   MOCK_PID_FILE="$TMP/mock-pid-2" \
   LOOP_ENGINNER_SUPERVISOR_INTERVAL=1 \
-  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT=2 \
+  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT="$STALL_JANELA" \
   PATH="$BIN:$PATH" \
     bash "$CLI" run --engine codex --max-cycles 1 --no-verify --test-cmd "test -f stall-ok.txt" PHASES.md \
     > "$TMP/r2.log" 2>&1
@@ -185,13 +191,14 @@ inicio2="$(date +%s)"
 grep -q $'META\tretries_used\t1' "$REPO2/.loop-enginner/state/recovery.tsv" || fail "cenario 2: retries_used != 1"
 grep -q 'trava silenciosa' "$REPO2/.loop-enginner/state/history.tsv" || fail "cenario 2: history.tsv nao registrou trava silenciosa"
 # A tentativa travada tem que morrer pelo supervisor, inclusive o provider
-# (neto do loop), e nao por sair sozinha depois do sleep de 20s.
+# (neto do loop), e nao por sair sozinha depois do sleep de 60s. O teto fica
+# abaixo do sleep e acima do run sob carga com a janela de 6s (ate 14s).
 mock2="$(cat "$TMP/mock-pid-2")"
 if kill -0 "$mock2" 2>/dev/null; then
   kill "$mock2" 2>/dev/null || true
   fail "cenario 2: provider da tentativa travada sobreviveu ao supervisor"
 fi
-[ $(( $(date +%s) - inicio2 )) -lt 15 ] || fail "cenario 2: supervisor nao encerrou a tentativa travada (run levou 15s ou mais)"
+[ $(( $(date +%s) - inicio2 )) -lt 40 ] || fail "cenario 2: supervisor nao encerrou a tentativa travada (run levou 40s ou mais)"
 printf 'ok: supervisor detecta trava silenciosa, encerra processo e retoma com sucesso\n'
 
 # 3. Limite de 3 tentativas esgotado -> recovery_required
@@ -204,7 +211,7 @@ if (
   cd "$REPO3"
   MOCK_SCENARIO="always_stall" \
   MOCK_COUNT_FILE="$COUNT3" \
-  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT=2 \
+  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT="$STALL_JANELA" \
   LOOP_ENGINNER_MAX_RECOVERIES=3 \
   LOOP_ENGINNER_SUPERVISOR_INTERVAL=1 \
   PATH="$BIN:$PATH" \

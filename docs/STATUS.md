@@ -21,6 +21,10 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 68 de 68
+  local em 2026-12-15, com a janela de trava do `test-supervisor-report`
+  em 6 s (abaixo), saída 0 e sem `PULADO`. Na mesma máquina, em
+  2026-12-14, o commit da release `eab96f8` deu 67 de 68: o cenário 3 desse
+  teste falhou com `obteve 3`. Deu 68 de 68
   local na release v0.13.3, com saída 0 e sem `PULADO`, sem as variáveis
   `CLAUDE*` da sessão; o CI remoto roda no push. As novas são
   `test-verify-changes` e `test-report-codex-text`. Na v0.13.2, deu 66 de 66
@@ -301,6 +305,10 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
     `indeterminado`, com credencial `ok` e `confere-cred.sh` em 0. O
     `layout_version` passou para 2.1.345, e o `doctor` mostra `layout
     verificado nesta versao` nos quatro.
+  - Em 2026-12-14, depois de novas atualizações automáticas, o `doctor`
+    mostra `ok` no Codex (0.172.0) e no OpenCode (1.18.33), e deriva no
+    Claude Code (2.1.346, medido em 2.1.345) e no AGY (1.5.30, medido em
+    1.5.28). Remedir consome cota e pede o ok do humano.
 
   O caminho até aí está nos itens abaixo. Detalhes em `medicao-NOTAS.md`,
   na mesma pasta de evidência.
@@ -470,6 +478,19 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 
 ## Não provado ou fora da proteção
 
+- **Defeito aberto no supervisor (achado em 2026-12-14, anterior à
+  v0.13.3):** ao detectar trava, o supervisor manda `TERM` e, depois de
+  1 s, `KILL` (`lib/supervisor.sh`). Sob carga, o `on_exit` do loop levou
+  até 0,94 s (p95 0,89 s, 192 tentativas), e o `KILL` pode cortá-lo antes do
+  `recovery_checkpoint`. A retomada então recusa ("Sessao sem checkpoint
+  completo"), e o atalho de preflight do supervisor sai sem usar as
+  retomadas restantes e apaga o `recovery.tsv`. Reproduzido com atraso
+  injetado (1,5 s reproduz, 0,3 s não) e visto sem atraso (1 de 36
+  execuções do `test-supervisor-report` sob 24 cópias em paralelo, com
+  `session.tsv` em `running`, sem `checkpoint` e com o temporário da
+  escrita órfão). O custo do `recovery_fingerprint` cresce com a árvore,
+  então num repo real o risco é provável, mas não foi medido. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.3-supervisor-janela/`.
 - O `--isolate` mascara sockets de arquivo vivos visíveis na montagem, inclusive sob `~`. Rede, loopback do host e sockets UNIX abstratos ficam fora da proteção. A medição de IPC e rede anterior à máscara em `~` está no [inventário](arquivo/IPC-INVENTARIO-2026-12.md).
 - O layout do Claude foi medido sem `CLAUDE_CONFIG_DIR`. Com ele definido,
   o `.claude.json` fica dentro do diretório de configuração, e esse caso não
