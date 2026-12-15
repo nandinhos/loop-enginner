@@ -6,24 +6,26 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-15)
 
-- A v0.13.3 continua sem publicação. A `dev` local tem o commit da release
-  `eab96f8` e, logo depois, o `ab133bf` (`fix (tests)`) da janela de trava
-  do `test-supervisor-report`, com a suíte em 68 de 68 local. A `origin/dev`
-  está em `91bbc09`, e a `main` e a `origin/main` seguem em `51416ab`
-  (tag `v0.13.2`).
-- A publicação parou porque a suíte em `eab96f8` deu 67 de 68. O vermelho
-  já existia antes da release (base `91bbc09` falha igual, sob a mesma
-  carga) e tinha duas causas com o mesmo sintoma:
-  - **Modo A, do teste, corrigido:** a janela de trava de 2 s, contada em
-    segundos inteiros, matava retomadas saudáveis antes do provider. Ela
-    passou a 6 s.
-  - **Modo B, do produto, aberto:** o supervisor dá 1 s entre `TERM` e
-    `KILL`, e o `KILL` pode cortar o checkpoint do `on_exit`. A retomada
-    recusa e o supervisor desiste sem usar as retomadas. Ver STATUS, "Não
-    provado". Sob carga, aparece em cerca de 1 de 36 execuções do teste.
-- O `doctor` mostra deriva de layout no Claude Code (2.1.346, medido em
-  2.1.345) e no AGY (1.5.30, medido em 1.5.28). Isso só gera aviso.
-- Evidência da investigação em
+- A v0.13.3 continua sem publicação. A `dev` local está 9 commits à
+  frente da `origin/dev` (`91bbc09`), contando este handoff. Entre eles: a release `eab96f8`, a janela de
+  trava do teste `ab133bf`, o handoff `15116fb`, a correção do supervisor
+  `75e85d4` e a remedição do Claude `6141f30`. A `main` e a `origin/main`
+  seguem em `51416ab` (tag `v0.13.2`). Árvore limpa.
+- **Supervisor corrigido (`75e85d4`):** espera o loop sair depois do `TERM`
+  por até `LOOP_ENGINNER_SUPERVISOR_TERM_GRACE` (padrão 30 s), e uma
+  retomada recusada no preflight encerra com `recovery_required` e
+  relatório. Detector `test-supervisor-term-grace`, vermelho na base e
+  verde com a correção, com os dois mutantes pegos. Suíte 69 de 69.
+- **Claude Code 2.1.346 remedido (`6141f30`, `r8`):** saída 0, e o
+  `layout_version` passou para 2.1.346.
+- **AGY 1.5.31 não passou (`r7`, saída 4):** a credencial declarada
+  `antigravity-oauth-token` não existe mais, e o token está em
+  `antigravity-oauth-token-unified`, não declarado no adapter (somente
+  leitura sob `--isolate`). O run terminou e não houve escrita recusada no
+  estado. O `layout_version` do AGY ficou em 1.5.28, e o `doctor` mostra
+  deriva só nele. Detalhes no STATUS e em
+  `~/projects/loop-enginner-audit/v0.13.0-medicao-3a8e436/medicao-NOTAS.md`.
+- Evidência do supervisor em
   `~/projects/loop-enginner-audit/v0.13.3-supervisor-janela/` (`LEIA.md`).
 - Descartáveis da onda anterior, ainda guardados, com a evidência já na
   auditoria: `/tmp/le-runner-8102927`,
@@ -31,34 +33,34 @@ retomada, confronte este arquivo com `git status` e `git log`.
   `/tmp/le-verifica/a4-suite.sh`, `/tmp/le-verifica/a4-protecao.sha256`,
   `/tmp/medicao-layout.FdPWSacG` e os registros de sessão do Claude Code em
   `~/.claude/projects/-tmp-le-verifica-claude-tools` e
-  `~/.claude/projects/-tmp-le-verifica-a4`. Apagar só com o ok do humano.
+  `~/.claude/projects/-tmp-le-verifica-a4`. Os DIR das medições de hoje,
+  `/tmp/medicao-layout.cpLJZQtT` e `/tmp/medicao-layout.5HHywDCZ`, entram
+  na mesma lista. Apagar só com o ok do humano.
 
 ## Próxima ação
 
-O humano decide três coisas, cada uma com o próprio ok:
+O humano decide o AGY antes da publicação:
 
-1. **Defeito do supervisor (modo B):** corrigir antes de publicar ou
-   deixar para a v0.13.4. Caminho proposto: carência entre `TERM` e `KILL`
-   dimensionada pela medição (o `on_exit` chegou a 0,94 s) e o atalho de
-   preflight do supervisor valendo só para a tentativa inicial, para que
-   uma retomada recusada termine em `recovery_required`, com relatório. A
-   correção precisa de um detector que falhe sem ela (atraso injetado no
-   `on_exit`, como no experimento da evidência) e de README, STATUS e
-   CHANGELOG no mesmo commit.
-2. **Publicação:** antes da tag, um commit de docs que move a entrada do
-   `test-supervisor-report` de "Não lançado" para a seção v0.13.3 do
-   CHANGELOG, porque a tag vai no topo e inclui a correção. Depois,
-   `git push origin dev`, CI verde, `main` por fast-forward, tag anotada
-   `v0.13.3` no topo e push da `main` e da tag.
-   Depois, um commit na `dev` que move `docs/PLANO-v0.13.3.md` para
-   `docs/arquivo/`, registra os runs do CI no STATUS e reescreve este
-   arquivo.
-3. **Remedição do layout** do Claude Code 2.1.346 e do AGY 1.5.30, que
-   consome cota.
+1. **Ajustar o adapter e remedir:** declarar
+   `antigravity-oauth-token-unified` como `cred` no `state_layout` do
+   `adapters/agy.sh`, no lugar do `antigravity-oauth-token`, com teste, e
+   decidir o `-unified-session` (vazio hoje). Depois, `mede.sh r8 agy`, que
+   é outra medição e pede outro ok de cota. Com saída 0, o
+   `layout_version` passa para 1.5.31.
+2. **Publicar com o AGY em deriva:** a v0.13.3 sai com o Claude remedido e
+   o AGY em 1.5.28, e o ajuste do adapter vai para a v0.13.4.
+
+Publicação, nos dois casos: um commit de docs que move o "Não lançado"
+para a seção v0.13.3 do CHANGELOG (data da publicação) e acerta a linha
+"Versão" do STATUS; suíte completa e `doctor` no commit final;
+`git push origin dev`, CI verde, `main` por fast-forward, tag anotada
+`v0.13.3` no topo e push da `main` e da tag, com CI verde. Depois, um
+commit na `dev` que move `docs/PLANO-v0.13.3.md` para `docs/arquivo/`,
+registra os runs do CI no STATUS e reescreve este arquivo.
 
 Candidatas à v0.13.4, a decidir pelo humano:
 
-1. O defeito do supervisor, se não entrar na v0.13.3.
+1. O ajuste do adapter do AGY, se não entrar na v0.13.3.
 2. Modelo observado no painel e no relatório: o OpenCode em modo texto dá
    `Observado: n/d nos logs`, embora o banco dele registre o modelo.
 3. Esforço do Codex, do AGY e do OpenCode provado com engine real.
