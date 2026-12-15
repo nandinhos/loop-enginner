@@ -344,7 +344,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
     como credencial, no lugar do nome antigo, e `test-adapters-state`
     fixa a lista (vermelho com o nome antigo, verde depois). O
     `-unified-session` segue somente leitura: a `r7` não mostrou escrita
-    nele. Codex (0.172.0) e OpenCode (1.18.33) seguem `ok`.
+    nele.
+  - AGY 1.5.31 na remedição `r8` (2026-12-15, `f28639f`), com o token
+    unificado declarado. Saiu 0, sem `dentro` nem `indeterminado`, com
+    credencial `ok` e `confere-cred.sh` em 0 nas duas credenciais. O
+    `layout_version` passou para 1.5.31, e o `doctor` mostra `layout
+    verificado nesta versao` nos quatro: Codex 0.172.0, Claude Code
+    2.1.346, AGY 1.5.31 e OpenCode 1.18.33.
 
   O caminho até aí está nos itens abaixo. Detalhes em `medicao-NOTAS.md`,
   na mesma pasta de evidência.

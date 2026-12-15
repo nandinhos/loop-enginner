@@ -9,7 +9,9 @@
   no lugar do `antigravity-oauth-token`. Na 1.5.31, o token OAuth mudou de
   nome, e o antigo não existe mais. A remedição `r7` saiu 4 por isso, e
   sob `--isolate` o token novo entrava somente leitura (detalhes no
-  [STATUS](docs/STATUS.md)).
+  [STATUS](docs/STATUS.md)). Com o nome novo, a remedição `r8` saiu 0, e
+  o `layout_version` do AGY passa para 1.5.31. O `doctor` mostra `ok` nos
+  quatro providers.
 - Na trava, o supervisor espera o loop sair depois do `TERM`, por até
   `LOOP_ENGINNER_SUPERVISOR_TERM_GRACE` (padrão 30 s), antes do `KILL`.
   Antes, esperava 1 s, e sob carga o `KILL` cortava o checkpoint da sessão
