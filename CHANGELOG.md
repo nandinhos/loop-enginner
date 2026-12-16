@@ -9,6 +9,10 @@
 - O painel mostra o modelo em uso na linha `Modelo:` quando ele difere do
   configurado, como em `padrão → minimax-m4` ou `sonnet →
   claude-sonnet-5-5`. Vale para Codex, Claude e OpenCode.
+- Lançado de dentro de uma sessão do Claude Code, o loop não passa mais às
+  sessões do Claude as variáveis que descrevem a sessão de quem o lançou: o
+  id, o PID, o esforço e o endereço e o token da caixa de mensagens. Antes,
+  só `CLAUDECODE` saía. As configurações do usuário continuam passando.
 
 ## v0.13.3 — 2026-12-15
 

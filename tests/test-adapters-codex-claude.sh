@@ -27,6 +27,7 @@ for a in "$@"; do
 done
 printf '%s\n' "$line" >> "$MOCK_DIR/args"
 printf '%s\n' "${CLAUDE_CODE_EFFORT_LEVEL:-unset}" > "$MOCK_DIR/effort-level-$n"
+env | cut -d= -f1 | grep '^CLAUDE' | sort > "$MOCK_DIR/env-$n"
 [ "$provider" = codex ] && cat > "$MOCK_DIR/prompt-$n"
 printf 'ok\n' > result.txt
 # Como o codex exec real: transcript (com eco da resposta) no stderr e so a
@@ -118,6 +119,41 @@ CLAUDE_CODE_EFFORT_LEVEL=low LOOP_ENGINNER_VERIFY_EFFORT=high run_case claude-el
 [ "$(cat "$TMP/mock-claude-el2/effort-level-2")" = unset ] \
   || fail 'verify com LOOP_ENGINNER_VERIFY_EFFORT herdou CLAUDE_CODE_EFFORT_LEVEL'
 printf 'ok: claude sem CLAUDE_CODE_EFFORT_LEVEL so quando o loop passa --effort\n'
+
+# 3c. Lancado de dentro de uma sessao do Claude Code, o loop herda as variaveis
+# que ela define para os subprocessos. Nenhuma chega a sessao filha: com elas,
+# a filha se registra como derivada de quem lancou (derived-from) e recebe o
+# token da caixa de mensagens dele. O que o usuario configura continua
+# passando, e uma variavel desconhecida tambem: a remocao e por nome
+# documentado, nao por prefixo.
+saidas=(CLAUDECODE CLAUDE_CODE_SESSION_ID CLAUDE_CODE_CHILD_SESSION
+  CLAUDE_CODE_BRIDGE_SESSION_ID CLAUDE_CODE_MESSAGING_SOCKET
+  CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_EFFORT CLAUDE_PID)
+entradas=(CLAUDE_CONFIG_DIR CLAUDE_CODE_TMPDIR CLAUDE_CODE_DESCONHECIDA)
+mkdir -p "$TMP/claude-cfg" "$TMP/claude-tmp"
+veneno() { # <comando...>: roda com as saidas e as entradas no ambiente
+  local v; local -a e=()
+  for v in "${saidas[@]}"; do e+=("$v=sentinela"); done
+  env "${e[@]}" CLAUDE_CONFIG_DIR="$TMP/claude-cfg" CLAUDE_CODE_TMPDIR="$TMP/claude-tmp" \
+    CLAUDE_CODE_DESCONHECIDA=1 "$@"
+}
+confere_env() { # <arquivo com os nomes que chegaram> <sessao>
+  local v
+  for v in "${saidas[@]}"; do ! grep -qx "$v" "$1" || fail "$2 herdou $v da sessao que lancou o loop"; done
+  for v in "${entradas[@]}"; do grep -qx "$v" "$1" || fail "$2 perdeu $v, que nao e saida do Claude Code"; done
+}
+export -f run_case git_init_repo
+export ROOT TMP
+veneno bash -c 'run_case claude-env claude' || { cat "$TMP/run-claude-env.log"; fail 'run claude-env falhou'; }
+confere_env "$TMP/mock-claude-env/env-1" 'sessao impl'
+confere_env "$TMP/mock-claude-env/env-2" 'sessao verify'
+mkdir -p "$TMP/mock-claude-probe" "$TMP/probe"
+( cd "$TMP/probe"
+  veneno env MOCK_DIR="$TMP/mock-claude-probe" PATH="$TMP/bin:/usr/bin:/bin" bash -c '
+    source "$1/adapters/claude.sh"; adapter_claude_probe_args m1 high oi; "${ADAPTER_ARGS[@]}"' _ "$ROOT" ) \
+  > /dev/null || fail 'a chamada do config --check falhou'
+confere_env "$TMP/mock-claude-probe/env-1" 'config --check'
+printf 'ok: claude sem as variaveis da sessao que lancou o loop, e com as do usuario\n'
 
 # 4. claude: gate 0 reprova sessao com exit 0 sem evento de resultado
 if MOCK_NO_RESULT=1 run_case claude-nr claude --max-cycles 1; then

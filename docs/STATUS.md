@@ -618,16 +618,22 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   mas ele não estava no código nem na especificação.
   No run 4 do `spadaer` (sonnet/medium, verify em `high`), o ciclo 1 passou
   e a rodada não abriu.
-- Lançado de dentro de uma sessão do Claude Code, o loop passa às sessões
-  as variáveis dela; o adapter só remove `CLAUDECODE`. Medido em 2026-12-10
-  (sonnet, Claude 2.1.345): com o ambiente herdado inteiro, o esforço dos
-  pedidos foi o mesmo do ambiente limpo e o `session_id` foi outro, mas a
-  sessão filha grava uma linha `derived-from` com o id da sessão de quem a
-  lançou. `CLAUDE_EFFORT` é variável de saída (o Claude Code a define nos
-  subprocessos do Bash) e não mudou o esforço. As outras variáveis da sessão
-  não foram medidas uma a uma, e os runs reais seguem lançados sem elas.
-  O vínculo `derived-from` só foi documentado: o adapter não remove
-  `CLAUDE_CODE_SESSION_ID`. Evidência em
+- Lançado de dentro de uma sessão do Claude Code, o loop herda as variáveis
+  dela. Desde a v0.13.4, o adapter do Claude roda as sessões impl e verify e
+  o `config --check` sem as oito que a documentação oficial descreve como
+  definidas pelo próprio Claude Code: `CLAUDECODE`, `CLAUDE_EFFORT`,
+  `CLAUDE_PID` e, com o prefixo `CLAUDE_CODE_`, `SESSION_ID`,
+  `CHILD_SESSION`, `BRIDGE_SESSION_ID`, `MESSAGING_SOCKET` e
+  `MESSAGING_TOKEN`. Prova com mock: `test-adapters-codex-claude`, com o
+  ambiente envenenado, vermelha antes da correção e com cada nome fora da
+  lista; as configurações do usuário (`CLAUDE_CONFIG_DIR`,
+  `CLAUDE_CODE_TMPDIR`) e nomes desconhecidos continuam chegando. Na medição
+  de 2026-12-10 (sonnet, Claude 2.1.345), a sessão que herdou o ambiente
+  gravou uma linha `derived-from` com o id da sessão de quem a lançou; que a
+  correção acaba com esse vínculo ainda não foi medido. As variáveis não
+  documentadas da sessão continuam passando, e as sessões do Codex, do AGY e
+  do OpenCode, o gate 2 e o hook herdam todas. Os runs reais seguem lançados
+  sem elas. Evidência da medição em
   `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
 - O prompt do gate 3 é o mesmo nos quatro providers e permite comandos
   rápidos e síncronos. Desde a v0.13.3, o verify do Claude não tem shell:
