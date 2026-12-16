@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- O relatório mostra o modelo que o OpenCode usou. Antes, `Observado` ficava
+  em `n/d`, embora a CLI escreva o modelo na segunda linha do log. O novo
+  `lib/log-model.sh` lê esse anúncio, e também o do Codex e o do Claude, só
+  na posição em que a CLI o escreve.
+
 ## v0.13.3 — 2026-12-15
 
 Fecha a barreira de leitura do verify do Claude, protege o `--effort` do

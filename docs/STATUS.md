@@ -199,12 +199,23 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   21s. No banco do próprio OpenCode (`opencode.db`, aberto só para
   leitura), as sessões de implementação (`build`) e do verify (`plan`) e
   todas as mensagens do assistente registram `providerID=openai` e
-  `modelID=gpt-6.1-terra`. O relatório do loop mostra `Observado: n/d nos
-  logs`, porque não lê o cabeçalho `> <agente> · <modelo>` que o OpenCode
-  imprime na linha 2 do log (conferido em 2026-12-15 nos 7 logs reais; o
-  `RESULTADO.md` da evidência diz, errado, que o modo texto não imprime o
-  modelo). A correção está no [plano da v0.13.4](PLANO-v0.13.4.md).
-  Evidência em `~/projects/loop-enginner-audit/v0.13.3-opencode/`.
+  `modelID=gpt-6.1-terra`. O `RESULTADO.md` da evidência diz, errado, que
+  o modo texto do OpenCode não imprime o modelo: ele imprime, e era o
+  relatório que não lia (item seguinte). Evidência em
+  `~/projects/loop-enginner-audit/v0.13.3-opencode/`.
+- **Modelo observado do OpenCode no relatório (v0.13.4, 2026-12-15):** a
+  CLI escreve `> <agente> · <modelo>` na linha 2 do log, entre duas linhas
+  só com `ESC[0m` (código da 1.18.33 e os 7 logs reais da auditoria). O
+  `lib/log-model.sh` lê o modelo que a CLI anuncia no começo do log, pela
+  posição e pela forma exatas; a mesma linha no corpo não conta. Prova com
+  mock: `test-log-model` (`mawk` e `gawk`, em `C` e `C.UTF-8`) e
+  `test-report-opencode-model` (run da CLI), vermelhas antes da mudança.
+  Prova com logs reais: o relatório antigo e o novo, sobre cópias dos 52
+  runs da auditoria, só diferem nos 4 do OpenCode e só na linha do modelo
+  (`n/d` antes; `minimax-m4`, `gpt-6.1-terra-fast`, `gpt-6.1-terra` e
+  `minimax-m4, step-5` depois). O cabeçalho é texto interno da CLI: se uma
+  versão nova o mudar, o relatório volta a `n/d`. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.4-modelo-observado/`.
 - **Supervisor espera o checkpoint antes do `KILL` (v0.13.3, 2026-12-15):**
   na trava, o supervisor dava 1 s entre `TERM` e `KILL`. Sob carga, o
   `on_exit` do loop levou até 0,94 s (p95 0,89 s, 192 tentativas), e o
@@ -512,7 +523,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
-| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-supervisor-term-grace` (espera o checkpoint antes do `KILL`; retomada recusada encerra com `recovery_required`), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-term` | supervisor fez 3 retomadas num run real do codex |
+| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-supervisor-term-grace` (espera o checkpoint antes do `KILL`; retomada recusada encerra com `recovery_required`), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-log-model` e `test-report-opencode-model` (modelo só do anúncio da CLI), `test-term` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI), `test-stream-markers` (só o que o agente diz move as tasks), `test-watch-heartbeat` (frame do painel real no meio de uma sessão com mock, run saído de uma subpasta: `processo ativo`) | — |
 | `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, refeito na v0.9.1 e na v0.10.4; run real isolado aprovado nos quatro na v0.12.0. |
 | Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |

@@ -68,8 +68,8 @@ publicação (push, `main`, tag) só com o ok do humano.
 - O cabeçalho não traz o provider. O relatório mostra `gpt-6.1-terra` ao
   lado de `openai/gpt-6.1-terra` configurado, sem completar o prefixo. O
   painel trata os dois como iguais.
-- O painel lê só o log do ciclo atual, nunca o do verify, e guarda o valor
-  por log e provider, porque o fallback reescreve o mesmo arquivo.
+- O painel lê só o log do ciclo atual, nunca o do verify, e relê a cada
+  quadro, sem guardar o valor: o fallback reescreve o mesmo arquivo.
 - O teste roda com `mawk` e `gawk`, quando instalados, em `C` e `C.UTF-8`.
 - O `lib/loop.sh` e o formato do `run.tsv` não mudam.
 

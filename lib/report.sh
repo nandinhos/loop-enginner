@@ -7,6 +7,8 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/term.sh" || exit 1
 # shellcheck source=lib/lessons.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lessons.sh" || exit 1
+# shellcheck source=lib/log-model.sh
+source "$(dirname "${BASH_SOURCE[0]}")/log-model.sh" || exit 1
 
 TARGET="."
 OUTPUT_MD=false
@@ -211,23 +213,26 @@ rep_parse_tokens() {
   # texto: so o ultimo rodape "tokens used" conta, com ou sem o prefixo
   # "[<provider>] " que o adapter poe no verify). Codigo, fixtures e logs
   # antigos impressos pelo engine nao entram na contagem.
-  local modos=""
+  # O modelo do formato "t" e o que a CLI anuncia no comeco do log (log_model);
+  # no "j", e o do evento de resultado. "-" = log sem anuncio.
+  local modos="" modelos="" modelo
   while IFS= read -r -d '' f; do
     [ -s "$f" ] || continue
     case "$f" in *.test-*.log) continue ;; esac
     logs+=("$f")
     TOK_LOGS=$((TOK_LOGS+1))
     if awk 'NR > 10 { exit } /^\{"/ { j = 1; exit } END { exit !j }' "$f"; then
-      modos+="j "
+      modos+="j "; modelos+="- "
     else
-      modos+="t "
+      modelo="$(log_model "$f")"
+      modos+="t "; modelos+="${modelo:--} "
     fi
   done < <(find "$path" -mindepth 2 -maxdepth 2 -type f -name 'phase-*.log' -print0)
   [ "${#logs[@]}" -gt 0 ] || return 0
 
   local parsed
-  parsed="$(awk -v modos="$modos" '
-    BEGIN { split(modos, modo_de, " ") }
+  parsed="$(awk -v modos="$modos" -v modelos="$modelos" '
+    BEGIN { split(modos, modo_de, " "); split(modelos, modelo_de, " ") }
     function clean_num(s) {
       gsub(/,/, "", s)
       return s + 0
@@ -266,7 +271,8 @@ rep_parse_tokens() {
       begin_in=in_tok; begin_out=out_tok; begin_cr=cr_tok; begin_cc=cc_tok
       begin_total=tot_tok; begin_cost=cost; begin_has=has_data
       result_seen=0; expect_codex_val=0; rodape=-1; com_dados=0
-      cab=0; cab_pfx=""; rodape_pfx=""; espera=0
+      rodape_pfx=""; espera=0
+      if (modelo_de[narq] != "-") add_model(modelo_de[narq])
     }
     modo == "t" {
       linha = $0
@@ -274,27 +280,6 @@ rep_parse_tokens() {
       if (match(linha, /^\[[a-z0-9_-]+\] /)) {
         pfx = substr(linha, 1, RLENGTH)
         linha = substr(linha, RLENGTH + 1)
-      }
-      # Cabecalho do Codex, escrito pela CLI antes de qualquer saida do modelo:
-      # banner "OpenAI Codex v" na linha 1, "--------", linhas "chave: valor"
-      # e outro "--------". So o "model:" desse bloco conta; uma linha
-      # "model:" no corpo (saida de comando, prompt, codigo) nao conta.
-      if (FNR == 1 && linha ~ /^OpenAI Codex v/) { cab = 1; cab_pfx = pfx; next }
-      if (cab == 1) {
-        if (FNR == 2 && pfx == cab_pfx && linha ~ /^-+$/) { cab = 2; next }
-        cab = 0
-      } else if (cab == 2) {
-        if (pfx == cab_pfx && linha ~ /^-+$/) { cab = 0; next }
-        if (pfx == cab_pfx && linha ~ /^[a-z][a-z ]*: /) {
-          if (linha ~ /^model: [A-Za-z0-9._:\/-]+[[:space:]]*$/) {
-            m = linha
-            sub(/^model: /, "", m)
-            sub(/[[:space:]]+$/, "", m)
-            add_model(m)
-          }
-          next
-        }
-        cab = 0
       }
       # O numero do rodape e a proxima linha com o MESMO prefixo: no verify,
       # o stdout sem prefixo pode sair intercalado ("[codex] tokens used",
