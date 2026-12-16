@@ -9,8 +9,12 @@
 # teste ou hook. A lista e por nome documentado: um prefixo levaria junto a
 # configuracao do usuario.
 unset -v CLAUDECODE CLAUDE_CODE_SESSION_ID CLAUDE_CODE_CHILD_SESSION \
-  CLAUDE_CODE_BRIDGE_SESSION_ID CLAUDE_CODE_MESSAGING_SOCKET \
-  CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_EFFORT CLAUDE_PID
+  CLAUDE_CODE_BRIDGE_SESSION_ID CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_EFFORT \
+  CLAUDE_PID
+# O endereco da caixa tambem nao passa, mas o --isolate precisa dele: e a unica
+# pista de um socket que escuta em outro network namespace. Fica sem export, e
+# so quem lanca o loop ou o supervisor o repassa, na propria linha.
+export -n CLAUDE_CODE_MESSAGING_SOCKET
 
 loop_config_load() {
   local _loop_cfg_file="$1" _loop_cfg_name _loop_cfg_rc

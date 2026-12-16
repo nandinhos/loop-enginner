@@ -222,7 +222,7 @@ _isolate_mask_socket_files() {
   while IFS= read -r v; do
     _isolate_addr_paths "${!v-}"
     socks+=(${_ISOLATE_ADDR[@]+"${_ISOLATE_ADDR[@]}"})
-  done < <(compgen -e)
+  done < <(compgen -e; echo CLAUDE_CODE_MESSAGING_SOCKET)  # sem export: ver lib/config.sh
   for p in ${socks[@]+"${socks[@]}"}; do [ -S "$p" ] && live+=("$p"); done
   [ "${#live[@]}" -gt 0 ] || return 0
   # um realpath em lote (por stdin, sem limite de argumentos); se ele falhar,

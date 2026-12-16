@@ -874,16 +874,19 @@ cmd_run() {
   esac
   [ "$no_supervise" -eq 0 ] || supervise=0
   if [ "$supervise" -eq 1 ] && [ -x "$LIB_DIR/supervisor.sh" ]; then
-    exec bash "$LIB_DIR/supervisor.sh" ${filtered[@]+"${filtered[@]}"}
+    CLAUDE_CODE_MESSAGING_SOCKET="${CLAUDE_CODE_MESSAGING_SOCKET:-}" \
+      exec bash "$LIB_DIR/supervisor.sh" ${filtered[@]+"${filtered[@]}"}
   fi
-  exec bash "$LIB_DIR/loop.sh" ${filtered[@]+"${filtered[@]}"}
+  CLAUDE_CODE_MESSAGING_SOCKET="${CLAUDE_CODE_MESSAGING_SOCKET:-}" \
+    exec bash "$LIB_DIR/loop.sh" ${filtered[@]+"${filtered[@]}"}
 }
 
 cmd_supervise() {
   require_lib supervisor.sh
   enter_target .
   loop_config_load "$ROOT/.loop-enginner/config.env" || die "falha ao carregar config.env"
-  exec bash "$LIB_DIR/supervisor.sh" "$@"
+  CLAUDE_CODE_MESSAGING_SOCKET="${CLAUDE_CODE_MESSAGING_SOCKET:-}" \
+    exec bash "$LIB_DIR/supervisor.sh" "$@"
 }
 
 cmd_report() {

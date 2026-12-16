@@ -38,18 +38,26 @@ do humano.
 
 | # | Item | Prova |
 |---|---|---|
-| 1 | Um `unset` dos oito nomes em `lib/config.sh`, ao ser carregado. Sai a lista do adapter do Claude. | `test-session-env`, vermelho antes e verde depois; `test-cli-provider-facts` com `CLAUDECODE=unset` nos quatro |
+| 1 | `lib/config.sh` tira os oito nomes do ambiente ao ser carregado: `unset` em sete e `export -n` no endereço do socket. Sai a lista do adapter do Claude. | `test-session-env`, vermelho antes e verde depois; `test-cli-provider-facts` com `CLAUDECODE=unset` nos quatro |
 | 5 | Painel: "Revisão independente task a task" e "Auditando task a task". Ajuda: o que o gate 3 garante, sem "read-only". | snapshots regerados, com o diff só nessas linhas; `test-watch-gates` |
 
 ### Regras do item 1
 
 - Só os oito nomes documentados, o critério da v0.13.4. `CLAUDE_CONFIG_DIR`,
   `CLAUDE_CODE_TMPDIR` e um nome desconhecido continuam chegando a todos.
-- Um dos oito escrito no `config.env` não é opção suportada: o `unset` roda
-  em cada entrada, e o arquivo é lido uma vez só.
-- Mutantes: cada nome fora da lista, e cada uma das três entradas sem o
-  `unset`, deixam vermelho o `test-session-env` ou o
-  `test-cli-provider-facts` (o `config --check` só passa pelo `bin`).
+- O endereço do socket fica sem export, e não apagado. A revisão de
+  segurança do primeiro commit (`5a8c3d7`) apontou, e a reprodução
+  confirmou, que o `--isolate` o usa para mascarar um socket que escuta em
+  outro network namespace, fora de `/proc/net/unix`. Com o `unset`, o gate 2
+  isolado alcançava o socket; na base, não. Quem lança o loop ou o
+  supervisor repassa o endereço na própria linha.
+- Um dos oito escrito no `config.env` não é opção suportada: a remoção
+  roda em cada entrada, e o arquivo é lido uma vez só.
+- Mutantes: cada nome fora da lista, e cada uma das três entradas sem
+  a remoção, deixam vermelho o `test-session-env` ou o
+  `test-cli-provider-facts` (o `config --check` só passa pelo `bin`). O
+  mesmo vale para o socket: exportado, apagado, fora da máscara ou sem cada
+  um dos quatro repasses.
 - Muda de propósito: o `test-cli-provider-facts` exigia `CLAUDECODE=1` no
   Codex, no AGY e no OpenCode.
 

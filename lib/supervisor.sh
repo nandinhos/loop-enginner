@@ -194,7 +194,8 @@ main() {
     last_activity_ts="$(date +%s)"
     next_check_ts=$((last_activity_ts + SUP_INTERVAL))
 
-    bash "$LIB_DIR/loop.sh" ${RUN_ARGS[@]+"${RUN_ARGS[@]}"} &
+    CLAUDE_CODE_MESSAGING_SOCKET="${CLAUDE_CODE_MESSAGING_SOCKET:-}" \
+      bash "$LIB_DIR/loop.sh" ${RUN_ARGS[@]+"${RUN_ARGS[@]}"} &
     CHILD_PID=$!
 
     while kill -0 "$CHILD_PID" 2>/dev/null; do

@@ -8,7 +8,9 @@
   sessões do Claude saíam sem elas. Continuavam herdando as sessões do
   Codex, do AGY e do OpenCode, o gate 2, o hook do loop, o do supervisor, os
   hooks de git do projeto e o `config --check`. A remoção agora fica em
-  `lib/config.sh`, que a CLI, o loop e o supervisor carregam. Uma ferramenta
+  `lib/config.sh`, que a CLI, o loop e o supervisor carregam. O endereço do
+  socket fica só dentro desses processos, sem export, porque a máscara do
+  `--isolate` precisa dele. Uma ferramenta
   de teste que mude a saída ao ver `CLAUDECODE` volta à saída normal no
   gate 2.
 - O painel e a ajuda do `run` não chamam mais o gate 3 de "read-only", uma

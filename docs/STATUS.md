@@ -636,9 +636,13 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   do projeto, e ao impl e ao gate 2 sob `--isolate`. Antes da correção
   (`4898930`), 232 vazamentos em 29 observadores; depois, nenhum, e as
   configurações do usuário (`CLAUDE_CONFIG_DIR`, `CLAUDE_CODE_TMPDIR`) e
-  nomes desconhecidos continuam chegando. Os 11 mutantes (cada nome fora da
-  lista e cada entrada sem a remoção) foram pegos por ele ou pelo
-  `test-cli-provider-facts`. Limites:
+  nomes desconhecidos continuam chegando. O endereço do socket fica nos
+  processos do loop, sem export: sob `--isolate`, só ele revela à máscara um
+  socket que escuta em outro network namespace. O teste cobre esse caso
+  pelos cinco caminhos que levam ao loop, com controle de que o socket
+  responde no host. Os 17 mutantes (nomes fora da lista, entradas sem a
+  remoção, e o socket exportado, apagado, fora da máscara ou sem repasse)
+  foram pegos por ele ou pelo `test-cli-provider-facts`. Limites:
   - as variáveis não documentadas da sessão continuam passando;
   - é não entregar, e não uma barreira: sem `--isolate`, um processo do
     mesmo usuário ainda pode ler o ambiente de quem lançou em `/proc` e
