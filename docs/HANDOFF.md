@@ -7,8 +7,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Onde estamos (2026-12-16)
 
 - A v0.13.6 está preparada na `dev` e não foi publicada: o preflight confere
-  o modelo e o esforço do AGY com a própria CLI (`dd890e6`). Suíte em 73 de
-  73 local. A `dev` está à frente de `origin/dev`, que está em `27aee55`.
+  o modelo e o esforço do AGY com a própria CLI (código final em `108e8f4`).
+  Suíte em 73 de 73 local. A `dev` está à frente de `origin/dev`, que está em `27aee55`.
 - A v0.13.5 segue como a versão publicada: `main`, `origin/main` e a tag em
   `27aee55`.
 - O plano é o [PLANO-v0.13.6](PLANO-v0.13.6.md). Ele vai para

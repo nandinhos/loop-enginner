@@ -31,8 +31,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 73 de 73 na
-  v0.13.6, com saída 0 e sem `PULADO`, local em `dd890e6` com o `VERSION`
-  novo e sem as variáveis `CLAUDE*` da sessão. Falta o CI remoto. A nova é
+  v0.13.6, com saída 0 e sem `PULADO`, local em `108e8f4`, sem as variáveis `CLAUDE*` da sessão. Falta o CI remoto. A nova é
   `test-agy-preflight`. O `doctor` mostra `ok` no Codex e no OpenCode e avisa
   que dois providers se atualizaram sozinhos: Claude Code 2.1.348 (layout
   medido na 2.1.346) e AGY 1.5.32 (medido na 1.5.31). Na v0.13.5, deu 72 de
@@ -102,7 +101,10 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   antes de qualquer sessão.
   - Mock: `bash tests/test-agy-preflight.sh`, vermelho no código-base
     `4e186c7` (`esperava saida 1, veio 0`: a sessão rodava) e verde com a
-    mudança. 22 de 22 mutantes pegos.
+    mudança. 28 de 28 mutantes pegos. O teste também pegou dois defeitos da
+    primeira versão da correção: com `--isolate`, um executável do AGY no
+    worktree rodava no host (`3cac881`), e na retomada automática o AGY
+    recusado voltava à cadeia `auto` (`108e8f4`).
   - CLI real, AGY 1.5.32 (2026-12-16), atrás de um guarda que barra tudo que
     não seja `--version` ou `/model`: as 2 combinações válidas passaram do
     preflight; conflito no impl, conflito no verify, nível inexistente,
