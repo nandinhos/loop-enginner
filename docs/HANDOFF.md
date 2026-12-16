@@ -8,8 +8,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 - A v0.13.3 está publicada: `main`, `origin/main` e a tag anotada
   `v0.13.3` em `09dab6c`, com a suíte em 69 de 69 local e no CI da `dev`,
-  da `main` e da tag (runs no STATUS). A `dev` segue a `main` com este
-  registro de pós-publicação.
+  da `main` e da tag (runs no STATUS). A `dev` segue a `main` com o
+  registro de pós-publicação e, só local (sem push), a correção de redação
+  `b67af86` e o plano da v0.13.4.
 - O plano da versão foi para `docs/arquivo/PLANO-v0.13.3.md`.
 - O `doctor` mostra `ok` nos quatro providers: Codex 0.172.0, Claude Code
   2.1.346, AGY 1.5.31 e OpenCode 1.18.33. Os providers se atualizam
@@ -27,22 +28,25 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-Nenhuma em andamento. O humano escolhe a próxima onda entre as candidatas
-abaixo; cada uma pede plano e, se usar engine real, ok de cota.
+Executar o [plano da v0.13.4](PLANO-v0.13.4.md), começando pelo item 1a. O
+plano cobre o modelo observado do OpenCode no painel e no relatório e as
+variáveis que a sessão do Claude Code passa às sessões filhas. Nenhum
+código mudou ainda.
 
-Candidatas à v0.13.4, a decidir pelo humano:
+Espera o ok do humano: a cota do item 4b (2 sessões curtas do sonnet). Os
+outros itens não dependem dela.
 
-1. Modelo observado no painel e no relatório: o OpenCode em modo texto dá
-   `Observado: n/d nos logs`, embora o banco dele registre o modelo.
-2. Esforço do Codex, do AGY e do OpenCode provado com engine real.
-3. Rodada de Debug Sistemático sobre um vermelho natural (não plantado), e
+Candidatas para depois da v0.13.4:
+
+1. Esforço do Codex, do AGY e do OpenCode provado com engine real.
+2. Rodada de Debug Sistemático sobre um vermelho natural (não plantado), e
    a rodada nos outros providers.
-4. `CLAUDE_CODE_SESSION_ID` herdado: a sessão filha grava `derived-from`
-   com o id da sessão de quem lançou o loop. Hoje só está documentado.
-5. Prompt do gate 3 comum aos quatro providers: permite comandos rápidos,
+3. Prompt do gate 3 comum aos quatro providers: permite comandos rápidos,
    mas o verify do Claude não tem mais shell (STATUS, "Não provado").
-6. Rótulo "read-only" da ajuda do `run` e do painel: alinhar à barreira
+4. Rótulo "read-only" da ajuda do `run` e do painel: alinhar à barreira
    por provider, com os snapshots.
+5. Variáveis da sessão do Claude Code herdadas pelas sessões do Codex, do
+   AGY e do OpenCode, pelo gate 2 e pelo hook.
 
 ## Decisões pendentes do humano
 

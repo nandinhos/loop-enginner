@@ -200,8 +200,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   leitura), as sessões de implementação (`build`) e do verify (`plan`) e
   todas as mensagens do assistente registram `providerID=openai` e
   `modelID=gpt-6.1-terra`. O relatório do loop mostra `Observado: n/d nos
-  logs`, porque o modo texto do OpenCode não imprime o modelo. Evidência
-  em `~/projects/loop-enginner-audit/v0.13.3-opencode/`.
+  logs`, porque não lê o cabeçalho `> <agente> · <modelo>` que o OpenCode
+  imprime na linha 2 do log (conferido em 2026-12-15 nos 7 logs reais; o
+  `RESULTADO.md` da evidência diz, errado, que o modo texto não imprime o
+  modelo). A correção está no [plano da v0.13.4](PLANO-v0.13.4.md).
+  Evidência em `~/projects/loop-enginner-audit/v0.13.3-opencode/`.
 - **Supervisor espera o checkpoint antes do `KILL` (v0.13.3, 2026-12-15):**
   na trava, o supervisor dava 1 s entre `TERM` e `KILL`. Sob carga, o
   `on_exit` do loop levou até 0,94 s (p95 0,89 s, 192 tentativas), e o
