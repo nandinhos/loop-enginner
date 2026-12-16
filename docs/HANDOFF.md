@@ -6,50 +6,44 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-16)
 
-- A v0.13.4 está publicada: `main`, `origin/main` e a tag anotada `v0.13.4`
-  em `f4cf1a3`, com a suíte em 71 de 71 local e no CI da `dev`, da `main` e
-  da tag (runs no STATUS). A `dev` segue a `main` só com docs: o registro
-  de pós-publicação (`d1286ff`, enviado, CI verde) e esta atualização, que
-  está só local.
-- O plano da versão foi para `docs/arquivo/PLANO-v0.13.4.md`.
-- O `doctor` mostra `ok` nos quatro providers: Codex 0.172.0, Claude Code
-  2.1.346, AGY 1.5.31 e OpenCode 1.18.33. Os providers se atualizam
-  sozinhos; uma deriva nova pede remedição, com cota e ok do humano.
-- Evidências da onda: `~/projects/loop-enginner-audit/v0.13.4-modelo-observado/`
-  e `~/projects/loop-enginner-audit/v0.13.4-derived-from/`.
+- A v0.13.5 está preparada na `dev` e não foi publicada: as candidatas 1
+  (variáveis da sessão) e 5 (rótulo do gate 3), só com mock. Suíte em 72 de
+  72 local. A `dev` está à frente de `origin/dev`, que está em `4898930`.
+- A v0.13.4 segue como a versão publicada: `main`, `origin/main` e a tag em
+  `f4cf1a3`.
+- O plano é o [PLANO-v0.13.5](PLANO-v0.13.5.md). Ele vai para
+  `docs/arquivo/` depois da publicação.
+- Evidência em `~/projects/loop-enginner-audit/v0.13.5-ambiente-sessao/`.
+- O Claude Code se atualizou sozinho para 2.1.348, e o layout foi medido na
+  2.1.346: o `doctor` avisa. Os outros três estão `ok`. Remedir gasta cota.
 - A CLI está instalada nesta máquina: `~/.local/bin/loop-enginner` aponta
   para este repositório. O comando roda o que estiver em checkout aqui, hoje
   a `dev`.
-- Os descartáveis da v0.13.3 e da v0.13.4 foram apagados em 2026-12-16, com
-  o ok do humano. Restam no `/tmp` sobras de ondas anteriores, de
-  2026-11-21 a 2026-12-10, cerca de 430 MB, sem conferência contra a
-  auditoria: cinco `medicao-layout.*` (`0lbM0Sg4`, `40N7toco`, `IXkHvzmJ`,
-  `TxHFEHrE`, `knFRvDsX`), `le-verifica/{agy,claude,codex,fallback,r2}`,
-  `le-real.*`, `le-sonda-*`, `le-audit-*`, `le-preflight.*`,
-  `le-juiz-base.*` e logs `le-*.log`. Apagar só com o ok do humano.
+- Restam no `/tmp` sobras de ondas anteriores, de 2026-11-21 a 2026-12-10,
+  cerca de 430 MB, sem conferência contra a auditoria: cinco
+  `medicao-layout.*` (`0lbM0Sg4`, `40N7toco`, `IXkHvzmJ`, `TxHFEHrE`,
+  `knFRvDsX`), `le-verifica/{agy,claude,codex,fallback,r2}`, `le-real.*`,
+  `le-sonda-*`, `le-audit-*`, `le-preflight.*`, `le-juiz-base.*` e logs
+  `le-*.log`. Apagar só com o ok do humano.
 
 ## Próxima ação
 
-Nenhuma em andamento. O humano vai alinhar a próxima sequência numa sessão
-nova, a partir das candidatas abaixo. Cada uma pede plano e, se usar engine
-real, ok de cota. A recomendação é começar pela 1: é a pendência de
-segurança que a revisão automática apontou na v0.13.4, e se testa com mock.
+Publicar a v0.13.5, com o ok do humano: push da `dev`, CI verde,
+`git merge --ff-only dev` na `main`, push e tag `v0.13.5`. Depois, registrar
+os runs no STATUS e arquivar o plano.
 
-Candidatas:
+Em seguida, a onda com cota, que pede plano e ok próprios:
 
-1. Variáveis da sessão do Claude Code herdadas pelo gate 2, pelo hook e
-   pelas sessões do Codex, do AGY e do OpenCode. Sem `--isolate`, entre elas
-   vão o endereço e o token da caixa de mensagens de quem lançou, e o gate 2
-   consegue conectar (mock com socket vivo). Sob `--isolate`, o endereço não
-   passa e o socket fica inacessível; só o token passa. Tirar no núcleo, uma
-   vez só, com a lista num lugar comum.
-2. Esforço do Codex, do AGY e do OpenCode provado com engine real.
-3. Rodada de Debug Sistemático sobre um vermelho natural (não plantado), e
-   a rodada nos outros providers.
-4. Prompt do gate 3 comum aos quatro providers: permite comandos rápidos,
-   mas o verify do Claude não tem mais shell (STATUS, "Não provado").
-5. Rótulo "read-only" da ajuda do `run` e do painel: alinhar à barreira
-   por provider, com os snapshots.
+1. Esforço do Codex, do AGY e do OpenCode provado com engine real.
+2. Prompt do gate 3 comum aos quatro providers: permite comandos rápidos,
+   mas o verify do Claude não tem shell (STATUS, "Não provado"). O mock
+   prova o texto, não o efeito.
+3. Rodada de Debug Sistemático no Codex, no AGY e no OpenCode, com cenário
+   plantado.
+4. Remedição do layout do Claude Code na versão instalada.
+
+A rodada de debug sobre um vermelho natural (não plantado) não se agenda:
+registrar quando surgir num run real.
 
 ## Decisões pendentes do humano
 

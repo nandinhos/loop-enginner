@@ -4,7 +4,10 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.4 em 2026-12-15, patch que mostra no relatório e no
+- **Versão:** 0.13.5 em 2026-12-16, patch que tira de todos os processos do
+  loop as variáveis da sessão do Claude Code que o lançou, e não só das
+  sessões do Claude, e troca o rótulo "read-only" do gate 3 no painel e na
+  ajuda. Preparada na `dev`, ainda não publicada. A 0.13.4, de 2026-12-15, mostra no relatório e no
   painel o modelo anunciado pelo provider no log, inclusive o do OpenCode, e
   tira das sessões do Claude as variáveis da sessão do Claude Code que
   lançou o loop. A 0.13.3, de 2026-12-15, deixa o verify do Claude só
@@ -26,8 +29,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 71 de 71 na
-  release v0.13.4, com saída 0 e sem `PULADO`: local em `c8ca28c`, sem as
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 72 de 72 na
+  v0.13.5, com saída 0 e sem `PULADO`, local em `ca196a6` com o `VERSION`
+  novo e sem as variáveis `CLAUDE*` da sessão; o CI remoto ainda não rodou.
+  A nova é `test-session-env`. O `doctor` mostra `ok` no Codex, no AGY e no
+  OpenCode e avisa que o Claude Code se atualizou para 2.1.348, com o layout
+  medido na 2.1.346. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.5-ambiente-sessao/`. Na v0.13.4, deu
+  71 de 71, com saída 0 e sem `PULADO`: local em `c8ca28c`, sem as
   variáveis `CLAUDE*` da sessão, e no CI remoto em `f4cf1a3`, que só muda
   docs: run `49708033277` na `dev`, `49709459151` na `main` e `49709459368`
   na tag `v0.13.4`. O `doctor` mostrou `ok` nos quatro providers. As novas

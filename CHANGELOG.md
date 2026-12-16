@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+## v0.13.5 — 2026-12-16
+
+Deixa de passar a qualquer processo as variáveis da sessão do Claude Code que
+lançou o loop, e tira do gate 3 um rótulo que prometia mais do que entrega.
+
 - Lançado de dentro de uma sessão do Claude Code, o loop não passa mais a
   nenhum processo as oito variáveis que descrevem a sessão de quem o lançou,
   entre elas o endereço e o token da caixa de mensagens. Na v0.13.4, só as
