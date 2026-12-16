@@ -26,6 +26,6 @@
 │ ✓ G0 Engine · Sessão concluiu sem erro                                      │
 │ ✓ G1 Escrita · Alterações detectadas no repo                                │
 │ ✗ G2 Testes · Suíte de testes falhou                                        │
-│ · G3 Verificador · Revisão read-only task a task                            │
+│ · G3 Verificador · Revisão independente task a task                         │
 │ Ciclo: 2/3 · Ativo: Bloqueado em G2 Testes (falhou)                         │
 [exit 0]

@@ -11,6 +11,11 @@
   `lib/config.sh`, que a CLI, o loop e o supervisor carregam. Uma ferramenta
   de teste que mude a saída ao ver `CLAUDECODE` volta à saída normal no
   gate 2.
+- O painel e a ajuda do `run` não chamam mais o gate 3 de "read-only", uma
+  garantia que não vale igual nos quatro providers. O painel diz "Revisão
+  independente task a task" e "Auditando task a task"; a ajuda diz o que
+  vale em todos: árvore alterada reprova. A barreira de cada provider
+  continua no README.
 
 ## v0.13.4 — 2026-12-15
 

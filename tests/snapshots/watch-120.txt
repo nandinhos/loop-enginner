@@ -32,7 +32,7 @@
 │ [00:01:00] fase 2                                       │ │ ✓ G0 Engine · Sessão concluiu sem erro                  │
 │ LOOP-TASK 1 START                                       │ │ ✓ G1 Escrita · Alterações detectadas no repo            │
 │ LOOP-TASK 1 DONE                                        │ │ ✗ G2 Testes · Suíte de testes falhou                    │
-│ FAIL calc_sub                                           │ │ · G3 Verificador · Revisão read-only task a task        │
+│ FAIL calc_sub                                           │ │ · G3 Verificador · Revisão independente task a task     │
 │                                                         │ │ Progresso: [████████░░░░░░░░] 50% (2/4)                 │
 │                                                         │ │ Fluxo: G0→G1→G2→G3 (commit só se verdes)                │
 │                                                         │ │ Ciclo: 2/3 · Ativo: Bloqueado em G2 Testes (falhou)     │

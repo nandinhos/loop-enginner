@@ -68,7 +68,7 @@
 #      faz o engine (corretamente) nao escrever nada. Alimenta a causa do ciclo
 #      de correcao quando um gate posterior reprova.
 #   2. suite de testes do projeto, rodada PELO loop-enginner (fora da sessao do agente)
-#   3. sessao verificadora independente, read-only, task a task — o gate final,
+#   3. verificador independente, task a task; arvore alterada reprova — o gate final,
 #      roda em toda fase (LOOP_ENGINNER_VERIFY=always, default). LOOP_ENGINNER_VERIFY=auto
 #      economiza: so roda quando o veredito do gate 2 nao basta — sessao que
 #      nao escreveu nada (claim "ja implementada"), ciclo de correcao, ou

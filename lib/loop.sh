@@ -69,7 +69,7 @@
 #      faz o engine (corretamente) nao escrever nada. Alimenta a causa do ciclo
 #      de correcao quando um gate posterior reprova.
 #   2. suite de testes do projeto, rodada PELO loop-enginner (fora da sessao do agente)
-#   3. sessao verificadora independente, read-only, task a task — o gate final,
+#   3. verificador independente, task a task; arvore alterada reprova — o gate final,
 #      roda em toda fase (LOOP_ENGINNER_VERIFY=always, default). LOOP_ENGINNER_VERIFY=auto
 #      economiza: so roda quando o veredito do gate 2 nao basta — sessao que
 #      nao escreveu nada (claim "ja implementada"), ciclo de correcao, ou
@@ -118,7 +118,7 @@
 #   LOOP_ENGINNER_OPENCODE_MODEL     modelo opcional (provider/model) para --engine opencode
 #   LOOP_ENGINNER_OPENCODE_VARIANT   variante opcional de esforco (ex: high, max, minimal)
 #   LOOP_ENGINNER_OPENCODE_AGENT     agente opcional para o modo impl no opencode
-#   LOOP_ENGINNER_OPENCODE_VERIFY_AGENT agente read-only no verify (default: plan)
+#   LOOP_ENGINNER_OPENCODE_VERIFY_AGENT agente da sessao verify (default: plan)
 #   LOOP_ENGINNER_OPENCODE_INACTIVITY_TIMEOUT limite de silencio do opencode (default: 900s)
 #   LOOP_ENGINNER_FALLBACK_CHAIN     cadeia de fallback ("", "auto" ou lista ex: "codex agy opencode")
 #   LOOP_ENGINNER_FALLBACK_PATTERN   regex ERE para gatilhos pos-falha (override opcional)
@@ -2354,7 +2354,7 @@ gate2_tests_pass() {
   return 0
 }
 
-# Gate 3 — sessao verificadora independente, read-only, task a task.
+# Gate 3 — sessao verificadora independente, task a task.
 # O gate final: roda em toda fase por default (always). Modo auto economiza,
 # rodando so quando o veredito do gate 2 nao basta:
 #   - a sessao nao escreveu nada (claim "ja implementada" — so a verificacao

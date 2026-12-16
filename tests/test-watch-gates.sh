@@ -86,7 +86,7 @@ assert_contains "$out_120" "G3 Verificador" "G3 Verificador ausente"
 assert_contains "$out_120" "Sessão concluiu sem erro" "detalhe de G0 pass ausente"
 assert_contains "$out_120" "Alterações detectadas no repo" "detalhe de G1 pass ausente"
 assert_contains "$out_120" "Rodando testes (bash test.sh)" "detalhe de G2 run ausente"
-assert_contains "$out_120" "Revisão read-only task a task" "detalhe de G3 pending ausente"
+assert_contains "$out_120" "Revisão independente task a task" "detalhe de G3 pending ausente"
 assert_contains "$out_120" "PASS calc_sub" "linha do log recente ausente no painel esquerdo"
 assert_max_width "$out_120" 120 "W=120"
 

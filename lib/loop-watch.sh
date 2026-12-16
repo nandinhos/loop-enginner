@@ -1146,8 +1146,8 @@ gate_detail_text() {
     2:pass)    printf 'Suíte de testes verde' ;;
     2:fail)    printf 'Suíte de testes falhou' ;;
     2:skip)    printf 'Sem comando de teste' ;;
-    3:pending) printf 'Revisão read-only task a task' ;;
-    3:run)     printf 'Auditando tasks (read-only)' ;;
+    3:pending) printf 'Revisão independente task a task' ;;
+    3:run)     printf 'Auditando task a task' ;;
     3:pass)    printf 'Todas as tasks confirmadas' ;;
     3:fail)    printf 'Tasks incompletas detectadas' ;;
     3:skip)    printf 'Verificação pulada' ;;
