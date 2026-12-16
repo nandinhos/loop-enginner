@@ -660,9 +660,14 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   impresso pelo engine com `LOOP-TASK` ou `TodoWrite` mexia nas tasks. O
   `report.md` contava tokens de texto impresso, e o verificador reprovava
   task escrita como ação sem conferir o estado. Corrigido na v0.13.1.
-- Bypass do sandbox do AGY (`BypassSandbox=true`): a sonda sob `--isolate`
-  ficou inconclusiva (o modelo não executou o comando).
-- Install global nesta máquina (`./install-global.sh`) não foi feito.
+- Bypass do sandbox do AGY (`BypassSandbox=true`): sem `--isolate`, um
+  comando do verify saiu do sandbox do AGY sem pedir aprovação (1.5.18,
+  2026-11-28; pela saída do modelo, sem observador externo de rede). A
+  escrita fora do repo com bypass não foi testada, nem as versões
+  seguintes. Sob `--isolate`, o `bwrap` fica por fora do sandbox do AGY e
+  deveria conter a escrita, mas não a rede; a sonda de 2026-11-29 ficou
+  inconclusiva (o modelo não executou o comando). Registros no
+  [EXECUTION arquivado](arquivo/EXECUTION.md).
 
 ## Decisões fechadas (não reabrir sem o humano)
 

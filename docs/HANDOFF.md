@@ -8,23 +8,25 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 - A v0.13.4 está publicada: `main`, `origin/main` e a tag anotada `v0.13.4`
   em `f4cf1a3`, com a suíte em 71 de 71 local e no CI da `dev`, da `main` e
-  da tag (runs no STATUS). A `dev` segue a `main` com o registro de
-  pós-publicação.
+  da tag (runs no STATUS). A `dev` segue a `main` só com docs: o registro
+  de pós-publicação (`d1286ff`, enviado, CI verde) e esta atualização, que
+  está só local.
 - O plano da versão foi para `docs/arquivo/PLANO-v0.13.4.md`.
 - O `doctor` mostra `ok` nos quatro providers: Codex 0.172.0, Claude Code
   2.1.346, AGY 1.5.31 e OpenCode 1.18.33. Os providers se atualizam
   sozinhos; uma deriva nova pede remedição, com cota e ok do humano.
 - Evidências da onda: `~/projects/loop-enginner-audit/v0.13.4-modelo-observado/`
   e `~/projects/loop-enginner-audit/v0.13.4-derived-from/`.
-- Descartáveis guardados, com a evidência já na auditoria:
-  `/tmp/le-runner-8102927`, `/tmp/le-verifica/{claude-tools,a4,opencode}`,
-  `/tmp/le-verifica/a4-suite.sh`, `/tmp/le-verifica/a4-protecao.sha256`,
-  os registros das sondas da v0.13.4 em
-  `~/.claude/projects/-tmp-claude-1000-s-199553861966-scratchpad-sonda-0134-{antes,depois}`,
-  os DIR de medição `/tmp/medicao-layout.{FdPWSacG,cpLJZQtT,5HHywDCZ,n8Pmp8HB}`
-  e os registros de sessão do Claude Code em
-  `~/.claude/projects/-tmp-le-verifica-claude-tools` e
-  `~/.claude/projects/-tmp-le-verifica-a4`. Apagar só com o ok do humano.
+- A CLI está instalada nesta máquina: `~/.local/bin/loop-enginner` aponta
+  para este repositório. O comando roda o que estiver em checkout aqui, hoje
+  a `dev`.
+- Os descartáveis da v0.13.3 e da v0.13.4 foram apagados em 2026-12-16, com
+  o ok do humano. Restam no `/tmp` sobras de ondas anteriores, de
+  2026-11-21 a 2026-12-10, cerca de 430 MB, sem conferência contra a
+  auditoria: cinco `medicao-layout.*` (`0lbM0Sg4`, `40N7toco`, `IXkHvzmJ`,
+  `TxHFEHrE`, `knFRvDsX`), `le-verifica/{agy,claude,codex,fallback,r2}`,
+  `le-real.*`, `le-sonda-*`, `le-audit-*`, `le-preflight.*`,
+  `le-juiz-base.*` e logs `le-*.log`. Apagar só com o ok do humano.
 
 ## Próxima ação
 
@@ -51,10 +53,14 @@ Candidatas:
 
 ## Decisões pendentes do humano
 
-- `./install-global.sh`: a CLI não está no PATH.
-- Repetir a sonda de bypass do AGY. Exige aprovação no AGY ou desligar o
-  hook do CEH. Não contornar.
-- Apagar o backup `plugins.bak-agy_iso_home` do AGY.
+- Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o
+  sandbox dele, mas um comando com `BypassSandbox=true` saiu do sandbox sem
+  pedir aprovação (AGY 1.5.18, 2026-11-28; `curl` com 200). Falta provar que,
+  sob `--isolate`, esse comando continua preso no `bwrap`: na sonda de
+  2026-11-29 o modelo nem tentou. Repetir gasta cota e exige que o humano
+  aprove no AGY ou desligue o hook do CEH. Não contornar. Recomendação:
+  deixar como está e usar `--isolate` com o AGY. Detalhes no STATUS.
+- Apagar o backup `~/.gemini/antigravity-cli/plugins.bak-agy_iso_home`.
 - Tags históricas `v0.1.0`–`v0.6.0` (candidatos no
   [handoff arquivado](arquivo/HANDOFF-ate-v0.9.0.md)).
 
