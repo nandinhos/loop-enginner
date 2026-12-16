@@ -216,6 +216,16 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   `minimax-m4, step-5` depois). O cabeçalho é texto interno da CLI: se uma
   versão nova o mudar, o relatório volta a `n/d`. Evidência em
   `~/projects/loop-enginner-audit/v0.13.4-modelo-observado/`.
+- **Modelo observado no painel (v0.13.4, 2026-12-15):** a linha `Modelo:`
+  da caixa ENGINE acrescenta `→ <modelo>` quando o Codex, o Claude ou o
+  OpenCode anuncia no log do ciclo um modelo diferente do configurado;
+  `openai/x` configurado e `x` anunciado contam como iguais. O do
+  verificador não aparece no painel. Prova com mock:
+  `test-watch-engine-box`, vermelha antes da mudança, com o painel
+  desenhado de dentro da sessão e depois do run; os snapshots não mudaram.
+  Nas cópias de três runs reais do OpenCode, o painel mostra
+  `padrão → minimax-m4` no que rodou sem modelo configurado e não muda nos
+  outros dois.
 - **Supervisor espera o checkpoint antes do `KILL` (v0.13.3, 2026-12-15):**
   na trava, o supervisor dava 1 s entre `TERM` e `KILL`. Sob carga, o
   `on_exit` do loop levou até 0,94 s (p95 0,89 s, 192 tentativas), e o
@@ -524,7 +534,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
 | Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-supervisor-term-grace` (espera o checkpoint antes do `KILL`; retomada recusada encerra com `recovery_required`), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-log-model` e `test-report-opencode-model` (modelo só do anúncio da CLI), `test-term` | supervisor fez 3 retomadas num run real do codex |
-| Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI), `test-stream-markers` (só o que o agente diz move as tasks), `test-watch-heartbeat` (frame do painel real no meio de uma sessão com mock, run saído de uma subpasta: `processo ativo`) | — |
+| Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI), `test-stream-markers` (só o que o agente diz move as tasks), `test-watch-heartbeat` (frame do painel real no meio de uma sessão com mock, run saído de uma subpasta: `processo ativo`), `test-watch-engine-box` (modelo, esforço, verificador e modelo observado) | — |
 | `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, refeito na v0.9.1 e na v0.10.4; run real isolado aprovado nos quatro na v0.12.0. |
 | Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |
 | Compatibilidade de providers (`layout_version`, avisos e medição de escritas recusadas) | `test-provider-version`, `test-isolate-drift-hint` e `test-measure-layout` (fixtures de trace e run isolado com `strace` e Codex mockado) | — |

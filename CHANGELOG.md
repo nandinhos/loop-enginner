@@ -6,6 +6,9 @@
   em `n/d`, embora a CLI escreva o modelo na segunda linha do log. O novo
   `lib/log-model.sh` lê esse anúncio, e também o do Codex e o do Claude, só
   na posição em que a CLI o escreve.
+- O painel mostra o modelo em uso na linha `Modelo:` quando ele difere do
+  configurado, como em `padrão → minimax-m4` ou `sonnet →
+  claude-sonnet-5-5`. Vale para Codex, Claude e OpenCode.
 
 ## v0.13.3 — 2026-12-15
 

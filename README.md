@@ -301,13 +301,14 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   |---|---|
   | `Engine:` | o engine pedido no run |
   | `Provider:` | o provider em uso; em cor de aviso quando um fallback trocou o engine |
-  | `Modelo:` | o modelo da implementação, seguido de `· profile <nome>` quando há profile |
+  | `Modelo:` | o modelo da implementação, seguido de `→ <modelo>` quando a CLI anuncia no log do ciclo um modelo diferente do configurado (`padrão → minimax-m4`), e de `· profile <nome>` quando há profile |
   | `Esforço:` | o esforço da implementação |
   | `Verificador:` | `<modelo>, esforço <esforço>` da sessão do gate 3, ou `desligado` (`--no-verify` ou `LOOP_ENGINNER_VERIFY=off`) |
 
   `padrão` quer dizer que o loop não passa aquela opção, e vale o padrão do
   provider. `—` quer dizer que o `run.tsv` não registrou o dado (run de uma
-  versão anterior). Texto que não cabe é cortado com `…`.
+  versão anterior). Texto que não cabe é cortado com `…`. O AGY não anuncia
+  o modelo, e a linha dele mostra só o configurado.
 - Ao concluir, pausar ou esgotar retomadas, `lib/report.sh` salva
   `.loop-enginner/state/report.md` e mostra o relatório no terminal: duração,
   commits, diffstat por fase, provider e modelo efetivos e tokens observados

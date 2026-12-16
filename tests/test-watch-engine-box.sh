@@ -139,3 +139,57 @@ has "$f" 'Modelo: sonnet'
 has "$f" 'Esforço: medium'
 has "$f" 'Verificador: sonnet, esforço high'
 printf 'ok: (f) o painel mostra o que o run usou\n'
+
+# --- (g) modelo observado: o que a CLI anunciou no log do ciclo atual ---------
+LOGS="$FIX/.loop-enginner/logs/l1/r1"
+mkdir -p "$LOGS"
+obs() { box schema_version=2 logical_run=l1 run=r1 log_dir=.loop-enginner/logs/l1/r1 \
+  phase_cur=1 cycle=1 "$@"; }
+printf '\033[0m\n> build · minimax-m4\n\033[0m\n' > "$LOGS/phase-01.cycle-1.log"
+printf '\033[0m\n> plan · modelo-do-verify\n\033[0m\n' > "$LOGS/phase-01.verify-1.log"
+f="$(obs provider=opencode model=—)"
+has "$f" 'Modelo: padrão → minimax-m4'
+f="$(obs provider=opencode model=opencode-go/minimax-m4)"
+has "$f" 'Modelo: opencode-go/minimax-m4'
+f="$(obs provider=opencode model=minimax-m4)"
+has "$f" 'Modelo: minimax-m4'
+f="$(obs provider=opencode model=— profile=p1)"
+has "$f" 'Modelo: padrão → minimax-m4 · profile p1'
+f="$(obs provider=opencode model=outro/m9)"
+has "$f" 'Modelo: outro/m9 → minimax-m4'
+printf '{"type":"system","subtype":"init","model":"claude-sonnet-5-5"}\n' > "$LOGS/phase-01.cycle-1.log"
+f="$(obs model=sonnet)"
+has "$f" 'Modelo: sonnet → claude-sonnet-5-5'
+printf 'texto sem cabecalho\n> build · falso\n' > "$LOGS/phase-01.cycle-1.log"
+f="$(obs provider=agy model=—)"
+has "$f" 'Modelo: padrão'
+rm "$LOGS/phase-01.cycle-1.log"
+f="$(obs provider=opencode model=—)"
+has "$f" 'Modelo: padrão'
+printf 'ok: (g) modelo observado so quando difere do configurado, e nunca o do verify\n'
+
+# --- (h) durante um run da CLI, desenhado de dentro da sessao -----------------
+cat > "$TMP/bin/opencode" <<'MOCK'
+#!/usr/bin/env bash
+cat > /dev/null
+case " $* " in *' plan '*) printf '\033[0m\n> plan · m-verify\n\033[0m\nTASK 1: DONE\n'; exit 0 ;; esac
+printf 'ok\n' > result.txt
+printf '\033[0m\n> build · minimax-m4\n\033[0m\n'
+for _ in $(seq 50); do
+  grep -qs minimax-m4 .loop-enginner/logs/*/*/phase-01.cycle-1.log && break
+  sleep 0.1
+done
+LOOP_ENGINNER_WATCH_COLS=120 LOOP_ENGINNER_WATCH_LINES=40 \
+  bash "$LOOP_WATCH" --once --no-color "$PWD" > "$FRAME_VIVO"
+MOCK
+chmod +x "$TMP/bin/opencode"
+new_repo "$TMP/vivo"
+(
+  cd "$TMP/vivo"
+  env PATH="$TMP/bin:/usr/bin:/bin" LOOP_WATCH="$ROOT/lib/loop-watch.sh" FRAME_VIVO="$TMP/frame-vivo" \
+    bash "$ROOT/bin/loop-enginner" run --no-supervise --engine opencode \
+      --max-cycles 1 --debug-rounds 0 --test-cmd 'test -s result.txt' PHASES.md > "$TMP/vivo.log" 2>&1
+) || { cat "$TMP/vivo.log"; fail 'run com o mock do opencode falhou'; }
+has "$(cat "$TMP/frame-vivo")" 'Modelo: padrão → minimax-m4'
+has "$(frame "$TMP/vivo")" 'Modelo: padrão → minimax-m4'
+printf 'ok: (h) o painel mostra o modelo durante a sessao e depois do run\n'

@@ -60,6 +60,8 @@ set -uo pipefail
 
 # shellcheck source=lib/term.sh
 source "$(dirname "${BASH_SOURCE[0]}")/term.sh" || exit 1
+# shellcheck source=lib/log-model.sh
+source "$(dirname "${BASH_SOURCE[0]}")/log-model.sh" || exit 1
 
 # Locale: o padding mede com ${#s}, que so conta caracteres (e nao bytes) num
 # LC_CTYPE UTF-8. Sob POSIX/C (container, cron, ssh sem LANG) cada box-drawing
@@ -650,8 +652,16 @@ draw_header() {
   R+=("$tmp"); printf -v tmp 'Engine: %s' "${META[engine]:-—}"; RP+=("$tmp")
   printf -v tmp '%sProvider:%s %s%s%s' "$C_PRIMARY" "$C_RESET" "$prov_color" "$effective_provider" "$C_RESET"
   R+=("$tmp"); printf -v tmp 'Provider: %s' "$effective_provider"; RP+=("$tmp")
-  local model effort verifier v_model v_effort
+  local model seen effort verifier v_model v_effort
   meta_choice_v model model
+  # O modelo que a CLI anunciou no log do ciclo atual so aparece quando difere
+  # do configurado. O OpenCode o anuncia sem o provider na frente: openai/x
+  # configurado e x observado batem.
+  seen="$(log_model "$(current_log_file)")"
+  case "${META[model]:-}" in
+    "$seen"|*/"$seen") ;;
+    *) [ -z "$seen" ] || model+=" → $seen" ;;
+  esac
   [ -n "${META[profile]:-}" ] && [ "${META[profile]}" != '—' ] && model+=" · profile ${META[profile]}"
   meta_choice_v effort reasoning_effort
   if [ "${META[verify_mode]:-}" = off ]; then
