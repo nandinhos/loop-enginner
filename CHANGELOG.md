@@ -21,7 +21,8 @@ Confere o modelo e o esforço do AGY antes de gastar cota.
 - Mudança de comportamento: com modelo ou esforço definido, um run com o AGY
   na cadeia precisa de rede já no preflight. Numa cadeia explícita, a recusa
   aborta o run mesmo com outro engine principal; na `auto`, o AGY fica de
-  fora. A retomada automática do supervisor não repete a conferência.
+  fora. A retomada automática do supervisor não repete a conferência, salvo na
+  `auto`, em que a recusa só exclui o AGY.
 
 ## v0.13.5 — 2026-12-16
 

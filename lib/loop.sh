@@ -688,16 +688,19 @@ provider_bin_writable_by_session() {
 # Gancho opcional do adapter, adapter_<nome>_preflight MODO MODELO_VERIFY: a
 # CLI confirma a selecao sem gerar. Recusa do engine ou de lista explicita
 # aborta; a cadeia "auto" deixa o provider de fora, como no --isolate. A
-# retomada automatica repete uma selecao ja confirmada neste run, e uma queda
-# de rede nessa hora nao pode virar recusa do preflight.
+# retomada automatica so repete a conferencia da "auto", que refaz a cadeia:
+# nos outros a selecao ja foi confirmada neste run, e uma queda de rede nessa
+# hora nao pode virar recusa do preflight.
 confirm_provider_selection() {
-  [ -z "${LOOP_ENGINNER_LOGICAL_RUN:-}" ] || return 0
-  local p mode ok
+  local p mode ok optional
   local -a modes=(impl verify) kept=()
   [ "$VERIFY_MODE" != off ] || modes=(impl)
   for p in "${FALLBACK_PROVIDERS[@]}"; do
-    ok=1
+    ok=1 optional=0
+    if [ "$p" != "$ENGINE" ] && [ "$FALLBACK_CHAIN_SPEC" = auto ]; then optional=1; fi
     if ! declare -F "adapter_${p}_preflight" >/dev/null; then
+      :
+    elif [ "$optional" -eq 0 ] && [ -n "${LOOP_ENGINNER_LOGICAL_RUN:-}" ]; then
       :
     elif [ -n "$ISOLATE_MODE" ] && provider_bin_writable_by_session "$p"; then
       warn "modelo e esforco de '$p' nao conferidos: com --isolate, o preflight nao executa binario do worktree no host."
@@ -710,7 +713,7 @@ confirm_provider_selection() {
     fi
     if [ "$ok" -eq 1 ]; then
       kept+=("$p")
-    elif [ "$p" != "$ENGINE" ] && [ "$FALLBACK_CHAIN_SPEC" = auto ]; then
+    elif [ "$optional" -eq 1 ]; then
       warn "'$p' fora da cadeia auto: a CLI nao confirmou a selecao."
     else
       return 1

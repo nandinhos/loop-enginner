@@ -78,6 +78,11 @@ cat > "$TMP/bin/codex" <<'MOCK'
 #!/usr/bin/env bash
 cat > /dev/null
 printf 'codex\t-\t%s\t-\n' "$PWD" >> "$MOCK_DIR/calls"
+if [ -n "${MOCK_CODEX_TRAVA:-}" ] && [ ! -e "$MOCK_DIR/travou" ]; then
+  : > "$MOCK_DIR/travou"
+  sleep 60
+  exit 1
+fi
 printf 'ok\n' > result.txt
 printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
 MOCK
@@ -242,7 +247,14 @@ must_run retomada MOCK_PROBE=depois LOOP_ENGINNER_AGY_EFFORT=low LOOP_ENGINNER_S
 in_log retomada 'Acionando retomada automatica 1/'
 expect_calls retomada probe 2
 expect_calls retomada session 2 impl
-printf 'ok: retomada automatica nao repete a sonda\n'
+# na cadeia auto a recusa so exclui, e a retomada refaz a cadeia: sem a sonda,
+# o AGY recusado na primeira tentativa voltaria
+must_run retomada-auto MOCK_CODEX_TRAVA=1 LOOP_ENGINNER_AGY_MODEL=$FAMILIA-medium LOOP_ENGINNER_VERIFY_EFFORT=high \
+  LOOP_ENGINNER_SUPERVISOR_STALL_TIMEOUT=6 LOOP_ENGINNER_SUPERVISOR_INTERVAL=1 -- --engine codex --fallback-chain auto
+in_log retomada-auto 'Acionando retomada automatica 1/'
+[ "$(grep -c 'Pre-checks OK' "$TMP/run-retomada-auto.log")" -eq 2 ] || die_log retomada-auto 'esperava dois preflights'
+! grep -F 'Pre-checks OK' "$TMP/run-retomada-auto.log" | grep -qw agy || die_log retomada-auto 'o AGY recusado voltou a cadeia'
+printf 'ok: retomada automatica nao repete a sonda obrigatoria nem devolve o AGY recusado a cadeia auto\n'
 
 # 10. --isolate: a sessao grava no worktree e pode ter trocado o executavel que
 # mora nele. Ele nunca roda no host. O mock so consegue gravar em calls fora do

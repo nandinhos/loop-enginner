@@ -268,7 +268,7 @@ Leva alguns segundos e precisa de rede. A conferência:
 - vale para o AGY em qualquer posição da cadeia. Se ele não confirmar, o run
   aborta; na cadeia `auto`, o AGY só fica de fora, com aviso;
 - não se repete na retomada automática do supervisor, para que uma queda de
-  rede não a impeça.
+  rede não a impeça. A exceção é a cadeia `auto`, que é refeita na retomada.
 
 No claude, a variável `CLAUDE_CODE_EFFORT_LEVEL` prevalece sobre
 `--effort`. Quando o loop passa um esforço (`--effort` ou
