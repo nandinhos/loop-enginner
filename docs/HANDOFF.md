@@ -7,14 +7,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Onde estamos (2026-12-16)
 
 - A v0.13.5 está publicada: `main`, `origin/main` e a tag anotada `v0.13.5`
-  em `27aee55`. A suíte deu 72 de 72 local, e o CI da `dev` fechou verde
-  antes do fast-forward. O CI da `main` (`49730818600`) e o da tag
-  (`49730821142`) ainda rodavam neste registro: confira com
-  `gh run view <id>` e anote o resultado no STATUS.
+  em `27aee55`, com a suíte em 72 de 72 local e o CI verde na `dev`, na `main`
+  e na tag (runs no STATUS).
 - A `dev` está à frente de `origin/dev` só com docs: o plano da v0.13.6 e
   este registro. Sem push, à espera do ok.
-- O trabalho parou a pedido do humano, que está em outro projeto. Nenhum
-  código da v0.13.6 foi escrito, e nenhuma sessão real foi gasta.
+- O trabalho está em pausa: o humano está em outro projeto. Nenhum código da
+  v0.13.6 foi escrito.
 - A CLI está instalada nesta máquina: `~/.local/bin/loop-enginner` aponta
   para este repositório. O comando roda o que estiver em checkout aqui, hoje
   a `dev`.
@@ -29,24 +27,28 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-Executar o [PLANO-v0.13.6](PLANO-v0.13.6.md), depois das respostas do humano
-às três perguntas abaixo. Os fatos sem cota já estão levantados no plano. O
-primeiro passo é o item 1, que não gasta cota: teste vermelho do preflight do
-AGY, com mock.
+Decisão do humano (2026-12-16): em vez da onda com cota em laboratório,
 
-Antes de gastar cota, confira de novo os saldos e as versões das CLIs: os do
-plano são de 2026-12-16 e mudam sozinhos.
+1. **Fechar a v0.13.6 só com a correção do AGY**, sem cota:
+   [PLANO-v0.13.6](PLANO-v0.13.6.md). Primeiro passo: teste vermelho do
+   preflight, com mock.
+2. **Usar o loop numa tarefa real de um projeto do humano.** O que falhar ou
+   faltar ali define a versão seguinte. O plano lista o que observar.
+
+Para a tarefa real, combinar antes com o humano:
+
+- o projeto e a tarefa, com critérios que a suíte do projeto confira;
+- o provider e o ok de cota. Em 2026-12-16 restavam 54% da semana na conta do
+  ChatGPT (Codex e OpenCode) e 8% no AGY, que renova em 2026-12-19 às 20:48;
+  confira de novo na hora;
+- branch descartável ou `git worktree`, e o comando do painel (`watch`);
+- se usa `--isolate`. Com Laravel Sail, o preflight recusa. Com o Claude, remedir
+  antes o layout (2.1.348 instalado, 2.1.346 medido), o que gasta 2 sessões.
 
 ## Decisões pendentes do humano
 
-- **Ok de cota da v0.13.6, por conta:** Claude 2 sessões (teto 4), ChatGPT 4
-  (teto 8, Codex e OpenCode na mesma conta) e AGY 2 (teto 4). O AGY só depois
-  de 2026-12-19 às 20:48, quando a cota semanal renova (restavam 8%).
-- **Regra do gate 3 no Claude sem shell** (plano, "Decisão do humano"):
-  quando a task pede a saída de um comando que o gate 2 não rodou, a)
-  reprovar, recomendado e sem cota; ou b) aceitar a dedução pela leitura,
-  com 6 a 12 sessões a mais do Claude.
-- **Push dos commits de docs da `dev`.**
+- Qual projeto e qual tarefa usar no passo 2.
+- Push dos commits de docs da `dev`.
 - Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o
   sandbox dele, mas um comando com `BypassSandbox=true` saiu do sandbox sem
   pedir aprovação (AGY 1.5.18, 2026-11-28; `curl` com 200). Falta provar que,

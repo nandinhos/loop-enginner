@@ -31,8 +31,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 72 de 72 na
   v0.13.5, com saída 0 e sem `PULADO`, local em `ca196a6` com o `VERSION`
   novo e sem as variáveis `CLAUDE*` da sessão, e no CI remoto em `27aee55`:
-  run `49728911319` na `dev`. Os da `main` (`49730818600`) e da tag
-  `v0.13.5` (`49730821142`) ainda rodavam neste registro.
+  run `49728911319` na `dev`, `49730818600` na `main` e `49730821142` na
+  tag `v0.13.5`.
   A nova é `test-session-env`. O `doctor` mostra `ok` no Codex, no AGY e no
   OpenCode e avisa que o Claude Code se atualizou para 2.1.348, com o layout
   medido na 2.1.346. Evidência em
@@ -575,7 +575,7 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   isso. Com esse modelo e `LOOP_ENGINNER_VERIFY_EFFORT=high`, o impl roda e só
   o verify falha, depois de gastar cota. Até a correção, use o nome da família
   (`gemini-4-hydrogen`) com o esforço. Plano em
-  [PLANO-v0.13.6](PLANO-v0.13.6.md), item 1.
+  [PLANO-v0.13.6](PLANO-v0.13.6.md).
 - Um `KILL` que chega antes do checkpoint (`on_exit` acima da tolerância
   do supervisor, OOM, `kill -9`, queda da máquina) ainda deixa a sessão sem
   checkpoint. A retomada recusa, e o supervisor encerra com
