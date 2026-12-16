@@ -16,6 +16,8 @@ Confere o modelo e o esforço do AGY antes de gastar cota.
 - A conferência usa o `/model` da CLI, que não gera nem gasta cota, com os
   mesmos argumentos da sessão. Só acontece quando há modelo ou esforço
   definido, e exige o AGY 1.5.31 ou mais novo; antes disso, avisa e segue.
+  Com `--isolate`, um executável do AGY que esteja dentro do projeto não roda
+  no host: o loop avisa e segue sem conferir.
 - Mudança de comportamento: com modelo ou esforço definido, um run com o AGY
   na cadeia precisa de rede já no preflight. Numa cadeia explícita, a recusa
   aborta o run mesmo com outro engine principal; na `auto`, o AGY fica de

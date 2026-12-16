@@ -591,7 +591,9 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   resolve, e não que o servidor aceita. Sem rede, a CLI dá a mesma mensagem
   de seleção inválida até para uma combinação válida; o aviso manda conferir
   também a rede. O Codex, o Claude e o OpenCode não têm essa conferência. Com
-  `--isolate`, ela roda no host, fora do `bwrap`.
+  `--isolate`, ela roda no host, fora do `bwrap`; um executável do AGY que
+  esteja no worktree ou no git-dir não roda, e a combinação fica sem
+  conferência, com aviso.
 - Um `KILL` que chega antes do checkpoint (`on_exit` acima da tolerância
   do supervisor, OOM, `kill -9`, queda da máquina) ainda deixa a sessão sem
   checkpoint. A retomada recusa, e o supervisor encerra com

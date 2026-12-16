@@ -669,6 +669,22 @@ verify_model_for() {
   fi
 }
 
+# O executavel de PROVIDER vem de um caminho que a sessao isolada grava? Vale o
+# lugar do arquivo e o do alvo: um link no worktree pode ter sido trocado. Na
+# duvida, sim.
+provider_bin_writable_by_session() {
+  local bin place prot
+  bin="$(command -v "$(fallback_provider_meta "$1" bin)")" || return 0
+  for place in "$(realpath -e -- "$(dirname -- "$bin")")" "$(realpath -e -- "$bin")"; do
+    [ -n "$place" ] || return 0
+    for prot in "$ISOLATE_ROOT" "$ISOLATE_GIT_DIR" "$ISOLATE_COMMON_DIR"; do
+      prot="$(realpath -e -- "$prot")" || return 0
+      case "$place/" in "$prot/"*) return 0 ;; esac
+    done
+  done
+  return 1
+}
+
 # Gancho opcional do adapter, adapter_<nome>_preflight MODO MODELO_VERIFY: a
 # CLI confirma a selecao sem gerar. Recusa do engine ou de lista explicita
 # aborta; a cadeia "auto" deixa o provider de fora, como no --isolate. A
@@ -681,7 +697,11 @@ confirm_provider_selection() {
   [ "$VERIFY_MODE" != off ] || modes=(impl)
   for p in "${FALLBACK_PROVIDERS[@]}"; do
     ok=1
-    if declare -F "adapter_${p}_preflight" >/dev/null; then
+    if ! declare -F "adapter_${p}_preflight" >/dev/null; then
+      :
+    elif [ -n "$ISOLATE_MODE" ] && provider_bin_writable_by_session "$p"; then
+      warn "modelo e esforco de '$p' nao conferidos: com --isolate, o preflight nao executa binario do worktree no host."
+    else
       for mode in "${modes[@]}"; do
         # em subshell sem o descritor da trava: um processo que a CLI deixe
         # vivo seguraria o run.lock

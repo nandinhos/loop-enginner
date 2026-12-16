@@ -261,7 +261,9 @@ ou esforço definido para o impl ou para o verify, o preflight confirma cada
 sessão com a própria CLI, pelo comando `/model`, que não gera nem gasta cota.
 Leva alguns segundos e precisa de rede. A conferência:
 
-- roda no host, num diretório temporário, também com `--isolate`;
+- roda no host, num diretório temporário, também com `--isolate`. Nesse modo,
+  se o executável do AGY estiver dentro do projeto, o loop não o roda no host:
+  avisa e segue sem conferir;
 - exige o AGY 1.5.31 ou mais novo; numa versão anterior, avisa e segue;
 - vale para o AGY em qualquer posição da cadeia. Se ele não confirmar, o run
   aborta; na cadeia `auto`, o AGY só fica de fora, com aviso;
