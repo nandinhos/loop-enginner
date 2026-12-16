@@ -4,12 +4,13 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-15)
+## Onde estamos (2026-12-16)
 
-- A v0.13.4 está pronta e só local, na `dev`, à frente de `origin/dev`. Os
-  cinco itens do [plano](PLANO-v0.13.4.md) estão feitos, com a prova no
-  STATUS. Falta publicar.
-- Publicada: v0.13.3, com `main`, `origin/main` e a tag em `09dab6c`.
+- A v0.13.4 está publicada: `main`, `origin/main` e a tag anotada `v0.13.4`
+  em `f4cf1a3`, com a suíte em 71 de 71 local e no CI da `dev`, da `main` e
+  da tag (runs no STATUS). A `dev` segue a `main` com o registro de
+  pós-publicação.
+- O plano da versão foi para `docs/arquivo/PLANO-v0.13.4.md`.
 - O `doctor` mostra `ok` nos quatro providers: Codex 0.172.0, Claude Code
   2.1.346, AGY 1.5.31 e OpenCode 1.18.33. Os providers se atualizam
   sozinhos; uma deriva nova pede remedição, com cota e ok do humano.
@@ -27,12 +28,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-Com o ok do humano, publicar a v0.13.4 no fluxo padrão: push da `dev`, CI
-verde, `git merge --ff-only dev` na `main`, tag anotada `v0.13.4`, push da
-`main` e da tag. Depois, mover o plano para `docs/arquivo/` e registrar os
-runs do CI no STATUS.
+Nenhuma em andamento. O humano vai alinhar a próxima sequência numa sessão
+nova, a partir das candidatas abaixo. Cada uma pede plano e, se usar engine
+real, ok de cota. A recomendação é começar pela 1: é a pendência de
+segurança que a revisão automática apontou na v0.13.4, e se testa com mock.
 
-Candidatas para a onda seguinte:
+Candidatas:
 
 1. Variáveis da sessão do Claude Code herdadas pelo gate 2, pelo hook e
    pelas sessões do Codex, do AGY e do OpenCode. Sem `--isolate`, entre elas

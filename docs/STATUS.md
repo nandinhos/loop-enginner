@@ -26,8 +26,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 69 de 69
-  local e no CI remoto na release v0.13.3 (2026-12-15), com saída 0 e sem
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 71 de 71 na
+  release v0.13.4, com saída 0 e sem `PULADO`: local em `c8ca28c`, sem as
+  variáveis `CLAUDE*` da sessão, e no CI remoto em `f4cf1a3`, que só muda
+  docs: run `49708033277` na `dev`, `49709459151` na `main` e `49709459368`
+  na tag `v0.13.4`. O `doctor` mostrou `ok` nos quatro providers. As novas
+  desde a v0.13.3 são `test-log-model` e `test-report-opencode-model`. Na
+  v0.13.3 (2026-12-15), deu 69 de 69 local e no CI remoto, com saída 0 e sem
   `PULADO`: run `49464471634` na `dev`, `49465918373` na `main` e
   `49465919928` na tag `v0.13.3`, todos em `09dab6c`. A local rodou sem
   as variáveis `CLAUDE*` da sessão, e o `doctor` mostrou `ok` nos quatro

@@ -14,4 +14,5 @@ original dos arquivos.
 | `PLANO-CONTEXT-MODE.md` | Investigação adiada de OpenCode com Context Mode |
 | `PLANO-v0.13.2.md` | Plano da v0.13.2: verify com o caminho do log do gate 2, debug real no clone do `spadaer` e remedição `r5`; a onda seguinte está em `dogfood/PLANO-v0.13.2-verify.md` |
 | `PLANO-v0.13.3.md` | Plano da v0.13.3: verify do Claude só leitura, ambiente do Claude, relatório do Codex, A4 plantado e OpenCode; a correção do supervisor e as remedições `r8` vieram depois, registradas no CHANGELOG e no STATUS |
+| `PLANO-v0.13.4.md` | Plano da v0.13.4: modelo observado do OpenCode no relatório e no painel, e variáveis da sessão do Claude Code fora das sessões do Claude |
 | `HANDOFF-VARREDURA-SEGREDOS.md` | Roteiro de varredura de segredos (pendente, fora deste repo) |
