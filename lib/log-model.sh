@@ -5,7 +5,8 @@
 #
 # O log tambem traz texto do modelo, saida de comando e codigo, e nada disso
 # conta: so valem as linhas que a CLI escreve antes da primeira resposta, na
-# posicao e na forma exatas. Fora delas, o resultado e vazio (n/d). Formas:
+# posicao e na forma exatas. Fora delas, o resultado e vazio (n/d). A decisao e
+# pela forma do log, e nao pelo provider do run: o fallback mistura os dois.
 #   OpenCode  linha 1 so com ESC[0m e linha 2 "> <agente> · <modelo>". E texto
 #             interno da CLI, sem o provider na frente do modelo (conferido no
 #             codigo da 1.18.33 e nos 7 logs reais da auditoria, 2026-12-15).
@@ -19,13 +20,13 @@ log_model() { # <arquivo>
   awk '
     function achou(m) { if (m ~ /^[A-Za-z0-9._:\/@-]+$/) print m; exit }
     { sub(/\r$/, "") }
-    NR == 1 && $0 == "\033[0m" { forma = "opencode"; next }
-    NR == 1 && /^[{]"type":"system"/ { forma = "claude" }
-    forma == "opencode" {
+    NR == 1 && $0 == "\033[0m" { forma = "cabecalho"; next }
+    NR == 1 && /^[{]"type":"system"/ { forma = "eventos" }
+    forma == "cabecalho" {
       if ($0 ~ /^> [A-Za-z0-9_.-]+ · [^ ]+$/) achou($NF)
       exit
     }
-    forma == "claude" {
+    forma == "eventos" {
       if ($0 !~ /^[{]"type":"system"/) exit
       if ($0 !~ /^[{]"type":"system","subtype":"init"/) next
       if (!match($0, /"model":"[^"]+"/)) exit
