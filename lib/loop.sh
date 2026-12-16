@@ -659,6 +659,46 @@ validate_verify_effort() {
   done
 }
 
+# Modelo da sessao verificadora em PROVIDER: o escolhido pelo usuario ou o
+# padrao barato que o proprio adapter declara (verify_default_model).
+verify_model_for() {
+  if [ -n "${LOOP_ENGINNER_VERIFY_MODEL:-}" ]; then
+    printf '%s' "$LOOP_ENGINNER_VERIFY_MODEL"
+  else
+    fallback_provider_meta_opt "$1" verify_default_model
+  fi
+}
+
+# Gancho opcional do adapter, adapter_<nome>_preflight MODO MODELO_VERIFY: a
+# CLI confirma a selecao sem gerar. Recusa do engine ou de lista explicita
+# aborta; a cadeia "auto" deixa o provider de fora, como no --isolate. A
+# retomada automatica repete uma selecao ja confirmada neste run, e uma queda
+# de rede nessa hora nao pode virar recusa do preflight.
+confirm_provider_selection() {
+  [ -z "${LOOP_ENGINNER_LOGICAL_RUN:-}" ] || return 0
+  local p mode ok
+  local -a modes=(impl verify) kept=()
+  [ "$VERIFY_MODE" != off ] || modes=(impl)
+  for p in "${FALLBACK_PROVIDERS[@]}"; do
+    ok=1
+    if declare -F "adapter_${p}_preflight" >/dev/null; then
+      for mode in "${modes[@]}"; do
+        # em subshell sem o descritor da trava: um processo que a CLI deixe
+        # vivo seguraria o run.lock
+        (recovery_close_lock_fd; "adapter_${p}_preflight" "$mode" "$(verify_model_for "$p")") || { ok=0; break; }
+      done
+    fi
+    if [ "$ok" -eq 1 ]; then
+      kept+=("$p")
+    elif [ "$p" != "$ENGINE" ] && [ "$FALLBACK_CHAIN_SPEC" = auto ]; then
+      warn "'$p' fora da cadeia auto: a CLI nao confirmou a selecao."
+    else
+      return 1
+    fi
+  done
+  FALLBACK_PROVIDERS=("${kept[@]}")
+}
+
 preflight_checks() {
   if [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
     fail "Existe alerta de isolamento pendente em $STATE_DIR/isolate.alert. Revise os controles Git antes de remover o alerta."
@@ -720,11 +760,7 @@ preflight_checks() {
 
   # Verificacao e leitura + checklist: nao precisa do modelo de implementacao.
   # O adapter declara um default barato (verify_default_model) quando houver.
-  if [ -n "${LOOP_ENGINNER_VERIFY_MODEL:-}" ]; then
-    VERIFY_MODEL="$LOOP_ENGINNER_VERIFY_MODEL"
-  else
-    VERIFY_MODEL="$(fallback_provider_meta_opt "$ENGINE" verify_default_model)"
-  fi
+  VERIFY_MODEL="$(verify_model_for "$ENGINE")"
 
   if ! fallback_validate_timeouts; then
     exit 1
@@ -793,6 +829,10 @@ preflight_checks() {
   resolve_test_cmd
 
   resolve_hook
+
+  # Por ultimo: e a unica checagem que chama a CLI do provider.
+  confirm_provider_selection || exit 1
+
   if [ "${#FALLBACK_PROVIDERS[@]}" -gt 1 ]; then
     success "Pre-checks OK (engine: $ENGINE, fallback: ${FALLBACK_PROVIDERS[*]}, input: $INPUT_FILE)"
   else
@@ -2168,8 +2208,8 @@ run_engine() {
 
   while true; do
     local cur_provider="${ACTIVE_PROVIDER:-$ENGINE}"
-    local eff_verify_model="${LOOP_ENGINNER_VERIFY_MODEL:-}"
-    [ -n "$eff_verify_model" ] || eff_verify_model="$(fallback_provider_meta_opt "$cur_provider" verify_default_model)"
+    local eff_verify_model
+    eff_verify_model="$(verify_model_for "$cur_provider")"
 
     export LOOP_ENGINNER_PROVIDER="$cur_provider"
 

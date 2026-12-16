@@ -5,6 +5,8 @@
 
 # shellcheck source=lib/duration.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/duration.sh" || return 1
+# shellcheck source=lib/provider-version.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/provider-version.sh" || return 1
 
 adapter_agy_bin() {
   printf '%s' "${LOOP_ENGINNER_AGY_BIN:-agy}"
@@ -159,35 +161,22 @@ adapter_agy_set_effort() {
   export LOOP_ENGINNER_AGY_EFFORT
 }
 
-adapter_agy_run() {
-  local mode="$1" prompt_file="$2" verify_model="${3:-}"
-  local bin timeout prompt_text eff_model
-  bin="$(adapter_agy_bin)"
-  timeout="${LOOP_ENGINNER_AGY_PRINT_TIMEOUT:-30m}"
-
-  if [ ! -f "$prompt_file" ]; then
-    printf "Adapter agy: arquivo de prompt nao encontrado: %s\n" "$prompt_file" >&2
-    return 1
-  fi
-
-  local args=(--print-timeout "$timeout" --output-format text)
-  local effort="${LOOP_ENGINNER_AGY_EFFORT:-}"
+# Argumentos da sessao, sem o prompt, em ADAPTER_ARGS. A sessao e a sonda do
+# preflight partem daqui: montada a parte, a sonda provaria outro comando.
+adapter_agy_session_args() {
+  local mode="$1" verify_model="${2:-}"
+  local model="${LOOP_ENGINNER_AGY_MODEL:-}" effort="${LOOP_ENGINNER_AGY_EFFORT:-}"
+  ADAPTER_ARGS=("$(adapter_agy_bin)" --print-timeout "${LOOP_ENGINNER_AGY_PRINT_TIMEOUT:-30m}" --output-format text)
 
   case "$mode" in
     verify)
-      args+=(--mode plan --sandbox --settings "$(adapter_agy_verify_settings)")
-      eff_model="${verify_model:-${LOOP_ENGINNER_AGY_MODEL:-}}"
-      if [ -n "$eff_model" ]; then
-        args+=(--model "$eff_model")
-      fi
+      ADAPTER_ARGS+=(--mode plan --sandbox --settings "$(adapter_agy_verify_settings)")
+      model="${verify_model:-$model}"
       effort="${LOOP_ENGINNER_VERIFY_EFFORT:-$effort}"
       ;;
     impl)
-      args+=(--dangerously-skip-permissions)
-      [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ] || args+=(--settings '{"permissions":{"deny":["mcp(*)"]}}')
-      if [ -n "${LOOP_ENGINNER_AGY_MODEL:-}" ]; then
-        args+=(--model "$LOOP_ENGINNER_AGY_MODEL")
-      fi
+      ADAPTER_ARGS+=(--dangerously-skip-permissions)
+      [ "${LOOP_ENGINNER_ALLOW_MCP:-0}" = 1 ] || ADAPTER_ARGS+=(--settings '{"permissions":{"deny":["mcp(*)"]}}')
       ;;
     *)
       printf "Adapter agy: modo invalido '%s'. Use 'impl' ou 'verify'.\n" "$mode" >&2
@@ -195,12 +184,51 @@ adapter_agy_run() {
       ;;
   esac
 
-  if [ -n "$effort" ]; then
-    args+=(--effort "$effort")
+  [ -z "$model" ] || ADAPTER_ARGS+=(--model "$model")
+  [ -z "$effort" ] || ADAPTER_ARGS+=(--effort "$effort")
+}
+
+# Confirma com a CLI a selecao da sessao MODE. No AGY o esforco faz parte do
+# nome do modelo, e uma combinacao que diverge so falharia na sessao. '/model'
+# com --print responde 'id<TAB>rotulo' sem turno do agente nem cota (provado na
+# 1.5.31 e na 1.5.32); numa CLI que nao o conheca, viraria um prompt pago.
+# Roda fora do repo, e a saida vai para arquivo: um processo que a CLI deixe
+# vivo seguraria a substituicao de comando.
+adapter_agy_preflight() (
+  mode="$1" since=1.5.31 rc=0
+  adapter_agy_session_args "$mode" "${2:-}" || exit 1
+  case " ${ADAPTER_ARGS[*]} " in *' --model '*|*' --effort '*) ;; *) exit 0 ;; esac
+  case "${ADAPTER_ARGS[0]}" in /*) ;; */*) ADAPTER_ARGS[0]="$PWD/${ADAPTER_ARGS[0]}" ;; esac
+  dir="$(mktemp -d)" || exit 1
+  trap 'rm -rf -- "$dir"' EXIT
+  cd "$dir" || exit 1
+
+  version="$(provider_version_installed "${ADAPTER_ARGS[0]}")"
+  # versao nao lida (vazia) ordena antes de qualquer outra
+  if [ "$(printf '%s\n' "$since" "$version" | sort -V | head -n 1)" != "$since" ]; then
+    printf 'Aviso: modelo e esforco do AGY nao conferidos (%s): versao %s, e a conferencia exige %s ou mais nova.\n' \
+      "$mode" "${version:-nao lida}" "$since" >&2
+    exit 0
   fi
 
-  prompt_text="$(cat "$prompt_file")"
-  "$bin" "${args[@]}" --print="$prompt_text" < /dev/null 2>&1
+  setsid -w timeout -k 2 30 "${ADAPTER_ARGS[@]}" --print=/model < /dev/null > out 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ] && grep -qE $'^[^[:space:]]+\t[^\t]+$' out; then exit 0; fi
+  printf 'Preflight: o AGY nao confirmou a sessao %s (saida %s). Resposta da CLI:\n' "$mode" "$rc" >&2
+  head -n 40 out | tr -d '\000-\010\013-\037\177' | sed 's/^/    /' >&2
+  printf 'Confira modelo, esforco e rede. No AGY o esforco faz parte do nome do modelo: use a familia com o esforco, ou o nome completo sem esforco. Nomes: agy models.\n' >&2
+  exit 1
+)
+
+adapter_agy_run() {
+  local mode="$1" prompt_file="$2" verify_model="${3:-}"
+
+  if [ ! -f "$prompt_file" ]; then
+    printf "Adapter agy: arquivo de prompt nao encontrado: %s\n" "$prompt_file" >&2
+    return 1
+  fi
+
+  adapter_agy_session_args "$mode" "$verify_model" || return
+  "${ADAPTER_ARGS[@]}" --print="$(cat "$prompt_file")" < /dev/null 2>&1
 }
 
 adapter_agy_gate0() {

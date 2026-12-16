@@ -93,7 +93,8 @@ loop-enginner config --help   # opções e exemplos, sem criar arquivos
   quando não há catálogo. No OpenCode, lista o catálogo do OpenCode Go
   (`opencode-go/…`) e pede a variante disponível para o modelo.
 - Os níveis de esforço mostrados para AGY, Codex e Claude são opções de
-  configuração, não garantia de que o modelo os aceita.
+  configuração, não garantia de que o modelo os aceita. No AGY, o preflight do
+  `run` confere a combinação antes de qualquer sessão.
 - O menu oferece uma chamada curta opcional antes de salvar; pelas flags, use
   `--check`. A chamada pode consumir quota. Se falhar ou não devolver a
   resposta esperada, a configuração anterior é preservada. A confirmação vale
@@ -252,6 +253,20 @@ porque a verificação pode rodar em qualquer um deles: fora disso, o run
 aborta no preflight, antes de qualquer sessão. O `run.tsv` registra em
 `verify_model` e `verify_effort` o que o verificador do provider em uso
 recebe (`—` quando o flag não é passado).
+
+No agy, o esforço faz parte do nome do modelo: `gemini-4-hydrogen-medium` com
+esforço `high` é recusado pela CLI. Use a família com o esforço
+(`gemini-4-hydrogen` e `high`) ou o nome completo sem esforço. Quando há modelo
+ou esforço definido para o impl ou para o verify, o preflight confirma cada
+sessão com a própria CLI, pelo comando `/model`, que não gera nem gasta cota.
+Leva alguns segundos e precisa de rede. A conferência:
+
+- roda no host, num diretório temporário, também com `--isolate`;
+- exige o AGY 1.5.31 ou mais novo; numa versão anterior, avisa e segue;
+- vale para o AGY em qualquer posição da cadeia. Se ele não confirmar, o run
+  aborta; na cadeia `auto`, o AGY só fica de fora, com aviso;
+- não se repete na retomada automática do supervisor, para que uma queda de
+  rede não a impeça.
 
 No claude, a variável `CLAUDE_CODE_EFFORT_LEVEL` prevalece sobre
 `--effort`. Quando o loop passa um esforço (`--effort` ou

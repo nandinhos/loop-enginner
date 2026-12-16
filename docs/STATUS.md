@@ -92,6 +92,19 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   `high`): pelo `/model` do AGY e, sem rede, pelos registros de sessão dos
   outros dois. Falta a aceitação pelo servidor. Evidência em
   `~/projects/loop-enginner-audit/v0.13.6-esforco-sem-cota/`.
+- **Modelo e esforço do AGY no preflight (v0.13.6):** a CLI confirma a
+  seleção do impl e do verify, com `/model` e os argumentos da própria sessão,
+  antes de qualquer sessão.
+  - Mock: `bash tests/test-agy-preflight.sh`, vermelho no código-base
+    `4e186c7` (`esperava saida 1, veio 0`: a sessão rodava) e verde com a
+    mudança. 22 de 22 mutantes pegos.
+  - CLI real, AGY 1.5.32 (2026-12-16), atrás de um guarda que barra tudo que
+    não seja `--version` ou `/model`: as 2 combinações válidas passaram do
+    preflight; conflito no impl, conflito no verify, nível inexistente,
+    modelo inexistente e falta de rede foram recusados sem tentar sessão.
+    Zero gerações nos 11 logs do AGY.
+
+  Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
 - **Modelo e esforço no painel (v0.13.2):** a caixa ENGINE mostra
   `Modelo:`, `Esforço:` e `Verificador:` (modelo e esforço do gate 3, ou
   `desligado`), com `padrão` quando o loop não passa a opção e `—` em run
@@ -551,7 +564,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety`, `test-runtime-safety`, `test-stream-watch-safety` (texto do engine não derruba o leitor do stream nem a sessão), `test-verify-prompt` (o prompt do gate 3 manda conferir o estado de task escrita como ação e mantém as barreiras de somente leitura e de desempate) | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
 | Install/uninstall reversível, exclude entre worktrees | `test-install`, `test-install-worktree`, `test-install-exclude-manual` | — |
 | CLI e `config` fail-closed, menu com estado de login e confirmação | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader`, `test-cli-provider-facts`, `test-config-wizard`, `test-cli-tty` | `doctor`, `status`, `version` |
-| Adapters (codex, claude, agy, opencode) no contrato comum | `test-adapters-codex-claude`, `test-adapter-agy`, `test-adapter-opencode`, `test-provider-*` | runs de 2 fases com os quatro (Etapa 2 e 22/11) |
+| Adapters (codex, claude, agy, opencode) no contrato comum | `test-adapters-codex-claude`, `test-adapter-agy`, `test-agy-preflight`, `test-adapter-opencode`, `test-provider-*` | runs de 2 fases com os quatro (Etapa 2 e 22/11) |
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
@@ -569,13 +582,11 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 
 ## Não provado ou fora da proteção
 
-- **Defeito conhecido no AGY, sem correção ainda:** o esforço faz parte do
-  nome do modelo, e a CLI 1.5.31 recusa a combinação que diverge, como
-  `--model gemini-4-hydrogen-medium --effort high`. O preflight não confere
-  isso. Com esse modelo e `LOOP_ENGINNER_VERIFY_EFFORT=high`, o impl roda e só
-  o verify falha, depois de gastar cota. Até a correção, use o nome da família
-  (`gemini-4-hydrogen`) com o esforço. Plano em
-  [PLANO-v0.13.6](PLANO-v0.13.6.md).
+- A conferência do modelo e do esforço do AGY no preflight prova o que a CLI
+  resolve, e não que o servidor aceita. Sem rede, a CLI dá a mesma mensagem
+  de seleção inválida até para uma combinação válida; o aviso manda conferir
+  também a rede. O Codex, o Claude e o OpenCode não têm essa conferência. Com
+  `--isolate`, ela roda no host, fora do `bwrap`.
 - Um `KILL` que chega antes do checkpoint (`on_exit` acima da tolerância
   do supervisor, OOM, `kill -9`, queda da máquina) ainda deixa a sessão sem
   checkpoint. A retomada recusa, e o supervisor encerra com

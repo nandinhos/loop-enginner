@@ -2,6 +2,23 @@
 
 ## Não lançado
 
+Confere o modelo e o esforço do AGY antes de gastar cota.
+
+- O preflight confirma com a CLI do AGY o modelo e o esforço da implementação
+  e do verificador, antes de qualquer sessão. No AGY, o esforço faz parte do
+  nome do modelo, e `gemini-4-hydrogen-medium` com
+  `LOOP_ENGINNER_VERIFY_EFFORT=high` passava pelo preflight: a implementação
+  rodava, e só o verificador falhava. Agora o run aborta e mostra a mensagem da
+  CLI. O mesmo vale para um nível que o modelo não tem e para um modelo
+  desconhecido, inclusive em `LOOP_ENGINNER_VERIFY_MODEL`.
+- A conferência usa o `/model` da CLI, que não gera nem gasta cota, com os
+  mesmos argumentos da sessão. Só acontece quando há modelo ou esforço
+  definido, e exige o AGY 1.5.31 ou mais novo; antes disso, avisa e segue.
+- Mudança de comportamento: com modelo ou esforço definido, um run com o AGY
+  na cadeia precisa de rede já no preflight. Numa cadeia explícita, a recusa
+  aborta o run mesmo com outro engine principal; na `auto`, o AGY fica de
+  fora. A retomada automática do supervisor não repete a conferência.
+
 ## v0.13.5 — 2026-12-16
 
 Deixa de passar a qualquer processo as variáveis da sessão do Claude Code que
