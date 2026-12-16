@@ -7,8 +7,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **Versão:** 0.13.5 em 2026-12-16, patch que tira de todos os processos do
   loop as variáveis da sessão do Claude Code que o lançou, e não só das
   sessões do Claude, e troca o rótulo "read-only" do gate 3 no painel e na
-  ajuda. Preparada na `dev`, ainda não publicada. A 0.13.4, de 2026-12-15, mostra no relatório e no
-  painel o modelo anunciado pelo provider no log, inclusive o do OpenCode, e
+  ajuda. A 0.13.4, de 2026-12-15, mostra no relatório e no painel o modelo anunciado pelo provider no log, inclusive o do OpenCode, e
   tira das sessões do Claude as variáveis da sessão do Claude Code que
   lançou o loop. A 0.13.3, de 2026-12-15, deixa o verify do Claude só
   com ferramentas de leitura (`--tools`), dá ao verificador o arquivo de
@@ -31,7 +30,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   providers de verdade sob `--isolate`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 72 de 72 na
   v0.13.5, com saída 0 e sem `PULADO`, local em `ca196a6` com o `VERSION`
-  novo e sem as variáveis `CLAUDE*` da sessão; o CI remoto ainda não rodou.
+  novo e sem as variáveis `CLAUDE*` da sessão, e no CI remoto em `27aee55`:
+  run `49728911319` na `dev`. Os da `main` (`49730818600`) e da tag
+  `v0.13.5` (`49730821142`) ainda rodavam neste registro.
   A nova é `test-session-env`. O `doctor` mostra `ok` no Codex, no AGY e no
   OpenCode e avisa que o Claude Code se atualizou para 2.1.348, com o layout
   medido na 2.1.346. Evidência em
@@ -85,8 +86,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   argv do verify, também depois de um fallback. Prova com mock, sem engine
   real: `bash tests/test-verify-effort.sh`, verde com a mudança e vermelha no
   código-base `72243aa`. Com engine real, só o Claude tem prova (run 4 no
-  clone do `spadaer`, abaixo). Para Codex, AGY e OpenCode, não está provado
-  com engine real que a CLI aplica o esforço recebido.
+  clone do `spadaer`, abaixo). No Codex 0.172.0, no AGY 1.5.31 e no
+  OpenCode 1.18.33, está provado sem cota que a CLI aplica o esforço
+  recebido (2026-12-16, adapters de `27aee55`, impl em `low` e verify em
+  `high`): pelo `/model` do AGY e, sem rede, pelos registros de sessão dos
+  outros dois. Falta a aceitação pelo servidor. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.6-esforco-sem-cota/`.
 - **Modelo e esforço no painel (v0.13.2):** a caixa ENGINE mostra
   `Modelo:`, `Esforço:` e `Verificador:` (modelo e esforço do gate 3, ou
   `desligado`), com `padrão` quando o loop não passa a opção e `—` em run
@@ -564,6 +569,13 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
 
 ## Não provado ou fora da proteção
 
+- **Defeito conhecido no AGY, sem correção ainda:** o esforço faz parte do
+  nome do modelo, e a CLI 1.5.31 recusa a combinação que diverge, como
+  `--model gemini-4-hydrogen-medium --effort high`. O preflight não confere
+  isso. Com esse modelo e `LOOP_ENGINNER_VERIFY_EFFORT=high`, o impl roda e só
+  o verify falha, depois de gastar cota. Até a correção, use o nome da família
+  (`gemini-4-hydrogen`) com o esforço. Plano em
+  [PLANO-v0.13.6](PLANO-v0.13.6.md), item 1.
 - Um `KILL` que chega antes do checkpoint (`on_exit` acima da tolerância
   do supervisor, OOM, `kill -9`, queda da máquina) ainda deixa a sessão sem
   checkpoint. A retomada recusa, e o supervisor encerra com

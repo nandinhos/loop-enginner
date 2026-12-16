@@ -6,19 +6,20 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-16)
 
-- A v0.13.5 está preparada na `dev` e não foi publicada: as candidatas 1
-  (variáveis da sessão) e 5 (rótulo do gate 3), só com mock. Suíte em 72 de
-  72 local. A `dev` está à frente de `origin/dev`, que está em `4898930`.
-- A v0.13.4 segue como a versão publicada: `main`, `origin/main` e a tag em
-  `f4cf1a3`.
-- O plano é o [PLANO-v0.13.5](PLANO-v0.13.5.md). Ele vai para
-  `docs/arquivo/` depois da publicação.
-- Evidência em `~/projects/loop-enginner-audit/v0.13.5-ambiente-sessao/`.
-- O Claude Code se atualizou sozinho para 2.1.348, e o layout foi medido na
-  2.1.346: o `doctor` avisa. Os outros três estão `ok`. Remedir gasta cota.
+- A v0.13.5 está publicada: `main`, `origin/main` e a tag anotada `v0.13.5`
+  em `27aee55`. A suíte deu 72 de 72 local, e o CI da `dev` fechou verde
+  antes do fast-forward. O CI da `main` (`49730818600`) e o da tag
+  (`49730821142`) ainda rodavam neste registro: confira com
+  `gh run view <id>` e anote o resultado no STATUS.
+- A `dev` está à frente de `origin/dev` só com docs: o plano da v0.13.6 e
+  este registro. Sem push, à espera do ok.
+- O trabalho parou a pedido do humano, que está em outro projeto. Nenhum
+  código da v0.13.6 foi escrito, e nenhuma sessão real foi gasta.
 - A CLI está instalada nesta máquina: `~/.local/bin/loop-enginner` aponta
   para este repositório. O comando roda o que estiver em checkout aqui, hoje
   a `dev`.
+- O Claude Code se atualizou sozinho para 2.1.348, e o layout foi medido na
+  2.1.346: o `doctor` avisa. Os outros três estão `ok`.
 - Restam no `/tmp` sobras de ondas anteriores, de 2026-11-21 a 2026-12-10,
   cerca de 430 MB, sem conferência contra a auditoria: cinco
   `medicao-layout.*` (`0lbM0Sg4`, `40N7toco`, `IXkHvzmJ`, `TxHFEHrE`,
@@ -28,25 +29,24 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-Publicar a v0.13.5, com o ok do humano: push da `dev`, CI verde,
-`git merge --ff-only dev` na `main`, push e tag `v0.13.5`. Depois, registrar
-os runs no STATUS e arquivar o plano.
+Executar o [PLANO-v0.13.6](PLANO-v0.13.6.md), depois das respostas do humano
+às três perguntas abaixo. Os fatos sem cota já estão levantados no plano. O
+primeiro passo é o item 1, que não gasta cota: teste vermelho do preflight do
+AGY, com mock.
 
-Em seguida, a onda com cota, que pede plano e ok próprios:
-
-1. Esforço do Codex, do AGY e do OpenCode provado com engine real.
-2. Prompt do gate 3 comum aos quatro providers: permite comandos rápidos,
-   mas o verify do Claude não tem shell (STATUS, "Não provado"). O mock
-   prova o texto, não o efeito.
-3. Rodada de Debug Sistemático no Codex, no AGY e no OpenCode, com cenário
-   plantado.
-4. Remedição do layout do Claude Code na versão instalada.
-
-A rodada de debug sobre um vermelho natural (não plantado) não se agenda:
-registrar quando surgir num run real.
+Antes de gastar cota, confira de novo os saldos e as versões das CLIs: os do
+plano são de 2026-12-16 e mudam sozinhos.
 
 ## Decisões pendentes do humano
 
+- **Ok de cota da v0.13.6, por conta:** Claude 2 sessões (teto 4), ChatGPT 4
+  (teto 8, Codex e OpenCode na mesma conta) e AGY 2 (teto 4). O AGY só depois
+  de 2026-12-19 às 20:48, quando a cota semanal renova (restavam 8%).
+- **Regra do gate 3 no Claude sem shell** (plano, "Decisão do humano"):
+  quando a task pede a saída de um comando que o gate 2 não rodou, a)
+  reprovar, recomendado e sem cota; ou b) aceitar a dedução pela leitura,
+  com 6 a 12 sessões a mais do Claude.
+- **Push dos commits de docs da `dev`.**
 - Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o
   sandbox dele, mas um comando com `BypassSandbox=true` saiu do sandbox sem
   pedir aprovação (AGY 1.5.18, 2026-11-28; `curl` com 200). Falta provar que,
