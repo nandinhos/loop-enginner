@@ -627,14 +627,18 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   `MESSAGING_TOKEN`. Prova com mock: `test-adapters-codex-claude`, com o
   ambiente envenenado, vermelha antes da correção e com cada nome fora da
   lista; as configurações do usuário (`CLAUDE_CONFIG_DIR`,
-  `CLAUDE_CODE_TMPDIR`) e nomes desconhecidos continuam chegando. Na medição
-  de 2026-12-10 (sonnet, Claude 2.1.345), a sessão que herdou o ambiente
-  gravou uma linha `derived-from` com o id da sessão de quem a lançou; que a
-  correção acaba com esse vínculo ainda não foi medido. As variáveis não
-  documentadas da sessão continuam passando, e as sessões do Codex, do AGY e
-  do OpenCode, o gate 2 e o hook herdam todas. Os runs reais seguem lançados
-  sem elas. Evidência da medição em
-  `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
+  `CLAUDE_CODE_TMPDIR`) e nomes desconhecidos continuam chegando. Com o
+  Claude real (2.1.346, sonnet, 2026-12-15), um par de sessões curtas
+  lançadas de dentro de uma sessão do Claude Code, pela função impl do
+  adapter: com o adapter anterior (`505dbc7`), o registro da sessão filha
+  tem 1 linha `derived-from`, com o id da sessão de quem a lançou; com o
+  corrigido (`5803d61`), nenhuma das duas coisas. É uma sessão de cada
+  lado, sem `--isolate`, e não separa qual das oito criava o vínculo. As
+  variáveis não documentadas da sessão continuam passando, e as sessões do
+  Codex, do AGY e do OpenCode, o gate 2 e o hook herdam todas. Os runs reais
+  seguem lançados sem elas. Evidência em
+  `~/projects/loop-enginner-audit/v0.13.4-derived-from/` e, da primeira
+  medição, em `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
 - O prompt do gate 3 é o mesmo nos quatro providers e permite comandos
   rápidos e síncronos. Desde a v0.13.3, o verify do Claude não tem shell:
   uma task que só se confirma rodando algo além do log do gate 2 e do
