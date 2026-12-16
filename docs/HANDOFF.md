@@ -7,7 +7,7 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Onde estamos (2026-12-15)
 
 - A v0.13.4 está pronta e só local, na `dev`, à frente de `origin/dev`. Os
-  quatro itens do [plano](PLANO-v0.13.4.md) estão feitos, com a prova no
+  cinco itens do [plano](PLANO-v0.13.4.md) estão feitos, com a prova no
   STATUS. Falta publicar.
 - Publicada: v0.13.3, com `main`, `origin/main` e a tag em `09dab6c`.
 - O `doctor` mostra `ok` nos quatro providers: Codex 0.172.0, Claude Code
@@ -18,6 +18,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - Descartáveis guardados, com a evidência já na auditoria:
   `/tmp/le-runner-8102927`, `/tmp/le-verifica/{claude-tools,a4,opencode}`,
   `/tmp/le-verifica/a4-suite.sh`, `/tmp/le-verifica/a4-protecao.sha256`,
+  os registros das sondas da v0.13.4 em
+  `~/.claude/projects/-tmp-claude-1000-s-199553861966-scratchpad-sonda-0134-{antes,depois}`,
   os DIR de medição `/tmp/medicao-layout.{FdPWSacG,cpLJZQtT,5HHywDCZ,n8Pmp8HB}`
   e os registros de sessão do Claude Code em
   `~/.claude/projects/-tmp-le-verifica-claude-tools` e
@@ -33,10 +35,11 @@ runs do CI no STATUS.
 Candidatas para a onda seguinte:
 
 1. Variáveis da sessão do Claude Code herdadas pelo gate 2, pelo hook e
-   pelas sessões do Codex, do AGY e do OpenCode, entre elas o endereço e o
-   token da caixa de mensagens (conferido com mock no Codex e no gate 2,
-   este também sob `--isolate`). Tirar no núcleo, uma vez só, com a lista
-   num lugar comum.
+   pelas sessões do Codex, do AGY e do OpenCode. Sem `--isolate`, entre elas
+   vão o endereço e o token da caixa de mensagens de quem lançou, e o gate 2
+   consegue conectar (mock com socket vivo). Sob `--isolate`, o endereço não
+   passa e o socket fica inacessível; só o token passa. Tirar no núcleo, uma
+   vez só, com a lista num lugar comum.
 2. Esforço do Codex, do AGY e do OpenCode provado com engine real.
 3. Rodada de Debug Sistemático sobre um vermelho natural (não plantado), e
    a rodada nos outros providers.

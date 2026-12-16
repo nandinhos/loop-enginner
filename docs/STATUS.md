@@ -638,8 +638,11 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   corrigido (`5803d61`), nenhuma das duas coisas. É uma sessão de cada
   lado, sem `--isolate`, e não separa qual das oito criava o vínculo. As
   variáveis não documentadas da sessão continuam passando, e as sessões do
-  Codex, do AGY e do OpenCode, o gate 2 e o hook herdam todas. Os runs reais
-  seguem lançados sem elas. Evidência em
+  Codex, do AGY e do OpenCode, o gate 2 e o hook herdam todas. Sem
+  `--isolate`, isso inclui o endereço e o token da caixa de mensagens de
+  quem lançou, e o gate 2 consegue conectar (mock com socket vivo); sob
+  `--isolate`, o endereço não passa e o socket fica inacessível. Os runs
+  reais seguem lançados sem elas. Evidência em
   `~/projects/loop-enginner-audit/v0.13.4-derived-from/` e, da primeira
   medição, em `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
 - O prompt do gate 3 é o mesmo nos quatro providers e permite comandos
