@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 # Configuracao local e shell confiavel; ambiente exportado prevalece sobre arquivo.
 
+# Variaveis que o Claude Code define sozinho nos subprocessos dele, segundo a
+# referencia oficial (code.claude.com/docs/en/env-vars, 2026-12-15). Lancado de
+# dentro de uma sessao, o loop as herda, e elas descrevem a sessao de quem
+# lancou: id, pid, esforco, caixa de mensagens e o token dela. Saem aqui, no
+# arquivo que a CLI, o loop e o supervisor carregam antes de lancar provider,
+# teste ou hook. A lista e por nome documentado: um prefixo levaria junto a
+# configuracao do usuario.
+unset -v CLAUDECODE CLAUDE_CODE_SESSION_ID CLAUDE_CODE_CHILD_SESSION \
+  CLAUDE_CODE_BRIDGE_SESSION_ID CLAUDE_CODE_MESSAGING_SOCKET \
+  CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_EFFORT CLAUDE_PID
+
 loop_config_load() {
   local _loop_cfg_file="$1" _loop_cfg_name _loop_cfg_rc
   [ "${LOOP_ENGINNER_CONFIG_LOADED_FILE:-}" != "$_loop_cfg_file" ] || return 0

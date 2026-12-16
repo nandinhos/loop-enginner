@@ -258,10 +258,13 @@ No claude, a variável `CLAUDE_CODE_EFFORT_LEVEL` prevalece sobre
 `LOOP_ENGINNER_VERIFY_EFFORT`), aquela sessão roda sem a variável; sem
 esforço do loop, a escolha do usuário continua valendo.
 
-Se você lança o loop de dentro de uma sessão do Claude Code, as sessões do
-claude não recebem as variáveis que descrevem a sua sessão (id, PID,
-esforço, endereço e token da caixa de mensagens). As suas configurações,
-como `CLAUDE_CONFIG_DIR`, continuam valendo.
+Se você lança o loop de dentro de uma sessão do Claude Code, as variáveis
+que descrevem a sua sessão (id, PID, esforço, endereço e token da caixa de
+mensagens) não passam para ninguém: nem para as sessões dos quatro
+providers, nem para o gate 2, os hooks ou os hooks de git do projeto. As
+suas configurações, como `CLAUDE_CONFIG_DIR`, continuam valendo. Uma
+ferramenta de teste que mude a saída ao ver `CLAUDECODE` usa a saída normal
+no gate 2.
 
 ## O que vive no seu projeto (e como sai)
 

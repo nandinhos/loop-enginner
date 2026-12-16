@@ -6,18 +6,6 @@
 # shellcheck source=lib/duration.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/duration.sh" || return 1
 
-# Variaveis que o Claude Code define sozinho nos subprocessos dele, segundo a
-# referencia oficial (code.claude.com/docs/en/env-vars, 2026-12-15). Lancado de
-# dentro de uma sessao, o loop as herda, e elas descrevem a sessao de quem
-# lancou: id, pid, esforco, caixa de mensagens e o token dela. Nenhuma e opcao
-# do usuario, entao a sessao filha roda sem elas. A lista e por nome
-# documentado: um prefixo CLAUDE_* levaria junto a configuracao do usuario.
-ADAPTER_CLAUDE_PARENT_VARS=(
-  CLAUDECODE CLAUDE_CODE_SESSION_ID CLAUDE_CODE_CHILD_SESSION
-  CLAUDE_CODE_BRIDGE_SESSION_ID CLAUDE_CODE_MESSAGING_SOCKET
-  CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_EFFORT CLAUDE_PID
-)
-
 adapter_claude_check() {
   local inactivity="${LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT:-}"
   if ! command -v claude >/dev/null 2>&1; then
@@ -102,7 +90,7 @@ adapter_claude_meta() {
 # ferramentas): argv em ADAPTER_ARGS, executado pela CLI sob timeout.
 adapter_claude_probe_args() {
   local model="${1:-}" effort="${2:-}" prompt="${3:-}"
-  ADAPTER_ARGS=(env "${ADAPTER_CLAUDE_PARENT_VARS[@]/#/-u}" claude --no-session-persistence --tools "")
+  ADAPTER_ARGS=(claude --no-session-persistence --tools "")
   [ -z "$model" ] || ADAPTER_ARGS+=(--model "$model")
   [ -z "$effort" ] || ADAPTER_ARGS+=(--effort "$effort")
   ADAPTER_ARGS+=(--print "$prompt")
@@ -133,7 +121,7 @@ adapter_claude_effort_env() {
 
 adapter_claude_run() {
   local mode="$1" prompt_file="$2" verify_model="${3:-}"
-  local -a args=() unset_env=("${ADAPTER_CLAUDE_PARENT_VARS[@]/#/-u}")
+  local -a args=() unset_env=()
   # Sem humano no meio, a sessao nao recebe MCP nem conectores do claude.ai do
   # usuario (e-mail, drive, sistemas externos): so servidores de --mcp-config,
   # e nenhum e passado. Tambem nao carrega os settings de usuario (hooks e

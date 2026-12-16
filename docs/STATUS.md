@@ -626,30 +626,32 @@ Para conferir: `DOGFOOD_EVIDENCE_DIR=<essa pasta> <essa pasta>/registrar.sh --ve
   mas ele não estava no código nem na especificação.
   No run 4 do `spadaer` (sonnet/medium, verify em `high`), o ciclo 1 passou
   e a rodada não abriu.
-- Lançado de dentro de uma sessão do Claude Code, o loop herda as variáveis
-  dela. Desde a v0.13.4, o adapter do Claude roda as sessões impl e verify e
-  o `config --check` sem as oito que a documentação oficial descreve como
-  definidas pelo próprio Claude Code: `CLAUDECODE`, `CLAUDE_EFFORT`,
-  `CLAUDE_PID` e, com o prefixo `CLAUDE_CODE_`, `SESSION_ID`,
-  `CHILD_SESSION`, `BRIDGE_SESSION_ID`, `MESSAGING_SOCKET` e
-  `MESSAGING_TOKEN`. Prova com mock: `test-adapters-codex-claude`, com o
-  ambiente envenenado, vermelha antes da correção e com cada nome fora da
-  lista; as configurações do usuário (`CLAUDE_CONFIG_DIR`,
-  `CLAUDE_CODE_TMPDIR`) e nomes desconhecidos continuam chegando. Com o
-  Claude real (2.1.346, sonnet, 2026-12-15), um par de sessões curtas
-  lançadas de dentro de uma sessão do Claude Code, pela função impl do
-  adapter: com o adapter anterior (`505dbc7`), o registro da sessão filha
-  tem 1 linha `derived-from`, com o id da sessão de quem a lançou; com o
-  corrigido (`5803d61`), nenhuma das duas coisas. É uma sessão de cada
-  lado, sem `--isolate`, e não separa qual das oito criava o vínculo. As
-  variáveis não documentadas da sessão continuam passando, e as sessões do
-  Codex, do AGY e do OpenCode, o gate 2 e o hook herdam todas. Sem
-  `--isolate`, isso inclui o endereço e o token da caixa de mensagens de
-  quem lançou, e o gate 2 consegue conectar (mock com socket vivo); sob
-  `--isolate`, o endereço não passa e o socket fica inacessível. Os runs
-  reais seguem lançados sem elas. Evidência em
-  `~/projects/loop-enginner-audit/v0.13.4-derived-from/` e, da primeira
-  medição, em `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
+- Lançado de dentro de uma sessão do Claude Code, o loop descarta na entrada
+  as oito variáveis que a documentação oficial descreve como definidas pelo
+  próprio Claude Code: `CLAUDECODE`, `CLAUDE_EFFORT`, `CLAUDE_PID` e, com o
+  prefixo `CLAUDE_CODE_`, `SESSION_ID`, `CHILD_SESSION`,
+  `BRIDGE_SESSION_ID`, `MESSAGING_SOCKET` e `MESSAGING_TOKEN`. Prova com
+  mock: `test-session-env` grava os nomes que chegam às sessões dos quatro
+  providers, ao gate 2, ao hook do loop, ao do supervisor e a um hook de git
+  do projeto, e ao impl e ao gate 2 sob `--isolate`. Antes da correção
+  (`4898930`), 232 vazamentos em 29 observadores; depois, nenhum, e as
+  configurações do usuário (`CLAUDE_CONFIG_DIR`, `CLAUDE_CODE_TMPDIR`) e
+  nomes desconhecidos continuam chegando. Os 11 mutantes (cada nome fora da
+  lista e cada entrada sem a remoção) foram pegos por ele ou pelo
+  `test-cli-provider-facts`. Limites:
+  - as variáveis não documentadas da sessão continuam passando;
+  - é não entregar, e não uma barreira: sem `--isolate`, um processo do
+    mesmo usuário ainda pode ler o ambiente de quem lançou em `/proc` e
+    achar o socket;
+  - com engine real, só há o par do Claude da v0.13.4 (2.1.346, sonnet,
+    2026-12-15, uma sessão de cada lado, sem `--isolate`): com o adapter
+    `505dbc7`, o registro da sessão filha tem 1 linha `derived-from` com o
+    id de quem a lançou; com o `5803d61`, nenhuma. Os runs reais seguem
+    lançados sem as variáveis.
+
+  Evidência em `~/projects/loop-enginner-audit/v0.13.4-derived-from/` e, da
+  primeira medição, em
+  `~/projects/loop-enginner-audit/v0.13.3-medicao-ambiente/`.
 - O prompt do gate 3 é o mesmo nos quatro providers e permite comandos
   rápidos e síncronos. Desde a v0.13.3, o verify do Claude não tem shell:
   uma task que só se confirma rodando algo além do log do gate 2 e do

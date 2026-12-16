@@ -66,16 +66,16 @@ check_case() { # provider binario modelo esforco argv-esperado chave-modelo chav
   [ "$(cfg_get "$r" "$ekey")" = "$eff" ] || fail "config de $p sem $ekey=$eff"
 }
 check_case codex codex m1 high \
-  "CLAUDECODE=1 <exec><--sandbox><read-only><--skip-git-repo-check><--ephemeral><--model><m1><-c><model_reasoning_effort=high><$PROMPT>" \
+  "CLAUDECODE=unset <exec><--sandbox><read-only><--skip-git-repo-check><--ephemeral><--model><m1><-c><model_reasoning_effort=high><$PROMPT>" \
   LOOP_ENGINNER_CODEX_MODEL LOOP_ENGINNER_CODEX_REASONING_EFFORT
 check_case claude claude m2 max \
   "CLAUDECODE=unset <--no-session-persistence><--tools><><--model><m2><--effort><max><--print><$PROMPT>" \
   CLAUDE_MODEL LOOP_ENGINNER_CLAUDE_EFFORT
 check_case agy agy-custom m3 low \
-  "CLAUDECODE=1 <--mode><plan><--sandbox><--output-format><text><--model><m3><--effort><low><--print=$PROMPT>" \
+  "CLAUDECODE=unset <--mode><plan><--sandbox><--output-format><text><--model><m3><--effort><low><--print=$PROMPT>" \
   LOOP_ENGINNER_AGY_MODEL LOOP_ENGINNER_AGY_EFFORT
 check_case opencode oc-custom p/m4 var_1 \
-  "CLAUDECODE=1 <run><--agent><plan><--format><default><--model><p/m4><--variant><var_1><$PROMPT>" \
+  "CLAUDECODE=unset <run><--agent><plan><--format><default><--model><p/m4><--variant><var_1><$PROMPT>" \
   LOOP_ENGINNER_OPENCODE_MODEL LOOP_ENGINNER_OPENCODE_VARIANT
 printf 'ok: config --check monta a verificacao e grava as chaves de cada provider\n'
 
@@ -113,12 +113,12 @@ printf 'ok: status mostra binarios e a configuracao de cada provider\n'
 
 # 4. doctor: engines no PATH (nomes customizados) e autenticacao de claude e
 #    codex, nessa ordem
-out="$(PATH="$P" bash "$CLI" doctor 2>&1)" || fail "doctor falhou: $out"
+out="$(CLAUDECODE=1 PATH="$P" bash "$CLI" doctor 2>&1)" || fail "doctor falhou: $out"
 grep -qF 'ok      engines no PATH: codex claude agy opencode' <<< "$out" || fail "doctor sem as engines: $out"
 auth="$(grep -E '^  (ok|--) +[a-z]+: autenticacao' <<< "$out")"
 [ "$auth" = '  ok      claude: autenticacao informada pela CLI (modelo nao testado)
   ok      codex: autenticacao informada pela CLI (modelo nao testado)' ] || fail "doctor com autenticacao inesperada: $auth"
-grep -qx 'CLAUDECODE=unset <auth><status>' "$ARGS_DIR/claude" || grep -qx 'CLAUDECODE=1 <auth><status>' "$ARGS_DIR/claude" \
+grep -qx 'CLAUDECODE=unset <auth><status>' "$ARGS_DIR/claude" \
   || fail "doctor nao chamou 'claude auth status': $(cat "$ARGS_DIR/claude")"
 grep -q '<login><status>' "$ARGS_DIR/codex" || fail "doctor nao chamou 'codex login status'"
 out="$(AUTH_OK=0 PATH="$P" bash "$CLI" doctor 2>&1)" || fail "doctor falhou sem autenticacao: $out"

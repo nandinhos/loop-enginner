@@ -45,8 +45,8 @@ do humano.
 
 - Só os oito nomes documentados, o critério da v0.13.4. `CLAUDE_CONFIG_DIR`,
   `CLAUDE_CODE_TMPDIR` e um nome desconhecido continuam chegando a todos.
-- O `unset` vem antes da leitura do `config.env`: o que o usuário escrever
-  lá continua valendo.
+- Um dos oito escrito no `config.env` não é opção suportada: o `unset` roda
+  em cada entrada, e o arquivo é lido uma vez só.
 - Mutantes: cada nome fora da lista, e cada uma das três entradas sem o
   `unset`, deixam vermelho o `test-session-env` ou o
   `test-cli-provider-facts` (o `config --check` só passa pelo `bin`).

@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+- Lançado de dentro de uma sessão do Claude Code, o loop não passa mais a
+  nenhum processo as oito variáveis que descrevem a sessão de quem o lançou,
+  entre elas o endereço e o token da caixa de mensagens. Na v0.13.4, só as
+  sessões do Claude saíam sem elas. Continuavam herdando as sessões do
+  Codex, do AGY e do OpenCode, o gate 2, o hook do loop, o do supervisor, os
+  hooks de git do projeto e o `config --check`. A remoção agora fica em
+  `lib/config.sh`, que a CLI, o loop e o supervisor carregam. Uma ferramenta
+  de teste que mude a saída ao ver `CLAUDECODE` volta à saída normal no
+  gate 2.
+
 ## v0.13.4 — 2026-12-15
 
 Mostra no relatório e no painel o modelo que o provider anunciou no log, o
