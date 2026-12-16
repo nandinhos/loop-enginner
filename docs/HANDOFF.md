@@ -6,18 +6,21 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-16)
 
-- A v0.13.5 está publicada: `main`, `origin/main` e a tag anotada `v0.13.5`
-  em `27aee55`, com a suíte em 72 de 72 local e o CI verde na `dev`, na `main`
-  e na tag (runs no STATUS).
-- A `dev` está à frente de `origin/dev` só com docs: o plano da v0.13.6 e
-  este registro. Sem push, à espera do ok.
-- O trabalho está em pausa: o humano está em outro projeto. Nenhum código da
-  v0.13.6 foi escrito.
+- A v0.13.6 está preparada na `dev` e não foi publicada: o preflight confere
+  o modelo e o esforço do AGY com a própria CLI (`dd890e6`). Suíte em 73 de
+  73 local. A `dev` está à frente de `origin/dev`, que está em `27aee55`.
+- A v0.13.5 segue como a versão publicada: `main`, `origin/main` e a tag em
+  `27aee55`.
+- O plano é o [PLANO-v0.13.6](PLANO-v0.13.6.md). Ele vai para
+  `docs/arquivo/` depois da publicação.
+- Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
+- Dois providers se atualizaram sozinhos, e o `doctor` avisa: Claude Code
+  2.1.348 (layout medido na 2.1.346) e AGY 1.5.32 (medido na 1.5.31). Só
+  importa com `--isolate`, e remedir gasta cota. O Codex e o OpenCode estão
+  `ok`.
 - A CLI está instalada nesta máquina: `~/.local/bin/loop-enginner` aponta
   para este repositório. O comando roda o que estiver em checkout aqui, hoje
   a `dev`.
-- O Claude Code se atualizou sozinho para 2.1.348, e o layout foi medido na
-  2.1.346: o `doctor` avisa. Os outros três estão `ok`.
 - Restam no `/tmp` sobras de ondas anteriores, de 2026-11-21 a 2026-12-10,
   cerca de 430 MB, sem conferência contra a auditoria: cinco
   `medicao-layout.*` (`0lbM0Sg4`, `40N7toco`, `IXkHvzmJ`, `TxHFEHrE`,
@@ -27,11 +30,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-Decisão do humano (2026-12-16): em vez da onda com cota em laboratório,
-
-1. **Fechar a v0.13.6 só com a correção do AGY**, sem cota:
-   [PLANO-v0.13.6](PLANO-v0.13.6.md). Primeiro passo: teste vermelho do
-   preflight, com mock.
+1. **Publicar a v0.13.6, com o ok do humano:** push da `dev`, CI verde,
+   `git merge --ff-only dev` na `main`, CI verde e tag anotada `v0.13.6`.
+   Depois, registrar os runs no STATUS e arquivar o plano.
 2. **Usar o loop numa tarefa real de um projeto do humano.** O que falhar ou
    faltar ali define a versão seguinte. O plano lista o que observar.
 
@@ -42,13 +43,13 @@ Para a tarefa real, combinar antes com o humano:
   ChatGPT (Codex e OpenCode) e 8% no AGY, que renova em 2026-12-19 às 20:48;
   confira de novo na hora;
 - branch descartável ou `git worktree`, e o comando do painel (`watch`);
-- se usa `--isolate`. Com Laravel Sail, o preflight recusa. Com o Claude, remedir
-  antes o layout (2.1.348 instalado, 2.1.346 medido), o que gasta 2 sessões.
+- se usa `--isolate`. Com Laravel Sail, o preflight recusa. Com o Claude ou o
+  AGY, remedir antes o layout, 2 sessões em cada um.
 
 ## Decisões pendentes do humano
 
+- Publicar a v0.13.6 (push, `main` e tag).
 - Qual projeto e qual tarefa usar no passo 2.
-- Push dos commits de docs da `dev`.
 - Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o
   sandbox dele, mas um comando com `BypassSandbox=true` saiu do sandbox sem
   pedir aprovação (AGY 1.5.18, 2026-11-28; `curl` com 200). Falta provar que,

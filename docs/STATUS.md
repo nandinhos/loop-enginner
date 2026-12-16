@@ -4,7 +4,9 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.5 em 2026-12-16, patch que tira de todos os processos do
+- **Versão:** 0.13.6 em 2026-12-16, preparada na `dev` e ainda não publicada:
+  o preflight confere com a CLI do AGY o modelo e o esforço antes de qualquer
+  sessão. A 0.13.5, de 2026-12-16, tira de todos os processos do
   loop as variáveis da sessão do Claude Code que o lançou, e não só das
   sessões do Claude, e troca o rótulo "read-only" do gate 3 no painel e na
   ajuda. A 0.13.4, de 2026-12-15, mostra no relatório e no painel o modelo anunciado pelo provider no log, inclusive o do OpenCode, e
@@ -28,14 +30,17 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 72 de 72 na
-  v0.13.5, com saída 0 e sem `PULADO`, local em `ca196a6` com o `VERSION`
+- **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 73 de 73 na
+  v0.13.6, com saída 0 e sem `PULADO`, local em `dd890e6` com o `VERSION`
+  novo e sem as variáveis `CLAUDE*` da sessão. Falta o CI remoto. A nova é
+  `test-agy-preflight`. O `doctor` mostra `ok` no Codex e no OpenCode e avisa
+  que dois providers se atualizaram sozinhos: Claude Code 2.1.348 (layout
+  medido na 2.1.346) e AGY 1.5.32 (medido na 1.5.31). Na v0.13.5, deu 72 de
+  72, com saída 0 e sem `PULADO`, local em `ca196a6` com o `VERSION`
   novo e sem as variáveis `CLAUDE*` da sessão, e no CI remoto em `27aee55`:
   run `49728911319` na `dev`, `49730818600` na `main` e `49730821142` na
   tag `v0.13.5`.
-  A nova é `test-session-env`. O `doctor` mostra `ok` no Codex, no AGY e no
-  OpenCode e avisa que o Claude Code se atualizou para 2.1.348, com o layout
-  medido na 2.1.346. Evidência em
+  A nova é `test-session-env`. Evidência em
   `~/projects/loop-enginner-audit/v0.13.5-ambiente-sessao/`. Na v0.13.4, deu
   71 de 71, com saída 0 e sem `PULADO`: local em `c8ca28c`, sem as
   variáveis `CLAUDE*` da sessão, e no CI remoto em `f4cf1a3`, que só muda

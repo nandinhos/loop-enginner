@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## v0.13.6 — 2026-12-16
+
 Confere o modelo e o esforço do AGY antes de gastar cota.
 
 - O preflight confirma com a CLI do AGY o modelo e o esforço da implementação
