@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+## v0.13.4 — 2026-12-15
+
+Mostra no relatório e no painel o modelo que o provider anunciou no log, o
+que faltava no OpenCode, e deixa de passar às sessões do Claude as variáveis
+da sessão do Claude Code que lançou o loop.
+
 - O relatório mostra o modelo que o OpenCode usou. Antes, `Observado` ficava
   em `n/d`, embora a CLI escreva o modelo na segunda linha do log. O novo
   `lib/log-model.sh` lê esse anúncio, e também o do Codex e o do Claude, só
@@ -12,7 +18,10 @@
 - Lançado de dentro de uma sessão do Claude Code, o loop não passa mais às
   sessões do Claude as variáveis que descrevem a sessão de quem o lançou: o
   id, o PID, o esforço e o endereço e o token da caixa de mensagens. Antes,
-  só `CLAUDECODE` saía. As configurações do usuário continuam passando.
+  só `CLAUDECODE` saía. As configurações do usuário continuam passando. Num
+  par de sessões reais, o vínculo `derived-from` com a sessão de quem lançou
+  apareceu com o adapter anterior e sumiu com o novo. O gate 2, o hook e as
+  sessões dos outros providers ainda herdam essas variáveis.
 
 ## v0.13.3 — 2026-12-15
 

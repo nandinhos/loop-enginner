@@ -4,7 +4,10 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.3 em 2026-12-15, patch que deixa o verify do Claude só
+- **Versão:** 0.13.4 em 2026-12-15, patch que mostra no relatório e no
+  painel o modelo anunciado pelo provider no log, inclusive o do OpenCode, e
+  tira das sessões do Claude as variáveis da sessão do Claude Code que
+  lançou o loop. A 0.13.3, de 2026-12-15, deixa o verify do Claude só
   com ferramentas de leitura (`--tools`), dá ao verificador o arquivo de
   mudanças da fase, protege o `--effort` do Claude de
   `CLAUDE_CODE_EFFORT_LEVEL` e corrige a leitura dos logs do Codex no
