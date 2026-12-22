@@ -6,13 +6,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-16)
 
-- A v0.13.6 está preparada na `dev` e não foi publicada: o preflight confere
-  o modelo e o esforço do AGY com a própria CLI (código final em `108e8f4`).
-  Suíte em 73 de 73 local. A `dev` está à frente de `origin/dev`, que está em `27aee55`.
-- A v0.13.5 segue como a versão publicada: `main`, `origin/main` e a tag em
-  `27aee55`.
-- O plano é o [PLANO-v0.13.6](PLANO-v0.13.6.md). Ele vai para
-  `docs/arquivo/` depois da publicação.
+- A v0.13.6 está publicada: `main`, `origin/main` e a tag em `e5ed903`, com
+  o CI verde na `dev`, na `main` e na tag (runs no STATUS).
+- A `dev` tem a mais só o registro desta publicação, sem push.
+- O [plano](arquivo/PLANO-v0.13.6.md) foi arquivado. Ele lista o que observar
+  na tarefa real.
 - Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
 - Dois providers se atualizaram sozinhos, e o `doctor` avisa: Claude Code
   2.1.348 (layout medido na 2.1.346) e AGY 1.5.32 (medido na 1.5.31). Só
@@ -21,20 +19,14 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - A CLI está instalada nesta máquina: `~/.local/bin/loop-enginner` aponta
   para este repositório. O comando roda o que estiver em checkout aqui, hoje
   a `dev`.
-- Restam no `/tmp` sobras de ondas anteriores, de 2026-11-21 a 2026-12-10,
-  cerca de 430 MB, sem conferência contra a auditoria: cinco
-  `medicao-layout.*` (`0lbM0Sg4`, `40N7toco`, `IXkHvzmJ`, `TxHFEHrE`,
-  `knFRvDsX`), `le-verifica/{agy,claude,codex,fallback,r2}`, `le-real.*`,
-  `le-sonda-*`, `le-audit-*`, `le-preflight.*`, `le-juiz-base.*` e logs
-  `le-*.log`. Apagar só com o ok do humano.
+- As sobras das ondas anteriores no `/tmp` (55 itens, cerca de 430 MB) foram
+  apagadas com o ok do humano. As medições tinham cópia idêntica na auditoria.
 
 ## Próxima ação
 
-1. **Publicar a v0.13.6, com o ok do humano:** push da `dev`, CI verde,
-   `git merge --ff-only dev` na `main`, CI verde e tag anotada `v0.13.6`.
-   Depois, registrar os runs no STATUS e arquivar o plano.
-2. **Usar o loop numa tarefa real de um projeto do humano.** O que falhar ou
-   faltar ali define a versão seguinte. O plano lista o que observar.
+**Usar o loop numa tarefa real de um projeto do humano.** A escolha do
+projeto está com o humano. O que falhar ou faltar ali define a versão
+seguinte.
 
 Para a tarefa real, combinar antes com o humano:
 
@@ -48,8 +40,8 @@ Para a tarefa real, combinar antes com o humano:
 
 ## Decisões pendentes do humano
 
-- Publicar a v0.13.6 (push, `main` e tag).
-- Qual projeto e qual tarefa usar no passo 2.
+- Qual projeto e qual tarefa usar, com qual provider e cota.
+- Push do registro da publicação na `dev`.
 - Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o
   sandbox dele, mas um comando com `BypassSandbox=true` saiu do sandbox sem
   pedir aprovação (AGY 1.5.18, 2026-11-28; `curl` com 200). Falta provar que,

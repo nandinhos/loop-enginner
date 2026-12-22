@@ -4,7 +4,7 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.6 em 2026-12-16, preparada na `dev` e ainda não publicada:
+- **Versão:** 0.13.6, publicada em 2026-12-16 (`main` e tag em `e5ed903`):
   o preflight confere com a CLI do AGY o modelo e o esforço antes de qualquer
   sessão. A 0.13.5, de 2026-12-16, tira de todos os processos do
   loop as variáveis da sessão do Claude Code que o lançou, e não só das
@@ -31,7 +31,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 73 de 73 na
-  v0.13.6, com saída 0 e sem `PULADO`, local em `108e8f4`, sem as variáveis `CLAUDE*` da sessão. Falta o CI remoto. A nova é
+  v0.13.6, com saída 0 e sem `PULADO`, local em `108e8f4`, sem as variáveis `CLAUDE*` da sessão, e no CI remoto em
+  `e5ed903`, que só muda docs: run `49912107779` na `dev`, `49915052411` na
+  `main` e `49918389791` na tag `v0.13.6`. A nova é
   `test-agy-preflight`. O `doctor` mostra `ok` no Codex e no OpenCode e avisa
   que dois providers se atualizaram sozinhos: Claude Code 2.1.348 (layout
   medido na 2.1.346) e AGY 1.5.32 (medido na 1.5.31). Na v0.13.5, deu 72 de

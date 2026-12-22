@@ -16,4 +16,5 @@ original dos arquivos.
 | `PLANO-v0.13.3.md` | Plano da v0.13.3: verify do Claude só leitura, ambiente do Claude, relatório do Codex, A4 plantado e OpenCode; a correção do supervisor e as remedições `r8` vieram depois, registradas no CHANGELOG e no STATUS |
 | `PLANO-v0.13.4.md` | Plano da v0.13.4: modelo observado do OpenCode no relatório e no painel, e variáveis da sessão do Claude Code fora das sessões do Claude |
 | `PLANO-v0.13.5.md` | Plano da v0.13.5: variáveis da sessão do Claude Code fora de todos os processos do loop, máscara do socket preservada no `--isolate` e rótulo do gate 3 |
+| `PLANO-v0.13.6.md` | Plano da v0.13.6: modelo e esforço do AGY conferidos no preflight, e o que observar na tarefa real que vem depois |
 | `HANDOFF-VARREDURA-SEGREDOS.md` | Roteiro de varredura de segredos (pendente, fora deste repo) |
