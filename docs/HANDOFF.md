@@ -4,11 +4,17 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-16)
+## Onde estamos (2026-12-23)
+
+- A primeira tarefa real terminou em 2026-12-22, com 15 de 15 fases no
+  `gacpac-ti`. Ela achou um defeito: o gate 3 reprovava toda fase com 10 tasks
+  ou mais. A correção e o reforço na rodada de debug
+  (`LOOP_ENGINNER_DEBUG_MODEL`) estão commitados na `dev`, sem push.
+  Resultado e evidência no STATUS.
 
 - A v0.13.6 está publicada: `main`, `origin/main` e a tag em `e5ed903`, com
   o CI verde na `dev`, na `main` e na tag (runs no STATUS).
-- A `dev` tem a mais só o registro desta publicação, sem push.
+- A `dev` tem a mais o registro da publicação e o trabalho não lançado, sem push.
 - O [plano](arquivo/PLANO-v0.13.6.md) foi arquivado. Ele lista o que observar
   na tarefa real.
 - Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
@@ -24,11 +30,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-**Usar o loop numa tarefa real de um projeto do humano.** A escolha do
-projeto está com o humano. O que falhar ou faltar ali define a versão
-seguinte.
+**Corrigir o relatório pós-execução**, na mesma versão: na tarefa real ele
+escondeu as reprovações da fase 9 e as 2h32 paradas na fase 13.
 
-Para a tarefa real, combinar antes com o humano:
+Para outra tarefa real, combinar antes com o humano:
 
 - o projeto e a tarefa, com critérios que a suíte do projeto confira;
 - o provider e o ok de cota. Em 2026-12-16 restavam 54% da semana na conta do
@@ -40,8 +45,8 @@ Para a tarefa real, combinar antes com o humano:
 
 ## Decisões pendentes do humano
 
-- Qual projeto e qual tarefa usar, com qual provider e cota.
-- Push do registro da publicação na `dev`.
+- Versão e publicação da correção do gate 3, do reforço e do relatório.
+- Push da `dev`.
 - Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o
   sandbox dele, mas um comando com `BypassSandbox=true` saiu do sandbox sem
   pedir aprovação (AGY 1.5.18, 2026-11-28; `curl` com 200). Falta provar que,

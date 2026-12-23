@@ -122,6 +122,10 @@ loop-enginner config --help   # opções e exemplos, sem criar arquivos
   correção que cubra toda a classe de falhas. A rodada passa pelos mesmos
   gates da fase. Configure a quantidade com `--debug-rounds N` ou
   `LOOP_ENGINNER_DEBUG_ROUNDS` (padrão `1`, `0` desliga).
+  Para chamar um modelo mais forte só nessa rodada, defina
+  `LOOP_ENGINNER_DEBUG_MODEL` e, se quiser, `LOOP_ENGINNER_DEBUG_EFFORT`.
+  Valem para o provider de `--engine`; o verificador não muda, e a fase
+  seguinte volta ao modelo base. No AGY, o preflight não confere esse modelo.
   Se a última causa não puder ser gravada, a tentativa encerra a fase
   com erro antes de acrescentar um bloco à trilha.
 - **Lições da rodada e curadoria:** o núcleo extrai os marcadores

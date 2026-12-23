@@ -160,6 +160,10 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   verde. Os gates não viram um defeito antigo na seleção de ativos da cautela,
   numa tela refeita pela fase 11: não havia teste de clique no navegador.
   Evidência em `~/projects/loop-enginner-audit/tarefa-real-gacpac-ti/`.
+- **Reforço na rodada de debug (não lançado):** `LOOP_ENGINNER_DEBUG_MODEL` e
+  `LOOP_ENGINNER_DEBUG_EFFORT` valem só nessa rodada; a fase seguinte volta
+  ao modelo base. Prova só com mock no Claude (`test-debug-model`); falta um
+  run real que passe pela rodada e a prova nos outros providers.
 - **Limite conhecido, defeito no próprio loop:** a rodada de debug não corrige
   o `loop-enginner`, só o projeto-alvo. Um defeito daqui ainda para o run.
 - **Curadoria das lições de debug:** as lições pendentes e o resultado dos
@@ -587,7 +591,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 
 | Área | Prova automatizada | Prova real |
 |---|---|---|
-| Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety` (inclui fase de 12 tasks), `test-runtime-safety`, `test-stream-watch-safety` (texto do engine não derruba o leitor do stream nem a sessão), `test-verify-prompt` (o prompt do gate 3 manda conferir o estado de task escrita como ação e mantém as barreiras de somente leitura e de desempate) | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
+| Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety` (inclui fase de 12 tasks), `test-debug-model`, `test-runtime-safety`, `test-stream-watch-safety` (texto do engine não derruba o leitor do stream nem a sessão), `test-verify-prompt` (o prompt do gate 3 manda conferir o estado de task escrita como ação e mantém as barreiras de somente leitura e de desempate) | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
 | Install/uninstall reversível, exclude entre worktrees | `test-install`, `test-install-worktree`, `test-install-exclude-manual` | — |
 | CLI e `config` fail-closed, menu com estado de login e confirmação | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader`, `test-cli-provider-facts`, `test-config-wizard`, `test-cli-tty` | `doctor`, `status`, `version` |
 | Adapters (codex, claude, agy, opencode) no contrato comum | `test-adapters-codex-claude`, `test-adapter-agy`, `test-agy-preflight`, `test-adapter-opencode`, `test-provider-*` | runs de 2 fases com os quatro (Etapa 2 e 22/11) |

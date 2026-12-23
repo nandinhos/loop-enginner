@@ -10,6 +10,10 @@
   Apareceu na primeira tarefa real, em 2026-12-22, numa fase de 12 tasks.
   Os testes só usavam fases de 1 ou 2 tasks; `test-core-safety` ganhou casos com
   12: todas confirmadas, uma repetida e uma fora da faixa.
+- Reforço na rodada de debug: `LOOP_ENGINNER_DEBUG_MODEL` e
+  `LOOP_ENGINNER_DEBUG_EFFORT` trocam o modelo e o esforço só nessa rodada. O
+  verificador não muda, e a fase seguinte volta ao modelo base. Sem elas, nada
+  muda. Suíte nova: `test-debug-model`.
 
 ## v0.13.6 — 2026-12-16
 

@@ -104,6 +104,8 @@
 #   LOOP_ENGINNER_VERIFY_EFFORT      esforco do verificador (default: o do provider)
 #   LOOP_ENGINNER_MAX_CYCLES         ciclos de correcao por fase (default: 3)
 #   LOOP_ENGINNER_DEBUG_ROUNDS       rodadas de debug apos os ciclos (default: 1)
+#   LOOP_ENGINNER_DEBUG_MODEL        modelo so da rodada de debug (default: o base)
+#   LOOP_ENGINNER_DEBUG_EFFORT       esforco so da rodada de debug (default: o base)
 #   LOOP_ENGINNER_MAX_LIMIT_WAITS    esperas consecutivas por limite, por fase (default: 20)
 #   LOOP_ENGINNER_LIMIT_WAIT_DEFAULT fallback de espera em segundos (default: 1800)
 #   LOOP_ENGINNER_LIMIT_BUFFER       segundos extras apos o reset (default: 60)
@@ -639,13 +641,13 @@ restore_session_defaults() {
   fi
 }
 
-# LOOP_ENGINNER_VERIFY_EFFORT contra o effort_kind de cada provider da cadeia.
+# Esforco na variavel VAR contra o effort_kind de cada PROVIDER dado.
 # Provider sem adapter pronto fica de fora.
-validate_verify_effort() {
-  local value="${LOOP_ENGINNER_VERIFY_EFFORT:-}" p accepted
-  local LC_ALL=C
+validate_effort_var() {
+  local var="$1" p accepted; shift
+  local value="${!var:-}" LC_ALL=C
   [ -n "$value" ] || return 0
-  for p in "${FALLBACK_PROVIDERS[@]}"; do
+  for p in "$@"; do
     fallback_adapter_ready "$p" || continue
     if [ "$(fallback_provider_meta "$p" effort_kind)" = variant ]; then
       [[ "$value" =~ ^[A-Za-z0-9._-]+$ ]] && continue
@@ -654,7 +656,7 @@ validate_verify_effort() {
       case "$value" in low|medium|high|xhigh|max) continue ;; esac
       accepted="low, medium, high, xhigh ou max"
     fi
-    fail "Valor invalido para LOOP_ENGINNER_VERIFY_EFFORT: '$value' no provider '$p'. Use $accepted."
+    fail "Valor invalido para $var: '$value' no provider '$p'. Use $accepted."
     return 1
   done
 }
@@ -818,7 +820,8 @@ preflight_checks() {
 
   # A sessao verificadora pode rodar em qualquer provider da cadeia (o engine
   # e o primeiro): o esforco dela tem que valer em todos.
-  if ! validate_verify_effort; then
+  if ! validate_effort_var LOOP_ENGINNER_VERIFY_EFFORT "${FALLBACK_PROVIDERS[@]}" ||
+     ! validate_effort_var LOOP_ENGINNER_DEBUG_EFFORT "$ENGINE"; then
     exit 1
   fi
 
@@ -2221,6 +2224,21 @@ _exec_with_pid() {
   _invoke_provider_cmd "$@"
 }
 
+# Sessao da rodada de debug com o reforco (LOOP_ENGINNER_DEBUG_MODEL/_EFFORT),
+# que vale para o --engine. As variaveis do adapter sao locais daqui: na volta,
+# o verificador e a fase seguinte usam de novo o modelo base.
+run_debug_engine() {
+  local model_var effort_var
+  model_var="$(fallback_provider_meta "$ENGINE" model_var)"
+  effort_var="$(fallback_provider_meta "$ENGINE" effort_var)"
+  if [ -n "${LOOP_ENGINNER_DEBUG_MODEL:-}" ]; then
+    local -x "$model_var=$LOOP_ENGINNER_DEBUG_MODEL"
+    log "Reforco na rodada de debug: modelo $LOOP_ENGINNER_DEBUG_MODEL"
+  fi
+  [ -z "${LOOP_ENGINNER_DEBUG_EFFORT:-}" ] || local -x "$effort_var=$LOOP_ENGINNER_DEBUG_EFFORT"
+  run_engine "$@"
+}
+
 # run_engine <prompt_file> <log_file> <mode: impl|verify>
 # Loop de resiliencia: fallback configuravel por provider ou espera por reset.
 run_engine() {
@@ -2658,7 +2676,8 @@ run_phase() {
     sig_before=$(tree_signature)
     state_gate "$phase_num" 0 run
     state_meta activity "${debug_activity:-executando sessao do engine (${ACTIVE_PROVIDER:-$ENGINE})}"
-    run_engine "$prompt_file" "$log_file" impl || rc=$?
+    if [ "$debug_round" -gt 0 ]; then run_debug_engine "$prompt_file" "$log_file" impl || rc=$?
+    else run_engine "$prompt_file" "$log_file" impl || rc=$?; fi
     local session_provider="${ACTIVE_PROVIDER:-$ENGINE}"
     phase_git_unchanged || return 1
 
