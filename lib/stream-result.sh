@@ -21,7 +21,7 @@ stream_result() {
       }
       return out s
     }
-    !/^[[:space:]]*[{]/ { if (modo == "log") { print; fflush() } next }
+    !/^[{]/ { if (modo == "log") { print; fflush() } next }
     !/"type"[[:space:]]*:[[:space:]]*"result"/ { next }
     {
       texto = ""

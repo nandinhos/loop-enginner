@@ -166,19 +166,19 @@ adapter_claude_run() {
   esac
 }
 
-# Ultimo evento de resultado do stream-json (vazio se nao houver).
+# Ultimo evento de resultado do stream-json (vazio se nao houver). So vale a
+# linha que comeca por "{": o texto do verify, decodificado no mesmo log, pode
+# citar um evento, e stream_result nunca o deixa comecar assim.
 adapter_claude_result_line() {
-  local log_file="$1" line
-  line="$(grep -F '"type":"result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
-  [ -n "$line" ] || line="$(grep -F '"type": "result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
-  printf '%s' "$line"
+  local log_file="$1"
+  grep -E '^[{].*"type"[[:space:]]*:[[:space:]]*"result"' "$log_file" 2>/dev/null | tail -n 1 || true
 }
 
 # Falha do provider mesmo com exit 0: is_error=true no evento de resultado.
 adapter_claude_result_failed() {
   local rc="$1" log_file="$2" result_line=""
   [ "$rc" -ne 0 ] && return 0
-  result_line="$(grep -E '"type"[[:space:]]*:[[:space:]]*"result"' "$log_file" 2>/dev/null | tail -n 1 || true)"
+  result_line="$(adapter_claude_result_line "$log_file")"
   [ -n "$result_line" ] && grep -qE '"is_error"[[:space:]]*:[[:space:]]*true' <<< "$result_line"
 }
 

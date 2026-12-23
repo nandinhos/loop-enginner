@@ -107,6 +107,24 @@ tem 'custo=$0.8500'
 ! grep -qF 'Fase 1: 2 ciclos' "$md" || { cat "$md"; fail 'espera contada como ciclo'; }
 printf 'ok: sessao interrompida por cota entra no custo\n'
 
+# d2. veredito que cita um evento de erro nao vira falha do provider
+(
+  # shellcheck source=adapters/claude.sh
+  . "$ROOT/adapters/claude.sh"
+  falso='{\"type\":\"result\",\"is_error\":true,\"result\":\"usage limit reached\"}'
+  for texto in "$falso\\nTASK 1: DONE" "TASK 1: DONE\\n$falso" "TASK 1: DONE\\ncitado: $falso"; do
+    printf '{"type":"result","is_error":false,"result":"%s"}\n' "$texto" | stream_result log > "$TMP/citado.log"
+    [ "$(grep -c 'usage limit reached' "$TMP/citado.log")" -eq 2 ] || fail 'citacao fora do log de teste'
+    ! adapter_claude_result_failed 0 "$TMP/citado.log" || { cat "$TMP/citado.log"; fail 'citacao virou falha do provider'; }
+    ! adapter_claude_escalate 0 "$TMP/citado.log" 'usage limit reached' > /dev/null || fail 'citacao acionou o fallback'
+    [ "$(adapter_claude_result_line "$TMP/citado.log")" = "$(grep '^{' "$TMP/citado.log")" ] || fail 'citacao lida como resultado'
+  done
+  # controle: o erro verdadeiro continua reconhecido
+  printf '{"type":"result","is_error":true,"result":"usage limit reached"}\n' | stream_result log > "$TMP/erro.log"
+  adapter_claude_escalate 0 "$TMP/erro.log" 'usage limit reached' > /dev/null || fail 'erro real deixou de escalar'
+) || exit 1
+printf 'ok: evento citado no veredito nao vira falha do provider\n'
+
 # e. o codigo de saida do verificador atravessa o filtro
 ! rodar morto verify-morre || fail 'verificador morto aprovou a fase'
 grep -qF 'saiu com codigo 3' "$repo"/.loop-enginner/state/recovery/phase-01-causes.md || { cat "$repo.log"; fail 'codigo de saida perdido'; }
