@@ -40,3 +40,4 @@
 
 - **Ultima acao do supervisor:** nenhuma
 - **Ultimo erro:** `testes falharam com exit 1`
+- Fase 2: 2 ciclos

@@ -2022,6 +2022,8 @@ wait_for_reset() {
 
   warn "Espera $LIMIT_WAITS/$MAX_LIMIT_WAITS — aguardando $(format_duration "$wait_secs") ate retomar a MESMA fase..."
 
+  local wait_start
+  wait_start=$(date +%s)
   META[status]="waiting"
   local remaining=$wait_secs chunk
   while [ "$remaining" -gt 0 ]; do
@@ -2034,6 +2036,7 @@ wait_for_reset() {
   done
   META[status]="running"
   state_meta activity "retomando a fase"
+  history_record limit_wait "${LOOP_ENGINNER_PHASE_NUM:-0}" "$(($(date +%s) - wait_start))"
 
   success "Reset provavelmente concluido. Retomando execucao."
 }
@@ -2799,6 +2802,7 @@ run_phase() {
         recovery_session_write
         PAUSED_RUN=1
         state_phase_end "$phase_num" incomplete
+        history_record phase_stopped "$phase_num" "$(($(date +%s) - phase_start))"
         warn "Pausa solicitada apos falha ($LAST_GATE) na Phase $phase_num (ciclo $cycle/$MAX_CYCLES)."
         return 0
       fi
@@ -2831,6 +2835,7 @@ run_phase() {
       success "Phase $phase_num: $phase_title — COMPLETA ($(format_duration "$phase_duration"))"
       if ! commit_phase "$phase_num" "$phase_title"; then
         LAST_GATE="commit"
+        history_record phase_stopped "$phase_num" "$phase_duration"
         emit_hook phase_failed "$phase_title — falha no commit da fase"
         state_phase_end "$phase_num" failed
         SESSION_META[state]="failed"
@@ -2864,6 +2869,7 @@ run_phase() {
 
   local phase_duration=$(($(date +%s) - phase_start))
   state_phase_end "$phase_num" failed
+  history_record phase_stopped "$phase_num" "$phase_duration"
   state_meta fail_kind gates
   SESSION_META[state]="failed"
   recovery_checkpoint || return 1

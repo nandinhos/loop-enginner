@@ -97,7 +97,8 @@ fi
 declare -A META RECOVERY SESSION PH_STATUS PH_ATTEMPT PH_GATES PH_TITLE
 declare -A PH_HIST_DONE PH_COMMIT_HASH PH_COMMIT_SUBJ PH_COMMIT_PROV PH_COMMIT_DUR PH_COMMIT_CYCLES
 declare -A PH_TASK_TOTAL PH_TASK_DONE
-declare -a PHASE_NUMS=() FALLBACK_EVENTS=() RETRY_EVENTS=()
+declare -A PH_LOG_CYCLES PH_LOG_RUNS PH_STOPPED_SECS PH_WAIT_SECS
+declare -a PHASE_NUMS=() FALLBACK_EVENTS=() RETRY_EVENTS=() PHASE_EVENTS=()
 
 
 rep_fmt_epoch() {
@@ -181,6 +182,12 @@ rep_load_state() {
         supervisor_retry)
           RETRY_EVENTS+=("${det:-}")
           ;;
+        # Tentativas que pararam antes do commit e esperas por cota, em segundos.
+        phase_stopped|limit_wait)
+          [ -n "$ph" ] && [[ "$det" =~ ^[0-9]+$ ]] || continue
+          if [ "$ev" = limit_wait ]; then PH_WAIT_SECS["$ph"]=$((${PH_WAIT_SECS[$ph]:-0} + 10#$det))
+          else PH_STOPPED_SECS["$ph"]=$((${PH_STOPPED_SECS[$ph]:-0} + 10#$det)); fi
+          ;;
       esac
     done < <(term_plain < "$HISTORY_FILE")
   fi
@@ -197,15 +204,79 @@ TOK_MODELS=""
 TOK_LOGS=0
 TOK_COVERED=0
 
-rep_parse_tokens() {
-  local logical="${META[logical_run]:-}" f path
-  local -a logs=()
-  [ "${META[schema_version]:-}" = 2 ] || return 0
-  [[ "$logical" =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] || return 0
-  [ "${META[logs_root]:-}" = ".loop-enginner/logs/$logical" ] || return 0
+# Pasta dos logs do run logico; falha sem identidade verificavel.
+rep_logs_path() {
+  local logical="${META[logical_run]:-}" path
+  [ "${META[schema_version]:-}" = 2 ] || return 1
+  [[ "$logical" =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] || return 1
+  [ "${META[logs_root]:-}" = ".loop-enginner/logs/$logical" ] || return 1
   path="$(realpath -m "$REPO/${META[logs_root]}")"
-  case "$path" in "$REPO/.loop-enginner/logs/"*) ;; *) return 0 ;; esac
-  [ -d "$path" ] || return 0
+  case "$path" in "$REPO/.loop-enginner/logs/"*) ;; *) return 1 ;; esac
+  [ -d "$path" ] || return 1
+  printf '%s' "$path"
+}
+
+# Ciclos e execucoes de cada fase, contados pelos logs de todas as execucoes do
+# run logico: o phase_commit so conhece os ciclos da ultima.
+rep_load_attempts() {
+  local path f num dir c
+  local -A seen=()
+  if path="$(rep_logs_path)"; then
+    while IFS= read -r -d '' f; do
+      [[ "${f##*/}" =~ ^phase-([0-9]+)\.cycle-[0-9]+\.log$ ]] || continue
+      num=$((10#${BASH_REMATCH[1]})); dir="${f%/*}"
+      PH_LOG_CYCLES["$num"]=$((${PH_LOG_CYCLES[$num]:-0} + 1))
+      [ -z "${seen["$num $dir"]:-}" ] || continue
+      seen["$num $dir"]=1
+      PH_LOG_RUNS["$num"]=$((${PH_LOG_RUNS[$num]:-0} + 1))
+    done < <(find "$path" -mindepth 2 -maxdepth 2 -type f -name 'phase-*.cycle-*.log' -print0)
+  fi
+  for num in "${PHASE_NUMS[@]}"; do
+    c="$(rep_phase_cycles "$num")"
+    if [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -gt 1 ]; then
+      if [ "${PH_LOG_RUNS[$num]:-1}" -gt 1 ]; then
+        PHASE_EVENTS+=("Fase $num: $c ciclos em ${PH_LOG_RUNS[$num]} execucoes")
+      else
+        PHASE_EVENTS+=("Fase $num: $c ciclos")
+      fi
+    fi
+    [ -z "${PH_WAIT_SECS[$num]:-}" ] ||
+      PHASE_EVENTS+=("Fase $num: espera por cota de $(fmt_duration "${PH_WAIT_SECS[$num]}")")
+  done
+}
+
+rep_phase_cycles() {
+  local num="$1" c
+  c="${PH_COMMIT_CYCLES[$num]:-${PH_ATTEMPT[$num]:-0}}"
+  if [[ "$c" =~ ^[0-9]+$ ]] && [ "${PH_LOG_CYCLES[$num]:-0}" -gt "$c" ]; then c="${PH_LOG_CYCLES[$num]}"; fi
+  printf '%s' "$c"
+}
+
+# Duracao somada das tentativas; a espera por cota esta dentro dela. Sem o
+# registro das anteriores (run antigo ou processo morto), diz que e parcial.
+rep_phase_duration() {
+  local num="$1" d
+  d="${PH_COMMIT_DUR[$num]:-}"
+  if [[ "$d" =~ ^[0-9]+$ ]] || { [ -z "$d" ] && [ -n "${PH_STOPPED_SECS[$num]:-}" ]; }; then
+    d="$(fmt_duration $((10#${d:-0} + ${PH_STOPPED_SECS[$num]:-0})))"
+  fi
+  if [ -n "$d" ] && [ "${PH_LOG_RUNS[$num]:-1}" -gt 1 ] && [ -z "${PH_STOPPED_SECS[$num]:-}" ]; then
+    d+=" (so a ultima execucao)"
+  fi
+  [ -z "${PH_WAIT_SECS[$num]:-}" ] || d="${d:-—} (espera por cota: $(fmt_duration "${PH_WAIT_SECS[$num]}"))"
+  printf '%s' "${d:-—}"
+}
+
+# Houve algo a contar na trilha de recuperacao?
+rep_has_trail() {
+  [ "${#RETRY_EVENTS[@]}" -gt 0 ] || [ "${#PHASE_EVENTS[@]}" -gt 0 ] || [ "${#FALLBACK_EVENTS[@]}" -gt 0 ] ||
+    [ "${META[status]:-unknown}" != finished ] || [ -n "${SESSION[last_diff_file]:-}" ]
+}
+
+rep_parse_tokens() {
+  local f path
+  local -a logs=()
+  path="$(rep_logs_path)" || return 0
   # Cada log e lido pelo formato do provider que o escreveu, decidido pelo
   # inicio do arquivo, que o provider escreve antes de qualquer saida do
   # modelo: um objeto JSON nas 10 primeiras linhas faz "j" (stream JSON: so
@@ -480,9 +551,8 @@ rep_write_markdown() {
       ch="${PH_COMMIT_HASH[$num]:-—}"
       cs="${PH_COMMIT_SUBJ[$num]:-—}"
       diff_s="$(rep_phase_diffstat "${PH_COMMIT_HASH[$num]:-}")"
-      pdur="${PH_COMMIT_DUR[$num]:-—}"
-      [[ "$pdur" =~ ^[0-9]+$ ]] && pdur="$(fmt_duration "$pdur")"
-      pcyc="${PH_COMMIT_CYCLES[$num]:-${PH_ATTEMPT[$num]:-0}}"
+      pdur="$(rep_phase_duration "$num")"
+      pcyc="$(rep_phase_cycles "$num")"
       pprov="${PH_COMMIT_PROV[$num]:-$eff_prov}"
       pgates="$(rep_gate_marks "${PH_GATES[$num]:-}")"
       printf '| F%s | %s | %s | `%s` %s | %s | %s | %s | `%s` | `%s` |\n' \
@@ -491,12 +561,12 @@ rep_write_markdown() {
     printf '\n'
 
     printf '## Trilha de Recuperacao e Debug Sistematico\n\n'
-    if [ "${#RETRY_EVENTS[@]}" -gt 0 ] || [ "$st" != "finished" ] || [ -n "${SESSION[last_diff_file]:-}" ]; then
+    if rep_has_trail; then
       printf -- '- **Ultima acao do supervisor:** %s\n' "${RECOVERY[last_action]:-nenhuma}"
       [ -n "${META[last_error]:-}" ] && printf -- '- **Ultimo erro:** `%s`\n' "${META[last_error]}"
       [ -n "${SESSION[last_gate]:-}" ] && printf -- '- **Ultimo gate reprovado:** `%s`\n' "${SESSION[last_gate]}"
       local rv
-      for rv in "${RETRY_EVENTS[@]+"${RETRY_EVENTS[@]}"}"; do
+      for rv in "${PHASE_EVENTS[@]}" "${RETRY_EVENTS[@]}"; do
         printf -- '- %s\n' "$rv"
       done
       if [ -d "$RECOVERY_DIR" ]; then
@@ -624,9 +694,8 @@ rep_render_terminal() {
     ch="${PH_COMMIT_HASH[$num]:-—}"
     cs="${PH_COMMIT_SUBJ[$num]:-}"
     diff_s="$(rep_phase_diffstat "${PH_COMMIT_HASH[$num]:-}")"
-    pdur="${PH_COMMIT_DUR[$num]:-—}"
-    [[ "$pdur" =~ ^[0-9]+$ ]] && pdur="$(fmt_duration "$pdur")"
-    pcyc="${PH_COMMIT_CYCLES[$num]:-${PH_ATTEMPT[$num]:-0}}"
+    pdur="$(rep_phase_duration "$num")"
+    pcyc="$(rep_phase_cycles "$num")"
     pprov="${PH_COMMIT_PROV[$num]:-$eff_prov}"
     pgates="$(rep_gate_marks "${PH_GATES[$num]:-}")"
     if [ -n "$cs" ]; then
@@ -636,12 +705,12 @@ rep_render_terminal() {
   done
   rep_box_close "$w"
 
-  if [ "${#RETRY_EVENTS[@]}" -gt 0 ] || [ "$st" != "finished" ] || [ -n "${SESSION[last_diff_file]:-}" ]; then
+  if rep_has_trail; then
     rep_box_open "$w" "RECUPERACAO & DEBUG SISTEMATICO"
     [ -n "${META[last_error]:-}" ] && rep_box_kv "$w" "Ultimo erro:" "${META[last_error]}" "$C_DANGER"
     [ -n "${SESSION[last_gate]:-}" ] && rep_box_kv "$w" "Ultimo gate:" "${SESSION[last_gate]}" "$C_WARNING"
     local rv
-    for rv in "${RETRY_EVENTS[@]+"${RETRY_EVENTS[@]}"}"; do
+    for rv in "${PHASE_EVENTS[@]}" "${RETRY_EVENTS[@]}"; do
       rep_box_line "$w" "  $rv" "$C_WHITE"
     done
     if [ -d "$RECOVERY_DIR" ]; then
@@ -666,6 +735,7 @@ rep_render_terminal() {
 
 main() {
   rep_load_state
+  rep_load_attempts
   rep_parse_tokens
   local pending_lessons
   pending_lessons="$(LESSONS_DIR="$REPO/.loop-enginner" lessons_pending)" || return 1

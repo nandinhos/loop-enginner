@@ -14,6 +14,14 @@
   `LOOP_ENGINNER_DEBUG_EFFORT` trocam o modelo e o esforço só nessa rodada. O
   verificador não muda, e a fase seguinte volta ao modelo base. Sem elas, nada
   muda. Suíte nova: `test-debug-model`.
+- Corrige o relatório pós-execução, que dizia "Nenhuma falha ou retomada
+  necessaria" num run com reprovações e mostrava só os ciclos e a duração da
+  última execução de cada fase. Agora conta os ciclos de todas as execuções
+  pelos logs, soma a duração das tentativas que pararam e lista na trilha as
+  fases com mais de um ciclo. A espera por cota passa a ser registrada no
+  `history.tsv` (`limit_wait`) e aparece no relatório. Em run antigo, sem esses
+  registros, a duração sai marcada como "so a ultima execucao". Achado na
+  primeira tarefa real. Suíte nova: `test-report-attempts`.
 
 ## v0.13.6 — 2026-12-16
 

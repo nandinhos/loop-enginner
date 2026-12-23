@@ -9,7 +9,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - A primeira tarefa real terminou em 2026-12-22, com 15 de 15 fases no
   `gacpac-ti`. Ela achou um defeito: o gate 3 reprovava toda fase com 10 tasks
   ou mais. A correção e o reforço na rodada de debug
-  (`LOOP_ENGINNER_DEBUG_MODEL`) estão commitados na `dev`, sem push.
+  (`LOOP_ENGINNER_DEBUG_MODEL`) estão commitados na `dev`, sem push. O
+  relatório, que escondia reprovações e esperas, também foi corrigido.
   Resultado e evidência no STATUS.
 
 - A v0.13.6 está publicada: `main`, `origin/main` e a tag em `e5ed903`, com
@@ -30,8 +31,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-**Corrigir o relatório pós-execução**, na mesma versão: na tarefa real ele
-escondeu as reprovações da fase 9 e as 2h32 paradas na fase 13.
+**Publicar a próxima versão**, com o ok do humano: push da `dev`, CI verde,
+promoção para a `main` e tag.
 
 Para outra tarefa real, combinar antes com o humano:
 

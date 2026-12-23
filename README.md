@@ -354,6 +354,10 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   Ao retomar, uma fase já concluída mantém os gates registrados no
   `run.tsv` anterior se o número e o título coincidirem. Sem registro
   compatível, os gates dessa fase aparecem como pendentes.
+  Os ciclos e a duração de cada fase somam todas as execuções do run, e a
+  trilha lista as fases com mais de um ciclo e as esperas por cota. A duração
+  marcada com `(so a ultima execucao)` não inclui as tentativas anteriores,
+  por falta de registro.
 - Eventos do run (`run_start`, `phase_done`, `gate_fail`, `limit_wait`,
   `provider_fallback`, `debug_start`, `supervisor_retry`, `run_paused`, …) podem chamar
   `.loop-enginner/hook.sh` — modelo em

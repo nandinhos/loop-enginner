@@ -24,6 +24,7 @@
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌────────────────────── RECUPERACAO & DEBUG SISTEMATICO ───────────────────────┐
 │ Ultimo erro: testes falharam com exit 1                                      │
+│   Fase 2: 2 ciclos                                                           │
 └──────────────────────────────────────────────────────────────────────────────┘
 Relatorio completo salvo em: .loop-enginner/state/report.md
 

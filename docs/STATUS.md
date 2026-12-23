@@ -30,7 +30,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte (não lançado, 2026-12-23):** 74 de 74 local, saída 0 e sem
+- **Suíte (não lançado, 2026-12-23):** 75 de 75 local, saída 0 e sem
   `PULADO`, na `dev`. Sem CI remoto. Na versão lançada:
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 73 de 73 na
   v0.13.6, com saída 0 e sem `PULADO`, local em `108e8f4`, sem as variáveis `CLAUDE*` da sessão, e no CI remoto em
@@ -160,6 +160,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   verde. Os gates não viram um defeito antigo na seleção de ativos da cautela,
   numa tela refeita pela fase 11: não havia teste de clique no navegador.
   Evidência em `~/projects/loop-enginner-audit/tarefa-real-gacpac-ti/`.
+- **Relatório com todas as tentativas (não lançado):** ciclos contados pelos
+  logs de todas as execuções, duração somada e espera por cota registrada no
+  `history.tsv`. Prova com mock em `test-report-attempts`, vermelha na versão
+  anterior. Sobre a cópia do run do `gacpac-ti`, a fase 9 passou de 1 para 5
+  ciclos em 2 execuções. A parada de 2h32 na fase 13 não aparece: aquele run
+  não a registrou, e a espera por cota é só a causa provável.
 - **Reforço na rodada de debug (não lançado):** `LOOP_ENGINNER_DEBUG_MODEL` e
   `LOOP_ENGINNER_DEBUG_EFFORT` valem só nessa rodada; a fase seguinte volta
   ao modelo base. Prova só com mock no Claude (`test-debug-model`); falta um
@@ -598,7 +604,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | MCP e conectores desligados por padrão | `test-adapters-mcp` (5 mutantes) | aceite A1 nos quatro providers |
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
-| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-supervisor-term-grace` (espera o checkpoint antes do `KILL`; retomada recusada encerra com `recovery_required`), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-log-model` e `test-report-opencode-model` (modelo só do anúncio da CLI), `test-term` | supervisor fez 3 retomadas num run real do codex |
+| Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-supervisor-term-grace` (espera o checkpoint antes do `KILL`; retomada recusada encerra com `recovery_required`), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-attempts` (ciclos, duração e esperas de todas as execuções), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-log-model` e `test-report-opencode-model` (modelo só do anúncio da CLI), `test-term` | supervisor fez 3 retomadas num run real do codex |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI), `test-stream-markers` (só o que o agente diz move as tasks), `test-watch-heartbeat` (frame do painel real no meio de uma sessão com mock, run saído de uma subpasta: `processo ativo`), `test-watch-engine-box` (modelo, esforço, verificador e modelo observado) | — |
 | `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, refeito na v0.9.1 e na v0.10.4; run real isolado aprovado nos quatro na v0.12.0. |
 | Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |
