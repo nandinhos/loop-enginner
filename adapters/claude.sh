@@ -5,6 +5,8 @@
 
 # shellcheck source=lib/duration.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/duration.sh" || return 1
+# shellcheck source=lib/stream-result.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/stream-result.sh" || return 1
 
 adapter_claude_check() {
   local inactivity="${LOOP_ENGINNER_CLAUDE_INACTIVITY_TIMEOUT:-}"
@@ -137,11 +139,16 @@ adapter_claude_run() {
       # --tools restringe as ferramentas da sessao a leitura. O --allowedTools
       # so dispensaria a confirmacao: com --dangerously-skip-permissions, a
       # sessao ainda teria Bash, Edit e Write (medido em 2026-12-10).
-      env "${unset_env[@]}" claude --dangerously-skip-permissions \
-        "${args[@]}" \
-        -p "$(cat "$prompt_file")" \
-        --tools "Read,Glob,Grep" \
-        --output-format text < /dev/null 2>&1
+      # O stream traz custo e tokens; o filtro deixa no log so o resultado e o
+      # texto dele, de onde o gate 3 le as linhas TASK.
+      (
+        set -o pipefail
+        env "${unset_env[@]}" claude --dangerously-skip-permissions \
+          "${args[@]}" \
+          -p "$(cat "$prompt_file")" \
+          --tools "Read,Glob,Grep" \
+          --output-format stream-json --verbose < /dev/null 2>&1 | stream_result log
+      )
       ;;
     impl)
       [ -z "${CLAUDE_MODEL:-}" ] || args+=(--model "$CLAUDE_MODEL")

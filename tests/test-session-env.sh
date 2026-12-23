@@ -40,7 +40,7 @@ for a in "$@"; do case "$a" in --tools|read-only|plan) mode=verify ;; esac; done
 observa "$mode"
 case "${0##*/}" in codex|opencode) cat > /dev/null ;; esac
 [ "$mode" = verify ] || printf 'ok\n' > result.txt
-printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
+[ "${0##*/}" = claude ] || printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
 [ "${0##*/}" != claude ] || printf '%s\n' '{"type":"result","is_error":false,"result":"TASK 1: DONE"}'
 MOCK
 printf '#!/usr/bin/env bash\nobserva "hook-$1"\n' > "$TMP/bin/hook"

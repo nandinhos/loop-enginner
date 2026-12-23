@@ -40,7 +40,7 @@ if [ "$provider" = "${MOCK_QUOTA_PROVIDER:-}" ]; then
   exit 1
 fi
 [ "$mode" = verify ] || printf 'ok\n' > result.txt
-printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
+[ "$provider" = claude ] || printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
 if [ "$provider" = claude ]; then
   printf '%s\n' '{"type":"result","is_error":false,"result":"TASK 1: DONE"}'
 fi
@@ -105,7 +105,7 @@ check_meta() {
 no_dash() { ! grep -qF '—' "$TMP/mock-$1/args" || fail "$1: '—' chegou a uma CLI: $(cat "$TMP/mock-$1/args")"; }
 
 CLAUDE_BASE='<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local>'
-CLAUDE_VERIFY_TAIL='<-p><PROMPT><--tools><Read,Glob,Grep><--output-format><text>'
+CLAUDE_VERIFY_TAIL='<-p><PROMPT><--tools><Read,Glob,Grep><--output-format><stream-json><--verbose>'
 CLAUDE_IMPL="$CLAUDE_BASE<--effort><low><-p><PROMPT><--output-format><stream-json><--verbose>"
 CODEX_IMPL='<exec><--ignore-user-config><--sandbox><danger-full-access><-c><model_reasoning_effort=low><->'
 

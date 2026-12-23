@@ -9,6 +9,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/term.sh" || exit 1
 source "$(dirname "${BASH_SOURCE[0]}")/lessons.sh" || exit 1
 # shellcheck source=lib/log-model.sh
 source "$(dirname "${BASH_SOURCE[0]}")/log-model.sh" || exit 1
+# shellcheck source=lib/stream-result.sh
+source "$(dirname "${BASH_SOURCE[0]}")/stream-result.sh" || exit 1
 
 TARGET="."
 OUTPUT_MD=false
@@ -98,7 +100,7 @@ declare -A META RECOVERY SESSION PH_STATUS PH_ATTEMPT PH_GATES PH_TITLE
 declare -A PH_HIST_DONE PH_COMMIT_HASH PH_COMMIT_SUBJ PH_COMMIT_PROV PH_COMMIT_DUR PH_COMMIT_CYCLES
 declare -A PH_TASK_TOTAL PH_TASK_DONE
 declare -A PH_LOG_CYCLES PH_LOG_RUNS PH_STOPPED_SECS PH_WAIT_SECS
-declare -a PHASE_NUMS=() FALLBACK_EVENTS=() RETRY_EVENTS=() PHASE_EVENTS=()
+declare -a PHASE_NUMS=() FALLBACK_EVENTS=() RETRY_EVENTS=() PHASE_EVENTS=() UNVERIFIED=()
 
 
 rep_fmt_epoch() {
@@ -243,6 +245,28 @@ rep_load_attempts() {
     [ -z "${PH_WAIT_SECS[$num]:-}" ] ||
       PHASE_EVENTS+=("Fase $num: espera por cota de $(fmt_duration "${PH_WAIT_SECS[$num]}")")
   done
+}
+
+# Declaracoes LOOP-UNVERIFIED de cada ciclo, sem repetir. So da mensagem final:
+# o resto do log traz codigo, prompt e arquivos lidos pela sessao.
+rep_load_unverified() {
+  local path f num text line
+  local -A seen=()
+  path="$(rep_logs_path)" || return 0
+  while IFS= read -r -d '' f; do
+    [[ "${f##*/}" =~ ^phase-([0-9]+)\.cycle-[0-9]+\.log$ ]] || continue
+    num=$((10#${BASH_REMATCH[1]}))
+    text="$(stream_result texto < "$f")"
+    [ -n "$text" ] || text="$(tail -n 40 "$f")"
+    while IFS= read -r line; do
+      line="${line#LOOP-UNVERIFIED}"
+      line="${line#"${line%%[![:space:]:]*}"}"
+      line="${line:0:300}"
+      if [ -z "$line" ] || [ "${line:0:1}" = '<' ] || [ -n "${seen["$num $line"]:-}" ]; then continue; fi
+      seen["$num $line"]=1
+      UNVERIFIED+=("Fase $num: $line")
+    done < <(term_plain <<< "$text" | grep -E '^LOOP-UNVERIFIED[[:space:]:]' || true)
+  done < <(find "$path" -mindepth 2 -maxdepth 2 -type f -name 'phase-*.cycle-*.log' -print0 | sort -z)
 }
 
 rep_phase_cycles() {
@@ -579,6 +603,11 @@ rep_write_markdown() {
     else
       printf -- '- Nenhuma falha ou retomada necessaria nesta execucao.\n'
     fi
+    if [ "${#UNVERIFIED[@]}" -gt 0 ]; then
+      printf '\n## Nao verificado pelo implementador\n\n'
+      local uv
+      for uv in "${UNVERIFIED[@]}"; do printf -- '- %s\n' "$(rep_md "$uv")"; done
+    fi
     if [ -n "$pending_lessons" ]; then
       printf '\n## Licoes aprendidas (curadoria pendente)\n\n%s\n\n' "$pending_lessons"
       lessons_decision
@@ -724,6 +753,13 @@ rep_render_terminal() {
     rep_box_close "$w"
   fi
 
+  if [ "${#UNVERIFIED[@]}" -gt 0 ]; then
+    rep_box_open "$w" "NAO VERIFICADO PELO IMPLEMENTADOR"
+    local uv
+    for uv in "${UNVERIFIED[@]}"; do rep_box_line "$w" "  $uv" "$C_WARNING"; done
+    rep_box_close "$w"
+  fi
+
   if [ -n "$pending_lessons" ]; then
     printf '\nLicoes aprendidas (curadoria pendente)\n\n%s\n\n' "$pending_lessons"
     lessons_decision
@@ -736,6 +772,7 @@ rep_render_terminal() {
 main() {
   rep_load_state
   rep_load_attempts
+  rep_load_unverified
   rep_parse_tokens
   local pending_lessons
   pending_lessons="$(LESSONS_DIR="$REPO/.loop-enginner" lessons_pending)" || return 1

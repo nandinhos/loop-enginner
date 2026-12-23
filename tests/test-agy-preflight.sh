@@ -90,7 +90,6 @@ cat > "$TMP/bin/claude" <<'MOCK'
 #!/usr/bin/env bash
 printf 'claude\t-\t%s\t-\n' "$PWD" >> "$MOCK_DIR/calls"
 printf 'ok\n' > result.txt
-printf 'TASK 1: DONE\n'
 printf '%s\n' '{"type":"result","is_error":false,"result":"TASK 1: DONE"}'
 MOCK
 # Encurta so o prazo da sonda, e prova que ele existe e termina em KILL.

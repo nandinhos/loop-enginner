@@ -32,7 +32,7 @@ printf 'ok\n' > result.txt
 # Como o codex exec real: transcript (com eco da resposta) no stderr e so a
 # mensagem final no stdout.
 [ "$provider" = codex ] && printf 'codex\nTASK 1: DONE\ntokens used\n' >&2
-printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
+[ "$provider" = claude ] || printf 'LOOP-TASK 1 DONE\nTASK 1: DONE\n'
 if [ "$provider" = claude ] && [ "${MOCK_NO_RESULT:-0}" != 1 ]; then
   printf '%s\n' '{"type":"result","is_error":false,"result":"TASK 1: DONE"}'
 fi
@@ -93,7 +93,7 @@ printf 'ok: codex verify mantem o transcript no log sem duplicar o veredito\n'
 run_case claude claude --model cl-model --effort high || { cat "$TMP/run-claude.log"; fail 'run claude falhou'; }
 [ "$(args_line claude 1)" = '<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local><--model><cl-model><--effort><high><-p><PROMPT><--output-format><stream-json><--verbose>' ] \
   || fail "claude impl argv: $(args_line claude 1)"
-[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local><--model><sonnet><-p><PROMPT><--tools><Read,Glob,Grep><--output-format><text>' ] \
+[ "$(args_line claude 2)" = '<--dangerously-skip-permissions><--strict-mcp-config><--setting-sources><project,local><--model><sonnet><-p><PROMPT><--tools><Read,Glob,Grep><--output-format><stream-json><--verbose>' ] \
   || fail "claude verify argv: $(args_line claude 2)"
 ! grep -qF -- '--allowedTools' "$TMP/mock-claude/args" || fail 'claude ainda recebe --allowedTools, que nao restringe ferramentas'
 ! grep -q $'^claude\tclaudecode=1' "$TMP/mock-claude/args" || fail 'claude herdou CLAUDECODE'

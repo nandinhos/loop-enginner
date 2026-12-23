@@ -358,6 +358,10 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   trilha lista as fases com mais de um ciclo e as esperas por cota. A duração
   marcada com `(so a ultima execucao)` não inclui as tentativas anteriores,
   por falta de registro.
+  O consumo soma implementador, verificador e sessões interrompidas por cota
+  (`phase-NN.cycle-N.espera-N.log`). A seção "Nao verificado pelo
+  implementador" lista o que as sessões declararam com `LOOP-UNVERIFIED`: é
+  declaração do modelo, e a falta dela não prova que tudo foi conferido.
 - Eventos do run (`run_start`, `phase_done`, `gate_fail`, `limit_wait`,
   `provider_fallback`, `debug_start`, `supervisor_retry`, `run_paused`, …) podem chamar
   `.loop-enginner/hook.sh` — modelo em

@@ -22,6 +22,14 @@
   `history.tsv` (`limit_wait`) e aparece no relatório. Em run antigo, sem esses
   registros, a duração sai marcada como "so a ultima execucao". Achado na
   primeira tarefa real. Suíte nova: `test-report-attempts`.
+- O relatório passa a contar o custo e os tokens do verificador do Claude, que
+  agora roda com `--output-format stream-json`. O log do verify guarda só o
+  evento de resultado e o texto dele, de onde o gate 3 lê o veredito.
+- A sessão interrompida por limite de uso não perde mais o log: ele fica como
+  `phase-NN.cycle-N.espera-N.log` e entra no custo, sem contar como ciclo.
+- O implementador declara com `LOOP-UNVERIFIED` o que não conferiu executando,
+  como telas no navegador. O relatório mostra a lista; o verificador não a
+  recebe. Suíte nova dos três itens: `test-session-accounting`.
 
 ## v0.13.6 — 2026-12-16
 

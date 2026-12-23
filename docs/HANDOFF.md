@@ -10,7 +10,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
   `gacpac-ti`. Ela achou um defeito: o gate 3 reprovava toda fase com 10 tasks
   ou mais. A correção e o reforço na rodada de debug
   (`LOOP_ENGINNER_DEBUG_MODEL`) estão commitados na `dev`, sem push. O
-  relatório, que escondia reprovações e esperas, também foi corrigido.
+  relatório, que escondia reprovações e esperas, também foi corrigido, e agora
+  soma o verificador e mostra o que o implementador não conferiu.
   Resultado e evidência no STATUS.
 
 - A v0.13.6 está publicada: `main`, `origin/main` e a tag em `e5ed903`, com
@@ -32,7 +33,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 ## Próxima ação
 
 **Publicar a próxima versão**, com o ok do humano: push da `dev`, CI verde,
-promoção para a `main` e tag.
+promoção para a `main` e tag. Antes, vale um run real curto com o Claude,
+que gasta cota: o verify mudou para `stream-json` e só foi provado com mock.
 
 Para outra tarefa real, combinar antes com o humano:
 

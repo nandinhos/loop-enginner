@@ -1705,13 +1705,28 @@ Para cada item:
 - Nao pule nenhum item marcado com [ ]
 - Nao crie commits, nao troque de branch e nao altere o historico Git; o nucleo do loop cria o commit da fase.
 - Ao final, valide que toda a suite de testes da fase passa
-
-## Fase a implementar
 TASK
+    unverified_block
+    printf '\n## Fase a implementar\n'
     cat "$PHASES_DIR/$phase_file"
   } > "$prompt_file"
 
   echo "$prompt_file"
+}
+
+# O que a sessao nao conferiu vai para o relatorio (LOOP-UNVERIFIED), nunca
+# para o verificador, que julga pelo codigo.
+unverified_block() {
+  cat <<'BLOCO'
+
+## O que voce nao verificou
+Na mensagem final, declare cada resultado desta fase que voce NAO conferiu
+executando (tela aberta no navegador, clique, e-mail enviado, camera, servico
+externo). Uma linha por item, no inicio da linha, em texto simples:
+LOOP-UNVERIFIED <o que ficou sem conferir e por que>
+Teste que so le o codigo ou o HTML nao confere comportamento no navegador.
+Se conferiu tudo, nao emita o marcador.
+BLOCO
 }
 
 # Prompt de correcao: auto-contido com Debug Sistematico + causa real.
@@ -1737,6 +1752,7 @@ antes de mudar qualquer coisa.
 - Rode a suite de testes do projeto ao final e garanta que ela passa.
 INTRO
     recovery_systematic_debug_block "$gate" "$cause" "$diff_file" "$lessons_file"
+    unverified_block
     echo
     echo "## Fase a completar"
     cat "$PHASES_DIR/$phase_file"
@@ -1790,9 +1806,9 @@ nome do campo e dois-pontos. Use o formato `LOOP-LESSON <campo>: <texto>` para o
 campos tipo, sintoma, causa, correcao e prevencao, nessa ordem. O texto de cada
 campo deve ficar sem aspas duplas e sem barra invertida. No campo tipo, registre a
 classificação da causa raiz.
-
-## Fase a completar
 DEBUG
+    unverified_block
+    printf '\n## Fase a completar\n'
     cat "$PHASES_DIR/$phase_file"
   } > "$prompt_file" || return 1
 
@@ -2039,6 +2055,13 @@ wait_for_reset() {
   history_record limit_wait "${LOOP_ENGINNER_PHASE_NUM:-0}" "$(($(date +%s) - wait_start))"
 
   success "Reset provavelmente concluido. Retomando execucao."
+}
+
+# A sessao repetida reescreve o log: o da interrompida fica ao lado, para o
+# relatorio contar o consumo dela.
+keep_interrupted_log() {
+  mv -f -- "$1" "${1%.log}.espera-$LIMIT_WAITS.log" ||
+    warn "Nao foi possivel guardar o log da sessao interrompida: $1"
 }
 
 # ---------------------------------------------------------------------------
@@ -2328,6 +2351,7 @@ run_engine() {
         if [ "$stalled" -eq 0 ] && chain_reset=$(detect_usage_limit "$log_file"); then
           warn "Cadeia de fallback esgotada (${FALLBACK_PROVIDERS[*]}) por limite de uso em '$cur_provider'."
           wait_for_reset "$chain_reset"
+          keep_interrupted_log "$log_file"
           continue
         fi
         fail "Cadeia de fallback esgotada (${FALLBACK_PROVIDERS[*]}) apos falha em '$cur_provider' ($fb_reason)."
@@ -2347,6 +2371,7 @@ run_engine() {
     if fallback_result_failed "$cur_provider" "$rc" "$log_file" &&
        reset_epoch=$(detect_usage_limit "$log_file"); then
       wait_for_reset "$reset_epoch"
+      keep_interrupted_log "$log_file"
       continue
     fi
 
