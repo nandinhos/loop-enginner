@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+- Corrige o gate 3, que reprovava toda fase com 10 tasks ou mais, mesmo com
+  o verificador confirmando todas. O `awk` comparava o ID com o total como
+  texto, em que `"2"` é maior que `"12"`, e acusava IDs "duplicados, fora da
+  faixa ou vereditos inválidos". Agora compara como número. O defeito gastava
+  todos os ciclos e a rodada de debug, e o run parava em `gates_exhausted`.
+  Apareceu na primeira tarefa real, em 2026-12-22, numa fase de 12 tasks.
+  Os testes só usavam fases de 1 ou 2 tasks; `test-core-safety` ganhou casos com
+  12: todas confirmadas, uma repetida e uma fora da faixa.
+
 ## v0.13.6 — 2026-12-16
 
 Confere o modelo e o esforço do AGY antes de gastar cota.

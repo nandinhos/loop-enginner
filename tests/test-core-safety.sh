@@ -17,6 +17,9 @@ if [[ "$*" == *read-only* ]]; then
     range) printf 'TASK 99: DONE\n' ;;
     suffix) printf 'TASK 1: DONEgarbage\n' ;;
     missing) printf 'TASK 1: DONE\n' ;;
+    many) for i in {1..12}; do printf 'TASK %s: DONE\n' "$i"; done ;;
+    many-duplicate) for i in {1..11} 11; do printf 'TASK %s: DONE\n' "$i"; done ;;
+    many-range) for i in {1..11} 13; do printf 'TASK %s: DONE\n' "$i"; done ;;
     incomplete) printf 'TASK 1: INCOMPLETE - falta implementacao\n' ;;
     *) printf 'TASK 1: DONE - arquivo conferido\n' ;;
   esac
@@ -38,7 +41,8 @@ run_case() (
   local repo="$TMP/$name"
   git_init_repo "$repo"
   printf '## Phase 1: Entrega\n- [ ] Criar feature\n' > "$repo/PHASES.md"
-  if [ "$tasks" -eq 2 ]; then printf '%s\n' '- [ ] Segunda task' >> "$repo/PHASES.md"; fi
+  local i
+  for ((i = 2; i <= tasks; i++)); do printf -- '- [ ] Task %s\n' "$i" >> "$repo/PHASES.md"; done
   case "$name" in
     phase-duplicate) printf '## Phase 1: Outra\n- [ ] Outra task\n' >> "$repo/PHASES.md" ;;
     sparse) printf '## Phase 5: Entrega\n- [ ] Criar feature\n' > "$repo/PHASES.md" ;;
@@ -72,12 +76,15 @@ run_case() (
   fi
   printf 'ok: contrato %s\n' "$name"
 )
-for name in commit-rejected verify-error duplicate range suffix missing incomplete phase-duplicate autocommit branch; do
+for name in commit-rejected verify-error duplicate range suffix missing incomplete phase-duplicate autocommit branch many-duplicate many-range; do
   n=1
-  case "$name" in duplicate|missing) n=2 ;; esac
+  case "$name" in duplicate|missing) n=2 ;; many-*) n=12 ;; esac
   if ! run_case "$name" fail "$n"; then failures=$((failures + 1)); fi
 done
-for name in valid sparse; do
-  if ! run_case "$name" pass; then failures=$((failures + 1)); fi
+# Com 10 tasks ou mais, o ID tem que ser comparado como numero ("2" > "12" em texto).
+for name in valid sparse many; do
+  n=1
+  [ "$name" != many ] || n=12
+  if ! run_case "$name" pass "$n"; then failures=$((failures + 1)); fi
 done
 [ "$failures" -eq 0 ] || { printf 'FAIL: %s contratos violados\n' "$failures"; exit 1; }

@@ -30,6 +30,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
+- **Suíte (não lançado, 2026-12-23):** 74 de 74 local, saída 0 e sem
+  `PULADO`, na `dev`. Sem CI remoto. Na versão lançada:
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 73 de 73 na
   v0.13.6, com saída 0 e sem `PULADO`, local em `108e8f4`, sem as variáveis `CLAUDE*` da sessão, e no CI remoto em
   `e5ed903`, que só muda docs: run `49912107779` na `dev`, `49915052411` na
@@ -145,6 +147,21 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   evento `debug_start`, encerramento sem retomar e trilha intacta quando
   a gravação de `last-cause.txt` falha. A suíte
   `test-supervisor-report.sh` preserva a prova de retomada por trava.
+- **Gate 3 com 10 tasks ou mais (não lançado):** até a v0.13.6, toda fase
+  com 10 tasks ou mais era reprovada, mesmo com o verificador confirmando
+  todas: o ID era comparado com o total como texto. Achado em 2026-12-22 na
+  primeira tarefa real, numa fase de 12 tasks (4 reprovações seguidas e
+  `gates_exhausted`). `test-core-safety` cobre 12 tasks confirmadas, uma
+  repetida e uma fora da faixa. Com a correção, as fases 9, 10, 12 e 13 da
+  mesma tarefa, com 10 a 12 tasks, passaram.
+- **Primeira tarefa real (2026-12-22, `gacpac-ti`):** 15 de 15 fases e 120
+  tasks com o Claude Sonnet 5.6, um commit por fase; a suíte do projeto foi de
+  156 a 431 testes. O gate 3 reprovou três fases por defeito real, com a suíte
+  verde. Os gates não viram um defeito antigo na seleção de ativos da cautela,
+  numa tela refeita pela fase 11: não havia teste de clique no navegador.
+  Evidência em `~/projects/loop-enginner-audit/tarefa-real-gacpac-ti/`.
+- **Limite conhecido, defeito no próprio loop:** a rodada de debug não corrige
+  o `loop-enginner`, só o projeto-alvo. Um defeito daqui ainda para o run.
 - **Curadoria das lições de debug:** as lições pendentes e o resultado dos
   gates da rodada ficam em `.loop-enginner/state/lessons.tsv` e aparecem
   no relatório. A suíte `test-lessons.sh` exercita extração em texto e
@@ -570,7 +587,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 
 | Área | Prova automatizada | Prova real |
 |---|---|---|
-| Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety`, `test-runtime-safety`, `test-stream-watch-safety` (texto do engine não derruba o leitor do stream nem a sessão), `test-verify-prompt` (o prompt do gate 3 manda conferir o estado de task escrita como ação e mantém as barreiras de somente leitura e de desempate) | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
+| Núcleo: 4 gates, sessão nova e 1 commit por fase | `test-loop-mock`, `test-core-safety` (inclui fase de 12 tasks), `test-runtime-safety`, `test-stream-watch-safety` (texto do engine não derruba o leitor do stream nem a sessão), `test-verify-prompt` (o prompt do gate 3 manda conferir o estado de task escrita como ação e mantém as barreiras de somente leitura e de desempate) | dogfood v0.7.0 e v0.7.0-fix (`docs/dogfood/registros/`) |
 | Install/uninstall reversível, exclude entre worktrees | `test-install`, `test-install-worktree`, `test-install-exclude-manual` | — |
 | CLI e `config` fail-closed, menu com estado de login e confirmação | `test-cli-args`, `test-cli-regressions`, `test-config`, `test-cli-loader`, `test-cli-provider-facts`, `test-config-wizard`, `test-cli-tty` | `doctor`, `status`, `version` |
 | Adapters (codex, claude, agy, opencode) no contrato comum | `test-adapters-codex-claude`, `test-adapter-agy`, `test-agy-preflight`, `test-adapter-opencode`, `test-provider-*` | runs de 2 fases com os quatro (Etapa 2 e 22/11) |

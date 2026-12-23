@@ -2489,7 +2489,7 @@ gate3_independent_verify() {
 
   if ! awk -v total="$expected" '
     !/^TASK [1-9][0-9]*: (DONE|INCOMPLETE)([[:space:]].*)?$/ {bad=1; next}
-    {n=$2; sub(/:$/, "", n); if (n>total || seen[n]++) bad=1}
+    {n=$2+0; if (n>total || seen[n]++) bad=1}
     END {for(i=1;i<=total;i++) if(!seen[i]) bad=1; exit bad}
   ' <<< "$task_lines"; then
     GATE_CAUSE="O verificador emitiu IDs duplicados, fora da faixa ou vereditos invalidos; esperado exatamente 1..$expected."
