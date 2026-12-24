@@ -1725,7 +1725,7 @@ executando (tela aberta no navegador, clique, e-mail enviado, camera, servico
 externo). Uma linha por item, no inicio da linha, em texto simples:
 LOOP-UNVERIFIED <o que ficou sem conferir e por que>
 Teste que so le o codigo ou o HTML nao confere comportamento no navegador.
-Se conferiu tudo, nao emita o marcador.
+Se conferiu tudo, nao escreva essa linha, nem para dizer "nada".
 BLOCO
 }
 

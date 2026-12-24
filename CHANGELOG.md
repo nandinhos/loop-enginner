@@ -1,6 +1,9 @@
 # CHANGELOG
 
-## Não lançado
+## v0.14.0 — 2026-12-24
+
+Corrige o que a primeira tarefa real mostrou: o gate 3 em fases grandes e o que
+o relatório escondia. Traz também o reforço de modelo na rodada de debug.
 
 - Corrige o gate 3, que reprovava toda fase com 10 tasks ou mais, mesmo com
   o verificador confirmando todas. O `awk` comparava o ID com o total como
@@ -30,6 +33,9 @@
 - O implementador declara com `LOOP-UNVERIFIED` o que não conferiu executando,
   como telas no navegador. O relatório mostra a lista; o verificador não a
   recebe. Suíte nova dos três itens: `test-session-accounting`.
+- O guia e o exemplo de plano passam a dizer que comportamento de tela precisa
+  de um teste de navegador no gate 2, e o guia, que as regras de saída exigidas
+  pelo aceite ficam escritas na fase.
 
 ## v0.13.6 — 2026-12-16
 

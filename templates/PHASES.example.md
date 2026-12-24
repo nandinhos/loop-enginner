@@ -14,6 +14,8 @@ Contrato validado no preflight:
   teste); o comando, se houver, vem como instrucao para a implementacao. O
   verificador do gate 3 tem a instrucao de so ler: confere o resultado, nao
   executa;
+- comportamento de tela (clique, selecao, camera) precisa de um teste de
+  navegador no comando de teste (gate 2); ler o HTML nao prova o clique;
 - o plano pertence ao projeto e tambem pode ser usado sem o wrapper; nao inclua
   dependencias do loop no trabalho de dominio;
 - o nucleo faz o commit: a sessao nao deve criar commits nem trocar de branch.

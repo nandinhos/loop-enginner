@@ -49,6 +49,13 @@ histórico de depuração é externo e não faz parte da distribuição do wrapp
   implementação: "`ola.txt` existe e contém `ola`; crie-o com `printf`", e não
   só "execute `printf`". O verificador do gate 3 tem a instrução de só ler e
   confere o resultado; ele não executa a tarefa.
+- Comportamento de tela (clique, seleção, foco, câmera) precisa de um teste de
+  navegador que o comando do gate 2 execute. O verificador só lê, e teste que
+  confere o HTML ou chama o componente direto não prova o clique. Sem esse
+  teste, trate o critério como pendente de conferência humana: o relatório
+  lista o que o implementador declarou não ter conferido.
+- Escreva na própria fase as regras de saída que o teste de aceite exige, com
+  exemplos. O verificador reprova o que só está num script fora do repositório.
 - Uma sessão nova recebe cada fase. Inclua em cada uma objetivo, contexto,
   caminhos relevantes, limites, dependências, critérios de aceite e comando de
   verificação. Referências a documentos do projeto são bem-vindas, mas não

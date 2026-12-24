@@ -81,6 +81,7 @@ printf 'ok: custo do verificador contado e veredito lido do stream\n'
 
 # b. o que o implementador declarou, so da mensagem final e sem repeticao
 grep -qF 'LOOP-UNVERIFIED' "$MOCK_DIR/prompt-impl" || fail 'prompt de implementacao nao pede a declaracao'
+grep -qF 'nem para dizer "nada"' "$MOCK_DIR/prompt-impl" || fail 'prompt aceita declaracao vazia (o Haiku escreveu "nothing")'
 ! grep -qF 'LOOP-UNVERIFIED' "$MOCK_DIR/prompt-verify" || fail 'a declaracao chegou ao verificador'
 tem '## Nao verificado pelo implementador'
 tem '- Fase 1: telas no navegador: não abri \| nenhuma'

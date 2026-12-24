@@ -4,24 +4,19 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-23)
+## Onde estamos (2026-12-24)
 
-- A primeira tarefa real terminou em 2026-12-22, com 15 de 15 fases no
-  `gacpac-ti`. Ela achou um defeito: o gate 3 reprovava toda fase com 10 tasks
-  ou mais. A correção e o reforço na rodada de debug
-  (`LOOP_ENGINNER_DEBUG_MODEL`) estão commitados na `dev`, sem push. O
-  relatório, que escondia reprovações e esperas, também foi corrigido, e agora
-  soma o verificador e mostra o que o implementador não conferiu.
-  Resultado e evidência no STATUS.
-
-- A v0.13.6 está publicada: `main`, `origin/main` e a tag em `e5ed903`, com
-  o CI verde na `dev`, na `main` e na tag (runs no STATUS).
-- A `dev` tem a mais o registro da publicação e o trabalho não lançado, sem push.
+- A v0.14.0 está preparada na `dev`, sem push: gate 3 com 10 tasks ou mais,
+  relatório completo e reforço na rodada de debug. As provas com o Claude real
+  que faltavam foram feitas em 2026-12-24 (US$ 0,55). Resultado, limites e
+  evidência no STATUS.
+- A última versão publicada é a v0.13.6: `main`, `origin/main` e a tag em
+  `e5ed903`.
 - O [plano](arquivo/PLANO-v0.13.6.md) foi arquivado. Ele lista o que observar
   na tarefa real.
 - Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
 - Dois providers se atualizaram sozinhos, e o `doctor` avisa: Claude Code
-  2.1.348 (layout medido na 2.1.346) e AGY 1.5.32 (medido na 1.5.31). Só
+  2.1.358 (layout medido na 2.1.346) e AGY 1.6.3 (medido na 1.5.31). Só
   importa com `--isolate`, e remedir gasta cota. O Codex e o OpenCode estão
   `ok`.
 - A CLI está instalada nesta máquina: `~/.local/bin/loop-enginner` aponta
@@ -32,9 +27,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-**Publicar a próxima versão**, com o ok do humano: push da `dev`, CI verde,
-promoção para a `main` e tag. Antes, vale um run real curto com o Claude,
-que gasta cota: o verify mudou para `stream-json` e só foi provado com mock.
+**Publicar a v0.14.0**, com o ok do humano: push da `dev`, CI verde, promoção
+para a `main` por fast-forward e tag. Depois, registrar os runs do CI no STATUS.
 
 Para outra tarefa real, combinar antes com o humano:
 
@@ -48,8 +42,9 @@ Para outra tarefa real, combinar antes com o humano:
 
 ## Decisões pendentes do humano
 
-- Versão e publicação da correção do gate 3, do reforço e do relatório.
-- Push da `dev`.
+- Publicação da v0.14.0 (push da `dev`, promoção e tag).
+- Lições pendentes: a da fase 9 no `gacpac-ti` (já corrigida aqui), a manter ou
+  descartar com `loop-enginner lessons`.
 - Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o
   sandbox dele, mas um comando com `BypassSandbox=true` saiu do sandbox sem
   pedir aprovação (AGY 1.5.18, 2026-11-28; `curl` com 200). Falta provar que,

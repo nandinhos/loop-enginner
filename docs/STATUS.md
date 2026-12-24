@@ -4,7 +4,11 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.13.6, publicada em 2026-12-16 (`main` e tag em `e5ed903`):
+- **Versão:** 0.14.0, preparada em 2026-12-24 na `dev` e ainda não
+  publicada: corrige o gate 3 em fases com 10 tasks ou mais, completa o
+  relatório (tentativas, esperas, custo do verificador e o que não foi
+  conferido) e permite outro modelo só na rodada de debug. A última publicada é
+  a 0.13.6, de 2026-12-16 (`main` e tag em `e5ed903`):
   o preflight confere com a CLI do AGY o modelo e o esforço antes de qualquer
   sessão. A 0.13.5, de 2026-12-16, tira de todos os processos do
   loop as variáveis da sessão do Claude Code que o lançou, e não só das
@@ -30,8 +34,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Suíte (não lançado, 2026-12-23):** 76 de 76 local, saída 0 e sem
-  `PULADO`, na `dev`. Sem CI remoto. Na versão lançada:
+- **Suíte (v0.14.0, 2026-12-24):** 76 de 76 local, com saída 0, sem `PULADO`,
+  com o `VERSION` novo e sem as variáveis `CLAUDE*` da sessão. Falta o CI
+  remoto. Na versão publicada:
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 73 de 73 na
   v0.13.6, com saída 0 e sem `PULADO`, local em `108e8f4`, sem as variáveis `CLAUDE*` da sessão, e no CI remoto em
   `e5ed903`, que só muda docs: run `49912107779` na `dev`, `49915052411` na
@@ -147,13 +152,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   evento `debug_start`, encerramento sem retomar e trilha intacta quando
   a gravação de `last-cause.txt` falha. A suíte
   `test-supervisor-report.sh` preserva a prova de retomada por trava.
-- **Gate 3 com 10 tasks ou mais (não lançado):** até a v0.13.6, toda fase
+- **Gate 3 com 10 tasks ou mais (v0.14.0):** até a v0.13.6, toda fase
   com 10 tasks ou mais era reprovada, mesmo com o verificador confirmando
   todas: o ID era comparado com o total como texto. Achado em 2026-12-22 na
   primeira tarefa real, numa fase de 12 tasks (4 reprovações seguidas e
   `gates_exhausted`). `test-core-safety` cobre 12 tasks confirmadas, uma
   repetida e uma fora da faixa. Com a correção, as fases 9, 10, 12 e 13 da
-  mesma tarefa, com 10 a 12 tasks, passaram.
+  mesma tarefa, com 10 a 12 tasks, passaram, e também uma fase de 12 tasks com o
+  verify em `stream-json` (2026-12-24, próximos itens).
 - **Primeira tarefa real (2026-12-22, `gacpac-ti`):** 15 de 15 fases e 120
   tasks com o Claude Sonnet 5.6, um commit por fase; a suíte do projeto foi de
   156 a 431 testes. O gate 3 reprovou três fases por defeito real, com a suíte
@@ -161,7 +167,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   numa tela refeita pela fase 11: não havia teste de clique no navegador. A
   análise está em `.loop-enginner/ANALISE.md`, no projeto.
   Evidência em `~/projects/loop-enginner-audit/tarefa-real-gacpac-ti/`.
-- **Relatório com todas as tentativas (não lançado):** ciclos contados pelos
+- **Relatório com todas as tentativas (v0.14.0):** ciclos contados pelos
   logs de todas as execuções, duração somada e espera por cota registrada no
   `history.tsv`. Prova com mock em `test-report-attempts`, vermelha na versão
   anterior. Sobre a cópia do run do `gacpac-ti`, a fase 9 passou de 1 para 5
@@ -169,18 +175,27 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   aquele run não a registrou. Foi limite de cota: a saída do loop
   (`saida-loop-run3.log`, na pasta de auditoria) mostra a espera das 02:11:22
   às 04:41:01, com a cadeia de fallback vazia.
-- **Consumo completo e não verificado (não lançado):** o relatório soma o
+- **Consumo completo e não verificado (v0.14.0):** o relatório soma o
   verificador do Claude e as sessões interrompidas por cota, e lista o que o
   implementador declarou com `LOOP-UNVERIFIED`. No run do `gacpac-ti` o
   relatório mostrou US$ 13,65; pelas sessões, foram cerca de US$ 24,21 (9,64 do
   verificador e 0,92 da sessão interrompida). Prova com mock em
   `test-session-accounting`; a leitura do evento de resultado foi conferida
-  num log real. Falta um run real com o verify em `stream-json` e com o
-  marcador.
-- **Reforço na rodada de debug (não lançado):** `LOOP_ENGINNER_DEBUG_MODEL` e
+  num log real. Run real em 2026-12-24 (runner `977e88d`, Claude 2.1.358,
+  Sonnet, 12 tasks): gate 3 em 12 de 12, um só evento de resultado no log do
+  verify, custo do relatório (US$ 0,2446) igual à soma das sessões e a declaração
+  no relatório, fora do prompt do verify. Num run seguinte, o Haiku escreveu o
+  marcador para dizer "nothing"; o prompt foi ajustado, e o ajuste só tem prova
+  com mock. O log da sessão interrompida por cota também só tem prova com
+  mock. Evidência em `~/projects/loop-enginner-audit/v0.14.0-prova-claude-977e88d/`.
+- **Reforço na rodada de debug (v0.14.0):** `LOOP_ENGINNER_DEBUG_MODEL` e
   `LOOP_ENGINNER_DEBUG_EFFORT` valem só nessa rodada; a fase seguinte volta
-  ao modelo base. Prova só com mock no Claude (`test-debug-model`); falta um
-  run real que passe pela rodada e a prova nos outros providers.
+  ao modelo base. Prova com mock em `test-debug-model` e com engine real
+  no Claude (2026-12-24, vermelho plantado no gate 2, pelos registros de
+  sessão): ciclo 1 em Haiku/`medium`, debug em Sonnet/`high`, que corrigiu a
+  fase, verify e fase seguinte em Haiku/`medium`. Uma tentativa anterior foi
+  inconclusiva por falha do cenário. Falta a prova nos outros providers.
+  Evidência em `~/projects/loop-enginner-audit/v0.14.0-prova-claude-977e88d/`.
 - **Limite conhecido, defeito no próprio loop:** a rodada de debug não corrige
   o `loop-enginner`, só o projeto-alvo. Um defeito daqui ainda para o run.
 - **Curadoria das lições de debug:** as lições pendentes e o resultado dos
