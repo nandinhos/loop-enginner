@@ -6,12 +6,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-24)
 
-- A v0.14.0 está preparada na `dev`, sem push: gate 3 com 10 tasks ou mais,
-  relatório completo e reforço na rodada de debug. As provas com o Claude real
+- A v0.14.0 está publicada: `main`, `origin/main` e a tag em `21b160a`, com o
+  CI verde na `dev`, na `main` e na tag (runs no STATUS). Traz o gate 3 com 10
+  tasks ou mais, o relatório completo e o reforço na rodada de debug. As provas com o Claude real
   que faltavam foram feitas em 2026-12-24 (US$ 0,55). Resultado, limites e
   evidência no STATUS.
-- A última versão publicada é a v0.13.6: `main`, `origin/main` e a tag em
-  `e5ed903`.
+- A `dev` tem a mais só o registro da publicação, sem push.
 - O [plano](arquivo/PLANO-v0.13.6.md) foi arquivado. Ele lista o que observar
   na tarefa real.
 - Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
@@ -27,10 +27,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-**Publicar a v0.14.0**, com o ok do humano: push da `dev`, CI verde, promoção
-para a `main` por fast-forward e tag. Depois, registrar os runs do CI no STATUS.
-
-Para outra tarefa real, combinar antes com o humano:
+**Usar a v0.14.0 em outra tarefa real** e observar o que falta. Antes, combinar
+com o humano:
 
 - o projeto e a tarefa, com critérios que a suíte do projeto confira;
 - o provider e o ok de cota. Em 2026-12-16 restavam 54% da semana na conta do
@@ -42,7 +40,6 @@ Para outra tarefa real, combinar antes com o humano:
 
 ## Decisões pendentes do humano
 
-- Publicação da v0.14.0 (push da `dev`, promoção e tag).
 - Lições pendentes: a da fase 9 no `gacpac-ti` (já corrigida aqui), a manter ou
   descartar com `loop-enginner lessons`.
 - Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o

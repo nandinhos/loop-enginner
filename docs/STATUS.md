@@ -4,12 +4,11 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.14.0, preparada em 2026-12-24 na `dev` e ainda não
-  publicada: corrige o gate 3 em fases com 10 tasks ou mais, completa o
+- **Versão:** 0.14.0, publicada em 2026-12-24 (`main` e tag em `21b160a`):
+  corrige o gate 3 em fases com 10 tasks ou mais, completa o
   relatório (tentativas, esperas, custo do verificador e o que não foi
-  conferido) e permite outro modelo só na rodada de debug. A última publicada é
-  a 0.13.6, de 2026-12-16 (`main` e tag em `e5ed903`):
-  o preflight confere com a CLI do AGY o modelo e o esforço antes de qualquer
+  conferido) e permite outro modelo só na rodada de debug. A 0.13.6, de
+  2026-12-16, faz o preflight conferir com a CLI do AGY o modelo e o esforço antes de qualquer
   sessão. A 0.13.5, de 2026-12-16, tira de todos os processos do
   loop as variáveis da sessão do Claude Code que o lançou, e não só das
   sessões do Claude, e troca o rótulo "read-only" do gate 3 no painel e na
@@ -35,8 +34,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
 - **Suíte (v0.14.0, 2026-12-24):** 76 de 76 local, com saída 0, sem `PULADO`,
-  com o `VERSION` novo e sem as variáveis `CLAUDE*` da sessão. Falta o CI
-  remoto. Na versão publicada:
+  com o `VERSION` novo e sem as variáveis `CLAUDE*` da sessão, e no CI remoto
+  em `21b160a`: run `51520676022` na `dev`, `51522885204` na `main` e
+  `51522890671` na tag `v0.14.0`. Na versão anterior:
 - **Suíte:** `CI_REQUIRE_BWRAP=1 bash tests/run-tests.sh` → 73 de 73 na
   v0.13.6, com saída 0 e sem `PULADO`, local em `108e8f4`, sem as variáveis `CLAUDE*` da sessão, e no CI remoto em
   `e5ed903`, que só muda docs: run `49912107779` na `dev`, `49915052411` na
