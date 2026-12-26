@@ -124,7 +124,7 @@ adapter_claude_effort_env() {
 # Copia o stream bruto do verify para a caixa-preta, quando o destino aceita
 # escrita (sob --isolate, o .loop-enginner/ e somente leitura na sessao).
 adapter_claude_guarda_stream() {
-  if [ -n "${LOOP_ENGINNER_STREAM_RAW:-}" ] && { : >> "$LOOP_ENGINNER_STREAM_RAW"; } 2> /dev/null; then
+  if [ -n "${LOOP_ENGINNER_STREAM_RAW:-}" ] && (umask 077; : >> "$LOOP_ENGINNER_STREAM_RAW") 2> /dev/null; then
     tee -a "$LOOP_ENGINNER_STREAM_RAW"
   else
     cat

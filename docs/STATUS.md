@@ -42,7 +42,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   ferramenta, as 3 reprovações com causa e 26 lacunas, entre elas os silêncios
   de 1h 1min e 2h 32min. Suíte: 77 de 77 local, saída 0, sem `PULADO`.
   **Sem prova com engine real:** o verificador abrir as capturas, e o stream
-  bruto do verify. A primeira será o run do ciclo 4 no `gacpac-ti`.
+  bruto do verify. A primeira será o run do ciclo 4 no `gacpac-ti`. Evidência em
+  `~/projects/loop-enginner-audit/caixa-preta-2026-12-26/`.
 - **Suíte (v0.14.0, 2026-12-24):** 76 de 76 local, com saída 0, sem `PULADO`,
   com o `VERSION` novo e sem as variáveis `CLAUDE*` da sessão, e no CI remoto
   em `21b160a`: run `51520676022` na `dev`, `51522885204` na `main` e

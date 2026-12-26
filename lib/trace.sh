@@ -33,10 +33,20 @@ done
 [[ "$SILENCIO" =~ ^[0-9]+$ ]] || erro "LOOP_ENGINNER_TRACE_SILENCE invalido: $SILENCIO"
 
 cd "$ALVO" 2> /dev/null || erro "diretorio inacessivel: $ALVO"
-[ -d .loop-enginner ] || cd "$(git rev-parse --show-toplevel 2> /dev/null || printf .)"
+while [ ! -d .loop-enginner ] && [ "$PWD" != / ]; do cd ..; done
 ESTADO=.loop-enginner/state
 [ -d "$ESTADO" ] || erro "sem estado de run em $PWD"
+# Sob --isolate, ou com alerta pendente, a sessao pode ter plantado config de git:
+# como o report.sh, nenhum git roda aqui fora.
+GIT_OK=true
+dir="$PWD"
+while :; do
+  if [ -e "$dir/.loop-enginner/state/isolate.alert" ] || [ -L "$dir/.loop-enginner/state/isolate.alert" ]; then GIT_OK=false; fi
+  [ -n "$dir" ] && [ "$dir" != / ] || break
+  dir="${dir%/*}"
+done
 meta() { awk -F'\t' -v k="$1" '$1 == "META" && $2 == k { v = $3 } END { print v }' "$ESTADO/run.tsv" 2> /dev/null; }
+[ "$(meta isolate)" != bwrap ] || GIT_OK=false
 ULTIMO="$(meta logical_run)"
 [ -n "$RUN" ] || RUN="$ULTIMO"
 [[ "$RUN" =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] || erro "nenhum run encontrado"
@@ -152,12 +162,14 @@ INICIO=""
 awk -F'\t' '$5 == "historico:phase_commit" { split($6, p, "|"); print p[1] }' "$EV" > "$TMP/commits"
 FIM="$(tail -n 1 "$TMP/commits")"
 AGORA="$(date +%s)"
-if [ -n "$FIM" ] && git rev-parse -q --verify "$FIM^{commit}" > /dev/null 2>&1 &&
+if [ -n "$FIM" ] && ! $GIT_OK; then
+  novo "$AGORA" "—" "—" "—" lacuna "lista de commits não conferida: run isolado ou alerta de isolamento, e o git não roda fora do sandbox" "—"
+elif [ -n "$FIM" ] && git rev-parse -q --verify "$FIM^{commit}" > /dev/null 2>&1 &&
    git rev-parse -q --verify "$INICIO^{commit}" > /dev/null 2>&1; then
   while read -r sha quando assunto; do
     while read -r c; do case "$sha" in "$c"*) continue 2 ;; esac; done < "$TMP/commits"
     novo "$quando" "—" "—" "—" lacuna "commit ${sha:0:8} entre as fases, sem registro do loop: $assunto" "—"
-  done < <(git log --format='%H %ct %s' "$INICIO..$FIM")
+  done < <(git log --no-show-signature --format='%H %ct %s' "$INICIO..$FIM")
 elif [ -n "$FIM" ]; then
   novo "$AGORA" "—" "—" "—" lacuna "commits do run não encontrados neste repositório: a lista não foi conferida" "—"
 fi
@@ -168,7 +180,13 @@ fi
 SAIDA="$RAIZ/CAIXA-PRETA.md"
 LC_ALL=C sort -s -t "$(printf '\t')" -k1,1n "$EV" > "$TMP/ordem"
 awk -F'\t' -v run="$RUN" -v raiz="$RAIZ/" -v silencio="$SILENCIO" -v projeto="${PWD##*/}" '
-  function md(s) { gsub(/\\/, "\\\\", s); gsub(/[|]/, "\\|", s); gsub(/</, "\\&lt;", s); return s }
+  # Texto de sessao nao e confiavel: sem HTML, link, imagem nem escape de terminal.
+  function md(s) {
+    gsub(/[[:cntrl:]]/, " ", s); gsub(/&/, "\\&amp;", s); gsub(/</, "\\&lt;", s)
+    gsub(/\\/, "\\&#92;", s); gsub(/[|]/, "\\|", s); gsub(/\[/, "\\&#91;", s); gsub(/\]/, "\\&#93;", s)
+    gsub(/`/, "\\&#96;", s); gsub(/[*]/, "\\&#42;", s); gsub(/:\/\//, "\\&#58;//", s); gsub(/www[.]/, "www\\&#46;", s)
+    return s
+  }
   function quando(t) { return strftime("%d/%m %H:%M:%S", int(t)) }
   function dur(s) { s = int(s); return s >= 3600 ? int(s/3600) "h " int(s%3600/60) "min" : s >= 60 ? int(s/60) "min " s%60 "s" : s "s" }
   function elo(a) { if (a == "—" || a == "") return "—"; sub(raiz, "", a); b = a; sub(/.*\//, "", b); return "[" b "](" a ")" }
@@ -234,7 +252,7 @@ awk -F'\t' -v run="$RUN" -v raiz="$RAIZ/" -v silencio="$SILENCIO" -v projeto="${
     for (a in sabe) falta(H[sabe[a]], onde(sabe[a]), "sessão sem fim registrado (" a ")")
     for (k in maxc) { split(k, p, SUBSEP); for (c = 1; c < maxc[k]; c++) if (!((p[1], p[2], c) in temcausa)) falta(visto[p[1], p[2], c], "fase " p[2] ", ciclo " c, "ciclo seguido de outro sem causa registrada") }
 
-    print "# Caixa-preta — " projeto "\n"
+    print "# Caixa-preta — " md(projeto) "\n"
     print "Run `" run "`, de " quando(ini) " a " quando(fim) " (" dur(fim - ini) ").\n"
     print "| Medida | Valor |\n|---|---|"
     print "| Fases com commit / vistas | " length(com) " / " nf " |"
@@ -278,7 +296,10 @@ awk -F'\t' -v run="$RUN" -v raiz="$RAIZ/" -v silencio="$SILENCIO" -v projeto="${
   cat "$TMP/md"
   printf '\n## Capturas de tela\n\n'
   achou=0
-  while IFS= read -r -d '' f; do achou=1; printf -- '- [%s](%s)\n' "${f#"$RAIZ"/}" "${f#"$RAIZ"/}"; done \
+  while IFS= read -r -d '' f; do
+    achou=1
+    [[ "$f" =~ ^[a-zA-Z0-9._/-]+$ ]] || { printf -- '- captura com nome fora do padrão, não listada\n'; continue; }
+    printf -- '- [%s](%s)\n' "${f#"$RAIZ"/}" "${f#"$RAIZ"/}"; done \
     < <(find "$RAIZ" -path '*.evidencias/*' -name '*.png' -print0 | sort -z)
   [ "$achou" = 1 ] || printf 'Nenhuma.\n'
   printf '\nConferir a integridade: `cd %s && sha256sum -c SHA256SUMS`\n' "$RAIZ"

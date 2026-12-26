@@ -15,6 +15,9 @@
 - O gate 2 recebe `LOOP_ENGINNER_EVIDENCE_DIR`, uma pasta por ciclo para capturas
   de tela. O verificador recebe a lista e a ordem de abrir as imagens: tela de
   login, erro ou página vazia reprovam a task, mesmo com resposta 200.
+- O `trace` não roda git quando o run foi isolado ou há alerta de isolamento, e
+  neutraliza link, imagem e HTML vindos das sessões. Só nome de captura simples
+  entra no prompt do verificador, e o stream dele fica legível só pelo dono.
 - Parada que depende do humano vira evento com o motivo (`parada_humana`).
 - O hook recebe `LOOP_ENGINNER_PHASE_ATTEMPT=1` no `phase_start`; antes vinha o
   ciclo da fase anterior.
