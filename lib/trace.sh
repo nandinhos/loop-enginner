@@ -59,6 +59,14 @@ ULTIMO="$(meta logical_run)"
 RAIZ=".loop-enginner/logs/$RUN"
 [ -d "$RAIZ" ] || erro "sem logs do run $RUN"
 DIARIO="$RAIZ/diario.tsv"
+# Nenhum link nas pastas de trabalho, nem nos arquivos lidos ou gravados: um
+# link plantado levaria a leitura ou a escrita para fora do alvo.
+for p in .loop-enginner "$ESTADO" .loop-enginner/logs "$RAIZ" "$RAIZ/estado" .loop-enginner/lessons.tsv; do
+  [ ! -L "$p" ] || erro "$p e um link simbolico; recusado"
+done
+link="$(find "$ESTADO" "$RAIZ" -maxdepth 2 -type l ! -name isolate.alert -print -quit)"
+[ -z "$link" ] || erro "$link e um link simbolico; recusado"
+git_seguro() { GIT_NO_LAZY_FETCH=1 git -c safe.bareRepository=explicit "$@"; }
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -167,15 +175,16 @@ INICIO=""
 [ -n "$INICIO" ] || INICIO="$(awk -F'\t' '$6 == "execucao_inicio" { if (match($7, /HEAD [0-9a-f]+/)) { print substr($7, RSTART + 5, RLENGTH - 5); exit } }' "$DIARIO" 2> /dev/null || true)"
 awk -F'\t' '$5 == "historico:phase_commit" { split($6, p, "|"); print p[1] }' "$EV" > "$TMP/commits"
 FIM="$(tail -n 1 "$TMP/commits")"
+[[ "$FIM" =~ ^[0-9a-f]{7,64}$ && "$INICIO" =~ ^[0-9a-f]{7,64}$ ]] || INICIO=""
 AGORA="$(awk -F'\t' '$1 > m { m = $1 } END { printf "%d", m }' "$EV")"
 if [ -n "$FIM" ] && ! $GIT_OK; then
   novo "$AGORA" "—" "—" "—" lacuna "lista de commits não conferida: run isolado, alerta de isolamento ou pasta dentro de outro alvo do loop, e o git não roda fora do sandbox" "—"
-elif [ -n "$FIM" ] && git rev-parse -q --verify "$FIM^{commit}" > /dev/null 2>&1 &&
-   git rev-parse -q --verify "$INICIO^{commit}" > /dev/null 2>&1; then
+elif [ -n "$FIM" ] && [ -n "$INICIO" ] && git_seguro rev-parse -q --verify "$FIM^{commit}" > /dev/null 2>&1 &&
+   git_seguro rev-parse -q --verify "$INICIO^{commit}" > /dev/null 2>&1; then
   while read -r sha quando assunto; do
     while read -r c; do case "$sha" in "$c"*) continue 2 ;; esac; done < "$TMP/commits"
     novo "$quando" "—" "—" "—" lacuna "commit ${sha:0:8} entre as fases, sem registro do loop: $assunto" "—"
-  done < <(git -c safe.bareRepository=explicit log --no-show-signature --format='%H %ct %s' "$INICIO..$FIM")
+  done < <(git_seguro log --no-show-signature --format='%H %ct %s' "$INICIO..$FIM")
 elif [ -n "$FIM" ]; then
   novo "$AGORA" "—" "—" "—" lacuna "commits do run não encontrados neste repositório: a lista não foi conferida" "—"
 fi

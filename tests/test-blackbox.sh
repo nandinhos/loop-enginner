@@ -140,6 +140,22 @@ nao_tem '[a](b)'; nao_tem '<i>'; nao_tem '![x]'; nao_tem '../fora'
 tem 'evento_invalido'
 printf 'ok: sob isolamento ou alerta, o trace nao executa git\n'
 
+# b3. link plantado no lugar de saida, de estado ou de pasta: recusa, e nada fora muda
+printf 'intacto\n' > "$TMP/fora"
+cp "$TMP/run.tsv" "$repo/.loop-enginner/state/run.tsv"
+for alvo in "$(raiz)/CAIXA-PRETA.md" "$(raiz)/SHA256SUMS" "$(raiz)/estado/run.tsv" "$repo/.loop-enginner/state/report.md" "$(raiz)/estado"; do
+  mv "$alvo" "$TMP/guardado"
+  ln -s "$TMP/fora" "$alvo"
+  bash "$ROOT/lib/trace.sh" --target "$repo" > "$repo-link.log" 2>&1 && fail "trace seguiu link em $alvo"
+  grep -qF 'link simbolico' "$repo-link.log" || { cat "$repo-link.log"; fail 'recusa de link sem o motivo'; }
+  rm "$alvo"
+  mv "$TMP/guardado" "$alvo"
+done
+[ "$(cat "$TMP/fora")" = intacto ] || fail 'trace escreveu fora do alvo'
+grep -vE '^git_seguro\(\)|^ *#' "$ROOT/lib/trace.sh" | grep -E '(^|[ (&!])git (-|log|rev-parse|show|diff|status)' && fail 'git fora de git_seguro'
+bash "$ROOT/lib/trace.sh" --target "$repo" > /dev/null || fail 'trace nao voltou a funcionar sem os links'
+printf 'ok: trace recusa link simbolico e todo git passa pela mesma protecao\n'
+
 # c. gate 3 reprova, debug corrige: causa, tratamento e commit na mesma linha
 novo debug reprova
 rodar --max-cycles 1 --debug-rounds 1 || { cat "$repo.log"; fail 'run com debug falhou'; }
