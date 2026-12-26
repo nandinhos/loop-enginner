@@ -42,6 +42,10 @@ GIT_OK=true
 dir="$PWD"
 while :; do
   if [ -e "$dir/.loop-enginner/state/isolate.alert" ] || [ -L "$dir/.loop-enginner/state/isolate.alert" ]; then GIT_OK=false; fi
+  # Pasta aninhada num run isolado pode ter sido plantada pela sessao.
+  if [ "$dir" != "$PWD" ] && grep -qsE $'^META\tisolate\tbwrap$' "$dir/.loop-enginner/state/run.tsv"; then
+    erro "$PWD fica dentro do run isolado de $dir; use --target $dir"
+  fi
   [ -n "$dir" ] && [ "$dir" != / ] || break
   dir="${dir%/*}"
 done
@@ -161,7 +165,7 @@ INICIO=""
 [ -n "$INICIO" ] || INICIO="$(awk -F'\t' '$6 == "execucao_inicio" { if (match($7, /HEAD [0-9a-f]+/)) { print substr($7, RSTART + 5, RLENGTH - 5); exit } }' "$DIARIO" 2> /dev/null || true)"
 awk -F'\t' '$5 == "historico:phase_commit" { split($6, p, "|"); print p[1] }' "$EV" > "$TMP/commits"
 FIM="$(tail -n 1 "$TMP/commits")"
-AGORA="$(date +%s)"
+AGORA="$(awk -F'\t' '$1 > m { m = $1 } END { printf "%d", m }' "$EV")"
 if [ -n "$FIM" ] && ! $GIT_OK; then
   novo "$AGORA" "—" "—" "—" lacuna "lista de commits não conferida: run isolado ou alerta de isolamento, e o git não roda fora do sandbox" "—"
 elif [ -n "$FIM" ] && git rev-parse -q --verify "$FIM^{commit}" > /dev/null 2>&1 &&
@@ -227,7 +231,14 @@ awk -F'\t' -v run="$RUN" -v raiz="$RAIZ/" -v silencio="$SILENCIO" -v projeto="${
   }
   # Vazio, um nome so vira lista se nascer lista.
   BEGIN { split("", com); split("", tem); split("", lac); split("", aberta); split("", sabe); split("", maxc); split("", temcausa) }
-  { H[NR] = $1; X[NR] = $2; F[NR] = $3; C[NR] = $4; T[NR] = $5; D[NR] = $6; A[NR] = $7; cont[$5]++ }
+  {
+    if ($3 !~ /^[0-9]+$/) $3 = "—"
+    if ($4 !~ /^[0-9]+$/) $4 = "—"
+    if ($5 !~ /^[a-z0-9_:]+$/) $5 = "evento_invalido"
+    if ($7 !~ /^[a-zA-Z0-9._\/-]+$/ || $7 ~ /[.][.]/) $7 = "—"
+    if ($5 == "historico:phase_commit" && $6 !~ /^[0-9a-f]+[|]/) $6 = "?|" $6
+    H[NR] = $1 + 0; X[NR] = md($2); F[NR] = $3; C[NR] = $4; T[NR] = $5; D[NR] = $6; A[NR] = $7; cont[$5]++
+  }
   END {
     ini = H[1]; fim = H[NR]
     for (i = 1; i <= NR; i++) {

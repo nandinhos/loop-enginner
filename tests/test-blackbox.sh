@@ -120,6 +120,18 @@ for caso in bwrap alerta; do
   [ ! -e "$TMP/git-rodou" ] || fail "git rodou no host ($caso)"
   tem 'lista de commits não conferida'
 done
+rm "$repo/.loop-enginner/state/isolate.alert"
+printf 'META\tisolate\tbwrap\n' >> "$repo/.loop-enginner/state/run.tsv"
+mkdir -p "$repo/sub"
+cp -r "$repo/.loop-enginner" "$repo/sub/"
+cp "$TMP/run.tsv" "$repo/sub/.loop-enginner/state/run.tsv"
+bash "$ROOT/lib/trace.sh" --target "$repo/sub" > "$repo-sub.log" 2>&1 && fail 'trace aceitou pasta aninhada em run isolado'
+grep -qF 'dentro do run isolado' "$repo-sub.log" || fail 'recusa sem o motivo'
+printf '1.0\tloop\te\t[a](b)\t<i>\t![x](y)\td\t../../fora\n' >> "$(raiz)/diario.tsv"
+bash "$ROOT/lib/trace.sh" --target "$repo" > /dev/null
+[ "$(md | grep -c 'silêncio de')" = 1 ] || { md; fail 'lacuna do proprio trace virou silencio do run'; }
+nao_tem '[a](b)'; nao_tem '<i>'; nao_tem '![x]'; nao_tem '../fora'
+tem 'evento_invalido'
 printf 'ok: sob isolamento ou alerta, o trace nao executa git\n'
 
 # c. gate 3 reprova, debug corrige: causa, tratamento e commit na mesma linha

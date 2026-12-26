@@ -32,9 +32,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
 1. `bash .loop-enginner/visual/prontidao.sh .loop-enginner/PHASES-ciclo4-run1.md --completo`
    tem que terminar em `PRONTO`. Em 2026-12-26 faltavam a branch
    `feature/ciclo-4` e o contrato no Git.
-2. Entregar o comando do `watch` e lançar sem as variáveis da sessão, com
+2. O gate chama `~/.local/share/gacpac-ti-gate/guarda.sh`, que restaura o
+   aparato visual se uma sessão o mudar. Mudança de propósito: `--atualiza`.
+3. Entregar o comando do `watch` e lançar sem as variáveis da sessão, com
    `BASH_DEFAULT_TIMEOUT_MS=600000`: o gate 2 leva mais que os 2 min padrão.
-3. No fim, ler o `CAIXA-PRETA.md` e conferir nele o que ainda não tem prova real:
+4. No fim, ler o `CAIXA-PRETA.md` e conferir nele o que ainda não tem prova real:
    o verificador abriu as capturas, e o stream do verify ficou guardado.
 
 ## Decisões pendentes do humano
