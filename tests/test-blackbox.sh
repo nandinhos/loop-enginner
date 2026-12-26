@@ -127,6 +127,12 @@ cp -r "$repo/.loop-enginner" "$repo/sub/"
 cp "$TMP/run.tsv" "$repo/sub/.loop-enginner/state/run.tsv"
 bash "$ROOT/lib/trace.sh" --target "$repo/sub" > "$repo-sub.log" 2>&1 && fail 'trace aceitou pasta aninhada em run isolado'
 grep -qF 'dentro do run isolado' "$repo-sub.log" || fail 'recusa sem o motivo'
+ln -s "$repo/sub" "$TMP/atalho"
+bash "$ROOT/lib/trace.sh" --target "$TMP/atalho" > "$repo-sub.log" 2>&1 && fail 'link simbolico contornou a recusa'
+cp "$TMP/run.tsv" "$repo/.loop-enginner/state/run.tsv"
+rm "$TMP/git-rodou" 2> /dev/null || true
+PATH="$TMP/espia:$PATH" bash "$ROOT/lib/trace.sh" --target "$TMP/atalho" > /dev/null
+[ ! -e "$TMP/git-rodou" ] || fail 'git rodou em pasta aninhada'
 printf '1.0\tloop\te\t[a](b)\t<i>\t![x](y)\td\t../../fora\n' >> "$(raiz)/diario.tsv"
 bash "$ROOT/lib/trace.sh" --target "$repo" > /dev/null
 [ "$(md | grep -c 'silêncio de')" = 1 ] || { md; fail 'lacuna do proprio trace virou silencio do run'; }

@@ -32,7 +32,7 @@ EOF
 done
 [[ "$SILENCIO" =~ ^[0-9]+$ ]] || erro "LOOP_ENGINNER_TRACE_SILENCE invalido: $SILENCIO"
 
-cd "$ALVO" 2> /dev/null || erro "diretorio inacessivel: $ALVO"
+cd -P -- "$ALVO" 2> /dev/null || erro "diretorio inacessivel: $ALVO"
 while [ ! -d .loop-enginner ] && [ "$PWD" != / ]; do cd ..; done
 ESTADO=.loop-enginner/state
 [ -d "$ESTADO" ] || erro "sem estado de run em $PWD"
@@ -42,7 +42,9 @@ GIT_OK=true
 dir="$PWD"
 while :; do
   if [ -e "$dir/.loop-enginner/state/isolate.alert" ] || [ -L "$dir/.loop-enginner/state/isolate.alert" ]; then GIT_OK=false; fi
-  # Pasta aninhada num run isolado pode ter sido plantada pela sessao.
+  # Pasta aninhada em outro alvo do loop pode ter sido plantada por uma sessao
+  # isolada, mesmo que o ultimo run de la nao seja isolado: sem git. Se for, recusa.
+  if [ "$dir" != "$PWD" ] && [ -d "$dir/.loop-enginner/state" ]; then GIT_OK=false; fi
   if [ "$dir" != "$PWD" ] && grep -qsE $'^META\tisolate\tbwrap$' "$dir/.loop-enginner/state/run.tsv"; then
     erro "$PWD fica dentro do run isolado de $dir; use --target $dir"
   fi
@@ -167,13 +169,13 @@ awk -F'\t' '$5 == "historico:phase_commit" { split($6, p, "|"); print p[1] }' "$
 FIM="$(tail -n 1 "$TMP/commits")"
 AGORA="$(awk -F'\t' '$1 > m { m = $1 } END { printf "%d", m }' "$EV")"
 if [ -n "$FIM" ] && ! $GIT_OK; then
-  novo "$AGORA" "—" "—" "—" lacuna "lista de commits não conferida: run isolado ou alerta de isolamento, e o git não roda fora do sandbox" "—"
+  novo "$AGORA" "—" "—" "—" lacuna "lista de commits não conferida: run isolado, alerta de isolamento ou pasta dentro de outro alvo do loop, e o git não roda fora do sandbox" "—"
 elif [ -n "$FIM" ] && git rev-parse -q --verify "$FIM^{commit}" > /dev/null 2>&1 &&
    git rev-parse -q --verify "$INICIO^{commit}" > /dev/null 2>&1; then
   while read -r sha quando assunto; do
     while read -r c; do case "$sha" in "$c"*) continue 2 ;; esac; done < "$TMP/commits"
     novo "$quando" "—" "—" "—" lacuna "commit ${sha:0:8} entre as fases, sem registro do loop: $assunto" "—"
-  done < <(git log --no-show-signature --format='%H %ct %s' "$INICIO..$FIM")
+  done < <(git -c safe.bareRepository=explicit log --no-show-signature --format='%H %ct %s' "$INICIO..$FIM")
 elif [ -n "$FIM" ]; then
   novo "$AGORA" "—" "—" "—" lacuna "commits do run não encontrados neste repositório: a lista não foi conferida" "—"
 fi
