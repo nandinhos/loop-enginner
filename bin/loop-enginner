@@ -13,6 +13,7 @@
 #   pause      solicita pausa graciosa ao fim da fase/ciclo atual
 #   supervise  executa explicitamente via monitor de continuidade (lib/supervisor.sh)
 #   report     gera e exibe o relatorio pos-execucao (lib/report.sh)
+#   trace      monta a rota completa do run, a caixa-preta (lib/trace.sh)
 #   watch      abre o painel (lib/loop-watch.sh)
 #   status     mostra instalacao, engines e estado do ultimo run
 #   doctor     checa pre-requisitos da maquina
@@ -71,6 +72,7 @@ Uso:
   loop-enginner pause [--target DIR] [--cancel]
   loop-enginner supervise [opcoes do loop] [PHASES.md]
   loop-enginner report [--target DIR] [--md] [--no-color]
+  loop-enginner trace [--target DIR] [--run RUN] [--md]
   loop-enginner lessons [--target DIR] [list | keep ID... | discard ID...]
   loop-enginner watch [opcoes do painel]
   loop-enginner status [--target DIR]
@@ -889,6 +891,11 @@ cmd_supervise() {
     exec bash "$LIB_DIR/supervisor.sh" "$@"
 }
 
+cmd_trace() {
+  require_lib trace.sh
+  exec bash "$LIB_DIR/trace.sh" "$@"
+}
+
 cmd_report() {
   require_lib report.sh
   exec bash "$LIB_DIR/report.sh" "$@"
@@ -1042,7 +1049,7 @@ cmd_doctor() {
   check bash bash --version
   check git git --version
   local f adapter
-  for f in loop.sh fallback.sh recovery.sh supervisor.sh report.sh loop-watch.sh; do
+  for f in loop.sh fallback.sh recovery.sh supervisor.sh report.sh trace.sh loop-watch.sh; do
     case "$f" in
       fallback.sh|recovery.sh) check "lib/$f presente" test -f "$LIB_DIR/$f" ;;
       *)                       check "lib/$f executavel" test -x "$LIB_DIR/$f" ;;
@@ -1128,6 +1135,7 @@ main() {
     pause)     shift; cmd_pause "$@" ;;
     supervise) shift; cmd_supervise "$@" ;;
     report)    shift; cmd_report "$@" ;;
+    trace)     shift; cmd_trace "$@" ;;
     lessons)   shift; cmd_lessons "$@" ;;
     watch)     shift; cmd_watch "$@" ;;
     status)    shift; cmd_status "$@" ;;

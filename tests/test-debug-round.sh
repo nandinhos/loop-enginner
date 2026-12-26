@@ -71,7 +71,7 @@ run_case sucesso --max-cycles 2 --no-supervise || { cat "$LOG"; fail 'rodada dev
 assert_calls 3
 assert git -C "$REPO" cat-file -e HEAD:ok.txt
 assert awk -F '\t' '$2 == "phase_commit" && $4 ~ /[|]3$/ { ok = 1 } END { exit !ok }' "$STATE/history.tsv"
-mapfile -t prompts < <(find "$REPO/.loop-enginner" -name '*.cycle-*.txt')
+mapfile -t prompts < <(find "$REPO/.loop-enginner" -name '*.cycle-*.txt' ! -name '*.prompt.txt')
 [ "${#prompts[@]}" -eq 3 ] || fail 'esperados tres prompts'
 prompt=$(find "$REPO/.loop-enginner" -name 'phase-01.cycle-3.txt')
 for trecho in '## Trilha completa das causas' '### Ciclo 1 — gate 0' '### Ciclo 2 — gate 0' \

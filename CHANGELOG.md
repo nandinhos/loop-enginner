@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## Não lançado
+
+- Caixa-preta do run: um diário só-acréscimo (`diario.tsv`, na pasta de logs do
+  run) grava na hora cada gate, sessão, espera, troca de provider, retomada,
+  parada e a narração do loop, e sobrevive a um KILL. O comando novo
+  `loop-enginner trace` junta o diário, os passos de cada sessão, as causas e os
+  commits em `CAIXA-PRETA.md`: cada erro aparece com o tratamento e o desfecho.
+  Roda também sozinho no fim do run. Log, sessão ou commit sem registro, e
+  silêncio de mais de 15 minutos, saem como lacuna. A pasta leva a cópia do
+  estado e os hashes. Suíte nova: `test-blackbox`.
+- Prompt, causa de cada reprovação, plano e stream bruto do verificador do Claude
+  ficam guardados por ciclo; antes, o ciclo ou o run seguinte os reescrevia.
+- O gate 2 recebe `LOOP_ENGINNER_EVIDENCE_DIR`, uma pasta por ciclo para capturas
+  de tela. O verificador recebe a lista e a ordem de abrir as imagens: tela de
+  login, erro ou página vazia reprovam a task, mesmo com resposta 200.
+- Parada que depende do humano vira evento com o motivo (`parada_humana`).
+- O hook recebe `LOOP_ENGINNER_PHASE_ATTEMPT=1` no `phase_start`; antes vinha o
+  ciclo da fase anterior.
+
 ## v0.14.0 — 2026-12-24
 
 Corrige o que a primeira tarefa real mostrou: o gate 3 em fases grandes e o que

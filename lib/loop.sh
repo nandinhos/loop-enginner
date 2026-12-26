@@ -279,6 +279,9 @@ source "$LOOP_HOME_DIR/lib/recovery.sh"
 # shellcheck source=/dev/null
 source "$LOOP_HOME_DIR/lib/lessons.sh"
 
+# shellcheck source=lib/blackbox.sh
+source "$LOOP_HOME_DIR/lib/blackbox.sh"
+
 ACTIVE_WATCHDOG_PID=""
 ACTIVE_WATCHDOG_STAMP=""
 ACTIVE_CHILD_PID=""
@@ -308,10 +311,10 @@ LOG_SINK=""
 
 emit() { if [ -n "$LOG_SINK" ]; then echo -e "$1" >> "$LOG_SINK"; else echo -e "$1"; fi; }
 
-log()     { emit "${BLUE}[$(date '+%H:%M:%S')]${NC} $1"; }
-success() { emit "${GREEN}[$(date '+%H:%M:%S')] $1${NC}"; }
-warn()    { emit "${YELLOW}[$(date '+%H:%M:%S')] $1${NC}"; }
-fail()    { emit "${RED}[$(date '+%H:%M:%S')] $1${NC}"; }
+log()     { bb log "$1"; emit "${BLUE}[$(date '+%H:%M:%S')]${NC} $1"; }
+success() { bb log "$1"; emit "${GREEN}[$(date '+%H:%M:%S')] $1${NC}"; }
+warn()    { bb aviso "$1"; emit "${YELLOW}[$(date '+%H:%M:%S')] $1${NC}"; }
+fail()    { bb erro "$1"; emit "${RED}[$(date '+%H:%M:%S')] $1${NC}"; }
 
 format_duration() {
   local total_seconds=$1
@@ -367,6 +370,7 @@ resolve_hook() {
 
 emit_hook() (
   recovery_close_lock_fd
+  bb "$1" "${2:-}"
   [ -n "$HOOK_BIN" ] || return 0
 
   local event="$1" detail="${2:-}"
@@ -968,6 +972,7 @@ history_record() {
   local event="$1" phase="$2" detail="${3:-}"
   mkdir -p "$STATE_DIR"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "$event" "$phase" "$detail" "${META[plan]:-}" "${META[logical_run]:-}" "${META[run]:-}" >> "$HISTORY_FILE"
+  bb "historico:$event" "$detail"
 }
 
 # --from N tambem limpa do progresso as fases >= N (re-rodar de proposito).
@@ -1079,6 +1084,13 @@ state_sync_provider() {
   META[verify_effort]="$(fallback_provider_meta "$cur" verify_effort)"
 }
 
+# Versao do runner que executou: VERSION e, num clone Git, o commit.
+blackbox_runner() {
+  local sha
+  sha="$(git -C "$LOOP_HOME_DIR" rev-parse --short=12 HEAD 2> /dev/null)" || sha="sem git"
+  printf '%s (%s)' "$(tr -d '[:space:]' < "$LOOP_HOME_DIR/VERSION" 2> /dev/null)" "$sha"
+}
+
 state_init() {
   mkdir -p "$STATE_DIR"
   : > "$LIVE_STATE"
@@ -1147,6 +1159,11 @@ state_init() {
     [last_error]=""
     [note]=""
   )
+
+  bb_abre ".loop-enginner/logs/$logical" "$attempt"
+  bb_guarda "$INPUT_FILE" "$LOG_DIR/plano.md"
+  bb execucao_inicio "runner $(blackbox_runner) · HEAD ${start_head:0:12} → $(git rev-parse --short=12 HEAD) · branch ${META[branch]} · plano $plan · engine $ENGINE · cadeia $fb_chain · modelo ${META[model]} · esforço ${META[reasoning_effort]} · verificador ${META[verify_model]} · ciclos $MAX_CYCLES · debug $DEBUG_ROUNDS (${LOOP_ENGINNER_DEBUG_MODEL:-modelo base}) · retomada $RESUME" "$LOG_DIR/plano.md"
+  bb comando_de_teste "${TEST_CMD:-nenhum}"
 
   local file num title i t gates
   local -A prior_titles=() prior_gates=()
@@ -1219,6 +1236,7 @@ state_gate() {
   PH_GATES[$num]="${g[*]}"
   META[gate]="G$idx"
   state_flush
+  bb gate "G$idx $val"
 }
 
 state_phase_begin() {
@@ -1839,6 +1857,26 @@ verify_gate2_log_line() {
   fi
 }
 
+gate2_evidence_dir() {
+  local dir="${1%.log}.evidencias"
+  case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac
+  printf '%s' "$dir"
+}
+
+# Capturas de tela que o gate 2 deixou neste ciclo. Resposta 200 nao prova que
+# a tela abriu: quem confere a imagem e o verificador.
+verify_evidence_line() {
+  local dir
+  dir="$(gate2_evidence_dir "$(gate2_log_path "$1" "$2")")"
+  [ -n "$(find "$dir" -type f -name '*.png' -print -quit 2> /dev/null)" ] || return 0
+  printf '%s\n' '- Capturas de tela que o gate 2 fez neste ciclo, fora do Git. ABRA com a' \
+    '  ferramenta de leitura as das telas que esta fase cria ou altera, e o mosaico,' \
+    '  se houver. Pagina de login no lugar da tela, mensagem de erro, tela vazia,' \
+    '  texto ilegivel ou layout quebrado reprovam a task que trata daquela tela;' \
+    '  diga qual imagem e o que aparece nela. Codigo de resposta 200 nao basta.'
+  find "$dir" -type f -name '*.png' | sort | sed 's/.*/  - `&`/'
+}
+
 # Arquivo com o estado da arvore antes do commit da fase, para o verificador.
 # A extensao .diff o deixa fora dos globs phase-*.log do relatorio, do painel
 # e do supervisor.
@@ -1921,6 +1959,7 @@ Execucao (headless — leia com atencao):
 VERIFY
     verify_gate2_log_line "$phase_file" "$cycle"
     verify_changes_line "$phase_file" "$cycle"
+    verify_evidence_line "$phase_file" "$cycle"
     cat <<'VERIFY'
 - Emitir as linhas TASK e a ULTIMA coisa que voce faz e e OBRIGATORIO. Terminar o
   turno sem elas reprova a fase, mesmo que o codigo esteja correto. Se ficou sem
@@ -2282,6 +2321,23 @@ run_engine() {
 
     isolate_arm "sessao $mode de $cur_provider"
 
+    # Caixa-preta: o prompt desta sessao ao lado do log dela (o diretorio de
+    # prompts e reescrito a cada run) e o stream bruto do verificador, de que o
+    # log so guarda o resultado. As extensoes ficam fora dos globs *.log.
+    local bb_modelo bb_esforco bb_inicio
+    bb_guarda "$prompt_file" "${log_file%.log}.prompt.txt"
+    if [ "$mode" = verify ]; then
+      export LOOP_ENGINNER_STREAM_RAW="${log_file%.log}.stream.jsonl"
+      bb_modelo="$eff_verify_model"
+      bb_esforco="$(fallback_provider_meta "$cur_provider" verify_effort)"
+    else
+      unset LOOP_ENGINNER_STREAM_RAW
+      bb_modelo="$(fallback_provider_meta "$cur_provider" model)"
+      bb_esforco="$(fallback_provider_meta "$cur_provider" reasoning_effort)"
+    fi
+    bb_inicio=$(date +%s)
+    bb sessao_inicio "$mode · $cur_provider · modelo ${bb_modelo:-—} · esforço ${bb_esforco:-—}" "$log_file"
+
     local rc=0 stalled=0 stamp="" wd_pid="" pid_file="" wd_limit
     if fallback_watchdog_active_for "$cur_provider"; then
       stamp="$(mktemp -u)"
@@ -2317,6 +2373,7 @@ run_engine() {
     fi
 
     isolate_guard "sessao $mode de $cur_provider"
+    bb sessao_fim "$mode · $cur_provider · saída $rc · $(($(date +%s) - bb_inicio))s" "$log_file"
 
     if [ -n "$wd_pid" ]; then
       fallback_watchdog_stop "$wd_pid" "$stamp"
@@ -2439,6 +2496,11 @@ gate2_tests_pass() {
 
   log "Gate 2 — rodando a suite do projeto: $TEST_CMD"
   local rc=0
+  # Pasta para o comando de teste deixar capturas de tela deste ciclo. O
+  # verificador recebe a lista (verify_evidence_line); vazia, ela some.
+  local -x LOOP_ENGINNER_EVIDENCE_DIR
+  LOOP_ENGINNER_EVIDENCE_DIR="$(gate2_evidence_dir "$test_log")"
+  mkdir -p "$LOOP_ENGINNER_EVIDENCE_DIR" || true
   # < /dev/null: sail test (docker compose exec) anexa stdin e consumiria o
   # stream de quem chamou, alem de poder travar esperando input.
   if [ -n "$ISOLATE_MODE" ]; then
@@ -2449,6 +2511,8 @@ gate2_tests_pass() {
   else
     (recovery_close_lock_fd; exec bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
   fi
+  rmdir "$LOOP_ENGINNER_EVIDENCE_DIR" 2> /dev/null || true
+  bb gate2_fim "saída $rc" "$test_log"
   printf '\nLOOP-ENGINNER-GATE2 exit=%s\n' "$rc" >> "$test_log" || {
     GATE_CAUSE="Nao foi possivel registrar o resultado do Gate 2 em $test_log."
     return 1
@@ -2603,6 +2667,7 @@ run_phase() {
   export LOOP_ENGINNER_PHASE_TITLE="$phase_title"
   export LOOP_ENGINNER_PHASE_NUM="$phase_num"
   export LOOP_ENGINNER_PHASE_TOTAL="$total"
+  export LOOP_ENGINNER_PHASE_ATTEMPT=1
   CURRENT_PHASE_FILE="$phase_file"
 
   LIMIT_WAITS=0
@@ -2803,6 +2868,15 @@ run_phase() {
         state_phase_end "$phase_num" failed
         return 1
       fi
+      # O proximo vermelho reescreve last-cause.txt: cada causa fica no seu ciclo.
+      local bb_causa="$LOG_DIR/${phase_file%.md}.causa-${cycle}.txt"
+      bb_guarda "$cause_file" "$bb_causa"
+      # Primeira linha e o fim da saida, onde o erro costuma estar.
+      bb causa "$LAST_GATE: $(awk 'NF { n++; l[n] = $0 } END {
+        printf "%s", substr(l[1], 1, 200)
+        if (n > 1) printf " …"
+        for (i = (n > 4 ? n - 2 : 2); i <= n; i++) printf " %s", substr(l[i], 1, 200)
+      }' "$cause_file")" "$bb_causa"
       if ! {
         printf '### Ciclo %s — %s\n' "$cycle" "$LAST_GATE" &&
           tail -n 60 "$cause_file" | sed -E '/LOOP-LESSON[[:blank:]]+(tipo|sintoma|causa|correcao|prevencao):/d' &&
@@ -3005,6 +3079,16 @@ on_exit() {
     recovery_lock_release
   fi
   stop_dashboard
+  if [ -n "$BLACKBOX_DIR" ]; then
+    bb execucao_fim "código $code · sinal $sig · estado ${META[status]:-—}"
+    # Com supervisor, quem decide se o run para ou retoma e ele.
+    if [ "$code" -ne 0 ] && [ "${LOOP_ENGINNER_SUPERVISED:-0}" != 1 ]; then
+      bb parada_humana "o run parou com código $code: ${LAST_GATE:-veja o último erro}"
+    fi
+    if [ "${LOOP_ENGINNER_SUPERVISED:-0}" != 1 ] && [ "${LOOP_ENGINNER_REPORT_SKIP:-0}" != 1 ]; then
+      bash "$LOOP_HOME_DIR/lib/trace.sh" --target "$(pwd)" --save-only || true
+    fi
+  fi
   exit "$code"
 }
 

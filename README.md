@@ -53,6 +53,7 @@ loop-enginner run       # árvore limpa, branch descartável (supervisor ativo p
 loop-enginner pause     # pausa ao fim da fase ou do ciclo atual
 loop-enginner resume    # retoma run pausado ou falho limpando só a fase incompleta
 loop-enginner report    # exibe e salva o relatório pós-execução
+loop-enginner trace     # caixa-preta: a rota completa do run, com erros e lacunas
 loop-enginner watch     # (outro terminal) painel ao vivo com gates e progresso
 ```
 
@@ -338,6 +339,21 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   provider. `—` quer dizer que o `run.tsv` não registrou o dado (run de uma
   versão anterior). Texto que não cabe é cortado com `…`. O AGY não anuncia
   o modelo, e a linha dele mostra só o configurado.
+- Caixa-preta: durante o run, `diario.tsv`, na pasta de logs do run, recebe na
+  hora cada gate, sessão, causa de reprovação, espera, troca de provider,
+  retomada e parada. No fim (ou a qualquer hora, com `loop-enginner trace`), o
+  loop monta ali o `CAIXA-PRETA.md`: medidas, tabela de erros com tratamento e
+  desfecho, **lacunas**, rota de cada fase com as ferramentas que as sessões
+  usaram, e capturas de tela. O que não tem registro sai como lacuna.
+  `SHA256SUMS` acusa mudança posterior, mas não é assinatura. O diário guarda
+  comandos e mensagens das sessões: trate a pasta como log, sem publicá-la.
+  Limites: só o stream JSON do Claude traz as ferramentas com horário (as dos
+  outros ficam no log de cada sessão), e um run anterior ao diário é
+  reconstruído dos arquivos.
+- Evidência do gate 2: o comando de teste recebe em `LOOP_ENGINNER_EVIDENCE_DIR`
+  uma pasta por ciclo. As imagens `.png` que ele gravar ali vão listadas no
+  prompt do verificador, que deve abrir as das telas da fase. Sob `--isolate`,
+  a pasta não aceita escrita, e nada disso funciona.
 - Ao concluir, pausar ou esgotar retomadas, `lib/report.sh` salva
   `.loop-enginner/state/report.md` e mostra o relatório no terminal: duração,
   commits, diffstat por fase, provider e modelo efetivos e tokens observados

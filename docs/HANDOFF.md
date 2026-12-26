@@ -4,14 +4,14 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-24)
+## Onde estamos (2026-12-26)
 
-- A v0.14.0 está publicada: `main`, `origin/main` e a tag em `21b160a`, com o
-  CI verde na `dev`, na `main` e na tag (runs no STATUS). Traz o gate 3 com 10
-  tasks ou mais, o relatório completo e o reforço na rodada de debug. As provas com o Claude real
-  que faltavam foram feitas em 2026-12-24 (US$ 0,55). Resultado, limites e
-  evidência no STATUS.
-- A `dev` tem a mais só o registro da publicação, sem push.
+- A v0.14.0 está publicada (`21b160a`). A `dev` tem a mais, sem push, o registro
+  da publicação e a **caixa-preta** (`lib/blackbox.sh`, `lib/trace.sh`, comando
+  `trace`), ainda sem versão. Provas e limites no STATUS.
+- O `gacpac-ti` está preparado para o ciclo 4: gate 2 com validação visual em
+  `.loop-enginner/visual/` (fora do Git; leia o `LEIA-ME.md` de lá). Os planos
+  são do usuário: `PHASES-ciclo4-run1.md` a `-run3.md`.
 - O [plano](arquivo/PLANO-v0.13.6.md) foi arquivado. Ele lista o que observar
   na tarefa real.
 - Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
@@ -27,16 +27,15 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-**Usar a v0.14.0 em outra tarefa real** e observar o que falta. Antes, combinar
-com o humano:
+**Aguardar o "pronto" do humano** e lançar o run 1 do ciclo 4 no `gacpac-ti`:
 
-- o projeto e a tarefa, com critérios que a suíte do projeto confira;
-- o provider e o ok de cota. Em 2026-12-16 restavam 54% da semana na conta do
-  ChatGPT (Codex e OpenCode) e 8% no AGY, que renova em 2026-12-19 às 20:48;
-  confira de novo na hora;
-- branch descartável ou `git worktree`, e o comando do painel (`watch`);
-- se usa `--isolate`. Com Laravel Sail, o preflight recusa. Com o Claude ou o
-  AGY, remedir antes o layout, 2 sessões em cada um.
+1. `bash .loop-enginner/visual/prontidao.sh .loop-enginner/PHASES-ciclo4-run1.md --completo`
+   tem que terminar em `PRONTO`. Em 2026-12-26 faltavam a branch
+   `feature/ciclo-4` e o contrato no Git.
+2. Entregar o comando do `watch` e lançar sem as variáveis da sessão, com
+   `BASH_DEFAULT_TIMEOUT_MS=600000`: o gate 2 leva mais que os 2 min padrão.
+3. No fim, ler o `CAIXA-PRETA.md` e conferir nele o que ainda não tem prova real:
+   o verificador abriu as capturas, e o stream do verify ficou guardado.
 
 ## Decisões pendentes do humano
 

@@ -21,6 +21,9 @@ LOG_DIR=".loop-enginner/logs"
 source "$LIB_DIR/recovery.sh"
 # shellcheck source=lib/proc.sh
 source "$LIB_DIR/proc.sh"
+# shellcheck source=lib/blackbox.sh
+source "$LIB_DIR/blackbox.sh"
+BLACKBOX_ORIGEM="supervisor"
 
 MAX_RECOVERIES="${LOOP_ENGINNER_MAX_RECOVERIES:-3}"
 SUP_INTERVAL="${LOOP_ENGINNER_SUPERVISOR_INTERVAL:-15}"
@@ -52,13 +55,26 @@ if ! [[ "$SUP_TERM_GRACE" =~ ^[0-9]+$ ]] || [ "$SUP_TERM_GRACE" -lt 1 ]; then
   exit 1
 fi
 
-sup_warn() { printf '\033[1;33m[%s]\033[0m [supervisor] %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }
-sup_fail() { printf '\033[0;31m[%s]\033[0m [supervisor] %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }
+sup_warn() { sup_bb aviso "$*"; printf '\033[1;33m[%s]\033[0m [supervisor] %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }
+sup_fail() { sup_bb erro "$*"; printf '\033[0;31m[%s]\033[0m [supervisor] %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }
 
 sup_meta_from_run() {
   local key="$1"
   [ -f "$RUN_STATE" ] || return 0
   awk -F'\t' -v k="$key" '$1=="META" && $2==k {v=$3} END {print v}' "$RUN_STATE" 2>/dev/null || true
+}
+
+# Diario do run em curso (lib/blackbox.sh). So escreve depois que o loop criou a
+# pasta deste run: antes disso o run.tsv ainda e do anterior.
+SUP_RUN_ANTES=""
+sup_bb() {
+  local run raiz
+  run="$(sup_meta_from_run run)"
+  raiz="$(sup_meta_from_run logs_root)"
+  if [ -z "$run" ] || [ "$run" = "$SUP_RUN_ANTES" ]; then return 0; fi
+  case "$raiz" in .loop-enginner/logs/run-*) ;; *) return 0 ;; esac
+  BLACKBOX_DIR="$raiz" BLACKBOX_EXECUCAO="$run"
+  LOOP_ENGINNER_PHASE_NUM="$(sup_meta_from_run phase_cur)" LOOP_ENGINNER_PHASE_ATTEMPT="$(sup_meta_from_run cycle)" bb "$@"
 }
 
 sup_write_recovery() {
@@ -86,6 +102,7 @@ sup_history_record() {
 
 sup_emit_hook() {
   local event="$1" detail="${2:-}" hook=""
+  sup_bb "$event" "$detail"
   if [ -n "${LOOP_ENGINNER_HOOK:-}" ] && [ -x "${LOOP_ENGINNER_HOOK}" ]; then
     hook="$LOOP_ENGINNER_HOOK"
   elif [ -x "./.loop-enginner/hook.sh" ]; then
@@ -138,10 +155,15 @@ sup_build_resume_args() {
   RUN_ARGS=("${next[@]}")
 }
 
+sup_trace() {
+  (recovery_close_lock_fd; bash "$LIB_DIR/trace.sh" --target "$(pwd)" --save-only) || true
+}
+
 sup_render_report() {
   if [ -x "$LIB_DIR/report.sh" ]; then
     (recovery_close_lock_fd; bash "$LIB_DIR/report.sh" --target "$(pwd)") || true
   fi
+  sup_trace
 }
 
 SUP_STOP=0
@@ -167,6 +189,7 @@ main() {
   local retries_used=0
   local sup_start_epoch sup_start_head
   sup_start_epoch="$(date +%s)"
+  SUP_RUN_ANTES="$(sup_meta_from_run run)"
   sup_start_head="$(git rev-parse HEAD 2>/dev/null || true)"
 
   export LOOP_ENGINNER_SUPERVISED=1
@@ -250,11 +273,15 @@ main() {
 
     if [ "$child_rc" -eq 3 ] || [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
       sup_fail "Alerta de isolamento: retomada automatica bloqueada. Revise os controles Git."
+      sup_bb parada_humana "alerta de isolamento: revisar os controles Git"
+      sup_trace
       return 3
     fi
 
     if [ "$SUP_STOP" -eq 1 ]; then
       sup_warn "Supervisor interrompido por sinal; encerrando sem retomar."
+      sup_bb parada_humana "interrompido por sinal (Ctrl-C ou TERM)"
+      sup_trace
       exit 130
     fi
 
@@ -263,6 +290,8 @@ main() {
     if [ "$child_rc" -eq 4 ]; then
       sup_write_recovery limit_wait "$retries_used" "$MAX_RECOVERIES" "limite de uso do provider; retomar depois do reset"
       sup_warn "Limite de uso do provider: retomada automatica suspensa ate o reset."
+      sup_bb parada_humana "cota do provider esgotada alem da espera maxima: retomar depois do reset"
+      sup_trace
       return 4
     fi
 
@@ -307,6 +336,7 @@ main() {
       sup_write_recovery recovery_required "$retries_used" "$MAX_RECOVERIES" "retomada $retries_used recusada no preflight; intervencao manual"
       sup_fail "A retomada automatica $retries_used foi recusada no preflight (estado: recovery_required)."
       sup_emit_hook supervisor_stop "retomada $retries_used recusada no preflight na fase ${phase_cur:-?}"
+      sup_bb parada_humana "retomada recusada no preflight: a arvore ou a sessao precisa de conferencia"
       sup_render_report
       sup_fail "Consulte a recusa no log acima e o relatorio em .loop-enginner/state/report.md"
       return 1
@@ -315,6 +345,7 @@ main() {
     if [ "$stalled" -eq 0 ] && [ "$(sup_meta_from_run fail_kind)" = gates ]; then
       sup_write_recovery gates_exhausted "$retries_used" "$MAX_RECOVERIES" "fase reprovada pelos gates apos os ciclos e as rodadas de debug"
       sup_emit_hook supervisor_stop "fase ${phase_cur:-?} reprovada pelos gates: sem retomada automatica"
+      sup_bb parada_humana "fase ${phase_cur:-?} reprovada depois de todos os ciclos e rodadas de debug"
       sup_render_report
       return 1
     fi
@@ -323,6 +354,7 @@ main() {
       sup_write_recovery recovery_required "$retries_used" "$MAX_RECOVERIES" "limite de $MAX_RECOVERIES retomadas atingido"
       sup_fail "Supervisor esgotou o limite de $MAX_RECOVERIES retomadas automaticas (estado: recovery_required)."
       sup_emit_hook supervisor_exhausted "limite de $MAX_RECOVERIES retomadas esgotado na fase ${phase_cur:-?}"
+      sup_bb parada_humana "limite de $MAX_RECOVERIES retomadas automaticas esgotado"
       sup_render_report
       sup_fail "Consulte o relatorio em .loop-enginner/state/report.md e os patches em .loop-enginner/state/recovery/"
       return 1

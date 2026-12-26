@@ -33,6 +33,16 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
+- **Na `dev`, não lançado (2026-12-26):** caixa-preta do run (`diario.tsv` e
+  `loop-enginner trace`) e capturas do gate 2 no prompt do verificador. Prova
+  com mock em `test-blackbox` (gawk e mawk): run limpo sem lacuna, reprovação
+  com debug, espera por cota, troca de provider, fase esgotada, `KILL`, retomada
+  pelo supervisor e diário sem escrita. Sobre a cópia do run real do `gacpac-ti`
+  (15 fases, 4 execuções, sem diário), o `trace` achou as 372 chamadas de
+  ferramenta, as 3 reprovações com causa e 26 lacunas, entre elas os silêncios
+  de 1h 1min e 2h 32min. Suíte: 77 de 77 local, saída 0, sem `PULADO`.
+  **Sem prova com engine real:** o verificador abrir as capturas, e o stream
+  bruto do verify. A primeira será o run do ciclo 4 no `gacpac-ti`.
 - **Suíte (v0.14.0, 2026-12-24):** 76 de 76 local, com saída 0, sem `PULADO`,
   com o `VERSION` novo e sem as variáveis `CLAUDE*` da sessão, e no CI remoto
   em `21b160a`: run `51520676022` na `dev`, `51522885204` na `main` e
@@ -631,6 +641,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 | Fallback, vigia por provider e cota (429) | `test-fallback`, `test-usage-limit` | fallback real Codex → AGY por travamento-sem-progresso (2026-12-05, v0.10.4) |
 | Retomada, lock, pausa, Debug Sistemático | `test-recovery-pause`, `test-resume-provider` | pausa pela CLI e resume com Codex no dogfood v0.10.5 |
 | Supervisor e relatório | `test-supervisor-report` (a trava silenciosa tem que matar a tentativa), `test-supervisor-term-grace` (espera o checkpoint antes do `KILL`; retomada recusada encerra com `recovery_required`), `test-report-isolate`, `test-report-resume` (preserva os gates registrados de fase concluída e mantém pendentes quando o registro falta ou o título diverge), `test-report-attempts` (ciclos, duração e esperas de todas as execuções), `test-session-accounting` (custo do verificador e da sessão interrompida, `LOOP-UNVERIFIED`), `test-report-tokens` (tokens só do formato de cada provider; texto impresso pelo engine fica de fora), `test-log-model` e `test-report-opencode-model` (modelo só do anúncio da CLI), `test-term` | supervisor fez 3 retomadas num run real do codex |
+| Caixa-preta (`trace`) e capturas do gate 2 | `test-blackbox` | `trace` sobre a cópia de um run real; engine real, ainda não |
 | Painel (`watch`) | `test-watch-gates`, `test-watch-isolate`, `test-snapshots` (frames com e sem ANSI), `test-stream-markers` (só o que o agente diz move as tasks), `test-watch-heartbeat` (frame do painel real no meio de uma sessão com mock, run saído de uma subpasta: `processo ativo`), `test-watch-engine-box` (modelo, esforço, verificador e modelo observado) | — |
 | `--isolate` (bwrap): sessões de Codex, AGY, Claude e OpenCode, gate 2 e Git do motor no sandbox | `test-isolate`, `test-isolate-sockets`, `test-isolate-run`, `test-isolate-state`, `test-isolate-state-metadata`, `test-cli-isolate-alert` | A2/A3 nos quatro. A4 aprovado para Codex e AGY no runner `4574f5c`, refeito na v0.9.1 e na v0.10.4; run real isolado aprovado nos quatro na v0.12.0. |
 | Estado sob `--isolate` (`state_layout` medido com `strace` nos quatro providers, promoção condicionada da credencial) | `test-isolate-state`, `test-isolate-run` §7–8, `test-isolate-claude` e `test-isolate-opencode` (escritas descartadas e arquivos do host preservados) | Sondas L1–L3 e A4 em Codex e AGY, A5 (logins preservados). Claude e OpenCode: medição e sondas de 2026-12-06 e run real isolado na v0.12.0 com o login preservado. |

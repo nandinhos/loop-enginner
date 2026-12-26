@@ -121,6 +121,16 @@ adapter_claude_effort_env() {
   [ -z "$1" ] || unset_env+=(-u CLAUDE_CODE_EFFORT_LEVEL)
 }
 
+# Copia o stream bruto do verify para a caixa-preta, quando o destino aceita
+# escrita (sob --isolate, o .loop-enginner/ e somente leitura na sessao).
+adapter_claude_guarda_stream() {
+  if [ -n "${LOOP_ENGINNER_STREAM_RAW:-}" ] && { : >> "$LOOP_ENGINNER_STREAM_RAW"; } 2> /dev/null; then
+    tee -a "$LOOP_ENGINNER_STREAM_RAW"
+  else
+    cat
+  fi
+}
+
 adapter_claude_run() {
   local mode="$1" prompt_file="$2" verify_model="${3:-}"
   local -a args=() unset_env=()
@@ -147,7 +157,7 @@ adapter_claude_run() {
           "${args[@]}" \
           -p "$(cat "$prompt_file")" \
           --tools "Read,Glob,Grep" \
-          --output-format stream-json --verbose < /dev/null 2>&1 | stream_result log
+          --output-format stream-json --verbose < /dev/null 2>&1 | adapter_claude_guarda_stream | stream_result log
       )
       ;;
     impl)

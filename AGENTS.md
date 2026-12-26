@@ -101,7 +101,7 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 
 | Caminho | O que é |
 |---|---|
-| `bin/loop-enginner` | CLI (install/uninstall/new/run/resume/pause/supervise/report/watch/status/doctor) |
+| `bin/loop-enginner` | CLI (install/uninstall/new/run/resume/pause/supervise/report/trace/watch/status/doctor) |
 | `adapters/` | Adapters de provider por contrato de sessão (`codex.sh`, `claude.sh`, `agy.sh`, `opencode.sh`) |
 | `lib/loop.sh` | Núcleo do loop (preflight, gates 0–3, sessões, Debug Sistemático, pausa, commits) |
 | `lib/fallback.sh` | Cadeia de fallback configurável, gatilhos pós-falha e vigia por provider |
@@ -114,6 +114,8 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `lib/recovery.sh` | Lock de concorrência (`run.lock`), snapshot/retomada segura e Debug Sistemático |
 | `lib/supervisor.sh` | Monitor/supervisor padrão ativo (até 3 retomadas e detecção de trava silenciosa) |
 | `lib/report.sh` | Relatório pós-execução (`.loop-enginner/state/report.md` e visual estilizado) |
+| `lib/blackbox.sh` | Diário do run (`diario.tsv`): `bb` grava cada evento na hora; falha dele nunca derruba o run |
+| `lib/trace.sh` | Caixa-preta: monta `CAIXA-PRETA.md` com a rota, os erros tratados e as lacunas |
 | `lib/loop-watch.sh` | Painel de terminal (lê estado TSV; tecla `p` altera pedido de pausa; rodapé `LOGS RECENTES` \| `GATES`) |
 | `install-global.sh` | Symlink em `~/.local/bin` (máquina), com `--uninstall` |
 | `templates/` | `PHASES`, `config.env` e `hook` de exemplo copiados no install |

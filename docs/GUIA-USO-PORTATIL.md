@@ -103,7 +103,8 @@ configuração recebida de terceiros.
 - Antes de `resume`, examine o estado da sessão, o backup e a árvore. A retomada
   pode limpar trabalho parcial somente quando as guardas de recuperação permitem;
   sessão sem checkpoint ou com alteração posterior pode exigir intervenção manual.
-- Consulte `loop-enginner report`, logs e histórico; confira os commits e execute
+- Consulte `loop-enginner report`, `loop-enginner trace` (rota completa, erros
+  e lacunas), logs e histórico; confira os commits e execute
   as validações exigidas pelo projeto. Um relatório verde não substitui revisão
   humana ou comprova compatibilidade com uma engine real em outra máquina.
 - Para retirar a instalação por projeto, use `loop-enginner uninstall` e revise
