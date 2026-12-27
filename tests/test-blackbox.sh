@@ -167,6 +167,8 @@ linha '| fase 1, ciclo 1 | gate 3' "resolvido, commit $sha"
 tem '| Rodadas de debug / trocas de provider / retomadas | 1 / 0 / 0 |'
 tem 'Nenhuma: todo log'
 assert test -s "$(find "$(raiz)" -name 'phase-01.causa-1.txt')"
+# Erro resolvido nao fica no painel nem no relatorio; a caixa-preta guarda a causa.
+grep '^META.last_error' "$repo/.loop-enginner/state/run.tsv" | grep -qxF "$(printf 'META\tlast_error\t')" || fail "erro resolvido continua no estado: $(grep last_error "$repo/.loop-enginner/state/run.tsv")"
 printf 'ok: erro, tratamento e desfecho na mesma linha\n'
 
 # d. cota: espera registrada; depois, troca de provider
@@ -183,6 +185,7 @@ printf 'ok: espera por cota e troca de provider registradas\n'
 novo esgota
 printf 'echo primeira; echo MOTIVO-REAL-NO-FIM; exit 1\n' > "$TMP/suite-vermelha.sh"
 loop run --engine claude --test-cmd "bash $TMP/suite-vermelha.sh" --max-cycles 2 --debug-rounds 1 PHASES.md > "$repo.log" 2>&1 && fail 'deveria falhar'
+grep -q "$(printf 'META\tlast_error\t.')" "$repo/.loop-enginner/state/run.tsv" || fail 'fase reprovada perdeu o ultimo erro'
 linha '✋ parada para humano' 'reprovada depois de todos os ciclos'
 linha '| fase 1, ciclo 1 | gate 2' 'MOTIVO-REAL-NO-FIM'
 linha '| fase 1, ciclo 1 | gate 2' 'sessão nova de correção: ciclo 2/2'

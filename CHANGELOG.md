@@ -19,6 +19,8 @@
   neutraliza link, imagem e HTML vindos das sessões. Só nome de captura simples
   entra no prompt do verificador, e o stream dele fica legível só pelo dono.
 - Parada que depende do humano vira evento com o motivo (`parada_humana`).
+- O painel e o relatório deixam de mostrar como "Último erro" um erro já
+  corrigido: ele sai quando a fase é aprovada. A causa continua na caixa-preta.
 - O hook recebe `LOOP_ENGINNER_PHASE_ATTEMPT=1` no `phase_start`; antes vinha o
   ciclo da fase anterior.
 

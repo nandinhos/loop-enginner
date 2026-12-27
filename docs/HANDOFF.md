@@ -27,22 +27,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-**Aguardar o "pronto" do humano** e lançar o run 1 do ciclo 4 no `gacpac-ti`:
-
-1. `bash .loop-enginner/visual/prontidao.sh .loop-enginner/PHASES-ciclo4-run1.md --completo`
-   tem que terminar em `PRONTO`. Em 2026-12-26 faltavam a branch
-   `feature/ciclo-4` e o contrato no Git.
-2. O gate chama `~/.local/share/gacpac-ti-gate/guarda.sh`, que restaura o
-   aparato visual se uma sessão o mudar. Mudança de propósito: `--atualiza`.
-3. Entregar o comando do `watch` e lançar sem as variáveis da sessão, com
-   `BASH_DEFAULT_TIMEOUT_MS=600000`: o gate 2 leva mais que os 2 min padrão.
-4. No fim, ler o `CAIXA-PRETA.md` e conferir nele o que ainda não tem prova real:
-   o verificador abriu as capturas, e o stream do verify ficou guardado.
+**Aguardar a ordem do humano** para o run 2 do ciclo 4 no `gacpac-ti`. O run 1
+terminou em 2026-12-26: 3 de 3 fases, 30 de 30 tasks, um gate 3 vermelho corrigido
+no ciclo seguinte. O verificador abriu as capturas de tela e o stream dele ficou
+guardado. Comando e cuidados no `.loop-enginner/HANDOFF-CICLO4.md` de lá.
 
 ## Decisões pendentes do humano
 
-- Lições pendentes: a da fase 9 no `gacpac-ti` (já corrigida aqui), a manter ou
-  descartar com `loop-enginner lessons`.
 - Bypass do AGY: repetir ou não a sonda. No verify, o AGY roda com o
   sandbox dele, mas um comando com `BypassSandbox=true` saiu do sandbox sem
   pedir aprovação (AGY 1.5.18, 2026-11-28; `curl` com 200). Falta provar que,

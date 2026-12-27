@@ -2913,6 +2913,8 @@ run_phase() {
       fi
     else
       local phase_duration=$(($(date +%s) - phase_start))
+      # Fase aprovada: o erro dos ciclos anteriores foi resolvido.
+      state_meta last_error ""
 
       # Gates verdes e nada a commitar => a fase ja estava implementada em HEAD
       # (run anterior commitada, tasks [x], codigo escrito a mao).
