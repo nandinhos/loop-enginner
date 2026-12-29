@@ -100,6 +100,11 @@ configuração recebida de terceiros.
   comando de testes detectado ou informado; Gate 3 usa sessão verificadora.
   Gates podem ser pulados por configuração ou ausência de comando/tarefas: leia o
   estado efetivo, sem supor que todos passaram.
+- Se a suíte completa é demorada, defina `LOOP_ENGINNER_FAST_TEST_CMD` com o
+  comando curto do projeto, numa linha, sem crase e com até 300 caracteres. Ele
+  só é citado nos prompts: a sessão valida com ele e com os testes da mudança, e
+  o Gate 2 continua rodando o comando completo. Sem a variável, a sessão roda a
+  suíte completa uma única vez, no fim.
 - Antes de `resume`, examine o estado da sessão, o backup e a árvore. A retomada
   pode limpar trabalho parcial somente quando as guardas de recuperação permitem;
   sessão sem checkpoint ou com alteração posterior pode exigir intervenção manual.

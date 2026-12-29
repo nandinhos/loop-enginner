@@ -33,6 +33,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
+- **Na branch `dogfood/v0.15.0-rodada1`, não lançado (2026-12-29):** `LOOP_ENGINNER_FAST_TEST_CMD` e
+  correção da classe inteira: os prompts de sessão dizem o que rodar e quando, e o
+  de correção pede todas as ocorrências. Prova com mock em `test-fast-test-cmd`
+  (1º e 2º ciclo, debug, retomada, valores inválidos, gate 2 com o comando
+  completo e prompt do verificador igual); `test-debug-round`,
+  `test-recovery-pause`, `test-install`, `test-syntax` e `test-snapshots` passam.
+  Sem gate 2, a variável não dispensa a suíte completa. Suíte completa e engine
+  real: não rodados, e o ganho de tempo não foi medido.
 - **Na branch `dogfood/v0.15.0-rodada1`, não lançado (2026-12-29):** as lições da
   fase (`phase-NN-lessons.md`) são zeradas quando a fase começa sem retomada, e o
   prompt não repete a causa atual na seção de lições. Prova com mock em

@@ -99,6 +99,8 @@
 #
 # Variaveis de ambiente:
 #   LOOP_ENGINNER_TEST_CMD           comando de teste (gate 2); --test-cmd tem prioridade
+#   LOOP_ENGINNER_FAST_TEST_CMD      comando rapido citado nos prompts; o loop nunca o
+#                                    executa (uma linha, sem crase, ate 300 caracteres)
 #   LOOP_ENGINNER_GATE2_FLAKY_PATTERN regex ERE de falha de ambiente no gate 2: se a
 #                                    saida casar, repete uma vez (default: nao repete)
 #   LOOP_ENGINNER_VERIFY             gate 3: always (default) | auto | off
@@ -736,6 +738,19 @@ confirm_provider_selection() {
   FALLBACK_PROVIDERS=("${kept[@]}")
 }
 
+# O valor entra nos prompts: uma linha, sem crase (fecharia o bloco de codigo) e
+# curta. A mensagem nao repete o valor, que pode ter caractere de controle.
+validate_fast_test_cmd() {
+  local LC_ALL=C value="${LOOP_ENGINNER_FAST_TEST_CMD:-}" chars
+  # Conta caracteres UTF-8 sem depender do locale: tira os bytes de continuacao.
+  chars="${value//[$'\x80'-$'\xbf']/}"
+  if [[ "$value" == *[[:cntrl:]]* || "$value" == *'`'* || "$value" == *$'\xc2'[$'\x80'-$'\x9f']* ]] ||
+     [ "${#chars}" -gt 300 ]; then
+    fail "Valor invalido para LOOP_ENGINNER_FAST_TEST_CMD: use uma linha, sem crase nem caractere de controle, com ate 300 caracteres."
+    return 1
+  fi
+}
+
 preflight_checks() {
   if [ -e "$STATE_DIR/isolate.alert" ] || [ -L "$STATE_DIR/isolate.alert" ]; then
     fail "Existe alerta de isolamento pendente em $STATE_DIR/isolate.alert. Revise os controles Git antes de remover o alerta."
@@ -784,6 +799,8 @@ preflight_checks() {
       exit 1
     fi
   fi
+
+  validate_fast_test_cmd || exit 1
 
   case "$VERIFY_MODE" in
     auto|always|off) ;;
@@ -1657,22 +1674,49 @@ tooling ja presente no repositorio. Se o projeto tiver uma ferramenta de memoria
 ou contexto configurada, use-a para entender o historico.
 PREAMBLE
 
-  # O gate 2 roda ESTE comando. Se o agente rodar outro (ex: `php artisan test`
-  # no host de um projeto Sail), ele ve verde e o gate ve vermelho.
-  if [ -n "$TEST_CMD" ]; then
+  validation_block
+}
+
+# Quando e com o que a sessao valida. LOOP_ENGINNER_FAST_TEST_CMD e so texto
+# para o prompt: o loop nunca o executa, e o gate 2 usa o TEST_CMD completo.
+validation_block() {
+  local fast="${LOOP_ENGINNER_FAST_TEST_CMD:-}"
+  echo
+  echo "## Validacao nesta sessao"
+  echo "Esta secao vale sobre os documentos do projeto quanto a o que rodar e quando."
+  # Sem gate 2 ninguem roda a suite depois: a sessao nao pode deixar de roda-la.
+  if [ -n "$fast" ] && [ -n "$TEST_CMD" ]; then
+    echo "Durante o trabalho e no fim da sessao, valide apenas com este comando rapido:"
     echo
-    echo "## Comando de teste deste projeto"
-    echo "Rode a suite SEMPRE com:"
+    printf '    %s\n' "$fast"
     echo
-    echo "    $TEST_CMD"
+    echo "e com os testes ligados a mudanca. NAO rode o comando de teste completo:"
+    echo "o runner o roda logo depois desta sessao. Comando completo (nao rode):"
     echo
-    echo "Este e o comando exato usado para validar a fase. Nao use outro runner"
-    echo "nem rode os testes por fora dele."
-    if [ -n "$SAIL_BIN" ]; then
-      echo "O projeto usa Laravel Sail: artisan, composer, php e testes rodam DENTRO"
-      echo "do container, via '$SAIL_BIN <cmd>'. Nunca rode essas ferramentas no host."
+    printf '    %s\n' "$TEST_CMD"
+  else
+    if [ -n "$fast" ]; then
+      echo "Comando rapido de apoio:"
+      echo
+      printf '    %s\n' "$fast"
+      echo
+    fi
+    echo "Durante o trabalho, rode os testes ligados a mudanca. Rode a suite completa"
+    echo "uma unica vez, no fim."
+    if [ -n "$TEST_CMD" ]; then
+      echo "Comando de teste completo, o mesmo usado para validar a fase:"
+      echo
+      printf '    %s\n' "$TEST_CMD"
     fi
   fi
+  echo
+  echo "Use o runner e o ambiente ja adotados pelo projeto; nao introduza outros."
+  if [ -n "$SAIL_BIN" ]; then
+    echo "O projeto usa Laravel Sail: artisan, composer, php e testes rodam DENTRO"
+    echo "do container, via '$SAIL_BIN <cmd>'. Nunca rode essas ferramentas no host."
+  fi
+  echo "Nao edite arquivos enquanto uma validacao roda e nao deixe validacao em"
+  echo "segundo plano ao terminar."
 }
 
 # O painel acompanha a fase task a task lendo as transicoes da lista de tarefas
@@ -1728,7 +1772,7 @@ Implemente COMPLETAMENTE a fase descrita abaixo.
 Para cada item:
 1. Implemente o codigo completo (nao deixe TODOs ou placeholders)
 2. Crie os testes listados, seguindo o framework de testes do projeto
-3. Rode os testes com o comando de teste do projeto
+3. Rode os testes ligados ao item, como manda a secao "Validacao nesta sessao"
 4. Se um teste falhar, corrija o codigo e rode novamente
 5. So passe pro proximo item quando os testes passarem
 
@@ -1739,7 +1783,7 @@ Para cada item:
 - Nomes de classes, arquivos e metodos devem seguir EXATAMENTE o que esta descrito
 - Nao pule nenhum item marcado com [ ]
 - Nao crie commits, nao troque de branch e nao altere o historico Git; o nucleo do loop cria o commit da fase.
-- Ao final, valide que toda a suite de testes da fase passa
+- Ao final, valide como manda a secao "Validacao nesta sessao" e deixe verde
 TASK
     unverified_block
     printf '\n## Fase a implementar\n'
@@ -1784,7 +1828,13 @@ antes de mudar qualquer coisa.
 ## Regras obrigatorias
 - Corrija APENAS o que falta. Nao reimplemente o que ja esta correto e testado.
 - Nao deixe TODOs, placeholders ou testes pulados.
-- Rode a suite de testes do projeto ao final e garanta que ela passa.
+- Ao final, valide como manda a secao "Validacao nesta sessao" e deixe verde.
+
+## Corrija a classe inteira do defeito
+Antes de editar, levante no codigo TODAS as ocorrencias do defeito apontado, e
+nao so a citada. Corrija todas as que as tasks da fase cobrem e tenha um teste
+que cubra o conjunto, e nao so o caso citado. Ocorrencia fora das tasks da fase
+NAO e alterada: relate-a na mensagem final.
 INTRO
     recovery_systematic_debug_block "$gate" "$cause" "$diff_file" "$lessons_file"
     unverified_block
@@ -1830,7 +1880,8 @@ build_debug_prompt() {
    leituras diferentes. Adote a leitura mais conservadora (na dúvida, falhe fechado)
    e aplique-a à classe inteira de casos.
 5. **Corrigir a classe**: trate todos os casos da classe identificada. Prove a correção
-   com um teste que falha sem ela e passa com ela. Rode a suíte do projeto e deixe-a verde.
+   com um teste que falha sem ela e passa com ela. Valide como manda a seção
+   "Validacao nesta sessao" e deixe verde.
 
 Se a skill systematic-debugging estiver disponível, siga-a sem triagem de responsável
 ou prazo, sem escalar e sem a pergunta final. Não faça perguntas: ninguém responde

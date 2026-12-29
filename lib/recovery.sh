@@ -427,7 +427,7 @@ Voce esta corrigindo ou retomando esta fase apos uma falha anterior. NAO repita 
 1. Inspecione a causa real abaixo, os logs completos em .loop-enginner/logs/ e o codigo real antes de editar qualquer arquivo.
 2. Consulte a documentacao oficial da stack/API via **Context7** quando disponivel nesta sessao para confirmar contratos e assinaturas exatas (se Context7 nao estiver disponivel no ambiente, valide pelos docs locais do repo e pelos testes reais — nao bloqueie por isso).
 3. Consulte a **memoria disponivel** (hub de memoria como dev-memory, memoria da sessao e licoes locais em .loop-enginner/state/recovery/) para verificar padroes de erro ja ocorridos; essa consulta e estritamente opcional e NAO bloqueante caso nenhum hub de memoria esteja disponivel.
-4. Formule 1 hipotese objetiva e falsificavel sobre a causa raiz, confirme por evidencia ou teste minimo, aplique a correcao cirurgica e comprove rodando a suite de testes do projeto.
+4. Formule 1 hipotese objetiva e falsificavel sobre a causa raiz, confirme por evidencia ou teste minimo, aplique a correcao cirurgica e comprove como manda a secao "Validacao nesta sessao".
 SDEBUG
 
   if [ -n "$gate" ] || [ -n "$cause" ]; then

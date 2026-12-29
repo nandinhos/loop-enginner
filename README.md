@@ -231,6 +231,14 @@ plano para o runtime: `loop-enginner run docs/PHASES.md`.
   package.json, pytest, go, cargo) ou usa `--test-cmd` /
   `LOOP_ENGINNER_TEST_CMD`. O log registra o exit code mesmo quando o
   comando não produz saída.
+  - **Comando rápido da sessão:** `LOOP_ENGINNER_FAST_TEST_CMD` é um texto para
+    os prompts de implementação, correção, retomada e debug. Definida, a sessão
+    valida só com ele e com os testes ligados à mudança, sem rodar a suíte
+    completa, que o gate 2 roda em seguida. Vazia, a sessão roda os testes
+    ligados à mudança e a suíte completa uma vez, no fim. O loop nunca executa
+    esse texto. Valor com quebra de linha, crase, caractere de controle ou mais
+    de 300 caracteres para o run no preflight (saída 1). Com o gate 2
+    desabilitado, a sessão continua obrigada a rodar a suíte completa.
   - **Falha de ambiente:** com `LOOP_ENGINNER_GATE2_FLAKY_PATTERN` (regex ERE),
     uma saída vermelha que case com o padrão roda mais uma vez, sobre o mesmo
     código. Se passar, a fase segue, e o relatório e a caixa-preta avisam

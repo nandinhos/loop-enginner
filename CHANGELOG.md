@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- `LOOP_ENGINNER_FAST_TEST_CMD`: comando rápido citado nos prompts de
+  implementação, correção, retomada e debug. Com ele a sessão não roda a suíte
+  completa, que o gate 2 roda em seguida; sem ele, roda a completa uma única vez,
+  no fim. Antes, sessão e runner repetiam a validação completa (num run real, 4 h
+  em 8). O loop nunca executa o texto; valor inválido para no preflight. Os
+  prompts também proíbem editar durante uma validação ou deixá-la em segundo
+  plano, e o de correção manda levantar todas as ocorrências do defeito e cobrir o
+  conjunto com teste, sem sair das tasks da fase. Suíte nova: `test-fast-test-cmd`.
 - A lista de capturas do verificador deixa de ser só alfabética: saem primeiro os
   mosaicos, depois as capturas da fase (citadas no texto, pelo cenário ou pela
   tela de um arquivo mudado) e por último as outras, até 200. Quando alguma fica
