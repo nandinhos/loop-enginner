@@ -137,3 +137,16 @@ isolate_live_args "${args[@]}"
 isolate_live_args "${args[@]}"
 [ "${ISOLATE_LIVE[*]}" = "${args[*]}" ] || fail 'a mascara nao voltou com o socket'
 printf 'ok: so perde a mascara o socket que nao existe mais no host\n'
+
+# O socket volta entre a conferencia e o comando: o comando nao comeca sem a mascara.
+_ISOLATE_SOCK=(["$VARDIR/outros/volta"]="$VARDIR/outros/volta")
+: > "$TMP/vezes"
+volta() {
+  printf x >> "$TMP/vezes"
+  isolate_live_args --ro-bind / / --dev /dev --ro-bind /dev/null "$VARDIR/outros/volta"
+  : > "$VARDIR/outros/volta"
+  bwrap "${ISOLATE_LIVE[@]}" "${ISOLATE_START[@]}" sh -c '[ -c "$1" ] && echo mascarado || echo EXPOSTO' _ "$VARDIR/outros/volta"
+}
+out="$(isolate_retry volta 2>&1)" || fail "o comando nao rodou depois que o socket voltou: $out"
+[ "$out $(wc -c < "$TMP/vezes")" = 'mascarado 2' ] || fail "socket que voltou: $out em $(wc -c < "$TMP/vezes") tentativas"
+printf 'ok: socket que volta antes do comando comecar e mascarado de novo\n'

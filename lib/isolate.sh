@@ -138,7 +138,7 @@ _isolate_mask_sockets() {
 # ordem, e vale a ultima operacao que cobre o caminho (bind mostra a origem;
 # tmpfs, dev, proc e symlink escondem). Chamada no fim de isolate_args, para
 # nenhuma montagem posterior reexpor o socket, inclusive sob a $HOME.
-# Nao cobertos: socket criado depois da montagem, socket que
+# Nao cobertos: socket criado (ou recriado) com o comando ja em andamento, socket que
 # escuta em outro network namespace sem variavel apontando para ele.
 # _isolate_mount_aliases MOUNTINFO CAMINHO... -> os outros caminhos de cada
 # um pelas montagens do mesmo dispositivo cuja raiz o contem (bind mount),
@@ -311,29 +311,39 @@ _isolate_mask_socket_files() {
 # isolate_live_args ARG... -> ISOLATE_LIVE: os argumentos sem a mascara de socket
 # que o dono ja apagou no host. O bwrap nao consegue criar o ponto de montagem
 # dela, e cada comando do motor falharia ate a proxima remontagem. Chamar logo
-# antes do bwrap: o socket que voltar a existir volta a ser mascarado.
+# antes do bwrap: o socket que voltar a existir volta a ser mascarado. Preenche
+# tambem o ISOLATE_START, que recebe os caminhos dispensados.
 isolate_live_args() {
   local sock
+  local -a fora=()
   ISOLATE_LIVE=()
   while [ "$#" -gt 0 ]; do
     if [ "$1" = --ro-bind ] && [ "${2-}" = /dev/null ] && [ -n "${3-}" ]; then
       sock="${_ISOLATE_SOCK["$3"]-}"
-      if [ -z "$sock" ] || [ -e "$sock" ]; then ISOLATE_LIVE+=("$1" "$2" "$3"); fi
+      if [ -z "$sock" ] || [ -e "$sock" ]; then ISOLATE_LIVE+=("$1" "$2" "$3"); else fora+=("$3"); fi
       shift 3
       continue
     fi
     ISOLATE_LIVE+=("$1"); shift
   done
+  ISOLATE_START=(sh -c "$_ISOLATE_START_SH" _ "${#fora[@]}" ${fora[@]+"${fora[@]}"})
 }
 
 # isolate_retry FUNCAO [ARG...]: roda a funcao, que chama
 #   isolate_live_args ...; bwrap "${ISOLATE_LIVE[@]}" "${ISOLATE_START[@]}" COMANDO
 # e a repete so quando o COMANDO nem comecou: um socket pode sumir entre a
-# conferencia e a montagem. O ISOLATE_START avisa pelo descritor 9, ja dentro do
-# sandbox, e o fecha antes do COMANDO: o que comecou nunca roda duas vezes. O
-# stderr do COMANDO passa pelo 8; o do bwrap fica a parte e so aparece se nenhuma
-# tentativa comecar (a impressao digital do git, por exemplo, le o stderr).
-ISOLATE_START=(sh -c 'printf x >&9; exec 2>&8 8>&- 9>&-; exec "$@"' _)
+# conferencia e a montagem, ou voltar antes do COMANDO, que ai nao comeca, para a
+# repeticao montar a mascara. O ISOLATE_START avisa o inicio pelo descritor 9, ja
+# dentro do sandbox, e o fecha: o que comecou nunca roda duas vezes. O stderr do
+# COMANDO passa pelo 8; o do bwrap fica a parte e so aparece se nenhuma tentativa
+# comecar (a impressao digital do git, por exemplo, le o stderr).
+_ISOLATE_START_SH='n=$1; shift
+while [ "$n" -gt 0 ]; do
+  [ ! -e "$1" ] || { echo "isolate: socket voltou: $1" >&2; exit 1; }
+  shift; n=$((n - 1))
+done
+printf x >&9; exec 2>&8 8>&- 9>&-; exec "$@"'
+ISOLATE_START=(sh -c "$_ISOLATE_START_SH" _ 0)
 isolate_retry() {
   local marca n alvo erro sumiu rc=0
   marca="$(mktemp)" || { printf 'Isolamento: sem arquivo temporario para acompanhar o sandbox.\n' >&2; return 1; }
@@ -341,9 +351,11 @@ isolate_retry() {
     rc=0
     "$@" 8>&2 9> "$marca" 2> "$marca.err" || rc=$?
     [ "$rc" -ne 0 ] && [ ! -s "$marca" ] || break
-    # so vale repetir se a mensagem do bwrap cita um socket que sumiu do host
+    # so vale repetir se a mensagem do bwrap cita um socket que sumiu do host, ou
+    # se um dispensado voltou
     erro="$(cat "$marca.err")"
     sumiu=0
+    [[ "$erro" != *'isolate: socket voltou: '* ]] || sumiu=1
     for alvo in ${_ISOLATE_SOCK[@]+"${!_ISOLATE_SOCK[@]}"}; do
       [[ "$erro" = *"$alvo:"* ]] && [ ! -e "${_ISOLATE_SOCK["$alvo"]}" ] && { sumiu=1; break; }
     done
