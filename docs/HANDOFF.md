@@ -31,13 +31,15 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-1. **Humano, no terminal dele (pede `sudo`, sem cota):** criar a cópia lacrada com
-   `CICLO=v0.15.0-rodada1 ENGINE=claude bash ~/projects/loop-enginner-audit/operador/prepara.sh`.
-2. **Com o ok do humano (gasta cota):** rodar o ciclo com o `ciclo.sh` da mesma pasta.
+A rodada 1 terminou aprovada e está na `dev` local, sem push (prova e tempos no STATUS).
 
-O ciclo tem 4 fases, em `docs/dogfood/PHASES-v0.15.0-rodada1.md`. Painel:
-`loop-enginner watch ~/projects/loop-enginner-dogfood`. O verificador novo achou 12
-de 16 defeitos na prova real (STATUS).
+1. **Com o ok do humano (sem cota):** acelerar a suíte sem retirar verificação:
+   a) corrigir as suítes que dependem da máquina inteira ou de espera fixa,
+   começando por `test-isolate-run`; b) tirar da fila do `bwrap` a parte de
+   `test-agy-preflight` que não usa isolamento; c) fila do `bwrap` e paralelo no
+   `run-tests.sh` e no J4 do juiz, com a mesma contagem de suítes e a mesma
+   regra de reprovação; d) provar com rodadas repetidas e defeitos plantados.
+2. **Com o ok do humano (gasta cota):** rodada 2, já com o runner novo.
 
 ## Decisões pendentes do humano
 

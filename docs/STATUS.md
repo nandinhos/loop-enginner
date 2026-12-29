@@ -33,35 +33,48 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Na branch `dogfood/v0.15.0-rodada1`, não lançado (2026-12-29):** o painel
+- **Primeira rodada do loop sobre ele mesmo (2026-12-29), integrada na `dev`, não
+  lançada:** 4 de 4 fases no primeiro ciclo em 56m35s, com Claude Sonnet 5.6
+  `medium`; juiz final aprovado com 85 de 85 suítes, zero alertas. O runner era o
+  da base `b9633af`: as quatro mudanças abaixo passaram na suíte completa, mas
+  ainda não foram usadas num run real. Tempo: 67% no gate 2, 30% na implementação,
+  3% no verificador. Evidência: `~/projects/loop-enginner-audit/v0.15.0-rodada1-b9633af/`.
+- **Tempo da suíte (medido em `a23c9f6`, 20 núcleos, uma medição por linha):** em
+  série, 611 s; as 25 suítes mais lentas somam 513 s, e as 60 mais rápidas, 98 s.
+  Com as 14 suítes de `bwrap` em fila e as outras em paralelo: 197 a 242 s. Nesse
+  modo `test-isolate-run` falhou em 2 de 3 rodadas (`pgrep -f 'sleep 300'` olha a
+  máquina inteira 1 s depois do vigia; causa ainda não provada). Paralelismo
+  simples, sem a fila, derruba `test-isolate-lock` pela espera da trava. Nada
+  disso está no produto ainda.
+- **Na `dev`, da rodada 1, não lançado (2026-12-29):** o painel
   aberto para de redesenhar quando o run acaba e volta quando um arquivo de
   estado muda, uma tecla chega ou a janela muda de tamanho. Prova em
   pseudoterminal com `run.tsv` de fixture (`test-watch-idle`), vermelha no código
   de base; `test-watch-heartbeat`, `test-watch-gates`, `test-watch-engine-box`,
   `test-observability-safety` (inclui `test-watch-pty.py`), `test-syntax` e
-  `test-snapshots` passam. Suíte completa, terminal gráfico real e run real: não
+  `test-snapshots` passam. Terminal gráfico real e run real: não
   rodados.
-- **Na branch `dogfood/v0.15.0-rodada1`, não lançado (2026-12-29):** `LOOP_ENGINNER_FAST_TEST_CMD` e
+- **Na `dev`, da rodada 1, não lançado (2026-12-29):** `LOOP_ENGINNER_FAST_TEST_CMD` e
   correção da classe inteira: os prompts de sessão dizem o que rodar e quando, e o
   de correção pede todas as ocorrências. Prova com mock em `test-fast-test-cmd`
   (1º e 2º ciclo, debug, retomada, valores inválidos, gate 2 com o comando
   completo e prompt do verificador igual); `test-debug-round`,
   `test-recovery-pause`, `test-install`, `test-syntax` e `test-snapshots` passam.
-  Sem gate 2, a variável não dispensa a suíte completa. Suíte completa e engine
-  real: não rodados, e o ganho de tempo não foi medido.
-- **Na branch `dogfood/v0.15.0-rodada1`, não lançado (2026-12-29):** as lições da
+  Sem gate 2, a variável não dispensa a suíte completa. Engine
+  real: não rodado, e o ganho de tempo não foi medido.
+- **Na `dev`, da rodada 1, não lançado (2026-12-29):** as lições da
   fase (`phase-NN-lessons.md`) são zeradas quando a fase começa sem retomada, e o
   prompt não repete a causa atual na seção de lições. Prova com mock em
   `test-lessons-scope`, vermelha no código de base; `test-recovery-pause`,
   `test-debug-round`, `test-lessons`, `test-syntax` e `test-snapshots` passam.
-  Suíte completa e engine real: não rodados.
-- **Na mesma branch, não lançado (2026-12-29):** o verificador recebe as capturas
+  Engine real: não rodado.
+- **Na `dev`, da rodada 1, não lançado (2026-12-29):** o verificador recebe as capturas
   do gate 2 com mosaicos e telas da fase primeiro, e é avisado do corte (num run
   real com 227 capturas, login, painel e mosaicos ficavam de fora). Prova com
   `test-evidence-order`, vermelha no código de base, que mede também 1000
   capturas e 200 arquivos mudados em menos de 5 s; `test-blackbox`,
   `test-verify-prompt`, `test-gate2-evidence`, `test-syntax` e `test-snapshots`
-  passam. Suíte completa e engine real: não rodados.
+  passam. Engine real: não rodado.
 - **Na `dev`, não lançado (2026-12-29):** o gate 2 repete falha com cara de
   ambiente (`LOOP_ENGINNER_GATE2_FLAKY_PATTERN`, vazia por padrão) e não aceita
   verde quando o código muda durante a validação; o verificador lista todas as
