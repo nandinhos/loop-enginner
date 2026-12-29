@@ -25,6 +25,8 @@
 - **Mudança de comportamento:** gate 2 verde não vale quando o código muda durante
   a validação. A suíte roda de novo e, se mudar outra vez, reprova com a lista de
   arquivos. Comando de teste que gera arquivo fora do `.gitignore` é afetado.
+- `test-adapters-mcp` não falha mais quando outro programa apaga uma pasta do
+  `/tmp` durante o teste.
 - O verificador confere todos os casos de cada task e lista todas as ocorrências
   numa linha. A partir do segundo ciclo, recebe o que reprovou antes e os arquivos
   que mudaram, sem os DONE anteriores. Suíte nova: `test-verify-previous`.

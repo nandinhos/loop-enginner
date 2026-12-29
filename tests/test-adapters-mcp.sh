@@ -66,8 +66,11 @@ out="$(call agy verify)"; has "$out" '"allow":["command(*)"]' || fail "agy verif
 printf 'ok: agy verify mantem command(*) junto com deny mcp(*)\n'
 
 # o diretorio de config vazio do opencode nao sobra depois da sessao
-before="$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'loop-enginner-opencode-xdg.*' | wc -l)"
+# (pasta propria: no /tmp comum, o que outro programa apaga derruba o find)
+mkdir "$TMP/tmp-opencode"
+export TMPDIR="$TMP/tmp-opencode"
+before="$(find "$TMPDIR" -maxdepth 1 -name 'loop-enginner-opencode-xdg.*' | wc -l)"
 call opencode impl >/dev/null
-after="$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'loop-enginner-opencode-xdg.*' | wc -l)"
+after="$(find "$TMPDIR" -maxdepth 1 -name 'loop-enginner-opencode-xdg.*' | wc -l)"
 [ "$after" -eq "$before" ] || fail 'opencode deixou o XDG_CONFIG_HOME temporario para tras'
 printf 'ok: opencode remove o XDG_CONFIG_HOME temporario\n'
