@@ -43,8 +43,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   revisão independente, que ganharam testes próprios). Suíte: 80 de 80 local,
   saída 0, sem `PULADO`. O padrão configurado no `gacpac-ti` casa com as duas
   falhas de rede reais guardadas e não com a falha de foco.
-  **Sem prova com engine real:** se o verificador passa mesmo a achar todas as
-  ocorrências na primeira vez. **Limites:** o padrão casa em qualquer ponto da
+  **Com engine real (2026-12-29, 5 sessões do Claude Sonnet 5.6):** sobre o código
+  do 1º ciclo de quatro fases do `gacpac-ti`, o verificador achou 12 de 16 defeitos
+  conhecidos, contra 9 do antigo. **A meta, achar todos de primeira, não foi
+  atingida.** O controle não mediu falso positivo: a fase aprovada tinha defeitos.
+  Uma sessão por caso. Evidência em
+  `~/projects/loop-enginner-audit/prova-verificador-2026-12-29/`. **Limites:** o padrão casa em qualquer ponto da
   saída, então falha de teste e de rede no mesmo log também repete (e só passa se
   a segunda execução for toda verde); a busca do juiz por redefinição é textual, e
   `eval` escapa; o J2 confia no assunto do commit de fase, como o J1. Com os

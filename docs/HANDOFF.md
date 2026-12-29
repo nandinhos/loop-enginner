@@ -31,10 +31,11 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-**Aguardar o ok do humano para gastar cota** na prova do verificador novo contra
-fases antigas do `gacpac-ti` (10, 11, 12 e 15), com controle negativo. Depois, o
-primeiro loop sobre este repositório (etapa 3 do plano), acompanhado por
+A prova do verificador foi feita: 12 de 16 defeitos na primeira revisão, contra 9 do
+antigo. **Aguardar o humano decidir** se o primeiro loop sobre este repositório
+(etapa 3 do plano) começa com o verificador como está. Acompanhamento por
 `loop-enginner watch ~/projects/loop-enginner-dogfood` (pasta ainda não criada).
+A cópia da prova está em `~/projects/loop-enginner-prova-verificador`.
 
 ## Decisões pendentes do humano
 
