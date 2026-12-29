@@ -31,11 +31,13 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-A prova do verificador foi feita: 12 de 16 defeitos na primeira revisão, contra 9 do
-antigo. **Aguardar o humano decidir** se o primeiro loop sobre este repositório
-(etapa 3 do plano) começa com o verificador como está. Acompanhamento por
-`loop-enginner watch ~/projects/loop-enginner-dogfood` (pasta ainda não criada).
-A cópia da prova está em `~/projects/loop-enginner-prova-verificador`.
+1. **Humano, no terminal dele (pede `sudo`, sem cota):** criar a cópia lacrada com
+   `CICLO=v0.15.0-rodada1 ENGINE=claude bash ~/projects/loop-enginner-audit/operador/prepara.sh`.
+2. **Com o ok do humano (gasta cota):** rodar o ciclo com o `ciclo.sh` da mesma pasta.
+
+O ciclo tem 4 fases, em `docs/dogfood/PHASES-v0.15.0-rodada1.md`. Painel:
+`loop-enginner watch ~/projects/loop-enginner-dogfood`. O verificador novo achou 12
+de 16 defeitos na prova real (STATUS).
 
 ## Decisões pendentes do humano
 

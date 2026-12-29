@@ -1,0 +1,3 @@
+# fase	caminho	motivo
+1	lib/loop.sh:run_phase	Phase 1: zerar as licoes da fase no inicio de um run novo e preserva-las na retomada
+2	lib/loop.sh:verify_evidence_line	Phase 2: ordenar as capturas por classe e avisar quando houver corte
