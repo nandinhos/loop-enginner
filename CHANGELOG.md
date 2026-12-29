@@ -18,6 +18,16 @@
 - O `trace` não roda git quando o run foi isolado ou há alerta de isolamento, e
   neutraliza link, imagem e HTML vindos das sessões. Só nome de captura simples
   entra no prompt do verificador, e o stream dele fica legível só pelo dono.
+- O gate 2 repete uma vez a falha com cara de ambiente, definida em
+  `LOOP_ENGINNER_GATE2_FLAKY_PATTERN` (vazia por padrão: não repete). Se passar, a
+  fase segue marcada como "gate 2 instável" no relatório e na caixa-preta, com os
+  dois logs guardados. Suíte nova: `test-gate2-retry`.
+- **Mudança de comportamento:** gate 2 verde não vale quando o código muda durante
+  a validação. A suíte roda de novo e, se mudar outra vez, reprova com a lista de
+  arquivos. Comando de teste que gera arquivo fora do `.gitignore` é afetado.
+- O verificador confere todos os casos de cada task e lista todas as ocorrências
+  numa linha. A partir do segundo ciclo, recebe o que reprovou antes e os arquivos
+  que mudaram, sem os DONE anteriores. Suíte nova: `test-verify-previous`.
 - Parada que depende do humano vira evento com o motivo (`parada_humana`).
 - O painel e o relatório deixam de mostrar como "Último erro" um erro já
   corrigido: ele sai quando a fase é aprovada. A causa continua na caixa-preta.

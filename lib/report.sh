@@ -181,6 +181,9 @@ rep_load_state() {
         provider_fallback)
           FALLBACK_EVENTS+=("Fase ${ph:-?}: ${det:-}")
           ;;
+        gate2_instavel)
+          PHASE_EVENTS+=("Fase ${ph:-?}: gate 2 instavel, passou so na repeticao")
+          ;;
         supervisor_retry)
           RETRY_EVENTS+=("${det:-}")
           ;;

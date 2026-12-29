@@ -230,7 +230,17 @@ plano para o runtime: `loop-enginner run docs/PHASES.md`.
 - O gate 2 detecta o comando pelo manifest (Sail, composer, artisan,
   package.json, pytest, go, cargo) ou usa `--test-cmd` /
   `LOOP_ENGINNER_TEST_CMD`. O log registra o exit code mesmo quando o
-  comando não produz saída. Todas as variáveis:
+  comando não produz saída.
+  - **Falha de ambiente:** com `LOOP_ENGINNER_GATE2_FLAKY_PATTERN` (regex ERE),
+    uma saída vermelha que case com o padrão roda mais uma vez, sobre o mesmo
+    código. Se passar, a fase segue, e o relatório e a caixa-preta avisam
+    "gate 2 instável". O log da primeira vez fica em
+    `phase-NN.test-C.tentativa-N.log`. Sem a variável, nada se repete.
+  - **Código que muda durante a validação:** um resultado verde não vale se
+    algum arquivo visível ao Git mudou enquanto a suíte rodava. Ela roda de novo
+    e, se mudar outra vez, o gate reprova e lista os arquivos. Artefato gerado
+    pela suíte deve estar no `.gitignore`.
+  Todas as variáveis:
   [templates/config.env.example](templates/config.env.example).
 
 ### Modelo e esforço do verificador (gate 3)

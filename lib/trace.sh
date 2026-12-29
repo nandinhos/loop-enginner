@@ -210,7 +210,8 @@ awk -F'\t' -v run="$RUN" -v raiz="$RAIZ/" -v silencio="$SILENCIO" -v projeto="${
   function nome(t) {
     if (t == "execucao_inicio") return "▶ execução começou"; if (t == "execucao_fim") return "■ execução terminou"
     if (t == "sessao_inicio") return "sessão começou"; if (t == "sessao_fim") return "sessão terminou"
-    if (t == "gate2_fim") return "suíte do gate 2 terminou"; if (t == "causa") return "✗ causa"
+    if (t == "gate2_fim") return "suíte do gate 2 terminou"; if (t == "gate2_repeticao") return "↻ gate 2 repetido"
+    if (t == "gate2_instavel") return "⚠ gate 2 instável"; if (t == "causa") return "✗ causa"
     if (t == "cycle_start") return "↻ ciclo de correção"; if (t == "debug_start") return "⚒ rodada de debug"
     if (t == "provider_fallback") return "⇄ troca de provider"; if (t == "limit_wait") return "⏸ espera por cota"
     if (t == "supervisor_retry") return "↻ retomada automática"; if (t == "parada_humana") return "✋ parada para humano"
@@ -288,7 +289,7 @@ awk -F'\t' -v run="$RUN" -v raiz="$RAIZ/" -v silencio="$SILENCIO" -v projeto="${
     print "| Lacunas | " nl + 0 " |"
 
     print "\n## Erros e como foram tratados\n"
-    for (i = 1; i <= NR; i++) if (T[i] ~ /^(causa|provider_fallback|limit_wait|supervisor_retry|parada_humana|isolate_alert)$/) {
+    for (i = 1; i <= NR; i++) if (T[i] ~ /^(causa|provider_fallback|limit_wait|supervisor_retry|parada_humana|isolate_alert|gate2_instavel)$/) {
       if (!cab++) print "| Hora | Onde | O que aconteceu | Tratamento | Desfecho | Evidência |\n|---|---|---|---|---|---|"
       falhou = ""
       trato = T[i] == "causa" ? tratou(i) : T[i] == "parada_humana" ? "decisão do humano" : nome(T[i])
