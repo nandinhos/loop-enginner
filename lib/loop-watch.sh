@@ -14,7 +14,9 @@
 #
 # Opcoes:
 #   --once              desenha um frame e sai (util em script/teste)
-#   --interval N        segundos entre frames (default: 1)
+#   --interval N        segundos entre frames (default: 1); com o run terminado
+#                       (finished, failed ou paused) o painel so redesenha quando
+#                       muda o estado, chega uma tecla ou a janela muda de tamanho
 #   --embedded          modo chamado pelo loop-enginner: nao troca a tela alternativa
 #                       (quem chamou ja trocou) e sai quando o run termina
 #   --no-color          desliga ANSI
@@ -99,7 +101,7 @@ while [[ $# -gt 0 ]]; do
     --interval=*) INTERVAL="${1#*=}"; shift ;;
     --no-color)   USE_COLOR=false; shift ;;
     --color)      FORCE_COLOR=true; shift ;;
-    -h|--help)    sed -n '2,56p' "$0"; exit 0 ;;
+    -h|--help)    sed -n '2,58p' "$0"; exit 0 ;;
     *)            REPO="$1"; shift ;;
   esac
 done
@@ -1404,6 +1406,22 @@ cleanup() {
   tput cnorm 2>/dev/null || true
 }
 
+# Assinatura dos arquivos de estado: nome, inode, tamanho e mtime (com fracao de
+# segundo) dos que existem. Se o stat falhar, sai um valor novo a cada chamada:
+# sem saber se algo mudou, o painel redesenha.
+state_signature_v() { # <destino>
+  local __f __sig=""
+  local -a __files=()
+  for __f in "$RUN_STATE" "$LIVE_STATE" "$STATE_DIR/recovery.tsv" \
+             "$STATE_DIR/history.tsv" "$PAUSE_FILE"; do
+    [ -e "$__f" ] && __files+=("$__f")
+  done
+  if [ "${#__files[@]}" -gt 0 ]; then
+    __sig="$(stat -c '%n %i %s %y' -- "${__files[@]}" 2>/dev/null)" || __sig="?$SECONDS $RANDOM"
+  fi
+  printf -v "$1" '%s' "$__sig"
+}
+
 # Teclado pelo /dev/tty, nao pelo stdin: com --embedded o painel e iniciado com
 # `&` pelo loop-enginner, que roda sem job control — o filho fica no mesmo grupo de
 # processo em foreground, entao ler o terminal e permitido (nao ha SIGTTIN). O
@@ -1471,6 +1489,7 @@ handle_key() { # <char lido>
 # encher o buffer; alem disso desenha o que ja acumulou e volta na proxima volta,
 # para o painel nao parar de atualizar enquanto drena.
 DRAIN_MAX=64
+KEY_PRESSED=false
 
 # Espera INTERVAL segundos, mas acorda na hora se o usuario apertar algo — e o
 # que faz a rolagem responder sem esperar o proximo frame.
@@ -1483,6 +1502,7 @@ wait_tick() {
   IFS= read -rsn1 -t "$INTERVAL" -u "$KEY_FD" c
   rc=$?
   if [ "$rc" -eq 0 ]; then
+    KEY_PRESSED=true
     handle_key "$c"
     # Drena o resto do buffer antes de devolver o controle ao loop. Sem isso o
     # autorepeat do terminal enfileirava dezenas de eventos e cada um pagava um
@@ -1503,6 +1523,22 @@ wait_tick() {
     KEY_FD=""
     exec 3<&- 2>/dev/null || true
   fi
+}
+
+# Run terminado: segura o ultimo quadro, sem escrever nada no terminal, ate
+# mudar um arquivo de estado, chegar uma tecla ou a janela mudar de tamanho.
+wait_change() { # <assinatura de antes da leitura do quadro>
+  local now
+  while true; do
+    KEY_PRESSED=false
+    wait_tick
+    if $QUIT || $KEY_PRESSED || $RESIZED; then return; fi
+    calc_width
+    calc_height
+    [ "$W" = "$LAST_W" ] && [ "$H" = "$LAST_H" ] || return 0
+    state_signature_v now
+    [ "$now" = "$1" ] || return 0
+  done
 }
 
 main() {
@@ -1539,8 +1575,11 @@ main() {
   # \033[H + \033[J so limpam do cursor para baixo — o que ficou acima
   # permanece. Numa mudanca de tamanho, limpa a tela toda antes de redesenhar.
   trap 'RESIZED=true' WINCH
-  local frame
+  local frame signature idle
   while true; do
+    idle=false
+    # antes da leitura: mudanca durante o desenho ainda provoca outro quadro
+    state_signature_v signature
     if read_state; then
       build_frame
       local built_w="$W" built_h="$H"
@@ -1572,12 +1611,13 @@ main() {
       case "${META[status]:-running}" in
         finished|failed|paused)
           $EMBEDDED && break
+          idle=true
           ;;
       esac
     else
       printf '\033[H\033[K%sAguardando o loop-enginner iniciar (%s)…%s\033[J\n' "$C_GREY" "$RUN_STATE" "$C_RESET"
     fi
-    wait_tick
+    if $idle; then wait_change "$signature"; else wait_tick; fi
     $QUIT && break
   done
 }

@@ -33,6 +33,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
+- **Na branch `dogfood/v0.15.0-rodada1`, não lançado (2026-12-29):** o painel
+  aberto para de redesenhar quando o run acaba e volta quando um arquivo de
+  estado muda, uma tecla chega ou a janela muda de tamanho. Prova em
+  pseudoterminal com `run.tsv` de fixture (`test-watch-idle`), vermelha no código
+  de base; `test-watch-heartbeat`, `test-watch-gates`, `test-watch-engine-box`,
+  `test-observability-safety` (inclui `test-watch-pty.py`), `test-syntax` e
+  `test-snapshots` passam. Suíte completa, terminal gráfico real e run real: não
+  rodados.
 - **Na branch `dogfood/v0.15.0-rodada1`, não lançado (2026-12-29):** `LOOP_ENGINNER_FAST_TEST_CMD` e
   correção da classe inteira: os prompts de sessão dizem o que rodar e quando, e o
   de correção pede todas as ocorrências. Prova com mock em `test-fast-test-cmd`

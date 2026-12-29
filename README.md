@@ -343,6 +343,13 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   com ou sem painel. Sob locale POSIX/C (container, cron, ssh sem `LANG`) o
   painel escolhe sozinho um `LC_CTYPE` UTF-8 disponível (`C.UTF-8`,
   `en_US.UTF-8`, …) para manter as colunas alinhadas.
+- Com o run terminado (`finished`, `failed` ou `paused`), o painel continua
+  aberto, mas para de redesenhar: o último quadro fica na tela até mudar um
+  arquivo de estado (`run.tsv`, `live.tsv`, `recovery.tsv`, `history.tsv`,
+  `pause.request`), você apertar uma tecla ou a janela mudar de tamanho. Quando
+  um run novo começa, volta a redesenhar a cada `--interval`. O que não vem
+  desses arquivos, como a contagem de arquivos alterados no git, só se atualiza
+  nesses momentos.
 - A caixa **ENGINE** do painel mostra o que está em uso:
 
   | Linha | O que mostra |

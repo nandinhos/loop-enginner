@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- O painel aberto para de redesenhar quando o run acaba (`finished`, `failed` ou
+  `paused`): segura o último quadro, sem escrever nada no terminal, até mudar um
+  arquivo de estado, chegar uma tecla ou a janela mudar de tamanho. Antes,
+  redesenhava a cada intervalo enquanto ficasse aberto. Um run novo volta a ser
+  acompanhado sem reabrir o painel. Suíte nova: `test-watch-idle`.
 - `LOOP_ENGINNER_FAST_TEST_CMD`: comando rápido citado nos prompts de
   implementação, correção, retomada e debug. Com ele a sessão não roda a suíte
   completa, que o gate 2 roda em seguida; sem ele, roda a completa uma única vez,
