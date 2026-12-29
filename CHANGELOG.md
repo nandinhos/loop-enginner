@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+- A lista de capturas do verificador deixa de ser só alfabética: saem primeiro os
+  mosaicos, depois as capturas da fase (citadas no texto, pelo cenário ou pela
+  tela de um arquivo mudado) e por último as outras, até 200. Quando alguma fica
+  de fora, pelo limite ou por nome fora do padrão, o bloco do prompt e o diário do
+  run (`aviso`) dizem quantas e por qual motivo; antes, sumiam sem aviso. Suíte
+  nova: `test-evidence-order`.
 - As lições da fase valem só para o run que as gravou: um run novo começa com o
   arquivo zerado (a correção de um plano não recebe mais causas de outro), e a
   retomada o preserva. O prompt de correção ou de retomada mostra a causa atual

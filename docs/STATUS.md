@@ -39,6 +39,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   `test-lessons-scope`, vermelha no código de base; `test-recovery-pause`,
   `test-debug-round`, `test-lessons`, `test-syntax` e `test-snapshots` passam.
   Suíte completa e engine real: não rodados.
+- **Na mesma branch, não lançado (2026-12-29):** o verificador recebe as capturas
+  do gate 2 com mosaicos e telas da fase primeiro, e é avisado do corte (num run
+  real com 227 capturas, login, painel e mosaicos ficavam de fora). Prova com
+  `test-evidence-order`, vermelha no código de base, que mede também 1000
+  capturas e 200 arquivos mudados em menos de 5 s; `test-blackbox`,
+  `test-verify-prompt`, `test-gate2-evidence`, `test-syntax` e `test-snapshots`
+  passam. Suíte completa e engine real: não rodados.
 - **Na `dev`, não lançado (2026-12-29):** o gate 2 repete falha com cara de
   ambiente (`LOOP_ENGINNER_GATE2_FLAKY_PATTERN`, vazia por padrão) e não aceita
   verde quando o código muda durante a validação; o verificador lista todas as

@@ -364,6 +364,19 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   uma pasta por ciclo. As imagens `.png` que ele gravar ali vão listadas no
   prompt do verificador, que deve abrir as das telas da fase. Sob `--isolate`,
   a pasta não aceita escrita, e nada disso funciona.
+  A lista leva até 200 nomes, nesta ordem (na mesma classe, alfabética):
+  1. mosaicos (nome começa com `mosaico`);
+  2. citadas no texto da fase, com ou sem `.png`;
+  3. de cenário: o nome até o primeiro `-` é o de um arquivo que a fase mudou
+     (`celular-04-envio.png` e `celular.mjs`);
+  4. de tela: todas as palavras do nome estão no caminho de um mesmo arquivo
+     mudado (`custody.show.png` e `views/custody/show.blade.php`);
+  5. as demais.
+
+  Se alguma ficar de fora, pelo limite ou por nome fora do padrão (só letras sem
+  acento, números, `.`, `_`, `-` e `/`, até 120 caracteres), a última linha da
+  lista diz quantas e por quê, e o diário do run recebe um `aviso`. Para a sua
+  captura entrar na frente, dê a ela o nome do cenário ou da tela.
 - Ao concluir, pausar ou esgotar retomadas, `lib/report.sh` salva
   `.loop-enginner/state/report.md` e mostra o relatório no terminal: duração,
   commits, diffstat por fase, provider e modelo efetivos e tokens observados
