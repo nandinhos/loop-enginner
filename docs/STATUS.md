@@ -416,6 +416,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   com a correção. O `spadaer` original ficou igual à linha de base, e a
   evidência tem 0 valores sensíveis do `.env`. Evidência em
   `~/projects/loop-enginner-audit/debug-real-spadaer` (`RESULTADO.md`).
+- **Isolamento ao lado de outros programas:** com cerca de 700 sockets de outros
+  programas abertos, um run isolado de uma fase com engine falso caiu de 9,3 s
+  para 3,3 s. Socket que o dono apaga no meio do run não derruba mais o run: com
+  150 sockets morrendo a 25 por segundo, 0 falhas em 20 (antes, 5 em 5). As
+  máscaras são as mesmas do cálculo antigo em 8.000 montagens sorteadas. Prova
+  permanente: `test-isolate-many-sockets`.
 - **Sail sob isolamento:** o preflight recusa Sail com `--isolate` antes da
   sonda no host, pois o gate 2 roda sem o socket do Docker.
   `test-isolate-sail.sh` verifica a saída de erro e a ausência de chamadas

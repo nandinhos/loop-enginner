@@ -115,12 +115,12 @@ _isolate_mask_sockets() {
     _ISOLATE_MASKED+=("$d")
     ISOLATE_ARGS+=(--tmpfs "$d")
   done
-  while IFS= read -r -d '' l; do
-    t="$(readlink -f -- "$l" 2>/dev/null)" && [ -f "$t" ] || continue
+  while IFS= read -r -d '' t; do
+    [ -f "$t" ] || continue
     for d in ${_ISOLATE_MASKED[@]+"${_ISOLATE_MASKED[@]}"}; do
       [[ "$t" = "$d/"* ]] && ISOLATE_ARGS+=(--ro-bind "$t" "$t") && break
     done
-  done < <(find /etc -maxdepth 2 -type l -print0 2>/dev/null)
+  done < <(find /etc -maxdepth 2 -type l -print0 2>/dev/null | xargs -0r readlink -fz -- 2>/dev/null)
   for v in "${fixed[@]}"; do ISOLATE_ARGS+=(--unsetenv "$v"); done
   while IFS= read -r v; do
     _isolate_addr_paths "${!v-}"
@@ -187,10 +187,34 @@ _isolate_hardlinked() {
   printf '%s' "${c%%$'\n'*}"
 }
 
+# socket mascarado: caminho dentro do sandbox -> caminho no host
+declare -gA _ISOLATE_SOCK=()
+
 _isolate_covers() { [ "$1" = / ] || [ "$2" = "$1" ] || [[ "$2" = "$1"/* ]]; }
 
+# _isolate_visible CAMINHO -> _ISOLATE_VISIBLE: onde ele aparece dentro do
+# sandbox (um por bind cuja origem o contem). Le kind, osrc e opath de quem chama.
+_isolate_visible() {
+  local c="$1" k i src dst q v last
+  _ISOLATE_VISIBLE=()
+  for k in "${!kind[@]}"; do
+    [ "${kind[$k]}" = M ] || continue
+    src="${osrc[$k]}"; dst="${opath[$k]}"
+    _isolate_covers "$src" "$c" || continue
+    if [ "$src" = / ]; then q="${dst%/}$c"; else q="$dst${c#"$src"}"; fi
+    # a ultima operacao que cobre q tem que mostrar c
+    last=-1
+    for i in "${!kind[@]}"; do _isolate_covers "${opath[$i]}" "$q" && last=$i; done
+    [ "$last" -ge 0 ] && [ "${kind[$last]}" = M ] || continue
+    src="${osrc[$last]}"; dst="${opath[$last]}"
+    if [ "$dst" = / ]; then v="${src%/}$q"; else v="${src%/}${q#"$dst"}"; fi
+    [ "$v" = "$c" ] && _ISOLATE_VISIBLE+=("$q")
+  done
+  return 0
+}
+
 _isolate_mask_socket_files() {
-  local p c v val i n q k src dst last
+  local p c v i n q k src
   local -a socks=() live=() kind=() opath=() osrc=() masks=()
   [ -r /proc/net/unix ] || { printf 'Isolamento recusado: /proc/net/unix ilegivel; sem a lista de sockets do host nao ha como mascara-los.\n' >&2; return 1; }
   # operacoes de montagem, em ordem: M (bind, com origem) ou H (esconde)
@@ -257,24 +281,77 @@ _isolate_mask_socket_files() {
   while IFS= read -r c; do
     [ -n "$c" ] && [ -S "$c" ] && resolved+=("$c")
   done <<< "$aliases"
+  # O host pode ter centenas de sockets de outros programas na mesma pasta: a
+  # conta e feita uma vez por pasta. So nao vale para o socket com o mesmo nome
+  # do destino ou da origem de uma montagem (pode ser ela propria): um a um.
+  local dir
+  local -A nomes=()
+  _ISOLATE_SOCK=()
+  local -a visiveis=()
+  for k in "${!kind[@]}"; do nomes["n${osrc[$k]##*/}"]=1; nomes["n${opath[$k]##*/}"]=1; done
+  dir=""
   while IFS= read -r -d '' c; do
-    # caminhos em que c aparece: cada bind cuja origem contem c
-    for k in "${!kind[@]}"; do
-      [ "${kind[$k]}" = M ] || continue
-      src="${osrc[$k]}"; dst="${opath[$k]}"
-      _isolate_covers "$src" "$c" || continue
-      if [ "$src" = / ]; then q="${dst%/}$c"; else q="$dst${c#"$src"}"; fi
-      # a ultima operacao que cobre q tem que mostrar c
-      last=-1
-      for i in "${!kind[@]}"; do _isolate_covers "${opath[$i]}" "$q" && last=$i; done
-      [ "$last" -ge 0 ] && [ "${kind[$last]}" = M ] || continue
-      src="${osrc[$last]}"; dst="${opath[$last]}"
-      if [ "$dst" = / ]; then v="${src%/}$q"; else v="${src%/}${q#"$dst"}"; fi
-      [ "$v" = "$c" ] && masks+=("$q")
-    done
+    if [ -z "${c%/*}" ] || [ -n "${nomes["n${c##*/}"]+x}" ]; then
+      _isolate_visible "$c"
+      for q in ${_ISOLATE_VISIBLE[@]+"${_ISOLATE_VISIBLE[@]}"}; do masks+=("$q"); _ISOLATE_SOCK["$q"]="$c"; done
+      continue
+    fi
+    # em ordem, os sockets de uma pasta vem quase sempre juntos
+    if [ "${c%/*}" != "$dir" ]; then
+      dir="${c%/*}"
+      _isolate_visible "$dir"
+      visiveis=(${_ISOLATE_VISIBLE[@]+"${_ISOLATE_VISIBLE[@]}"})
+    fi
+    for q in ${visiveis[@]+"${visiveis[@]}"}; do q="$q/${c##*/}"; masks+=("$q"); _ISOLATE_SOCK["$q"]="$c"; done
   done < <(printf '%s\0' "${resolved[@]}" | sort -zu)
   for q in ${masks[@]+"${masks[@]}"}; do ISOLATE_ARGS+=(--ro-bind /dev/null "$q"); done
   return 0
+}
+
+# isolate_live_args ARG... -> ISOLATE_LIVE: os argumentos sem a mascara de socket
+# que o dono ja apagou no host. O bwrap nao consegue criar o ponto de montagem
+# dela, e cada comando do motor falharia ate a proxima remontagem. Chamar logo
+# antes do bwrap: o socket que voltar a existir volta a ser mascarado.
+isolate_live_args() {
+  local sock
+  ISOLATE_LIVE=()
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = --ro-bind ] && [ "${2-}" = /dev/null ] && [ -n "${3-}" ]; then
+      sock="${_ISOLATE_SOCK["$3"]-}"
+      if [ -z "$sock" ] || [ -e "$sock" ]; then ISOLATE_LIVE+=("$1" "$2" "$3"); fi
+      shift 3
+      continue
+    fi
+    ISOLATE_LIVE+=("$1"); shift
+  done
+}
+
+# isolate_retry FUNCAO [ARG...]: roda a funcao, que chama
+#   isolate_live_args ...; bwrap "${ISOLATE_LIVE[@]}" "${ISOLATE_START[@]}" COMANDO
+# e a repete so quando o COMANDO nem comecou: um socket pode sumir entre a
+# conferencia e a montagem. O ISOLATE_START avisa pelo descritor 9, ja dentro do
+# sandbox, e o fecha antes do COMANDO: o que comecou nunca roda duas vezes. O
+# stderr do COMANDO passa pelo 8; o do bwrap fica a parte e so aparece se nenhuma
+# tentativa comecar (a impressao digital do git, por exemplo, le o stderr).
+ISOLATE_START=(sh -c 'printf x >&9; exec 2>&8 8>&- 9>&-; exec "$@"' _)
+isolate_retry() {
+  local marca n alvo erro sumiu rc=0
+  marca="$(mktemp)" || { printf 'Isolamento: sem arquivo temporario para acompanhar o sandbox.\n' >&2; return 1; }
+  for ((n = 0; n < 100; n++)); do
+    rc=0
+    "$@" 8>&2 9> "$marca" 2> "$marca.err" || rc=$?
+    [ "$rc" -ne 0 ] && [ ! -s "$marca" ] || break
+    # so vale repetir se a mensagem do bwrap cita um socket que sumiu do host
+    erro="$(cat "$marca.err")"
+    sumiu=0
+    for alvo in ${_ISOLATE_SOCK[@]+"${!_ISOLATE_SOCK[@]}"}; do
+      [[ "$erro" = *"$alvo:"* ]] && [ ! -e "${_ISOLATE_SOCK["$alvo"]}" ] && { sumiu=1; break; }
+    done
+    [ "$sumiu" = 1 ] || break
+  done
+  [ -s "$marca" ] || cat "$marca.err" >&2
+  rm -f "$marca" "$marca.err"
+  return "$rc"
 }
 
 # isolate_args MODO RAIZ [DIR...] -> preenche ISOLATE_ARGS.

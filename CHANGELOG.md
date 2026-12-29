@@ -25,6 +25,10 @@
 - **Mudança de comportamento:** gate 2 verde não vale quando o código muda durante
   a validação. A suíte roda de novo e, se mudar outra vez, reprova com a lista de
   arquivos. Comando de teste que gera arquivo fora do `.gitignore` é afetado.
+- O `--isolate` não sofre mais com outros programas da máquina. Centenas de sockets
+  abertos por eles não atrasam a montagem do sandbox, e um socket que o dono fecha no
+  meio do run não para mais o loop com o alerta falso de que os controles do git
+  mudaram. Suíte nova: `test-isolate-many-sockets`.
 - `test-adapters-mcp` não falha mais quando outro programa apaga uma pasta do
   `/tmp` durante o teste.
 - O verificador confere todos os casos de cada task e lista todas as ocorrências

@@ -371,22 +371,27 @@ resolve_hook() {
   log "Hook de eventos: $HOOK_BIN"
 }
 
+_hook_isolado() {
+  isolate_live_args "${ISOLATE_GIT_ARGS[@]}"
+  timeout 10 bwrap "${ISOLATE_LIVE[@]}" "${ISOLATE_START[@]}" "$@"
+}
+
 emit_hook() (
   recovery_close_lock_fd
   bb "$1" "${2:-}"
   [ -n "$HOOK_BIN" ] || return 0
 
   local event="$1" detail="${2:-}"
-  local -a hook_command=("$HOOK_BIN" "$event" "$detail")
+  local -a hook_command=(timeout 10 "$HOOK_BIN" "$event" "$detail")
   if [ "$event" = isolate_alert ] && [ -n "$ISOLATE_MODE" ]; then
-    hook_command=(bwrap "${ISOLATE_GIT_ARGS[@]}" "$HOOK_BIN" "$event" "$detail")
+    hook_command=(isolate_retry _hook_isolado "$HOOK_BIN" "$event" "$detail")
   fi
 
   LOOP_ENGINNER_EVENT="$event" \
   LOOP_ENGINNER_EVENT_DETAIL="$detail" \
   LOOP_ENGINNER_LOG_DIR="$LOG_DIR" \
   LOOP_ENGINNER_INPUT_FILE="$INPUT_FILE" \
-    timeout 10 "${hook_command[@]}" >/dev/null 2>&1 \
+    "${hook_command[@]}" >/dev/null 2>&1 \
     || warn "hook: evento '$event' falhou ou expirou (ignorado)"
 
   return 0
@@ -2213,7 +2218,11 @@ isolate_setup() {
       return 1 ;;
     esac
   done
-  git() { command bwrap "${ISOLATE_GIT_ARGS[@]}" git "$@"; }
+  _git_isolado() {
+    isolate_live_args "${ISOLATE_GIT_ARGS[@]}"
+    command bwrap "${ISOLATE_LIVE[@]}" "${ISOLATE_START[@]}" git "$@"
+  }
+  git() { isolate_retry _git_isolado "$@"; }
   log "Isolamento bwrap ativo: escrita so no worktree e no git-dir; .loop-enginner/, config e hooks do git somente leitura"
 }
 
@@ -2302,6 +2311,11 @@ isolate_provider_measured() {
   [ -z "$dirs" ] || [ -n "$layout" ]
 }
 
+_sessao_isolada() {
+  isolate_live_args "${ISOLATE_ARGS[@]}"
+  command bwrap "${ISOLATE_LIVE[@]}" "${ISOLATE_START[@]}" "$@"
+}
+
 _invoke_provider_cmd() {
   local provider="$1" mode="$2" prompt_file="$3" verify_model="${4:-}"
   if [ -z "$ISOLATE_MODE" ]; then
@@ -2334,7 +2348,7 @@ _invoke_provider_cmd() {
     return 1
   fi
   isolate_args "$mode" "$PWD" ${state[@]+"${state[@]}"} || return 1
-  command bwrap "${ISOLATE_ARGS[@]}" bash -c "$env_prelude"'
+  isolate_retry _sessao_isolada bash -c "$env_prelude"'
     source "$1" || exit 1
     "adapter_$2_run" "$3" "$4" "$5"' _ "$ADAPTERS_DIR/$provider.sh" "$provider" "$mode" "$prompt_file" "$verify_model" || rc=$?
   # A credencial renovada volta ao host no isolate_guard (shell principal,
@@ -2574,6 +2588,13 @@ gate1_session_wrote() {
 }
 
 # Gate 2 — a suite do projeto passa, rodada PELO loop-enginner (fora da sessao do agente)?
+# Subshell com exec: o bwrap fica filho direto do loop (--die-with-parent).
+_gate2_isolado() (
+  recovery_close_lock_fd
+  isolate_live_args "${ISOLATE_GIT_ARGS[@]}"
+  exec bwrap "${ISOLATE_LIVE[@]}" "${ISOLATE_START[@]}" bash -c "$TEST_CMD"
+)
+
 gate2_run_once() {
   local test_log="$1" rc=0
   # Pasta para o comando de teste deixar capturas de tela deste ciclo. O
@@ -2586,7 +2607,7 @@ gate2_run_once() {
   if [ -n "$ISOLATE_MODE" ]; then
     # O teste e codigo escrito pelo modelo: roda no mesmo isolamento da sessao.
     isolate_arm "gate 2"
-    (recovery_close_lock_fd; exec bwrap "${ISOLATE_GIT_ARGS[@]}" bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
+    isolate_retry _gate2_isolado < /dev/null > "$test_log" 2>&1 || rc=$?
     isolate_guard "gate 2"
   else
     (recovery_close_lock_fd; exec bash -c "$TEST_CMD") < /dev/null > "$test_log" 2>&1 || rc=$?
