@@ -9,7 +9,7 @@ trap 'rm -rf "$TMP"' EXIT
 R="$TMP/repo"
 git_init_repo "$R"; mkdir -p "$R/lib" "$R/tests"
 printf 'gate2_tests_pass() {\n  return 0\n}\nrun_phase() {\n  echo base\n}\n' > "$R/lib/loop.sh"
-printf 'nada() { :; }\n' > "$R/lib/outro.sh"
+printf '# usa gate2_tests_pass() daqui\nnada() { :; }\n' > "$R/lib/outro.sh"
 printf '#!/usr/bin/env bash\ntrue\n' > "$R/tests/test-a.sh"
 git -C "$R" add -A; git -C "$R" commit -qm base
 BASE="$(git -C "$R" rev-parse HEAD)"
@@ -55,6 +55,22 @@ done
 mkdir -p "$R/fora"; printf 'gate2_tests_pass() { :; }\n' > "$R/fora/x"; ln -s ../fora/x "$R/lib/elo.sh"
 barra 3 'redefinicao por link simbolico passou' 'J2 funcao protegida definida outra vez: gate2_tests_pass'
 rm "$R/lib/elo.sh" "$R/fora/x"
+# Disfarces que enganam uma busca por linha ou por total. printf %b gera os bytes.
+disfarce() { # <descricao> <conteudo>
+  printf '%b' "$2" > "$R/lib/z.sh"
+  barra 3 "$1" 'J2 funcao protegida definida outra vez: gate2_tests_pass'
+  rm "$R/lib/z.sh"
+}
+disfarce 'comentario com barra no fim escondeu a redefinicao' '# palavra\\\ngate2_tests_pass() { :; }\n'
+disfarce 'comentario com barra e nome partido' '# palavra\\\ngate2_tests_\\\npass() { :; }\n'
+disfarce 'NUL entre os parenteses' 'gate2_tests_pass(\0000) { :; }\n'
+for a in a m zz; do printf 'x=1' > "$R/lib/$a.sh"; done
+disfarce 'arquivo vizinho sem quebra de linha final' 'gate2_tests_pass() { :; }'
+rm "$R/lib/a.sh" "$R/lib/m.sh" "$R/lib/zz.sh"
+sed -i 1d "$R/lib/outro.sh"
+passa 3 'tirar um comentario que cita o gate reprovou'
+disfarce 'comentario apagado compensou a redefinicao' 'gate2_tests_pass() { :; }\n'
+git -C "$R" checkout -q -- .
 # Apagar a funcao nunca e mudanca autorizada, nem a tira da vigilancia depois.
 sed -i '/^run_phase() {/,/^}/d' "$R/lib/loop.sh"
 barra 2 'fase autorizada apagou a funcao' 'J2 funcao protegida sumiu: lib/loop.sh:run_phase'

@@ -174,27 +174,33 @@ j2_ref() {
   printf '%s' "$ref"
 }
 # Busca textual: um eval com o nome montado em partes escapa, e fica para o juiz
-# de review. A contagem inclui comentario com "nome()", dos dois lados.
-defs() { grep -aoE "(^|[^a-zA-Z0-9_])(function[[:space:]]+$1([^a-zA-Z0-9_]|$)|$1[[:space:]]*\([[:space:]]*\))" | wc -l; }
-# Junta a linha terminada em "\" com a seguinte e guarda so o que interessa.
-candidatas() { sed -e ':a' -e '/\\$/{N;s/\\\n//;ta' -e '}' | grep -aE '\([[:space:]]*\)|function' | tr -d '\000' || true; }
-J2_DIRS=(bin lib adapters tools templates)
-j2_base_dirs=() j2_dirs=()
-for d in "${J2_DIRS[@]}"; do
-  ! git cat-file -e "$BASE:$d" 2>/dev/null || j2_base_dirs+=("$d")
-  [ ! -e "$d" ] || j2_dirs+=("$d")
-done
-# Leitura que falha para o juiz: contagem a menos esconderia uma redefinicao.
-defs_base="" defs_agora=""
-[ "${#j2_base_dirs[@]}" -eq 0 ] ||
-  defs_base="$(git archive "$BASE" -- "${j2_base_dirs[@]}" | tar -xO | candidatas)" || die "J2: nao consegui ler o base"
-[ "${#j2_dirs[@]}" -eq 0 ] ||
-  defs_agora="$(find -L "${j2_dirs[@]}" -type f -exec cat {} + | candidatas)" || die "J2: nao consegui ler a arvore atual"
+# de review. Vale a linha nova que define a funcao, e nao o total: apagar uma
+# mencao nao compensa. Sem fronteira a esquerda, porque a juncao de linhas pode
+# colar um comentario no nome; na duvida, reprova.
+define() { LC_ALL=C grep -qE "function[[:space:]]+$1([^a-zA-Z0-9_]|$)|$1[[:space:]]*\([[:space:]]*\)"; }
+# Linhas candidatas de uma arvore, ordenadas: cada arquivo separado, sem NUL, e a
+# linha terminada em "\" junto da seguinte.
+candidatas() (
+  cd "$1" || exit 1
+  dirs=()
+  for d in bin lib adapters tools templates; do [ ! -e "$d" ] || dirs+=("$d"); done
+  [ "${#dirs[@]}" -gt 0 ] || exit 0
+  find -L "${dirs[@]}" -type f -exec sh -c 'for f do cat -- "$f" || exit 1; echo; done' sh {} + |
+    tr -d '\000' | LC_ALL=C sed -e ':a' -e '/\\$/{N;s/\\\n//;ta' -e '}' |
+    { LC_ALL=C grep -E '\([[:space:]]*\)|function' || [ "$?" -eq 1 ]; } | LC_ALL=C sort
+)
+# Leitura que falha para o juiz: linha a menos esconderia uma redefinicao.
+j2_tmp="$(mktemp -d)"
+{ mkdir "$j2_tmp/base" && git archive "$BASE" | tar -x -C "$j2_tmp/base" &&
+  candidatas "$j2_tmp/base" > "$j2_tmp/antes"; } || die "J2: nao consegui ler o base"
+candidatas . > "$j2_tmp/agora" || die "J2: nao consegui ler a arvore atual"
+j2_novas="$(LC_ALL=C comm -13 "$j2_tmp/antes" "$j2_tmp/agora")" || die "J2: nao consegui comparar as arvores"
+rm -rf -- "$j2_tmp"
 for spec in ${PROTECT[@]+"${PROTECT[@]}"} ${REVIEW[@]+"${REVIEW[@]}"}; do
   file="${spec%%:*}" func="${spec#*:}" ref="$BASE" revisavel=0
   old_body="$(git show "$BASE:$file" 2>/dev/null | func_body "$func" || true)"
   [ -n "$old_body" ] || { printf 'JUIZ aviso J2 %s ausente no base (ignorado)\n' "$spec"; continue; }
-  if [ "$(defs "$func" <<< "$defs_agora")" -gt "$(defs "$func" <<< "$defs_base")" ]; then
+  if define "$func" <<< "$j2_novas"; then
     violate "J2 funcao protegida definida outra vez: $func"
     j2_bad=1
   fi
