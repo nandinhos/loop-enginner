@@ -2859,6 +2859,14 @@ run_phase() {
     RESUME_CLEANED_PHASE=""
   fi
 
+  # Licoes valem so para o run que as gravou: sem retomada, a sobra de outro
+  # plano com o mesmo numero de fase e zerada.
+  local lessons_file="$RECOVERY_DIR/${phase_slug}-lessons.md"
+  if [ -z "$resume_lessons" ] && [ -e "$lessons_file" ] && ! : > "$lessons_file"; then
+    fail "Nao foi possivel zerar o arquivo de licoes em $lessons_file."
+    return 1
+  fi
+
   SESSION_META=(
     [schema_version]="2"
     [state]="running"
@@ -2888,7 +2896,7 @@ run_phase() {
     [last_gate]="$resume_gate"
     [last_cause_file]="${RESUME_LAST_CAUSE_FILE:-}"
     [last_diff_file]="$resume_diff"
-    [lessons_file]="${resume_lessons:-$RECOVERY_DIR/${phase_slug}-lessons.md}"
+    [lessons_file]="${resume_lessons:-$lessons_file}"
     [untracked_before_file]="$before_untracked"
     [untracked_format]="nul"
   )

@@ -33,6 +33,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
+- **Na branch `dogfood/v0.15.0-rodada1`, não lançado (2026-12-29):** as lições da
+  fase (`phase-NN-lessons.md`) são zeradas quando a fase começa sem retomada, e o
+  prompt não repete a causa atual na seção de lições. Prova com mock em
+  `test-lessons-scope`, vermelha no código de base; `test-recovery-pause`,
+  `test-debug-round`, `test-lessons`, `test-syntax` e `test-snapshots` passam.
+  Suíte completa e engine real: não rodados.
 - **Na `dev`, não lançado (2026-12-29):** o gate 2 repete falha com cara de
   ambiente (`LOOP_ENGINNER_GATE2_FLAKY_PATTERN`, vazia por padrão) e não aceita
   verde quando o código muda durante a validação; o verificador lista todas as

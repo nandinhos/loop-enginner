@@ -449,10 +449,20 @@ SDEBUG
   fi
 
   if [ -n "$lessons_file" ] && [ -s "$lessons_file" ]; then
-    echo
-    echo "### Licoes locais registradas desta fase ($lessons_file)"
-    echo '```markdown'
-    tail -n 40 "$lessons_file"
-    echo '```'
+    # Com a causa ja mostrada acima, a ultima tentativa do arquivo e ela mesma.
+    local previous
+    if [ -n "$cause" ]; then
+      previous="$(awk '/^### Tentativa em / { printf "%s", block; block = "" }
+        { block = block $0 "\n" }' "$lessons_file" | tail -n 40)"
+    else
+      previous="$(tail -n 40 "$lessons_file")"
+    fi
+    if [ -n "$previous" ]; then
+      echo
+      echo "### Licoes locais registradas desta fase ($lessons_file)"
+      echo '```markdown'
+      printf '%s\n' "$previous"
+      echo '```'
+    fi
   fi
 }

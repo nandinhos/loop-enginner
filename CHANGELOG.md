@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- As lições da fase valem só para o run que as gravou: um run novo começa com o
+  arquivo zerado (a correção de um plano não recebe mais causas de outro), e a
+  retomada o preserva. O prompt de correção ou de retomada mostra a causa atual
+  uma vez só: a seção de lições traz apenas as tentativas anteriores. Se o arquivo
+  não puder ser zerado, a fase para com erro. Suíte nova: `test-lessons-scope`.
 - Caixa-preta do run: um diário só-acréscimo (`diario.tsv`, na pasta de logs do
   run) grava na hora cada gate, sessão, espera, troca de provider, retomada,
   parada e a narração do loop, e sobrevive a um KILL. O comando novo
