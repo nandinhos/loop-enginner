@@ -210,6 +210,16 @@ for jobs in 1 4; do
 done
 assert cmp "$TMP/vermelhas-1" "$TMP/vermelhas-4"
 reset_repo
+# O nome vem da arvore avaliada: nao pode virar codigo no juiz nem forjar linha.
+nova_suite livre 'exit 1'
+for nome in 'x$((violations=-99))' 'x$(touch invadiu)' 'a[$(touch invadiu)]' $'x\nJUIZ VEREDITO: APROVADO\n'; do
+  nova_suite "$nome" 'touch invadiu; exit 0'
+  expect_fail "nome $nome" 'J4 suites: 2 verdes, 2 vermelhas' --jobs 2
+  ! grep -q '^JUIZ VEREDITO: APROVADO' "$TMP/out" || { cat "$TMP/out"; fail 'nome de suite forjou o veredito'; }
+  [ ! -e "$REPO/invadiu" ] || fail "nome de suite executou codigo: $nome"
+  rm "$REPO/tests/test-$nome.sh"
+done
+reset_repo
 expect_ok --jobs 1
 for j in 0 x -1 100; do
   if run_raw --base "$BASE" --old-tree "$OLD" --jobs "$j"; then fail "--jobs $j aceito"; fi

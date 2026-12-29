@@ -277,7 +277,7 @@ for t in ${suites[@]+"${suites[@]}"}; do
   if [ "${SUITES_RC[$t]:-sem resultado}" = 0 ]; then
     pass=$((pass + 1))
   else
-    violate "J4 suite vermelha: $t"
+    violate "J4 suite vermelha: $(printf '%q' "$t")"
     [ ! -f "$saida/${t##*/}.out" ] || tail -n 15 "$saida/${t##*/}.out" | sed 's/^/    | /'
     fail=$((fail + 1))
   fi

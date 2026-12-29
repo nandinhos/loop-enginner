@@ -5,7 +5,7 @@
 - A suíte roda em paralelo no `run-tests.sh` e no J4 do juiz do dogfood, pelo mesmo
   executor (`tests/suites.sh`; o juiz usa o da árvore lacrada). `SUITE_JOBS=N` e
   `--jobs N` mudam o padrão (núcleos, até 8; 1 = em série). Toda vermelha reprova,
-  suíte sem resultado também, e interromper encerra o que estiver rodando. Cada
+  suíte sem resultado ou de nome fora do padrão também, e interromper encerra o que estiver rodando. Cada
   suíte tem limite de tempo também no `run-tests.sh` (1200 s). O juiz mostra cada
   suíte ao terminar, com tempo e contagem. Suíte nova: `test-suites`.
 - A trava das suítes de isolamento ganhou o modo compartilhado, para as que só rodam

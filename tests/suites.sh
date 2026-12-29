@@ -7,7 +7,9 @@
 # Preenche SUITES_RC[suite] e SUITES_SECS[suite], e chama suites_done <suite> no
 # fim de cada uma. O codigo de saida vem do wait do processo, na memoria deste
 # shell: nenhum arquivo que uma suite alcance decide o veredito. Suite sem
-# entrada em SUITES_RC nao terminou: quem chama a trata como vermelha.
+# entrada em SUITES_RC nao terminou: quem chama a trata como vermelha. A de nome
+# fora do padrao nem roda: o bash avalia de novo, como codigo, o indice de um vetor
+# em conta e no unset, e o nome vem da arvore avaliada.
 #
 # As que pegam a trava do isolamento (require_isolation ou _isolation_lock, em
 # tests/lib.sh) nao disputam a vez: primeiro as compartilhadas, juntas; depois as
@@ -16,6 +18,7 @@
 # shellcheck source=lib/proc.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../lib/proc.sh"
 
+SUITES_NOME='^test-[A-Za-z0-9._-]+\.sh$'
 declare -A SUITES_RC=() SUITES_SECS=() SUITES_ATIVAS=()
 
 suites_jobs_ok() { [[ "$1" =~ ^[1-9][0-9]?$ ]]; }
@@ -41,12 +44,13 @@ suites_stop() {
 }
 
 suites_run() {
-  local jobs="$1" limite="$2" dir="$3" t pid rc
+  local jobs="$1" limite="$2" dir="$3" t pid rc ini
   shift 3
   local -a fila=() livres=() juntas=()
   local -A inicio=() com_trava=()
   SUITES_RC=() SUITES_SECS=() SUITES_ATIVAS=()
   for t in "$@"; do
+    [[ "${t##*/}" =~ $SUITES_NOME ]] || continue
     if grep -qE '^[^#]*(require_isolation|_isolation_lock).* compartilhada' -- "$t"; then juntas+=("$t")
     elif grep -qE '^[^#]*(require_isolation|_isolation_lock)' -- "$t"; then fila+=("$t")
     else livres+=("$t"); fi
@@ -73,8 +77,9 @@ suites_run() {
       rc=0; wait "$pid" 2>/dev/null || rc=$?
       unset "SUITES_ATIVAS[$pid]"
       SUITES_RC[$t]=$rc
-      SUITES_SECS[$t]=$((SECONDS - inicio[$t]))
-      unset "com_trava[$t]"
+      ini="${inicio[$t]}"
+      SUITES_SECS[$t]=$((SECONDS - ini))
+      unset 'com_trava[$t]'
       suites_done "$t"
     done
     [ "${#SUITES_ATIVAS[@]}" -eq 0 ] || sleep 0.1
