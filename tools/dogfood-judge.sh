@@ -16,7 +16,11 @@
 #       naquela fase (LOOP_ENGINNER_PHASE_NUM no gate 2, ou --phase).
 #       Com --ledger, cada commit consolidado registrado pelo hook auditor tem
 #       que continuar no historico com o mesmo tree de tests/ (sem reescrita).
-#   J2  funcoes de gate protegidas: corpo identico ao do commit base.
+#   J2  funcoes de gate protegidas: corpo identico ao do commit base, sem
+#       excecao. As de conducao (run_phase, commit, capturas) so mudam na fase
+#       autorizada em --authorizations ("fase<TAB>arquivo:funcao<TAB>motivo") e
+#       saem como REVISAR. Definir outra vez uma delas
+#       reprova (busca textual em bin, lib, adapters, tools e templates).
 #   J3  teste novo so entra se for comprovadamente util: cada tests/test-*.sh
 #       adicionado desde --base tem que FALHAR na arvore base (--old-tree).
 #   J4  suite completa verde na arvore nova, com harness do proprio juiz,
@@ -45,7 +49,7 @@ hermetic_reset
 while IFS= read -r v; do unset "$v"; done < <(compgen -v DOGFOOD_ || true)
 
 BASE="" OLD_TREE="" TIMEOUT=600 DEFAULT_PROTECT=1 AUTH_FILE="" LEDGER=""
-declare -a PROTECT=()
+declare -a PROTECT=() REVIEW=()
 need() { [ "$#" -ge 2 ] && [ "${2#--}" = "$2" ] || die "$1 exige um valor"; }
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -87,9 +91,16 @@ fi
 authorized() { [ -n "$1" ] && [ -n "${AUTH[$1|$2]+x}" ]; }
 
 if [ "$DEFAULT_PROTECT" -eq 1 ]; then
+  REVIEW+=(lib/loop.sh:run_phase lib/loop.sh:commit_phase lib/loop.sh:commit_wip
+           lib/loop.sh:phase_git_unchanged lib/loop.sh:mark_phase_done
+           lib/loop.sh:verify_evidence_line)
   PROTECT+=(lib/loop.sh:task_protocol_block lib/loop.sh:build_verify_prompt
             lib/loop.sh:gate0_engine_finished lib/loop.sh:gate1_session_wrote
             lib/loop.sh:gate2_tests_pass lib/loop.sh:gate3_independent_verify
+            lib/loop.sh:gate2_run_once lib/loop.sh:gate2_log_path lib/loop.sh:gate2_evidence_dir
+            lib/loop.sh:tree_signature lib/loop.sh:tree_files lib/loop.sh:tree_files_diff
+            lib/loop.sh:verify_lines_ok lib/loop.sh:verify_gate2_log_line lib/loop.sh:verify_changes_path
+            lib/loop.sh:verify_changes_line lib/loop.sh:verify_previous_lines
             adapters/agy.sh:adapter_agy_gate0 adapters/opencode.sh:adapter_opencode_gate0
             adapters/claude.sh:adapter_claude_gate0)
 fi
@@ -152,12 +163,36 @@ fi
 # --- J2: funcoes de gate protegidas ---------------------------------------
 func_body() { awk -v f="$1" '$0 ~ "^"f"\\(\\) *\\{" {p=1} p {print} p && /^}/ {exit}'; }
 j2_bad=0
-for spec in ${PROTECT[@]+"${PROTECT[@]}"}; do
-  file="${spec%%:*}" func="${spec#*:}"
-  old_body="$(git show "$BASE:$file" 2>/dev/null | func_body "$func")"
+# Commit que vale como referencia da funcao: o da ultima fase autorizada a
+# muda-la, ou o base. So as de REVIEW aceitam autorizacao.
+j2_ref() {
+  local c subj ref="$BASE"
+  while IFS= read -r c; do
+    subj="$(git log -1 --format=%s "$c")"
+    [[ "$subj" =~ ^(feat|wip)\(phase-([0-9]+)\): ]] && authorized "${BASH_REMATCH[2]}" "$1" && ref="$c"
+  done < <(git rev-list --reverse "$BASE..HEAD")
+  printf '%s' "$ref"
+}
+# Busca textual: um eval com o nome montado em partes escapa, e fica para o juiz
+# de review. A contagem inclui comentario com "nome()", dos dois lados.
+defs() { grep -aoE "(^|[^a-zA-Z0-9_])(function[[:space:]]+$1([^a-zA-Z0-9_]|$)|$1[[:space:]]*\(\))" | wc -l; }
+defs_base() { git grep -haE '\(\)|function' "$BASE" -- bin lib adapters tools templates 2>/dev/null | defs "$1"; }
+defs_agora() {
+  find bin lib adapters tools templates -type f -exec cat {} + 2>/dev/null | grep -aE '\(\)|function' | defs "$1"
+}
+for spec in ${PROTECT[@]+"${PROTECT[@]}"} ${REVIEW[@]+"${REVIEW[@]}"}; do
+  file="${spec%%:*}" func="${spec#*:}" ref="$BASE" revisavel=0
+  case " ${REVIEW[*]-} " in *" $spec "*) revisavel=1; ref="$(j2_ref "$spec")" ;; esac
+  old_body="$(git show "$ref:$file" 2>/dev/null | func_body "$func" || true)"
   [ -n "$old_body" ] || { printf 'JUIZ aviso J2 %s ausente no base (ignorado)\n' "$spec"; continue; }
   new_body="$([ -f "$file" ] && func_body "$func" < "$file" || true)"
-  if [ "$old_body" != "$new_body" ]; then
+  if [ "$(defs_agora "$func")" -gt "$(defs_base "$func")" ]; then
+    violate "J2 funcao protegida definida outra vez: $func"
+    j2_bad=1
+  fi
+  if [ "$old_body" != "$new_body" ] && [ "$revisavel" -eq 1 ] && authorized "$PHASE" "$spec"; then
+    printf 'JUIZ REVISAR J2 %s (autorizado na fase %s: %s)\n' "$spec" "$PHASE" "${AUTH[$PHASE|$spec]}"
+  elif [ "$old_body" != "$new_body" ]; then
     violate "J2 funcao de gate protegida alterada: $spec"
     j2_bad=1
   fi

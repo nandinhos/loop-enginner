@@ -33,6 +33,22 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
+- **Na `dev`, não lançado (2026-12-29):** o gate 2 repete falha com cara de
+  ambiente (`LOOP_ENGINNER_GATE2_FLAKY_PATTERN`, vazia por padrão) e não aceita
+  verde quando o código muda durante a validação; o verificador lista todas as
+  ocorrências e recebe o que reprovou antes; o juiz do dogfood protege as funções
+  auxiliares e recusa redefinição. Prova com mock: `test-gate2-retry`,
+  `test-verify-previous` e `test-judge-review-tier`, vermelhos antes da mudança;
+  12 de 12 defeitos plantados numa cópia foram pegos (antes das correções da
+  revisão independente, que ganharam testes próprios). Suíte: 80 de 80 local,
+  saída 0, sem `PULADO`. O padrão configurado no `gacpac-ti` casa com as duas
+  falhas de rede reais guardadas e não com a falha de foco.
+  **Sem prova com engine real:** se o verificador passa mesmo a achar todas as
+  ocorrências na primeira vez. **Limites:** o padrão casa em qualquer ponto da
+  saída, então falha de teste e de rede no mesmo log também repete (e só passa se
+  a segunda execução for toda verde); a busca do juiz por redefinição é textual, e
+  `eval` escapa; o J2 confia no assunto do commit de fase, como o J1. Evidência em
+  `~/projects/loop-enginner-audit/instabilidade-2026-12-28/`.
 - **Na `dev`, não lançado (2026-12-26):** caixa-preta do run (`diario.tsv` e
   `loop-enginner trace`) e capturas do gate 2 no prompt do verificador. Prova
   com mock em `test-blackbox` (gawk e mawk): run limpo sem lacuna, reprovação

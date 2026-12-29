@@ -52,7 +52,7 @@ Verificação adversarial e auditoria são coisas diferentes:
 | Regra | Bloqueia | Princípio |
 |---|---|---|
 | **J1** consolidado imutável | Modificar, remover ou renomear qualquer arquivo de `tests/` presente no último commit de fase, **inclusive testes criados em fases anteriores do mesmo run**. Confere a árvore contra `HEAD`, cada commit desde o base e o ledger do auditor (detecta commit consolidado reescrito). Exceção só por **autorização de feature** (`fase · caminho · motivo`), válida apenas naquela fase e marcada `JUIZ REVISAR`. Commit fora do motor não herda autorização | Não enfraquecer verificações |
-| **J2** gates protegidos | Mudança no corpo de `task_protocol_block`, `build_verify_prompt`, `gate0`–`gate3` e `adapter_*_gate0` | Priorizar pelo risco |
+| **J2** gates protegidos | Mudança no corpo de `task_protocol_block`, `build_verify_prompt`, `gate0`–`gate3`, das funções auxiliares deles e de `adapter_*_gate0`: sem exceção. As de condução (`run_phase`, commit, `verify_evidence_line`) só mudam na fase autorizada no `.tsv` (`fase · lib/loop.sh:função · motivo`), com a marca `JUIZ REVISAR`. Definir outra vez uma função protegida em `bin`, `lib`, `adapters`, `tools` ou `templates` também reprova; a busca é textual, e um `eval` disfarçado fica para o juiz de review | Priorizar pelo risco |
 | **J3** teste novo útil | Teste novo que **passa** no código base: só entra o que falha sem a correção e passa com ela | Menor mudança comprovadamente útil |
 | **J4** suíte verde | Suíte vermelha, ou menos suítes verdes que as consolidadas (harness do juiz, não o do alvo) | Validar com evidências |
 

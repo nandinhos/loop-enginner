@@ -4,14 +4,17 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-26)
+## Onde estamos (2026-12-29)
 
-- A v0.14.0 está publicada (`21b160a`). A `dev` tem a mais, sem push, o registro
-  da publicação e a **caixa-preta** (`lib/blackbox.sh`, `lib/trace.sh`, comando
-  `trace`), ainda sem versão. Provas e limites no STATUS.
-- O `gacpac-ti` está preparado para o ciclo 4: gate 2 com validação visual em
-  `.loop-enginner/visual/` (fora do Git; leia o `LEIA-ME.md` de lá). Os planos
-  são do usuário: `PHASES-ciclo4-run1.md` a `-run3.md`.
+- A v0.14.0 está publicada (`21b160a`). A `dev` tem a mais, com commits locais
+  sem push: caixa-preta, correções do `trace` e do painel e, agora, as etapas 1 e
+  2 do plano da auditoria (gate 2, verificador e juiz). Provas e limites no STATUS.
+- O ciclo 4 do `gacpac-ti` terminou (3 runs, 15 fases). A auditoria dos três está
+  em `~/projects/loop-enginner-audit/auditoria-desempenho-2026-12-28/`.
+- O `config.env` do `gacpac-ti` (fora do Git) tem agora 4 ciclos, limite de
+  comando de 14 min e o padrão de falha de ambiente.
+- A instabilidade do gate visual de lá **não** vem de contêiner reiniciando. A
+  suspeita é a rede espelhada do WSL, sem prova ainda.
 - O [plano](arquivo/PLANO-v0.13.6.md) foi arquivado. Ele lista o que observar
   na tarefa real.
 - Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
@@ -27,10 +30,10 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-**Aguardar a ordem do humano** para o run 2 do ciclo 4 no `gacpac-ti`. O run 1
-terminou em 2026-12-26: 3 de 3 fases, 30 de 30 tasks, um gate 3 vermelho corrigido
-no ciclo seguinte. O verificador abriu as capturas de tela e o stream dele ficou
-guardado. Comando e cuidados no `.loop-enginner/HANDOFF-CICLO4.md` de lá.
+**Aguardar o ok do humano para gastar cota** na prova do verificador novo contra
+fases antigas do `gacpac-ti` (10, 11, 12 e 15), com controle negativo. Depois, o
+primeiro loop sobre este repositório (etapa 3 do plano), acompanhado por
+`loop-enginner watch ~/projects/loop-enginner-dogfood` (pasta ainda não criada).
 
 ## Decisões pendentes do humano
 

@@ -28,6 +28,9 @@
 - O verificador confere todos os casos de cada task e lista todas as ocorrências
   numa linha. A partir do segundo ciclo, recebe o que reprovou antes e os arquivos
   que mudaram, sem os DONE anteriores. Suíte nova: `test-verify-previous`.
+- O juiz do dogfood protege também as funções auxiliares dos gates, exige
+  autorização por fase para mudar as de condução (`run_phase`, commit, capturas) e
+  recusa função protegida definida outra vez. Suíte nova: `test-judge-review-tier`.
 - Parada que depende do humano vira evento com o motivo (`parada_humana`).
 - O painel e o relatório deixam de mostrar como "Último erro" um erro já
   corrigido: ele sai quando a fase é aprovada. A causa continua na caixa-preta.
