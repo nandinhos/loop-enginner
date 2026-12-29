@@ -24,8 +24,11 @@ sed -i 's/echo base/echo novo/' "$R/lib/loop.sh"
 barra 1 'run_phase mudou sem autorizacao' 'J2 funcao de gate protegida alterada: lib/loop.sh:run_phase'
 passa 2 'mudanca autorizada de run_phase reprovada'
 assert grep -qF 'JUIZ REVISAR J2 lib/loop.sh:run_phase' "$TMP/out"
-git -C "$R" commit -qam 'feat(phase-2): licoes'
+git -C "$R" commit -qam 'wip(phase-2): incomplete'
+barra 3 'fase incompleta virou referencia' 'J2 funcao de gate protegida alterada: lib/loop.sh:run_phase'
+git -C "$R" commit -q --amend -m 'feat(phase-2): licoes'
 passa 3 'mudanca consolidada na fase autorizada reprovou a fase seguinte'
+assert grep -qF 'JUIZ REVISAR J2 lib/loop.sh:run_phase (ja mudou em fase autorizada' "$TMP/out"
 sed -i 's/echo novo/echo outro/' "$R/lib/loop.sh"
 barra 3 'fase 3 mexeu em run_phase usando a autorizacao da fase 2' 'J2 funcao de gate protegida alterada: lib/loop.sh:run_phase'
 git -C "$R" commit -qam 'feat(phase-3): por fora'
@@ -41,11 +44,20 @@ barra 3 'gate redefinido em outro arquivo passou' 'J2 funcao protegida definida 
 git -C "$R" checkout -q -- .
 mkdir -p "$R/templates"
 i=0
-for forma in 'true; gate2_tests_pass() { return 0; }' 'function gate2_tests_pass { return 0; }' 'if true; then gate2_tests_pass () { :; }; fi'; do
+for forma in 'true; gate2_tests_pass() { return 0; }' 'function gate2_tests_pass { return 0; }' 'if true; then gate2_tests_pass () { :; }; fi' \
+  'gate2_tests_pass ( ) { :; }' $'gate2_tests_pass \\\n() { :; }'; do
   for arq in 'lib/com espaco.sh' tools/y.sh templates/z.sh; do
     i=$((i + 1)); mkdir -p "$R/tools"; printf '%s\n' "$forma" > "$R/$arq"
     barra 3 "redefinicao $i passou: $forma em $arq" 'J2 funcao protegida definida outra vez: gate2_tests_pass'
     rm "$R/$arq"
   done
 done
+mkdir -p "$R/fora"; printf 'gate2_tests_pass() { :; }\n' > "$R/fora/x"; ln -s ../fora/x "$R/lib/elo.sh"
+barra 3 'redefinicao por link simbolico passou' 'J2 funcao protegida definida outra vez: gate2_tests_pass'
+rm "$R/lib/elo.sh" "$R/fora/x"
+# Apagar a funcao nunca e mudanca autorizada, nem a tira da vigilancia depois.
+sed -i '/^run_phase() {/,/^}/d' "$R/lib/loop.sh"
+barra 2 'fase autorizada apagou a funcao' 'J2 funcao protegida sumiu: lib/loop.sh:run_phase'
+git -C "$R" commit -qam 'feat(phase-2): apaga'
+barra 3 'funcao apagada saiu da vigilancia' 'J2 funcao protegida sumiu: lib/loop.sh:run_phase'
 printf 'ok: gate nao aceita autorizacao nem redefinicao\n'

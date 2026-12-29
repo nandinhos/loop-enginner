@@ -21,6 +21,7 @@ cat > "$TMP/suite.sh" <<'SUITE'
 printf 'x\n' >> "$MOCK_DIR/execucoes"
 passo="$(sed -n "$(wc -l < "$MOCK_DIR/execucoes")p" "$MOCK_DIR/roteiro")"
 printf '%s' "$passo" > "$LOOP_ENGINNER_EVIDENCE_DIR/captura.png"
+cat .loop-enginner/state/*.tsv > "$MOCK_DIR/estado-$(wc -l < "$MOCK_DIR/execucoes" | tr -d ' ')"
 case "$passo" in
   rede) echo 'page.goto: net::ERR_NETWORK_CHANGED'; exit 1 ;;
   teste) echo 'Failed asserting that false is true'; exit 7 ;;
@@ -67,6 +68,9 @@ bash "$ROOT/bin/loop-enginner" trace --target "$repo" > /dev/null
 rota="$(cat "$repo"/.loop-enginner/logs/run-*/CAIXA-PRETA.md)"
 assert_contains "$rota" 'gate 2 instável' 'caixa-preta sem a instabilidade'
 case "$rota" in *'log do gate 2 sem registro'*) fail 'a repeticao abriu lacuna na caixa-preta' ;; esac
+# Durante a segunda execucao, o painel ja mostra que e repeticao.
+! grep -q 'repetindo a suite' "$TMP/instavel.mock/estado-1" || fail 'primeira execucao anunciada como repeticao'
+assert grep -q 'gate 2: repetindo a suite (tentativa 2, motivo: ambiente)' "$TMP/instavel.mock/estado-2"
 printf 'ok: falha de ambiente repete uma vez, libera a fase e fica registrada\n'
 
 caso persistente "$P" 'rede rede ok'

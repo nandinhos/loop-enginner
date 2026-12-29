@@ -47,7 +47,9 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   ocorrências na primeira vez. **Limites:** o padrão casa em qualquer ponto da
   saída, então falha de teste e de rede no mesmo log também repete (e só passa se
   a segunda execução for toda verde); a busca do juiz por redefinição é textual, e
-  `eval` escapa; o J2 confia no assunto do commit de fase, como o J1. Evidência em
+  `eval` escapa; o J2 confia no assunto do commit de fase, como o J1. Com os
+  vereditos reais do `gacpac-ti`, as reprovações foram copiadas nos 13 casos com o
+  número de tasks certo. Evidência em
   `~/projects/loop-enginner-audit/instabilidade-2026-12-28/`.
 - **Na `dev`, não lançado (2026-12-26):** caixa-preta do run (`diario.tsv` e
   `loop-enginner trace`) e capturas do gate 2 no prompt do verificador. Prova
@@ -57,8 +59,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   (15 fases, 4 execuções, sem diário), o `trace` achou as 372 chamadas de
   ferramenta, as 3 reprovações com causa e 26 lacunas, entre elas os silêncios
   de 1h 1min e 2h 32min. Suíte: 77 de 77 local, saída 0, sem `PULADO`.
-  **Sem prova com engine real:** o verificador abrir as capturas, e o stream
-  bruto do verify. A primeira será o run do ciclo 4 no `gacpac-ti`. Evidência em
+  Prova com engine real no ciclo 4 do `gacpac-ti`: o verificador abriu as
+  capturas, e o stream dele ficou guardado. Evidência em
   `~/projects/loop-enginner-audit/caixa-preta-2026-12-26/`.
 - **Suíte (v0.14.0, 2026-12-24):** 76 de 76 local, com saída 0, sem `PULADO`,
   com o `VERSION` novo e sem as variáveis `CLAUDE*` da sessão, e no CI remoto

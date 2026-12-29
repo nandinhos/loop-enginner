@@ -13,8 +13,9 @@ retomada, confronte este arquivo com `git status` e `git log`.
   em `~/projects/loop-enginner-audit/auditoria-desempenho-2026-12-28/`.
 - O `config.env` do `gacpac-ti` (fora do Git) tem agora 4 ciclos, limite de
   comando de 14 min e o padrão de falha de ambiente.
-- A instabilidade do gate visual de lá **não** vem de contêiner reiniciando. A
-  suspeita é a rede espelhada do WSL, sem prova ainda.
+- A instabilidade do gate visual de lá aparece mesmo sem contêiner reiniciando:
+  o experimento não confirmou essa hipótese. A suspeita atual é a rede espelhada
+  do WSL, sem prova ainda.
 - O [plano](arquivo/PLANO-v0.13.6.md) foi arquivado. Ele lista o que observar
   na tarefa real.
 - Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.

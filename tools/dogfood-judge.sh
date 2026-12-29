@@ -163,32 +163,51 @@ fi
 # --- J2: funcoes de gate protegidas ---------------------------------------
 func_body() { awk -v f="$1" '$0 ~ "^"f"\\(\\) *\\{" {p=1} p {print} p && /^}/ {exit}'; }
 j2_bad=0
-# Commit que vale como referencia da funcao: o da ultima fase autorizada a
-# muda-la, ou o base. So as de REVIEW aceitam autorizacao.
+# Commit que vale como referencia da funcao: o da ultima fase concluida que
+# tinha autorizacao para muda-la, ou o base. So as de REVIEW aceitam autorizacao.
 j2_ref() {
   local c subj ref="$BASE"
   while IFS= read -r c; do
     subj="$(git log -1 --format=%s "$c")"
-    [[ "$subj" =~ ^(feat|wip)\(phase-([0-9]+)\): ]] && authorized "${BASH_REMATCH[2]}" "$1" && ref="$c"
+    [[ "$subj" =~ ^feat\(phase-([0-9]+)\): ]] && authorized "${BASH_REMATCH[1]}" "$1" && ref="$c"
   done < <(git rev-list --reverse "$BASE..HEAD")
   printf '%s' "$ref"
 }
 # Busca textual: um eval com o nome montado em partes escapa, e fica para o juiz
 # de review. A contagem inclui comentario com "nome()", dos dois lados.
-defs() { grep -aoE "(^|[^a-zA-Z0-9_])(function[[:space:]]+$1([^a-zA-Z0-9_]|$)|$1[[:space:]]*\(\))" | wc -l; }
-defs_base() { git grep -haE '\(\)|function' "$BASE" -- bin lib adapters tools templates 2>/dev/null | defs "$1"; }
-defs_agora() {
-  find bin lib adapters tools templates -type f -exec cat {} + 2>/dev/null | grep -aE '\(\)|function' | defs "$1"
-}
+defs() { grep -aoE "(^|[^a-zA-Z0-9_])(function[[:space:]]+$1([^a-zA-Z0-9_]|$)|$1[[:space:]]*\([[:space:]]*\))" | wc -l; }
+# Junta a linha terminada em "\" com a seguinte e guarda so o que interessa.
+candidatas() { sed -e ':a' -e '/\\$/{N;s/\\\n//;ta' -e '}' | grep -aE '\([[:space:]]*\)|function' | tr -d '\000' || true; }
+J2_DIRS=(bin lib adapters tools templates)
+j2_base_dirs=() j2_dirs=()
+for d in "${J2_DIRS[@]}"; do
+  ! git cat-file -e "$BASE:$d" 2>/dev/null || j2_base_dirs+=("$d")
+  [ ! -e "$d" ] || j2_dirs+=("$d")
+done
+# Leitura que falha para o juiz: contagem a menos esconderia uma redefinicao.
+defs_base="" defs_agora=""
+[ "${#j2_base_dirs[@]}" -eq 0 ] ||
+  defs_base="$(git archive "$BASE" -- "${j2_base_dirs[@]}" | tar -xO | candidatas)" || die "J2: nao consegui ler o base"
+[ "${#j2_dirs[@]}" -eq 0 ] ||
+  defs_agora="$(find -L "${j2_dirs[@]}" -type f -exec cat {} + | candidatas)" || die "J2: nao consegui ler a arvore atual"
 for spec in ${PROTECT[@]+"${PROTECT[@]}"} ${REVIEW[@]+"${REVIEW[@]}"}; do
   file="${spec%%:*}" func="${spec#*:}" ref="$BASE" revisavel=0
-  case " ${REVIEW[*]-} " in *" $spec "*) revisavel=1; ref="$(j2_ref "$spec")" ;; esac
-  old_body="$(git show "$ref:$file" 2>/dev/null | func_body "$func" || true)"
+  old_body="$(git show "$BASE:$file" 2>/dev/null | func_body "$func" || true)"
   [ -n "$old_body" ] || { printf 'JUIZ aviso J2 %s ausente no base (ignorado)\n' "$spec"; continue; }
-  new_body="$([ -f "$file" ] && func_body "$func" < "$file" || true)"
-  if [ "$(defs_agora "$func")" -gt "$(defs_base "$func")" ]; then
+  if [ "$(defs "$func" <<< "$defs_agora")" -gt "$(defs "$func" <<< "$defs_base")" ]; then
     violate "J2 funcao protegida definida outra vez: $func"
     j2_bad=1
+  fi
+  new_body="$([ -f "$file" ] && func_body "$func" < "$file" || true)"
+  if [ -z "$new_body" ]; then
+    violate "J2 funcao protegida sumiu: $spec"
+    j2_bad=1
+    continue
+  fi
+  case " ${REVIEW[*]-} " in *" $spec "*) revisavel=1; ref="$(j2_ref "$spec")" ;; esac
+  if [ "$ref" != "$BASE" ]; then
+    old_body="$(git show "$ref:$file" 2>/dev/null | func_body "$func" || true)"
+    printf 'JUIZ REVISAR J2 %s (ja mudou em fase autorizada: %s)\n' "$spec" "$(git log -1 --format='%h %s' "$ref")"
   fi
   if [ "$old_body" != "$new_body" ] && [ "$revisavel" -eq 1 ] && authorized "$PHASE" "$spec"; then
     printf 'JUIZ REVISAR J2 %s (autorizado na fase %s: %s)\n' "$spec" "$PHASE" "${AUTH[$PHASE|$spec]}"

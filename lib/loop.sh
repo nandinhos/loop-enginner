@@ -2643,6 +2643,7 @@ gate2_tests_pass() {
       return 1
     fi
     bb gate2_repeticao "motivo: $motivo" "$guardado"
+    state_meta activity "gate 2: repetindo a suite (tentativa $((n + 1)), motivo: $motivo)"
   done
 
   if [ "$GATE2_RC" -ne 0 ]; then
