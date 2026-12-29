@@ -119,7 +119,8 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `lib/loop-watch.sh` | Painel de terminal (lê estado TSV; tecla `p` altera pedido de pausa; rodapé `LOGS RECENTES` \| `GATES`) |
 | `install-global.sh` | Symlink em `~/.local/bin` (máquina), com `--uninstall` |
 | `templates/` | `PHASES`, `config.env` e `hook` de exemplo copiados no install |
-| `tests/run-tests.sh` | Suíte completa (sintaxe, install, run com mock, juiz) |
+| `tests/run-tests.sh` | Suíte completa (sintaxe, install, run com mock, juiz), em paralelo |
+| `tests/suites.sh` | Executor paralelo das suítes, comum ao `run-tests.sh` e ao J4 do juiz |
 | `tests/lib.sh` | Helpers comuns da suíte (`fail`, `assert*`, `git_init_repo`, `require_isolation`) |
 | `tools/measure-layout.sh` | Mede escritas recusadas no estado do provider e analisa traces de uma medição anterior |
 | `tools/dogfood-judge.sh` | Juiz mecânico (gate 2) do dogfooding: testes consolidados imutáveis, autorização por feature, gates protegidos, teste novo precisa provar o defeito |

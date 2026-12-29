@@ -105,7 +105,7 @@ printf 'ok: hook do supervisor sem as variaveis da sessao que lancou\n'
 #    gravam fica no worktree.
 # shellcheck source=lib/isolate.sh
 source "$ROOT/lib/isolate.sh"
-require_isolation
+require_isolation compartilhada
 OBS="$TMP/repo-isolado/obs"
 roda isolado codex 'observa gate2 && test -s result.txt' lib/loop.sh --isolate --no-verify \
   || { cat "$TMP/run-isolado.log"; fail 'run isolado falhou'; }

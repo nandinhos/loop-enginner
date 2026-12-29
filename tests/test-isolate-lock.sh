@@ -90,3 +90,26 @@ timeout 30 env ISOLATION_LOCK_WAIT=10 bash -c '. "$1/tests/lib.sh"; source "$1/l
 kill "$orfao" 2>/dev/null || true
 [ "$rc" -eq 0 ] || fail 'a trava ficou presa com um processo deixado pela suíte anterior'
 printf 'ok: processo deixado por uma suíte não segura a trava\n'
+
+# 3. Compartilhadas entram juntas; a exclusiva espera a compartilhada e vice-versa.
+tenta() { timeout 30 env ISOLATION_LOCK_WAIT=1 bash -c '. "$1/tests/lib.sh"; source "$1/lib/isolate.sh"; require_isolation $2' _ "$ROOT" "$1" >/dev/null 2>&1; }
+for modo in compartilhada ''; do
+  rm -f "$TMP/dentro" "$TMP/sai"
+  (
+    require_isolation $modo
+    : > "$TMP/dentro"
+    espera_marca "$TMP/sai" 120
+  ) &
+  primeiro=$!
+  espera_marca "$TMP/dentro" 900 "$primeiro"
+  ! tenta '' || fail "exclusiva entrou com uma ${modo:-exclusiva} dentro"
+  if [ -n "$modo" ]; then
+    tenta compartilhada || fail 'compartilhada nao entrou com outra compartilhada'
+  else
+    ! tenta compartilhada || fail 'compartilhada entrou com uma exclusiva dentro'
+  fi
+  : > "$TMP/sai"
+  wait "$primeiro"
+  primeiro=""
+done
+printf 'ok: compartilhadas rodam juntas e nunca com uma exclusiva\n'

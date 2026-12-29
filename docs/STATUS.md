@@ -39,13 +39,17 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   da base `b9633af`: as quatro mudanças abaixo passaram na suíte completa, mas
   ainda não foram usadas num run real. Tempo: 67% no gate 2, 30% na implementação,
   3% no verificador. Evidência: `~/projects/loop-enginner-audit/v0.15.0-rodada1-b9633af/`.
-- **Tempo da suíte (medido em `a23c9f6`, 20 núcleos, uma medição por linha):** em
-  série, 611 s; as 25 suítes mais lentas somam 513 s, e as 60 mais rápidas, 98 s.
-  Com as 14 suítes de `bwrap` em fila e as outras em paralelo: 197 a 242 s. Nesse
-  modo `test-isolate-run` falhou em 2 de 3 rodadas (`pgrep -f 'sleep 300'` olha a
-  máquina inteira 1 s depois do vigia; causa ainda não provada). Paralelismo
-  simples, sem a fila, derruba `test-isolate-lock` pela espera da trava. Nada
-  disso está no produto ainda.
+- **Suíte em paralelo, na `dev`, não lançada (2026-12-29):** `run-tests.sh` e o J4
+  do juiz usam `tests/suites.sh`. Nesta máquina (20 núcleos, 8 ao mesmo tempo), a
+  suíte foi de 611 s para 161 a 190 s em 3 rodadas; com 4 núcleos, 255 s. São 87
+  suítes, nenhuma verificação retirada: as 85 de antes, `test-suites` (o executor)
+  e a parte sob `--isolate` do `test-agy-preflight`, agora em arquivo próprio.
+  Com dois defeitos plantados em `lib/`,
+  as mesmas 9 suítes ficaram vermelhas em série e em paralelo. Nenhum dos defeitos plantados no executor, na trava e no juiz passou
+  despercebido. CI e run real com este juiz: não rodados.
+- **`test-isolate-run` dependia da máquina:** procurava `sleep 300` em todos os
+  processos e falhava quando o servidor de uma IDE aberta tinha um. Agora procura
+  um processo só dele, com controle positivo, e passa com um `sleep 300` alheio.
 - **Na `dev`, da rodada 1, não lançado (2026-12-29):** o painel
   aberto para de redesenhar quando o run acaba e volta quando um arquivo de
   estado muda, uma tecla chega ou a janela muda de tamanho. Prova em

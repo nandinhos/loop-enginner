@@ -24,12 +24,14 @@
 #   J3  teste novo so entra se for comprovadamente util: cada tests/test-*.sh
 #       adicionado desde --base tem que FALHAR na arvore base (--old-tree).
 #   J4  suite completa verde na arvore nova, com harness do proprio juiz,
-#       e nenhuma suite consolidada a menos.
+#       e nenhuma suite consolidada a menos. Roda em paralelo (--jobs), pelo
+#       tests/suites.sh da arvore congelada; suite sem resultado reprova.
 #
 # Uso (no diretorio raiz do repo alvo):
 #   bash dogfood-judge.sh --base <commit> --old-tree <dir> \
 #        [--authorizations FILE] [--ledger FILE] [--phase N] \
-#        [--protect lib/loop.sh:func] [--no-default-protect] [--timeout 600]
+#        [--protect lib/loop.sh:func] [--no-default-protect] [--timeout 600] \
+#        [--jobs N]   (padrao: nucleos, ate 8; 1 = em serie)
 set -euo pipefail
 
 die() { printf 'JUIZ: erro: %s\n' "$*" >&2; exit 2; }
@@ -46,9 +48,13 @@ JUDGE_HERMETIC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tests/hermetic.
 # shellcheck source=tests/hermetic.sh
 . "$JUDGE_HERMETIC"
 hermetic_reset
+JUDGE_SUITES="${JUDGE_HERMETIC%/*}/suites.sh"
+[ -f "$JUDGE_SUITES" ] || die "executor das suites ausente ao lado do juiz: $JUDGE_SUITES"
+# shellcheck source=tests/suites.sh
+. "$JUDGE_SUITES"
 while IFS= read -r v; do unset "$v"; done < <(compgen -v DOGFOOD_ || true)
 
-BASE="" OLD_TREE="" TIMEOUT=600 DEFAULT_PROTECT=1 AUTH_FILE="" LEDGER=""
+BASE="" OLD_TREE="" TIMEOUT=600 JOBS="$(suites_jobs_padrao)" DEFAULT_PROTECT=1 AUTH_FILE="" LEDGER=""
 declare -a PROTECT=() REVIEW=()
 need() { [ "$#" -ge 2 ] && [ "${2#--}" = "$2" ] || die "$1 exige um valor"; }
 while [ "$#" -gt 0 ]; do
@@ -61,13 +67,15 @@ while [ "$#" -gt 0 ]; do
     --protect)            need "$@"; PROTECT+=("$2"); shift 2 ;;
     --no-default-protect) DEFAULT_PROTECT=0; shift ;;
     --timeout)            need "$@"; TIMEOUT="$2"; shift 2 ;;
-    -h|--help)            sed -n '2,29p' "$0"; exit 0 ;;
+    --jobs)               need "$@"; JOBS="$2"; shift 2 ;;
+    -h|--help)            sed -n '2,34p' "$0"; exit 0 ;;
     *)                    die "opcao desconhecida: $1" ;;
   esac
 done
 [ -n "$BASE" ] || die "--base e obrigatorio"
 [ -n "$OLD_TREE" ] || die "--old-tree e obrigatorio"
 [ -d "$OLD_TREE" ] || die "--old-tree nao existe: $OLD_TREE"
+suites_jobs_ok "$JOBS" || die "--jobs invalido: use um inteiro de 1 a 99"
 OLD_TREE="$(cd "$OLD_TREE" && pwd)"
 case "$PHASE" in ''|*[!0-9]*) [ -z "$PHASE" ] || die "fase invalida: $PHASE" ;; esac
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "execute na raiz de um repo git"
@@ -250,18 +258,29 @@ done
 
 # --- J4: suite completa verde com harness do juiz -------------------------
 head_count="$(git ls-tree --name-only HEAD tests/ | grep -c '^tests/test-.*\.sh$' || true)"
-pass=0 fail=0
-for t in tests/test-*.sh; do
-  [ -f "$t" ] || continue
-  out="$(mktemp)"
-  if timeout "$TIMEOUT" bash "$t" </dev/null > "$out" 2>&1; then
+pass=0 fail=0 feitas=0
+suites=()
+for t in tests/test-*.sh; do [ ! -f "$t" ] || suites+=("$t"); done
+saida="$(mktemp -d)"
+trap 'suites_stop; rm -rf "$saida"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+# Andamento ao vivo; o veredito sai do laco abaixo, na ordem dos nomes.
+suites_done() {
+  local estado=PASS
+  [ "${SUITES_RC[$1]}" -eq 0 ] || estado=FAIL
+  feitas=$((feitas + 1))
+  printf '%s %s (saida %s, %ss) [%s/%s]\n' "$estado" "$1" "${SUITES_RC[$1]}" "${SUITES_SECS[$1]}" "$feitas" "${#suites[@]}"
+}
+[ "${#suites[@]}" -eq 0 ] || suites_run "$JOBS" "$TIMEOUT" "$saida" "${suites[@]}"
+for t in ${suites[@]+"${suites[@]}"}; do
+  if [ "${SUITES_RC[$t]:-sem resultado}" = 0 ]; then
     pass=$((pass + 1))
   else
     violate "J4 suite vermelha: $t"
-    tail -n 15 "$out" | sed 's/^/    | /'
+    [ ! -f "$saida/${t##*/}.out" ] || tail -n 15 "$saida/${t##*/}.out" | sed 's/^/    | /'
     fail=$((fail + 1))
   fi
-  rm -f "$out"
 done
 [ "$pass" -ge "$head_count" ] || violate "J4 menos suites verdes ($pass) que as consolidadas ($head_count)"
 printf 'JUIZ J4 suites: %s verdes, %s vermelhas (consolidadas: %s)\n' "$pass" "$fail" "$head_count"

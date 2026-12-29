@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$ROOT/tests/lib.sh"
 # shellcheck source=/dev/null
 source "$ROOT/lib/isolate.sh"
-require_isolation
+require_isolation compartilhada
 
 # A HOME de teste fica visível sob a raiz somente leitura, fora do /tmp privado.
 TMP="$(mktemp -d /var/tmp/isolate-opencode.XXXXXX)"

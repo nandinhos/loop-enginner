@@ -33,13 +33,12 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 A rodada 1 terminou aprovada e está na `dev` local, sem push (prova e tempos no STATUS).
 
-1. **Com o ok do humano (sem cota):** acelerar a suíte sem retirar verificação:
-   a) corrigir as suítes que dependem da máquina inteira ou de espera fixa,
-   começando por `test-isolate-run`; b) tirar da fila do `bwrap` a parte de
-   `test-agy-preflight` que não usa isolamento; c) fila do `bwrap` e paralelo no
-   `run-tests.sh` e no J4 do juiz, com a mesma contagem de suítes e a mesma
-   regra de reprovação; d) provar com rodadas repetidas e defeitos plantados.
-2. **Com o ok do humano (gasta cota):** rodada 2, já com o runner novo.
+A suíte e o juiz agora rodam em paralelo (números no STATUS).
+
+1. **Com o ok do humano:** escrever o plano da rodada 2 (sem cota). Depois, o humano
+   refaz o preparo com o `prepara.sh` (a base mudou).
+2. **Com o ok do humano (gasta cota):** rodada 2, com o runner e o juiz novos. É a
+   primeira prova real das quatro mudanças da rodada 1 e do ganho de tempo.
 
 ## Decisões pendentes do humano
 

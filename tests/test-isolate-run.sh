@@ -15,7 +15,7 @@ trap 'kill $SRV_T 2>/dev/null || true; rm -rf "$VARDIR"; [ -n "${KEEP_TMP:-}" ] 
 
 # shellcheck source=/dev/null
 source "$ROOT/lib/isolate.sh"
-require_isolation
+require_isolation compartilhada
 REAL_BWRAP="$(command -v bwrap)"
 export REAL_BWRAP
 # estado do provider hermetico: nunca o ~/.codex real (credencial do usuario),
@@ -49,6 +49,8 @@ espera_marca() {
   done
 }
 
+# Duracao so deste teste: outro programa da maquina pode ter um 'sleep 300'.
+export MOCK_SONO="300.$$"
 mkdir -p "$TMP/bin"
 {
   printf '#!/usr/bin/env bash\n'
@@ -57,7 +59,7 @@ mkdir -p "$TMP/bin"
 cat > /dev/null
 printf '%s\n' "$*" >> "${MOCK_ARGS:-/dev/null}" 2>/dev/null || true
 case "${MOCK_MODE:-ok}" in
-  stall) sleep 300 ;;
+  stall) touch provider-travado; sleep "$MOCK_SONO" ;;
   interrupcao) touch provider-iniciado; exec sleep 60 ;;
   exige_alerta) [ -f .loop-enginner/state/isolate.alert ] || { printf 'alerta preventivo ausente\n' >&2; exit 21; } ;;
   socket_tardio)
@@ -79,7 +81,7 @@ case "${MOCK_MODE:-ok}" in
       touch rotacionou
       espera_marca -e host-mudou 'host nao sinalizou a mudanca da credencial' || exit 32
     fi
-    [ "$MOCK_MODE" != rotaciona_trava ] || exec sleep 300 ;;
+    [ "$MOCK_MODE" != rotaciona_trava ] || exec sleep "$MOCK_SONO" ;;
 esac
 if [ "${MOCK_MODE:-ok}" = adultera_hook ]; then
   printf '[core]\n\tfsmonitor = ./fsmonitor\n' >> inc.cfg
@@ -308,8 +310,14 @@ if MOCK_MODE=stall LOOP_ENGINNER_CODEX_INACTIVITY_TIMEOUT=2 LOOP_ENGINNER_WATCHD
   fail 'run com provider travado retornou sucesso'
 fi
 grep -q 'sem progresso util' "$TMP/run4.log" || { cat "$TMP/run4.log"; fail 'vigia nao disparou sob o sandbox'; }
-sleep 1
-! pgrep -f 'sleep 300' >/dev/null || fail 'processo do provider sobreviveu ao vigia sob o sandbox'
+[ -e "$R4/provider-travado" ] || fail 'controle: o provider nao chegou a travar'
+sono_vivo() { pgrep -f "^sleep 300\\.$$\$" >/dev/null; }
+sleep "$MOCK_SONO" & controle=$!
+for _ in $(seq 50); do ! sono_vivo || break; sleep 0.1; done
+sono_vivo || fail 'controle: a busca nao acha um processo igual ao do provider'
+kill "$controle"; wait "$controle" 2>/dev/null || true
+for _ in $(seq 100); do sono_vivo || break; sleep 0.1; done
+! sono_vivo || fail 'processo do provider sobreviveu ao vigia sob o sandbox'
 printf 'ok: vigia de inatividade mata o provider isolado\n'
 
 # 4b. retomada sem --isolate mantem o isolamento da sessao original

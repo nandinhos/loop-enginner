@@ -616,11 +616,15 @@ somente leitura ao layout. Esse tipo ainda não existe.
 
 ```bash
 bash tests/run-tests.sh   # suíte completa (a mesma do CI no GitHub Actions)
+SUITE_JOBS=1 bash tests/run-tests.sh   # em série
 ```
 
+- As suítes rodam em paralelo, uma por núcleo até 8. A saída de cada uma aparece
+  quando ela termina, e as vermelhas são listadas no fim.
 - As suítes de isolamento exigem `flock` quando o `bwrap` está disponível.
   Elas usam a mesma trava em `/tmp` para evitar interferência entre os
-  sockets de teste criados no namespace de rede do host.
+  sockets de teste criados no namespace de rede do host. A que só roda o loop
+  isolado chama `require_isolation compartilhada` e roda junto com as iguais a ela.
 - `lib/` é a fonte canônica; a lib divergiu dos scripts originais e não é
   mais re-sincronizada com eles (ver `NOTICE`). O mapa dos arquivos está no
   [AGENTS.md](AGENTS.md).

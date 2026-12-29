@@ -9,7 +9,7 @@ trap 'chmod -R u+w "$TMP"; rm -rf "$TMP"' EXIT
 . "$ROOT/tests/lib.sh"
 # shellcheck source=/dev/null
 . "$ROOT/lib/isolate.sh"
-require_isolation
+require_isolation compartilhada
 
 export CODEX_HOME="$TMP/codex-home" TMPDIR="$TMP/tmpdir" LC_ALL=C.UTF-8
 mkdir -p "$CODEX_HOME" "$TMPDIR" "$TMP/bin"

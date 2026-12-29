@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+- A suíte roda em paralelo no `run-tests.sh` e no J4 do juiz do dogfood, pelo mesmo
+  executor (`tests/suites.sh`; o juiz usa o da árvore lacrada). `SUITE_JOBS=N` e
+  `--jobs N` mudam o padrão (núcleos, até 8; 1 = em série). Toda vermelha reprova,
+  suíte sem resultado também, e interromper encerra o que estiver rodando. Cada
+  suíte tem limite de tempo também no `run-tests.sh` (1200 s). O juiz mostra cada
+  suíte ao terminar, com tempo e contagem. Suíte nova: `test-suites`.
+- A trava das suítes de isolamento ganhou o modo compartilhado, para as que só rodam
+  o loop isolado: elas rodam juntas entre si e nunca com uma exclusiva. O caso sob
+  `--isolate` do `test-agy-preflight` foi para `test-isolate-agy-preflight`.
+- `test-isolate-run` não falha mais quando outro programa da máquina tem um
+  `sleep 300` rodando.
 - O painel aberto para de redesenhar quando o run acaba (`finished`, `failed` ou
   `paused`): segura o último quadro, sem escrever nada no terminal, até mudar um
   arquivo de estado, chegar uma tecla ou a janela mudar de tamanho. Antes,

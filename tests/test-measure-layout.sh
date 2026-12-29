@@ -222,7 +222,7 @@ if ! why="$(isolate_check 2>&1)"; then
   printf 'PULADO: isolamento indisponível (%s)\n' "$why"
   exit 0
 fi
-_isolation_lock "$BASHPID"
+_isolation_lock "$BASHPID" compartilhada
 
 # Três dígitos no TMPDIR: o caminho do DIR sai só com a máscara literal.
 export HOME="$TMP/home" CODEX_HOME="$TMP/home/.codex" TMPDIR="$TMP/runtime-123"

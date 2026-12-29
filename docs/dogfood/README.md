@@ -83,7 +83,7 @@ Checklist de homologação (o que pode "vir junto" e degradar a operação):
 |---|---|
 | O commit de homologação mexe em mais do que testes | Mecânica: `git diff --name-only <anterior>..$BASE` lista só `tests/` |
 | Helper que o teste carrega muda depois | Mecânica: o J1 protege **todo** `tests/`, não só `test-*.sh` |
-| Teste lento trava o gate | Mecânica: `--timeout` por suíte no J4 (default 600s) |
+| Teste lento trava o gate | Mecânica: `--timeout` por suíte no J4 (default 600s); as suítes rodam em paralelo (`--jobs`) |
 | Teste vazio (sempre verde, não fotografa nada) | Homologação humana: o teste precisa ter asserções sobre a saída real (R3) |
 | Efeito colateral, rede ou engine real | Homologação humana: regras do `AGENTS.md` (mock no PATH, `mktemp -d`) |
 

@@ -188,3 +188,30 @@ printf 'soma() { echo $(( $1 * $2 )); }\n' > "$REPO/lib/calc.sh"
 expect_fail "refatoracao que muda comportamento" 'J4 suite vermelha: tests/test-soma.sh' --phase 1
 reset_repo
 printf 'ok: refatoracao protegida por caracterizacao homologada no base (sem excecao no J3)\n'
+
+# 13. J4 em paralelo: vermelhas simultaneas nas duas faixas (livre e fila do
+#     isolamento), morte por sinal e limite de tempo reprovam, igual em serie.
+#     O executor e o da arvore do juiz: um suites.sh no alvo nao muda nada.
+nova_suite() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$REPO/tests/test-$1.sh"; }
+nova_suite livre 'echo motivo-livre; exit 1'
+# nome montado: escrito inteiro, poria este arquivo na fila do isolamento
+TRAVA=require_"isolation"
+nova_suite fila "$TRAVA() { echo motivo-fila; exit 1; }; $TRAVA"
+nova_suite morta 'kill -KILL $$'
+nova_suite lenta 'sleep 60'
+printf 'suites_run() { :; }\nsuites_done() { :; }\n' > "$REPO/tests/suites.sh"
+for jobs in 1 4; do
+  expect_fail "vermelhas com --jobs $jobs" 'J4 suites: 2 verdes, 4 vermelhas (consolidadas: 2)' --jobs "$jobs" --timeout 2
+  grep 'J4 suite vermelha' "$TMP/out" > "$TMP/vermelhas-$jobs"
+  for t in livre fila morta lenta; do
+    grep -qF "J4 suite vermelha: tests/test-$t.sh" "$TMP/out" || { cat "$TMP/out"; fail "--jobs $jobs: $t nao reprovou"; }
+  done
+  grep -q '    | motivo-livre' "$TMP/out" && grep -q '    | motivo-fila' "$TMP/out" || { cat "$TMP/out"; fail 'causa ausente'; }
+done
+assert cmp "$TMP/vermelhas-1" "$TMP/vermelhas-4"
+reset_repo
+expect_ok --jobs 1
+for j in 0 x -1 100; do
+  if run_raw --base "$BASE" --old-tree "$OLD" --jobs "$j"; then fail "--jobs $j aceito"; fi
+done
+printf 'ok: J4 em paralelo reprova toda vermelha, como em serie, e usa o executor do proprio juiz\n'

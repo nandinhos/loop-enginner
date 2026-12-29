@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$ROOT/tests/lib.sh"
 # shellcheck source=/dev/null
 . "$ROOT/lib/isolate.sh"
-require_isolation
+require_isolation compartilhada
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

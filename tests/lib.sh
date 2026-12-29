@@ -32,7 +32,12 @@ git_init_repo() {
 # descritor e seguraria a trava para sempre. O vigia abre o arquivo só
 # para si e solta a trava quando o processo dono termina.
 _isolation_lock() {
-  local owner="$1" lock_file=/tmp/testes-isolamento-bwrap.lock
+  local owner="$1" modo=-x lock_file=/tmp/testes-isolamento-bwrap.lock
+  case "${2:-}" in
+    '') ;;
+    compartilhada) modo=-s ;;
+    *) fail "modo de trava desconhecido: $2" ;;
+  esac
   local wait_secs="${ISOLATION_LOCK_WAIT:-900}" pipe_fd reply=""
   if [ ! -e "$lock_file" ]; then
     (umask 022; set -o noclobber; : > "$lock_file") 2>/dev/null || true
@@ -43,7 +48,7 @@ _isolation_lock() {
     exec 2>/dev/null
     # leitura: compartilha a trava mesmo entre usuários
     exec 3< "$lock_file" || { echo erro; exit 1; }
-    flock -x -w "$wait_secs" 3 || { echo ocupada; exit 1; }
+    flock "$modo" -w "$wait_secs" 3 || { echo ocupada; exit 1; }
     echo trava
     exec 1>/dev/null
     while kill -0 "$owner" 2>/dev/null; do sleep 0.2; done
@@ -57,13 +62,16 @@ _isolation_lock() {
   esac
 }
 
-# require_isolation: serializa suítes com bwrap. Pula sem bwrap utilizável,
+# require_isolation [compartilhada]: serializa suítes com bwrap. As compartilhadas
+# rodam juntas entre si, nunca com uma exclusiva (o padrão). Exclusiva é a que cria
+# socket que não dá para mascarar, o que faria o isolamento das outras recusar, ou
+# que chama o bwrap direto, sem a repetição do loop quando um socket alheio some. Pula sem bwrap utilizável,
 # ou falha quando CI_REQUIRE_BWRAP=1. Exige lib/isolate.sh já carregada.
 require_isolation() {
   local why
   if isolate_check >/dev/null 2>&1; then
     command -v flock >/dev/null 2>&1 || fail 'flock é obrigatório para serializar as suítes de isolamento'
-    _isolation_lock "$BASHPID"
+    _isolation_lock "$BASHPID" "${1:-}"
     return 0
   fi
   why="$(isolate_check 2>&1 | head -1)" || true  # sob pipefail, a falha do check nao aborta
