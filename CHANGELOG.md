@@ -10,6 +10,8 @@
   tentativa fica em `phase-NN.verify-C.tentativa-1.log`, e o custo e os passos dela
   entram no relatório e na caixa-preta. O prompt diz quantas tasks a fase tem. Suíte
   nova: `test-verify-retry`.
+- O executor paralelo devolve INT e QUIT ao padrão antes de cada suíte: o `timeout`
+  do Ubuntu 26.04 (uutils) não faz isso, e o CI reprovava `test-suites`.
 - Seis suítes (`adapters-codex-claude`, `cli-loader`, `cli-regressions`, `config`,
   `gate2-retry` e `history-runs`) não falham mais quando rodadas de dentro de um run
   do loop: limpam as variáveis herdadas dele.

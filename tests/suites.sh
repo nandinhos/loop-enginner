@@ -66,8 +66,9 @@ suites_run() {
       else
         break
       fi
-      # O timeout tambem devolve a suite o INT, que o segundo plano deixa ignorado.
-      timeout -k 10 "$limite" bash "$t" </dev/null > "$dir/${t##*/}.out" 2>&1 &
+      # O segundo plano deixa INT e QUIT ignorados. O timeout do GNU devolve o INT
+      # a suite, o do uutils (Ubuntu 26.04) nao: o padrao volta antes dele.
+      (trap - INT QUIT; exec timeout -k 10 "$limite" bash "$t") </dev/null > "$dir/${t##*/}.out" 2>&1 &
       SUITES_ATIVAS[$!]="$t"
       inicio[$t]=$SECONDS
     done
