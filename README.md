@@ -255,6 +255,19 @@ plano para o runtime: `loop-enginner run docs/PHASES.md`.
     código. Se passar, a fase segue, e o relatório e a caixa-preta avisam
     "gate 2 instável". O log da primeira vez fica em
     `phase-NN.test-C.tentativa-N.log`. Sem a variável, nada se repete.
+  - **Conferência final:** se o run teve "gate 2 instável" (também antes de uma
+    retomada) e todas as fases ficaram verdes, a suíte completa roda mais uma vez
+    no fim, sem repetição, sobre o código final (`fechamento.test.log`, na pasta
+    de logs do run). Verde e com a árvore igual, o run termina com saída 0 e o
+    relatório registra que a conferência passou. Vermelha, ou se o código mudar
+    durante ela, o run fica `failed` com **saída 1**: os commits das fases são
+    mantidos e o supervisor não retoma. Depois de gravar o resultado, o loop abre
+    uma única sessão somente leitura, com o modelo do verificador, que escreve o
+    **plano de correção** em `.loop-enginner/state/plano-de-correcao.md` (só as
+    linhas `LOOP-FIX-PLAN` da resposta, até 100 de 500 caracteres). É texto do
+    modelo: confira antes de usar. Se a sessão falhar, não responder ou mudar a
+    árvore, não há plano, e o aviso cita o log da conferência. O plano é apagado
+    quando um run novo começa.
   - **Código que muda durante a validação:** um resultado verde não vale se
     algum arquivo visível ao Git mudou enquanto a suíte rodava. Ela roda de novo
     e, se mudar outra vez, o gate reprova e lista os arquivos. Artefato gerado

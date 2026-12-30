@@ -101,6 +101,7 @@ declare -A PH_HIST_DONE PH_COMMIT_HASH PH_COMMIT_SUBJ PH_COMMIT_PROV PH_COMMIT_D
 declare -A PH_TASK_TOTAL PH_TASK_DONE
 declare -A PH_LOG_CYCLES PH_LOG_RUNS PH_STOPPED_SECS PH_WAIT_SECS
 declare -a PHASE_NUMS=() FALLBACK_EVENTS=() RETRY_EVENTS=() PHASE_EVENTS=() UNVERIFIED=()
+CLOSING_BAD_LOG=""
 
 
 rep_fmt_epoch() {
@@ -158,7 +159,7 @@ rep_load_state() {
   fi
 
   if [ -f "$HISTORY_FILE" ]; then
-    local ts ev ph det plan logical attempt
+    local ts ev ph det plan logical attempt closing_ok=""
     while IFS=$'\t' read -r ts ev ph det plan logical attempt; do
       [ -n "${META[plan]:-}" ] && [ "$plan" = "${META[plan]}" ] &&
         [ -n "${META[logical_run]:-}" ] && [ "$logical" = "${META[logical_run]}" ] || continue
@@ -184,6 +185,12 @@ rep_load_state() {
         gate2_instavel)
           PHASE_EVENTS+=("Fase ${ph:-?}: gate 2 instavel, passou so na repeticao")
           ;;
+        fechamento_ok)
+          closing_ok="${det:-}"
+          ;;
+        fechamento_reprovado)
+          CLOSING_BAD_LOG="${det:-}"
+          ;;
         supervisor_retry)
           RETRY_EVENTS+=("${det:-}")
           ;;
@@ -195,6 +202,18 @@ rep_load_state() {
           ;;
       esac
     done < <(term_plain < "$HISTORY_FILE")
+    # Reprovacao vale pelo estado atual: uma retomada pode te-la superado.
+    if [ "${META[fail_kind]:-}" = fechamento ]; then
+      PHASE_EVENTS+=("Conferencia final REPROVOU: a suite completa sobre o codigo final nao confirmou a entrega")
+      PHASE_EVENTS+=("Log da conferencia: ${CLOSING_BAD_LOG:-—}")
+      if [ -f "$STATE_DIR/plano-de-correcao.md" ]; then
+        PHASE_EVENTS+=("Plano de correcao: .loop-enginner/state/plano-de-correcao.md")
+      else
+        PHASE_EVENTS+=("Nao ha plano de correcao")
+      fi
+    elif [ "${META[status]:-}" = finished ] && [ -n "$closing_ok" ]; then
+      PHASE_EVENTS+=("Conferencia final passou (log: $closing_ok)")
+    fi
   fi
 }
 
@@ -325,7 +344,7 @@ rep_parse_tokens() {
       modelo="$(log_model "$f")"
       modos+="t "; modelos+="${modelo:--} "
     fi
-  done < <(find "$path" -mindepth 2 -maxdepth 2 -type f -name 'phase-*.log' -print0)
+  done < <(find "$path" -mindepth 2 -maxdepth 2 -type f \( -name 'phase-*.log' -o -name 'fechamento.plano*.log' \) -print0)
   [ "${#logs[@]}" -gt 0 ] || return 0
 
   local parsed
@@ -767,6 +786,12 @@ rep_render_terminal() {
     printf '\nLicoes aprendidas (curadoria pendente)\n\n%s\n\n' "$pending_lessons"
     lessons_decision
     printf '\n'
+  fi
+
+  # Fora das caixas: o caminho nao pode sair cortado.
+  if [ "${META[fail_kind]:-}" = fechamento ]; then
+    printf '\nConferencia final reprovou. Log: %s\n' "${CLOSING_BAD_LOG:-—}"
+    [ ! -f "$STATE_DIR/plano-de-correcao.md" ] || printf 'Plano de correcao: .loop-enginner/state/plano-de-correcao.md\n'
   fi
 
   printf '%sRelatorio completo salvo em:%s .loop-enginner/state/report.md\n\n' "$C_CYAN" "$C_RESET"

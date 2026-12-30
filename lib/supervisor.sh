@@ -321,6 +321,17 @@ main() {
       return 0
     fi
 
+    # Conferencia final reprovada: os commits ficam e o plano espera o humano.
+    # Vale mesmo apos trava (na sessao do plano); run_id evita um run.tsv antigo.
+    if [ "$run_id_after" != "$run_id_before" ] && [ "$(sup_meta_from_run fail_kind)" = fechamento ]; then
+      sup_write_recovery closing_failed "$retries_used" "$MAX_RECOVERIES" "conferencia final reprovou; sem retomada automatica"
+      sup_emit_hook supervisor_stop "conferencia final reprovou: sem retomada automatica"
+      sup_bb parada_humana "conferencia final reprovou: ver o log e o plano de correcao"
+      sup_render_report
+      sup_fail "Conferencia final reprovou: sem retomada automatica. Relatorio em .loop-enginner/state/report.md"
+      return 1
+    fi
+
     # Short-circuit de preflight: falha antes de criar/atualizar run.tsv nao consome retries.
     if [ "$stalled" -eq 0 ] && { [ ! -f "$RUN_STATE" ] || [ "$run_id_after" = "$run_id_before" ]; }; then
       if [ "$retries_used" -eq 0 ]; then

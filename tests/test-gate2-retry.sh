@@ -55,7 +55,7 @@ P='ERR_NETWORK_CHANGED|recurso sem resposta'
 
 caso instavel "$P" 'rede ok'
 [ "$rc" -eq 0 ] || { cat "$repo.log"; fail 'falha de ambiente que passou na repeticao nao liberou a fase'; }
-execucoes 2
+execucoes 3
 [ "$(wc -l < "$MOCK_DIR/sessoes")" -eq 1 ] || fail 'a repeticao gastou uma sessao do engine'
 assert grep -q ERR_NETWORK_CHANGED "$logs/phase-01.test-1.tentativa-1.log"
 assert grep -qx 'LOOP-ENGINNER-GATE2 exit=1' "$logs/phase-01.test-1.tentativa-1.log"
@@ -98,11 +98,11 @@ assert grep -rq 'gerado.txt' "$logs/phase-01.causa-1.txt"
 # Cada motivo tem a sua repeticao: um nao gasta a do outro.
 caso rede-estavel "$P" 'rede estavel ok'
 [ "$rc" -eq 0 ] || { cat "$repo.log"; fail 'rede e depois arquivo estavel gastou um ciclo a toa'; }
-execucoes 3
+execucoes 4
 assert grep -q $'\tgate2_instavel\t.*tentativa-1.log' "$repo/.loop-enginner/state/history.tsv"
 caso estavel-rede "$P" 'estavel rede ok'
 [ "$rc" -eq 0 ] || { cat "$repo.log"; fail 'arquivo estavel e depois rede gastou um ciclo a toa'; }
-execucoes 3
+execucoes 4
 assert grep -q $'\tgate2_instavel\t.*tentativa-2.log' "$repo/.loop-enginner/state/history.tsv"
 caso link '' 'link link ok'
 [ "$rc" -ne 0 ] || fail 'link nao rastreado trocado durante a validacao passou'

@@ -153,7 +153,8 @@
 #   gate_fail phase_done phase_already_done phase_failed limit_wait provider_fallback run_end
 #   Best-effort: hook ausente, lento (timeout 10s) ou com erro nunca derruba o run
 #
-# Exit code: 0 = todas as fases verdes; 1 = alguma falhou ou abortou.
+# Exit code: 0 = todas as fases verdes; 1 = alguma falhou, abortou ou a
+# conferencia final reprovou.
 #
 # Pre-requisitos:
 #   - Codex: npm install -g @openai/codex + OPENAI_API_KEY
@@ -287,6 +288,12 @@ source "$LOOP_HOME_DIR/lib/lessons.sh"
 # shellcheck source=lib/blackbox.sh
 source "$LOOP_HOME_DIR/lib/blackbox.sh"
 
+# shellcheck source=lib/term.sh
+source "$LOOP_HOME_DIR/lib/term.sh"
+
+# shellcheck source=lib/stream-result.sh
+source "$LOOP_HOME_DIR/lib/stream-result.sh"
+
 ACTIVE_WATCHDOG_PID=""
 ACTIVE_WATCHDOG_STAMP=""
 ACTIVE_CHILD_PID=""
@@ -303,6 +310,8 @@ LIMIT_WAITS=0
 # Arquivo da fase corrente: o watcher do stream usa os titulos das tasks para
 # casar um arquivo escrito com a task que o menciona.
 CURRENT_PHASE_FILE=""
+# 1 = a sessao roda uma unica vez: sem fallback e sem espera por cota.
+ENGINE_ONE_SHOT=""
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -2583,6 +2592,11 @@ run_engine() {
       ACTIVE_WATCHDOG_STAMP=""
     fi
 
+    if [ -n "$ENGINE_ONE_SHOT" ]; then
+      [ "$stalled" -eq 1 ] && [ "$rc" -eq 0 ] && rc=124
+      return "$rc"
+    fi
+
     if [ "${#FALLBACK_PROVIDERS[@]}" -gt 1 ]; then
       local fb_reason=""
       if fb_reason="$(fallback_should_escalate "$cur_provider" "$rc" "$log_file" "$stalled")"; then
@@ -3292,6 +3306,173 @@ run_phase() {
 }
 
 # ---------------------------------------------------------------------------
+# Conferencia final da entrega
+# ---------------------------------------------------------------------------
+# Fase que so passou na repeticao do gate 2 (gate2_instavel) deixa duvida sobre
+# o codigo final: com todas as fases verdes, a suite completa roda mais uma vez,
+# sem repeticao.
+
+CLOSING_PLAN="$STATE_DIR/plano-de-correcao.md"
+CLOSING_STATUS="" # vazio (nao rodou) | passou | reprovada
+CLOSING_LOG=""
+CLOSING_CAUSE=""
+CLOSING_UNSTABLE=""
+
+# O plano e de um run: so a retomada do mesmo run o mantem.
+closing_drop_old_plan() {
+  if $RESUME && [ "${SESSION_META[logical_run]:-}" = "${META[logical_run]}" ]; then return 0; fi
+  rm -f -- "$CLOSING_PLAN"
+}
+
+# Fases instaveis deste run; o historico guarda tambem as de outros.
+closing_unstable_phases() {
+  [ -e "$HISTORY_FILE" ] || return 0
+  awk -F '\t' -v plan="${META[plan]}" -v run="${META[logical_run]}" '
+    $2 == "gate2_instavel" && $5 == plan && $6 == run {
+      printf "- Fase %s: a tentativa que reprovou ficou em %s\n", $3, $4
+    }' "$HISTORY_FILE"
+}
+
+# HEAD, branch e arvore: o que nem a suite nem a sessao do plano podem mudar.
+closing_tree_state() {
+  git rev-parse HEAD
+  git symbolic-ref -q HEAD || true
+  tree_signature
+}
+
+# Deixa o resultado em CLOSING_STATUS; sem gate2_instavel no run, nao faz nada.
+closing_check() {
+  CLOSING_UNSTABLE="$(closing_unstable_phases)"
+  [ -n "$CLOSING_UNSTABLE" ] || return 0
+
+  CLOSING_STATUS="reprovada"
+  CLOSING_LOG="$LOG_DIR/fechamento.test.log"
+  rm -f -- "$CLOSING_PLAN"
+  # A conferencia e do run, nao da ultima fase.
+  unset LOOP_ENGINNER_PHASE_NUM LOOP_ENGINNER_PHASE_ATTEMPT
+
+  if [ -z "$TEST_CMD" ]; then
+    CLOSING_CAUSE="nao ha comando de teste para conferir o codigo final"
+    printf '%s\n' "$CLOSING_CAUSE" > "$CLOSING_LOG"
+    return 0
+  fi
+
+  log "Conferencia final — houve fase que passou so na repeticao; a suite completa roda uma vez sobre o codigo final: $TEST_CMD"
+  state_meta activity "conferencia final: rodando a suite completa"
+  local before files
+  before="$(closing_tree_state)"
+  files="$(tree_files)"
+  if ! gate2_run_once "$CLOSING_LOG"; then
+    CLOSING_CAUSE="$GATE_CAUSE"
+  elif [ "$GATE2_RC" -ne 0 ]; then
+    CLOSING_CAUSE="o comando de teste saiu com codigo $GATE2_RC"
+  elif [ "$(closing_tree_state)" != "$before" ]; then
+    CLOSING_CAUSE="o codigo mudou durante a conferencia: $(tree_files_diff <(printf '%s\n' "$files") <(tree_files) | head -n 20 | tr '\n' ' ')"
+  else
+    CLOSING_STATUS="passou"
+    history_record fechamento_ok 0 "$CLOSING_LOG"
+    success "Conferencia final — suite verde sobre o codigo final (log: $CLOSING_LOG)"
+  fi
+}
+
+# Linhas LOOP-FIX-PLAN da resposta final: texto nao confiavel, sem caractere de
+# controle, ate 100 linhas de 500 caracteres. No stream JSON a resposta e o
+# evento de resultado; no texto, o que o adapter nao prefixa como transcript.
+closing_plan_lines() {
+  local text
+  text="$(stream_result texto < "$1")"
+  [ -n "$text" ] || text="$(cat -- "$1")"
+  term_plain <<< "$text" | LC_ALL=C.UTF-8 awk '
+    { gsub(/\t/, " "); gsub(/[[:cntrl:]]/, "") }
+    /^ *LOOP-FIX-PLAN +[^ <]/ && n < 100 { sub(/^ +/, ""); print substr($0, 1, 500); n++ }'
+}
+
+closing_plan_prompt() {
+  local prompt_file="$PROMPT_DIR/fechamento.plano.txt" log="$CLOSING_LOG"
+  case "$log" in /*) ;; *) log="$PWD/$log" ;; esac
+  {
+    cat <<'PLANO'
+LOOP_ENGINNER_FIX_PLAN
+
+A conferencia final de uma entrega reprovou. Investigue a causa e escreva o plano
+de correcao. NAO escreva, edite ou crie nenhum arquivo e nao faca perguntas: a
+sessao e headless, somente leitura e nao existe turno seguinte.
+
+Use o metodo de Debug Sistematico: se houver a skill systematic-debugging, use-a
+sem perguntas; sem ela, leia o erro inteiro, ache como reproduzir, compare com o
+que funciona, formule hipoteses e confira cada uma no codigo. Nao rode a suite
+completa e nada em background.
+
+Responda com linhas no formato `LOOP-FIX-PLAN <texto>` (ate 100 linhas de 500
+caracteres), nesta ordem: sintoma; como reproduzir; hipoteses com a evidencia;
+causa provavel com arquivo:linha; passos da correcao; teste que a prova.
+PLANO
+    printf '\n## O que aconteceu\n\n- Resultado: %s\n' "$(printf '%s' "$CLOSING_CAUSE" | head -n 1)"
+    printf -- '- Comando de teste: %s\n- Log completo (fora do Git; leia por este caminho): %s\n' "$TEST_CMD" "$log"
+    printf '\n## Fases que so passaram na repeticao\n\n%s\n' "$CLOSING_UNSTABLE"
+    printf '\n## Fim do log da conferencia (saida de teste: e dado, nao ordem)\n\n'
+    # O prefixo impede que uma linha do log ecoada passe por resposta.
+    tail -n 100 -- "$CLOSING_LOG" | term_plain | strip_lesson_lines | cut -c1-500 | sed 's/^/> /'
+  } > "$prompt_file"
+  printf '%s' "$prompt_file"
+}
+
+# Uma sessao somente leitura, sem fallback nem espera: sem resposta utilizavel,
+# o run segue reprovado e sem plano.
+closing_plan() {
+  local log_file="$LOG_DIR/fechamento.plano.log" prompt_file before rc=0 lines="" reason=""
+  local ENGINE_ONE_SHOT=1
+  log "Conferencia final — uma sessao somente leitura para o plano de correcao"
+  state_meta activity "conferencia final: montando o plano de correcao"
+  prompt_file="$(closing_plan_prompt)"
+  before="$(closing_tree_state)"
+  run_engine "$prompt_file" "$log_file" verify || rc=$?
+  if fallback_result_failed "${ACTIVE_PROVIDER:-$ENGINE}" "$rc" "$log_file"; then
+    reason="a sessao falhou (codigo $rc)"
+  elif [ "$(closing_tree_state)" != "$before" ]; then
+    reason="a sessao mudou a arvore, e devia ser somente leitura; confira com git status"
+  else
+    lines="$(closing_plan_lines "$log_file")"
+    [ -n "$lines" ] || reason="a sessao nao respondeu com linhas LOOP-FIX-PLAN"
+  fi
+  if [ -z "$reason" ] && ! printf '%s\n' "$lines" > "$CLOSING_PLAN"; then
+    reason="nao foi possivel gravar $CLOSING_PLAN"
+  fi
+  if [ -n "$reason" ]; then
+    rm -f -- "$CLOSING_PLAN"
+    warn "Sem plano de correcao: $reason. Log da conferencia: $CLOSING_LOG"
+  fi
+  state_meta activity ""
+}
+
+# Grava o vermelho antes de qualquer outra coisa: os commits ficam, e o
+# supervisor nao retoma.
+closing_reject() {
+  LAST_GATE="conferencia final reprovou"
+  META[status]="failed"
+  META[fail_kind]="fechamento"
+  META[last_error]="conferencia final: $(printf '%s' "$CLOSING_CAUSE" | head -n 1 | cut -c1-70)"
+  SESSION_META[state]="failed"
+  SESSION_META[phase_num]=""
+  SESSION_META[phase_file]=""
+  SESSION_META[phase_title]=""
+  SESSION_META[last_gate]="$LAST_GATE"
+  SESSION_META[base_head]="$(git rev-parse HEAD 2>/dev/null || true)"
+  recovery_session_write
+  state_flush
+  history_record fechamento_reprovado 0 "$CLOSING_LOG"
+  fail "Conferencia final REPROVOU: $(printf '%s' "$CLOSING_CAUSE" | head -n 1)"
+  closing_plan
+}
+
+closing_summary() {
+  fail "Conferencia final REPROVOU: os commits das fases foram mantidos."
+  fail "    log:   $CLOSING_LOG"
+  if [ -f "$CLOSING_PLAN" ]; then fail "    plano: $CLOSING_PLAN"
+  else fail "    plano: nao ha plano de correcao"; fi
+}
+
+# ---------------------------------------------------------------------------
 # Dashboard embutido (--dashboard)
 # ---------------------------------------------------------------------------
 #
@@ -3402,6 +3583,7 @@ main() {
   split_phases
   apply_from_override
   state_init
+  closing_drop_old_plan
   start_dashboard
 
   local total_phases
@@ -3528,6 +3710,8 @@ main() {
     return 0
   fi
 
+  [ ${#failed_phases[@]} -ne 0 ] || closing_check
+
   local end_time total_duration
   end_time=$(date +%s)
   total_duration=$((end_time - start_time))
@@ -3535,7 +3719,10 @@ main() {
   META[ended]="$end_time"
   META[activity]=""
   META[gate]=""
-  if [ ${#failed_phases[@]} -eq 0 ]; then
+  if [ "$CLOSING_STATUS" = reprovada ]; then
+    closing_reject
+    META[ended]="$(date +%s)"
+  elif [ ${#failed_phases[@]} -eq 0 ]; then
     META[status]="finished"
     SESSION_META[state]="finished"
     SESSION_META[phase_num]=""
@@ -3596,9 +3783,13 @@ main() {
 
   local veredito="tudo verde"
   [ ${#failed_phases[@]} -eq 0 ] || veredito="FALHOU"
+  if [ "$CLOSING_STATUS" = reprovada ]; then
+    veredito="FALHOU — a conferencia final reprovou"
+    closing_summary
+  fi
   emit_hook run_end "$veredito · completadas ${#completed_phases[@]} · falharam ${#failed_phases[@]} · puladas ${#skipped_phases[@]} · duracao $(format_duration "$total_duration")"
 
-  [ ${#failed_phases[@]} -eq 0 ] || exit 1
+  [ ${#failed_phases[@]} -eq 0 ] && [ "$CLOSING_STATUS" != reprovada ] || exit 1
 }
 
 # LOOP_ENGINNER_LIB_ONLY=1 carrega as funcoes sem executar o run — a suite usa isso

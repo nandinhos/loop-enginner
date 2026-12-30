@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+- Conferência final: se alguma fase do run só passou na repetição do gate 2
+  (`gate2_instavel`, também de antes de uma retomada) e todas ficaram verdes, a
+  suíte completa roda mais uma vez, sem repetição, sobre o código final. Vermelha,
+  ou com o código mudando durante ela, o run sai com 1 (`fail_kind` `fechamento`),
+  mantém os commits e não é retomado pelo supervisor. Uma única sessão somente
+  leitura escreve o plano em `.loop-enginner/state/plano-de-correcao.md`. Suíte
+  nova: `test-closing-check`; três contagens de `test-gate2-retry` mudaram.
 - Lição comprovada vale já na fase seguinte: os prompts de implementação,
   retomada, correção e debug recebem até 5 lições `validada: sim` registradas
   desde o início do run e não descartadas, da mais nova para a mais antiga. No

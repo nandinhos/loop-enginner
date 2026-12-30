@@ -54,6 +54,17 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **`test-isolate-run` dependia da máquina:** procurava `sleep 300` em todos os
   processos e falhava quando o servidor de uma IDE aberta tinha um. Agora procura
   um processo só dele, com controle positivo, e passa com um `sleep 300` alheio.
+- **Conferência no fim da entrega, não lançada (2026-12-30):** com gate 2 instável
+  no run e todas as fases verdes, a suíte completa roda mais uma vez sobre o código
+  final; vermelha, o run sai com 1, sem retomada, com um plano de correção escrito
+  por uma sessão somente leitura. Prova com mock em `test-closing-check` (run
+  estável, verde, vermelho, código que muda, sessão que falha, sem cota, muda ou
+  escreve, supervisor, outro run, plano velho e retomada), vermelha no código
+  anterior; `test-gate2-retry` (três contagens mudadas), `test-supervisor-report`,
+  `test-blackbox` e `test-loop-mock` passam. Suíte completa no juiz do gate 2:
+  91 verdes, 0 vermelhas. Conferência final com engine real: não rodada.
+  `test-gate2-retry` não limpa as variáveis `LOOP_ENGINNER_*`: rodada de dentro
+  de um run, falha com `relatorio nao avisa a instabilidade`; sem elas, passa.
 - **Lição vale no mesmo run, não lançado (2026-12-30):** os prompts de quem
   implementa ou corrige recebem as lições comprovadas desde o início do run; o do
   verificador não. Prova com mock em `test-lessons-run` (duas fases, filtro, limite
