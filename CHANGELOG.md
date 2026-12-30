@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+- Aviso de task sem a lista de casos: antes da primeira sessão, uma linha por task
+  vaga (fase, número e até 80 caracteres do texto), até 10, mais a contagem do
+  resto; o diário recebe um `aviso` com o total. Vaga é `todas as`, `todos os`,
+  `toda`, `todo`, `cada`, `all` ou `every` seguido, com até duas palavras no meio,
+  de um substantivo de conjunto (tela, página, rota, arquivo, `screen`, `file`
+  etc.), sem dois trechos entre crases, dois subitens ou uma tabela na fase. Fase
+  concluída ou antes de `--from`, task em bloco de código e a retomada automática
+  do supervisor ficam de fora. Só avisa: não bloqueia nem muda prompt ou plano.
+  Suíte nova: `test-vague-task`.
 - Conferência final: se alguma fase do run só passou na repetição do gate 2
   (`gate2_instavel`, também de antes de uma retomada) e todas ficaram verdes, a
   suíte completa roda mais uma vez, sem repetição, sobre o código final. Vermelha,

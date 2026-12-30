@@ -212,7 +212,10 @@ gate 2 do ciclo, cujo caminho absoluto vem no prompt: o diretório
 listam. O prompt também traz o caminho de um arquivo com o `git status
 --porcelain` e o `git diff HEAD` da árvore antes do commit da fase, para
 conferir o que mudou sem shell. Modelo completo em
-[templates/PHASES.example.md](templates/PHASES.example.md).
+[templates/PHASES.example.md](templates/PHASES.example.md). Task que vale para
+um conjunto ("todas as telas") precisa dizer quais são os casos; sem isso o run
+avisa antes da primeira sessão (ver o
+[contrato do plano](docs/GUIA-USO-PORTATIL.md#contrato-do-plano-de-fases)).
 
 Sem argumento, o loop procura o plano nesta ordem: `.loop-enginner/PHASES.md`
 → `PHASES.md` na raiz → layouts legados `.spec/init/project-phases.md` /

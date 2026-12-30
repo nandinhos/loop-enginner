@@ -54,6 +54,14 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **`test-isolate-run` dependia da máquina:** procurava `sleep 300` em todos os
   processos e falhava quando o servidor de uma IDE aberta tinha um. Agora procura
   um processo só dele, com controle positivo, e passa com um `sleep 300` alheio.
+- **Aviso de task sem a lista de casos, não lançado (2026-12-30):** antes da
+  primeira sessão, o run aponta as tasks que valem para um conjunto sem dizer os
+  casos; é só aviso. Prova com mock em `test-vague-task` (quantificadores e
+  substantivos, formas de lista, corte em 10 linhas, diário, prompts iguais,
+  exclusões e retomada do supervisor), vermelha no código anterior, também com
+  `mawk`; `test-loop-mock`, `test-core-safety`, `test-blackbox`, `test-syntax` e
+  `test-snapshots` passam sem alteração. Suíte completa e engine real: não
+  rodados. A regra é textual: não entende sinônimos nem substantivo fora da lista.
 - **Conferência no fim da entrega, não lançada (2026-12-30):** com gate 2 instável
   no run e todas as fases verdes, a suíte completa roda mais uma vez sobre o código
   final; vermelha, o run sai com 1, sem retomada, com um plano de correção escrito

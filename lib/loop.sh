@@ -3473,6 +3473,118 @@ closing_summary() {
 }
 
 # ---------------------------------------------------------------------------
+# Aviso de task vaga (so aviso: nao bloqueia nem muda prompt ou plano)
+# ---------------------------------------------------------------------------
+#
+# Task vaga: quantificador seguido, com ate duas palavras no meio, de um
+# substantivo de conjunto, sem lista de casos (2+ trechos entre crases ou 2+
+# subitens na task, ou uma tabela na fase). Sai "<n>\t<comeco>" por task vaga.
+vague_tasks() { # <arquivo da fase>
+  LC_ALL=C awk '
+    function norm(s) {
+      gsub(/\314[\200-\257]/, "", s)
+      gsub(/á|à|â|ã|ä|Á|À|Â|Ã|Ä/, "a", s); gsub(/é|è|ê|ë|É|È|Ê|Ë/, "e", s)
+      gsub(/í|ì|î|ï|Í|Ì|Î|Ï/, "i", s); gsub(/ó|ò|ô|õ|ö|Ó|Ò|Ô|Õ|Ö/, "o", s)
+      gsub(/ú|ù|û|ü|Ú|Ù|Û|Ü/, "u", s); gsub(/ç|Ç/, "c", s)
+      return tolower(s)
+    }
+    function vague(s,   raw, w, brk, n, m, i, j, q, t) {
+      n = split(norm(s), raw, /[ \t]+/)
+      for (i = 1; i <= n; i++) {
+        t = raw[i]
+        sub(/^[^a-z0-9]+/, "", t); sub(/[^a-z0-9]+$/, "", t)
+        if (t != "") w[++m] = t
+        # fim de frase separa o quantificador do substantivo
+        if (raw[i] ~ /[.!?;:][^a-z0-9]*$/) brk[m] = 1
+      }
+      for (i = 1; i <= m; i++) {
+        q = 0
+        if (w[i] ~ /^(toda|todo|cada|all|every)$/) q = i
+        else if (!brk[i] && ((w[i] == "todas" && w[i+1] == "as") || (w[i] == "todos" && w[i+1] == "os"))) q = i + 1
+        if (!q) continue
+        for (j = q + 1; j <= q + 3 && j <= m && !brk[j-1]; j++)
+          if (w[j] ~ nouns) return 1
+      }
+      return 0
+    }
+    # Comeco do texto: sem caractere de controle, ate 80 caracteres UTF-8.
+    function head(s,   i, c, chars, out) {
+      gsub(/\t/, " ", s); gsub(/\302[\200-\237]/, "", s); gsub(/[\001-\037\177]/, "", s)
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (c !~ /[\200-\277]/ && ++chars > 80) break
+        out = out c
+      }
+      return out
+    }
+    function flush() {
+      if (open && ticks < 2 && subs < 2 && vague(text))
+        found = found tnum "\t" head(title) "\n"
+      open = 0
+    }
+    function count_ticks(s) { while (match(s, /`[^`]+`/)) { ticks++; s = substr(s, RSTART + RLENGTH) } }
+    BEGIN {
+      nouns = "^((tela|pagina|rota|formulario|componente|endpoint|modulo|tabela|menu|arquivo)s?" \
+        "|botao|botoes|modal|modais|listagem|listagens|(screen|page|route|form|component|button|file)s?)$"
+    }
+    { sub(/\r$/, ""); match($0, /^[ \t]*/); ind = RLENGTH; body = substr($0, ind + 1) }
+    body ~ /^\|/ { table = 1 }
+    fence != "" {
+      if (index(body, fence) == 1 && body ~ /^(`+|~+)[ \t]*$/) fence = ""
+      next
+    }
+    match(body, /^(````*|~~~~*)/) {
+      fence = substr(body, 1, RLENGTH)
+      if (ind <= tind) flush()
+      next
+    }
+    body ~ /^- \[[ xX]\]/ {
+      num++
+      if (!open || ind <= tind) {
+        flush()
+        if (body ~ /^- \[ \]/) {
+          open = 1; tnum = num; tind = ind; ticks = 0; subs = 0
+          title = substr(body, 6); sub(/^[ \t]+/, "", title)
+          text = title; count_ticks(title)
+        }
+        next
+      }
+    }
+    open {
+      if (body == "" || ind <= tind) { flush(); next }
+      if (body ~ /^([-*+]|[0-9]+[.)])[ \t]/) subs++
+      text = text " " body; count_ticks(body)
+    }
+    END { flush(); if (!table) printf "%s", found }
+  ' "$1"
+}
+
+# Uma linha por task vaga das fases que ainda vao rodar, ate 10. O diario recebe
+# um unico aviso com o total; por isso as linhas saem por emit, e nao por warn.
+# LOOP_ENGINNER_LOGICAL_RUN so existe na retomada automatica do supervisor.
+warn_vague_tasks() {
+  [ -z "${LOOP_ENGINNER_LOGICAL_RUN:-}" ] || return 0
+
+  local file num _title task text line total=0
+  while IFS='|' read -r file num _title; do
+    [ "$num" -ge "$FROM_PHASE" ] || continue
+    ! is_phase_effectively_done "$file" || continue
+    while IFS=$'\t' read -r task text; do
+      total=$((total + 1))
+      [ "$total" -le 10 ] || continue
+      line="Task sem lista de casos (fase $num, task $task): $text"
+      # emit usa echo -e: a barra do texto do plano nao pode virar escape.
+      emit "${YELLOW}[$(date '+%H:%M:%S')] ${line//\\/\\\\}${NC}"
+    done < <(vague_tasks "$PHASES_DIR/$file")
+  done < <(manifest_entries)
+
+  [ "$total" -gt 0 ] || return 0
+  [ "$total" -le 10 ] ||
+    emit "${YELLOW}[$(date '+%H:%M:%S')] Mais $((total - 10)) task(s) sem lista de casos ficaram de fora deste aviso${NC}"
+  bb aviso "tasks sem lista de casos: $total"
+}
+
+# ---------------------------------------------------------------------------
 # Dashboard embutido (--dashboard)
 # ---------------------------------------------------------------------------
 #
@@ -3598,6 +3710,8 @@ main() {
     fail "--from $FROM_PHASE nao corresponde a um ID declarado no plano."
     exit 1
   fi
+
+  warn_vague_tasks
 
   echo ""
   log "$total_phases fases para implementar (engine: $ENGINE, max-cycles: $MAX_CYCLES)"

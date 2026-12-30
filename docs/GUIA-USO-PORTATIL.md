@@ -49,6 +49,16 @@ histórico de depuração é externo e não faz parte da distribuição do wrapp
   implementação: "`ola.txt` existe e contém `ola`; crie-o com `printf`", e não
   só "execute `printf`". O verificador do gate 3 tem a instrução de só ler e
   confere o resultado; ele não executa a tarefa.
+- Task que vale para um conjunto ("todas as telas têm título") diz quais são os
+  casos: dois ou mais nomes entre crases, dois ou mais subitens recuados logo
+  abaixo, ou uma tabela na fase. Sem a lista, o verificador pode achar um caso
+  novo a cada ciclo. Exemplo: "todas as telas têm título: `login`, `painel` e
+  `perfil`". O run avisa antes da primeira sessão ("Task sem lista de casos")
+  quando `todas as`, `todos os`, `toda`, `todo`, `cada`, `all` ou `every` vem,
+  com até duas palavras no meio, antes de tela, página, rota, formulário,
+  componente, endpoint, módulo, botão, modal, tabela, listagem, menu, arquivo,
+  `screen`, `page`, `route`, `form`, `component`, `button` ou `file`. O aviso
+  não bloqueia o run nem muda o prompt ou o plano.
 - Comportamento de tela (clique, seleção, foco, câmera) precisa de um teste de
   navegador que o comando do gate 2 execute. O verificador só lê, e teste que
   confere o HTML ou chama o componente direto não prova o clique. Sem esse
