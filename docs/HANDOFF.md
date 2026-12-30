@@ -36,11 +36,14 @@ A rodada 2 terminou aprovada e está publicada na `dev`, com CI verde (prova e t
 STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
 ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-1. **Humano:** ver as telas alteradas do `gacpac-ti` e decidir a lição 2 do run de ajustes
-   (`loop-enginner lessons keep 2` ou `discard 2`, de dentro do `gacpac-ti`).
-2. **Com o ok do humano:** levar o ciclo 4 do `gacpac-ti` para a `dev` de lá. As branches
-   `feature/ciclo-4` (`b37d33e8`) e `feature/ciclo-4-ajustes` (`90033d9c`) estão no GitHub
-   desde 2026-12-30, depois de busca de segredos sem achado real. Não há PR aberto.
+1. **Reduzir o tempo do gate 2 do `gacpac-ti`, com medida antes e depois.** Linha de base
+   (4 execuções de 2026-12-30, 738 a 849 s): PHP 171 a 222 s; navegador, em série, cerca de
+   550 a 610 s, dos quais os cenários são a maior parte. A máquina tem 20 núcleos. O aparato
+   (`gate2.sh`, `visual.mjs`) fica fora do Git de lá; depois de mudar, `guarda.sh --atualiza`.
+   Só implementar com o ok do humano ao desenho.
+2. O ciclo 4 do `gacpac-ti` está na `dev` e na `main` de lá (`bb5e3494`, PR 3), com o Livewire
+   4.4.14. **Humano:** decidir a lição 2 (`loop-enginner lessons keep 2` ou `discard 2`, lá) e
+   a migration pendente no banco local de lá (`create_asset_code_sequence`).
 3. Versão nova, com o ok do humano: o run real que faltava terminou verde em 2026-12-30
    (STATUS).
 
