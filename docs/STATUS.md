@@ -68,7 +68,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   as mesmas 9 suítes ficaram vermelhas em série e em paralelo. Nenhum dos defeitos plantados no executor, na trava e no juiz passou
   despercebido. Run real com este juiz: rodada 2. O primeiro
   CI remoto (`d5f562b`, Ubuntu 26.04) deu 92 de 93: o `timeout` de lá não restaura o
-  INT. Corrigido e reproduzido em contêiner; CI remoto com a correção: não rodado.
+  INT. Corrigido e reproduzido em contêiner; CI remoto com a correção (`cf013f6`): 93 de 93, run
+  [52775520359](https://github.com/nandinhos/loop-enginner/actions/runs/52775520359).
 - **`test-isolate-run` dependia da máquina:** procurava `sleep 300` em todos os
   processos e falhava quando o servidor de uma IDE aberta tinha um. Agora procura
   um processo só dele, com controle positivo, e passa com um `sleep 300` alheio.

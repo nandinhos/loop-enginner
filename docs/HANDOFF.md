@@ -6,8 +6,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2026-12-30)
 
-- A v0.14.0 está publicada (`21b160a`). A `dev` tem a mais, com commits locais
-  sem push: caixa-preta, correções do `trace` e do painel, as etapas 1 e 2 do plano da
+- A v0.14.0 está publicada (`21b160a`). A `dev` tem a mais, publicada até
+  `cf013f6` com CI verde (93 de 93): caixa-preta, correções do `trace` e do painel, as etapas 1 e 2 do plano da
   auditoria, as rodadas 1 e 2 do dogfood, a suíte paralela e a repetição do
   verificador que omite tasks. Provas e limites no STATUS.
 - O ciclo 4 do `gacpac-ti` terminou (3 runs, 15 fases). A auditoria dos três está
@@ -32,17 +32,21 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-A rodada 2 terminou aprovada e está na `dev` local, sem push (prova e tempos no
+A rodada 2 terminou aprovada e está publicada na `dev`, com CI verde (prova e tempos no
 STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
 ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-1. **Com o ok do humano:** push da `dev` e conferência do CI remoto, que ainda não rodou
-   com a suíte paralela.
-2. **Com o ok do humano (gasta cota):** primeiro run real com as fases da rodada 2 e a
-   repetição do verificador, no `gacpac-ti`, conduzido pela `dev`. Observar: lições
+1. **Com o ok do humano (gasta cota):** primeiro run real com as fases da rodada 2 e a
+   repetição do verificador, no `gacpac-ti`, conduzido pela `dev`. Já preparado: branch
+   `feature/ciclo-4-ajustes` (`0baf7bea`, local), plano
+   `.loop-enginner/PHASES-ciclo4-ajustes.md` com 3 fases e `LOOP_ENGINNER_FAST_TEST_CMD`
+   no `config.env`. Antes: o humano ver as telas das fases 10 a 15 e
+   `prontidao.sh <plano> --completo`. Não editar este checkout durante o run. Observar: lições
    registradas nos ciclos de correção, lição usada na fase seguinte, aviso de task vaga,
    conferência final e repetição do verificador.
-3. Versão nova só depois desses dois passos, com o ok do humano.
+2. **Com o ok do humano:** push da `feature/ciclo-4` do `gacpac-ti`. Os 70 commits do
+   ciclo 4 só existem nesta máquina; o repo é público: procurar segredos antes.
+3. Versão nova só depois do run real, com o ok do humano.
 
 ## Decisões pendentes do humano
 
