@@ -2,10 +2,11 @@
 
 ## Não lançado
 
-- Verificador que omite o veredito de alguma task, sem reprovar nenhuma, roda de novo
-  uma vez, só ele: antes, a omissão abria um ciclo de correção inteiro, com sessão nova
+- Verificador que omite o veredito de alguma task, com resposta só de linhas
+  `TASK n: DONE` (ou vazia), roda de novo uma vez, só ele: antes, a omissão abria um ciclo de correção inteiro, com sessão nova
   e suíte completa. A segunda resposta vale por inteiro; se também omitir, o gate 3
-  reprova. Defeito apontado, mesmo fora do formato, ou veredito inválido reprova na primeira. O log da primeira
+  reprova. Qualquer outro texto na resposta reprova na primeira, para não descartar um
+  defeito escrito fora do formato. O log da primeira
   tentativa fica em `phase-NN.verify-C.tentativa-1.log`, e o custo e os passos dela
   entram no relatório e na caixa-preta. O prompt diz quantas tasks a fase tem. Suíte
   nova: `test-verify-retry`.

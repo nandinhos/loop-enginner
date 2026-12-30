@@ -2834,14 +2834,16 @@ GATE3_RAN=0
 # Resposta que so omitiu tasks: menos linhas que <total>, todas DONE, na faixa e
 # sem repeticao. Le o log inteiro no stdin, e nao so as linhas validas: defeito
 # escrito fora do formato ("- TASK 3: INCOMPLETE") nao pode passar por omissao.
-# Ficam de fora o JSON bruto e a transcricao prefixada pelo adapter.
+# Por isso qualquer outro texto impede a repeticao. Ficam de fora so o evento de
+# resultado em JSON, ja decodificado abaixo dele, e a transcricao que o
+# adapter prefixa com o nome do provider ativo.
 verify_only_omitted() {
-  awk -v total="$1" '
-    /^[{]/ || /^\[[a-z]+\] / {next}
-    {sub(/^[[:space:]]*/, "")}
-    tolower($0) ~ /incomplet/ {bad=1; next}
-    /^TASK [1-9][0-9]*: DONE([[:space:]].*)?$/ {n=$2+0; got++; if (n>total || seen[n]++) bad=1; next}
-    tolower($0) ~ /task[^a-z0-9]*[0-9]/ {bad=1}
+  awk -v total="$1" -v provider="${ACTIVE_PROVIDER:-$ENGINE}" '
+    /^[{]"/ && /"type":"result"/ {next}
+    index($0, "[" provider "] ") == 1 {next}
+    /^[[:space:]]*$/ {next}
+    /^[[:space:]]*TASK [1-9][0-9]*: DONE[[:space:]]*$/ {n=$2+0; got++; if (n>total || seen[n]++) bad=1; next}
+    {bad=1}
     END {exit !(!bad && got+0 < total)}
   '
 }

@@ -84,7 +84,7 @@ assert_contains "$rota" 'leitura-1.txt' 'caixa-preta sem os passos da primeira t
 assert_contains "$rota" 'leitura-2.txt' 'caixa-preta sem os passos da segunda tentativa'
 printf 'ok: linha omitida repete so o verificador, com custo e passos registrados\n'
 
-caso muda 'nada a dizer' "$D1\n$D2\n$D3"
+caso muda '' "$D1\n$D2\n$D3"
 aprovou; vezes 2
 printf 'ok: resposta sem nenhum veredito tambem repete\n'
 
@@ -106,18 +106,19 @@ reprovou; vezes 1
 # Fora do formato, o gate nao le a linha como veredito; ela nao pode virar omissao.
 n=0
 for r in '- TASK 3: INCOMPLETE — falta' '**TASK 3: INCOMPLETE** — falta' 'Task 3: incomplete — falta' \
-  'TASK 3 - FALTA o teste' '| TASK 3 | nao feita |' 'A terceira esta INCOMPLETE'; do
+  'TASK 3 - FALTA o teste' '| TASK 3 | nao feita |' 'A terceira esta INCOMPLETE' \
+  '[x] TASK 3: INCOMPLETE' '[fail] TASK 3: falta' '[codex] TASK 3: INCOMPLETE' \
+  'O teste da terceira nao existe.' '{"TASK 3": "INCOMPLETE"}'; do
   n=$((n + 1))
   caso "formato-$n" "$D1\n$D2\n$r" "$D1\n$D2\n$D3"
   reprovou; vezes 1
 done
-# Controle: texto solto, sem falar de task, continua sendo omissao.
-caso prosa "Segue o veredito.\n$D1\n$D2" "$D1\n$D2\n$D3"
-aprovou; vezes 2
+caso ressalva "$D1\nTASK 2: DONE — menos o teste" "$D1\n$D2\n$D3"
+reprovou; vezes 1
 # O que o provider transcreve (prompt, ferramentas) nao e a resposta.
 printf '[codex] > TASK 1: INCOMPLETE — copiada do prompt\nTASK 1: DONE\n' > "$TMP/transcrito"
 LIB="$ROOT/lib/loop.sh" LOG="$TMP/transcrito" LOOP_ENGINNER_LIB_ONLY=1 \
-  bash -c '. "$LIB"; verify_only_omitted 2 < "$LOG"' || fail 'transcricao do provider impediu a repeticao'
+  bash -c '. "$LIB"; ACTIVE_PROVIDER=codex; verify_only_omitted 2 < "$LOG"' || fail 'transcricao do provider impediu a repeticao'
 printf 'ok: defeito apontado ou veredito invalido reprova sem segunda chance, em qualquer formato\n'
 
 caso morre "$D1\n$D2" morre
