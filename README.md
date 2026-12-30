@@ -343,6 +343,9 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   com ou sem painel. Sob locale POSIX/C (container, cron, ssh sem `LANG`) o
   painel escolhe sozinho um `LC_CTYPE` UTF-8 disponível (`C.UTF-8`,
   `en_US.UTF-8`, …) para manter as colunas alinhadas.
+- Durante o gate 2, a linha **G2 Testes** mostra quantos testes terminaram e quantos
+  falharam, se o seu comando de teste escrever uma linha por teste no formato
+  `PASS <nome> [12/80]` ou `FAIL <nome> [13/80]`, com a contagem no fim da linha.
 - Com o run terminado (`finished`, `failed` ou `paused`), o painel continua
   aberto, mas para de redesenhar: o último quadro fica na tela até mudar um
   arquivo de estado (`run.tsv`, `live.tsv`, `recovery.tsv`, `history.tsv`,

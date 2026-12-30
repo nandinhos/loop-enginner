@@ -1130,6 +1130,21 @@ gate_short_name() {
   esac
 }
 
+# "68 de 87 testes · nenhuma falha", pelas linhas "PASS|FAIL ... [n/total]" do log
+# do gate 2 no ciclo atual. Falha quando o comando de teste nao as escreve.
+gate2_progress_text() {
+  local log
+  log="$(current_log_file)"
+  log="${log%.cycle-*}.test-${log##*.cycle-}"
+  [ -f "$log" ] || return 1
+  LC_ALL=C grep -aE '^(PASS|FAIL) .*\[[0-9]{1,6}/[0-9]{1,6}\]$' "$log" | LC_ALL=C awk '
+    { split(substr($NF, 2), p, "/"); n = p[1] + 0; t = p[2] + 0
+      if (t == 0 || n > t) next
+      feitas = n; total = t; if ($1 == "FAIL") f++ }
+    END { if (!total) exit 1
+      printf "%d de %d testes · %s", feitas, total, f ? f (f == 1 ? " falha" : " falhas") : "nenhuma falha" }'
+}
+
 gate_detail_text() {
   local idx="$1" st="$2"
   case "$idx:$st" in
@@ -1144,7 +1159,7 @@ gate_detail_text() {
     1:fail)    printf 'Falha na checagem de escrita' ;;
     1:skip)    printf 'Sem escrita (valida HEAD)' ;;
     2:pending) printf 'Suíte externa de testes' ;;
-    2:run)     printf 'Rodando testes (%s)' "${META[test_cmd]:-suite}" ;;
+    2:run)     gate2_progress_text || printf 'Rodando testes (%s)' "${META[test_cmd]:-suite}" ;;
     2:pass)    printf 'Suíte de testes verde' ;;
     2:fail)    printf 'Suíte de testes falhou' ;;
     2:skip)    printf 'Sem comando de teste' ;;

@@ -39,9 +39,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   da base `b9633af`: as quatro mudanças abaixo passaram na suíte completa, mas
   ainda não foram usadas num run real. Tempo: 67% no gate 2, 30% na implementação,
   3% no verificador. Evidência: `~/projects/loop-enginner-audit/v0.15.0-rodada1-b9633af/`.
+- **Andamento do gate 2 no painel, na `dev`, não lançado (2026-12-29):** a linha G2
+  conta as linhas `PASS|FAIL … [n/total]` do log do ciclo atual. Prova com log de
+  fixture em `test-watch-gate2-progress` (larguras 80, 96 e 120), vermelha antes da
+  mudança; `test-snapshots` passa sem alteração. Run real: não rodado.
 - **Suíte em paralelo, na `dev`, não lançada (2026-12-29):** `run-tests.sh` e o J4
   do juiz usam `tests/suites.sh`. Nesta máquina (20 núcleos, 8 ao mesmo tempo), a
-  suíte foi de 611 s para 161 a 190 s em 3 rodadas; com 4 núcleos, 255 s. São 87
+  suíte foi de 611 s para 161 a 190 s em 3 rodadas; com 4 núcleos, 255 s. Eram 87
   suítes, nenhuma verificação retirada: as 85 de antes, `test-suites` (o executor)
   e a parte sob `--isolate` do `test-agy-preflight`, agora em arquivo próprio.
   Com dois defeitos plantados em `lib/`,

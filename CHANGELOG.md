@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- Durante o gate 2, a linha **G2 Testes** do painel mostra o andamento ("68 de 87
+  testes · nenhuma falha") quando o comando de teste escreve linhas
+  `PASS|FAIL … [n/total]`, como fazem o `run-tests.sh` e o juiz do dogfood. Sem elas,
+  o texto é o de antes. Suíte nova: `test-watch-gate2-progress`.
 - A suíte roda em paralelo no `run-tests.sh` e no J4 do juiz do dogfood, pelo mesmo
   executor (`tests/suites.sh`; o juiz usa o da árvore lacrada). `SUITE_JOBS=N` e
   `--jobs N` mudam o padrão (núcleos, até 8; 1 = em série). Toda vermelha reprova,
