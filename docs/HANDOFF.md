@@ -38,9 +38,9 @@ ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na a
 
 1. **Humano:** ver as telas alteradas do `gacpac-ti` e decidir a lição 2 do run de ajustes
    (`loop-enginner lessons keep 2` ou `discard 2`, de dentro do `gacpac-ti`).
-2. **Com o ok do humano:** push da `feature/ciclo-4` e da `feature/ciclo-4-ajustes` do
-   `gacpac-ti`. Os commits do ciclo 4 e dos ajustes só existem nesta máquina; o repo é
-   público: procurar segredos antes.
+2. **Com o ok do humano:** levar o ciclo 4 do `gacpac-ti` para a `dev` de lá. As branches
+   `feature/ciclo-4` (`b37d33e8`) e `feature/ciclo-4-ajustes` (`90033d9c`) estão no GitHub
+   desde 2026-12-30, depois de busca de segredos sem achado real. Não há PR aberto.
 3. Versão nova, com o ok do humano: o run real que faltava terminou verde em 2026-12-30
    (STATUS).
 
