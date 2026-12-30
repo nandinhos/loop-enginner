@@ -36,17 +36,13 @@ A rodada 2 terminou aprovada e está publicada na `dev`, com CI verde (prova e t
 STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
 ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-1. **Com o ok do humano (gasta cota):** primeiro run real com as fases da rodada 2 e a
-   repetição do verificador, no `gacpac-ti`, conduzido pela `dev`. Já preparado: branch
-   `feature/ciclo-4-ajustes` (`0baf7bea`, local), plano
-   `.loop-enginner/PHASES-ciclo4-ajustes.md` com 3 fases e `LOOP_ENGINNER_FAST_TEST_CMD`
-   no `config.env`. Antes: o humano ver as telas das fases 10 a 15 e
-   `prontidao.sh <plano> --completo`. Não editar este checkout durante o run. Observar: lições
-   registradas nos ciclos de correção, lição usada na fase seguinte, aviso de task vaga,
-   conferência final e repetição do verificador.
-2. **Com o ok do humano:** push da `feature/ciclo-4` do `gacpac-ti`. Os 70 commits do
-   ciclo 4 só existem nesta máquina; o repo é público: procurar segredos antes.
-3. Versão nova só depois do run real, com o ok do humano.
+1. **Humano:** ver as telas alteradas do `gacpac-ti` e decidir a lição 2 do run de ajustes
+   (`loop-enginner lessons keep 2` ou `discard 2`, de dentro do `gacpac-ti`).
+2. **Com o ok do humano:** push da `feature/ciclo-4` e da `feature/ciclo-4-ajustes` do
+   `gacpac-ti`. Os commits do ciclo 4 e dos ajustes só existem nesta máquina; o repo é
+   público: procurar segredos antes.
+3. Versão nova, com o ok do humano: o run real que faltava terminou verde em 2026-12-30
+   (STATUS).
 
 ## Decisões pendentes do humano
 

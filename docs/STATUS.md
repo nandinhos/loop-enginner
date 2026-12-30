@@ -298,6 +298,15 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   numa tela refeita pela fase 11: não havia teste de clique no navegador. A
   análise está em `.loop-enginner/ANALISE.md`, no projeto.
   Evidência em `~/projects/loop-enginner-audit/tarefa-real-gacpac-ti/`.
+- **Ajustes do ciclo 4 do `gacpac-ti` (2026-12-30, runner `f01e54c`):** 3 de 3 fases e
+  21 tasks em 1h40, US$ 5,68, com o Claude Sonnet 5.6 e sem fallback, debug nem
+  retomada. As quatro execuções do gate 2 passaram e somaram 53 min. O gate 3 reprovou
+  uma vez, na fase 3, por defeito real que os testes não viam (galeria e câmera
+  enviando juntas travavam o botão de salvar); o ciclo seguinte corrigiu. Usou o comando
+  rápido e registrou uma lição, na última fase. Não ocorreram, e seguem sem prova em
+  run real: lição levada à fase seguinte, aviso de task vaga, conferência final e
+  repetição do verificador. Evidência em
+  `~/projects/loop-enginner-audit/ajustes-ciclo4-2026-12-30/`.
 - **Relatório com todas as tentativas (v0.14.0):** ciclos contados pelos
   logs de todas as execuções, duração somada e espera por cota registrada no
   `history.tsv`. Prova com mock em `test-report-attempts`, vermelha na versão
