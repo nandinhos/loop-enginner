@@ -139,6 +139,16 @@ loop-enginner config --help   # opções e exemplos, sem criar arquivos
   para decidir. Use `all` para decidir todas as pendentes.
   As lições mantidas vão para `.loop-enginner/lessons.md`. Cada rodada
   seguinte recebe as últimas 80 linhas desse arquivo no prompt.
+  No mesmo run, sem esperar a curadoria, os prompts de implementação,
+  retomada, correção e debug recebem as lições `validada: sim`, `pendentes`
+  ou `mantidas`, registradas desde o início do run (a retomada preserva esse
+  início): no máximo 5, da mais nova para a mais antiga, com fase, causa,
+  correção e prevenção (até 300 caracteres por campo, sem crase nem
+  caractere de controle), como informação a conferir, e não como ordem.
+  Lição não validada, descartada ou de antes do run não entra; no debug, a
+  mantida aparece só na seção das mantidas. O verificador nunca as recebe. Se
+  `lessons.tsv` for ilegível, link simbólico ou diretório, o run avisa e
+  segue sem a seção.
   O loop não escreve na memória de nenhum harness.
 - **Debug Sistemático e retomada segura (`lib/recovery.sh`):** nos ciclos de
   correção e nas retomadas, o prompt injeta o protocolo de Debug Sistemático,

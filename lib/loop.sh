@@ -1764,6 +1764,7 @@ build_impl_prompt() {
     if [ -n "$resume_gate" ] || [ -n "$resume_cause" ] || [ -n "$resume_diff" ] || [ -n "$resume_lessons" ]; then
       recovery_systematic_debug_block "$resume_gate" "$resume_cause" "$resume_diff" "$resume_lessons" | strip_lesson_lines
     fi
+    run_lessons_block
     cat <<'TASK'
 
 ## Sua tarefa agora
@@ -1827,6 +1828,13 @@ strip_lesson_lines() {
   sed -E '/LOOP-LESSON[[:blank:]]+(tipo|sintoma|causa|correcao|prevencao):/d'
 }
 
+# Licoes comprovadas neste run, para as sessoes que implementam ou corrigem. O
+# verificador nunca as recebe. Roda dentro do prompt: o aviso vai para o stderr.
+run_lessons_block() {
+  LESSONS_DIR=.loop-enginner lessons_run_section "${META[started]}" "${1:-}" ||
+    warn "Arquivo de licoes invalido: .loop-enginner/state/lessons.tsv; o prompt segue sem as licoes deste run" >&2
+}
+
 # Prompt de correcao: auto-contido com Debug Sistematico + causa real.
 build_fix_prompt() {
   local phase_file="$1" cycle="$2" gate="$3" cause="$4" diff_file="${5:-}" lessons_file="${6:-}"
@@ -1856,6 +1864,7 @@ que cubra o conjunto, e nao so o caso citado. Ocorrencia fora das tasks da fase
 NAO e alterada: relate-a na mensagem final.
 INTRO
     recovery_systematic_debug_block "$gate" "$cause" "$diff_file" "$lessons_file" | strip_lesson_lines
+    run_lessons_block
     lesson_request_block
     unverified_block
     echo
@@ -1885,6 +1894,7 @@ build_debug_prompt() {
       printf '\n## Licoes mantidas pelo usuario\n\n'
       tail -n 80 .loop-enginner/lessons.md || return 1
     fi
+    run_lessons_block sem-mantidas
     cat <<'DEBUG'
 
 ## Protocolo da rodada (sessao sem humano)

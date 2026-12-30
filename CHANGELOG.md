@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+- Lição comprovada vale já na fase seguinte: os prompts de implementação,
+  retomada, correção e debug recebem até 5 lições `validada: sim` registradas
+  desde o início do run e não descartadas, da mais nova para a mais antiga. No
+  debug, a mantida fica só na seção das mantidas. O verificador não as recebe.
+  `lessons.tsv` ilegível, link simbólico ou diretório gera aviso, sem a seção.
+  Suíte nova: `test-lessons-run`.
 - Os ciclos de correção também registram lições: do 2º ciclo em diante, e no 1º de
   uma fase retomada depois de gate ou causa anterior, o prompt pede as linhas
   `LOOP-LESSON` e o núcleo as grava como na rodada de debug. Sem lição no log, há um

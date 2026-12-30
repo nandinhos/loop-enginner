@@ -54,6 +54,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **`test-isolate-run` dependia da máquina:** procurava `sleep 300` em todos os
   processos e falhava quando o servidor de uma IDE aberta tinha um. Agora procura
   um processo só dele, com controle positivo, e passa com um `sleep 300` alheio.
+- **Lição vale no mesmo run, não lançado (2026-12-30):** os prompts de quem
+  implementa ou corrige recebem as lições comprovadas desde o início do run; o do
+  verificador não. Prova com mock em `test-lessons-run` (duas fases, filtro, limite
+  de 5, limpeza dos campos, mantida no debug e arquivo inválido), vermelha no
+  código de base. Run real: não rodado.
 - **Da rodada 2, não lançado (2026-12-30):** a correção que funciona num ciclo
   vira lição: os prompts de correção e de retomada pedem as linhas `LOOP-LESSON`,
   e o registro em `lessons.tsv` vale para esses ciclos como para a rodada de debug.
