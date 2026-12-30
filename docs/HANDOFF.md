@@ -35,10 +35,17 @@ A rodada 1 terminou aprovada e está na `dev` local, sem push (prova e tempos no
 
 A suíte e o juiz agora rodam em paralelo (números no STATUS).
 
-1. **Com o ok do humano:** escrever o plano da rodada 2 (sem cota). Depois, o humano
-   refaz o preparo com o `prepara.sh` (a base mudou).
-2. **Com o ok do humano (gasta cota):** rodada 2, com o runner e o juiz novos. É a
-   primeira prova real das quatro mudanças da rodada 1 e do ganho de tempo.
+O plano da rodada 2 está em `docs/dogfood/PHASES-v0.15.0-rodada2.md`, com as
+autorizações ao lado. O `ciclo.sh` passa `LOOP_ENGINNER_FAST_TEST_CMD`, e o worktree já
+está no ramo `dogfood/v0.15.0-rodada2`.
+
+1. **O humano roda o preparo** (sem cota, pede `sudo`), depois do último commit na
+   `dev`: `ENGINE=claude CICLO=v0.15.0-rodada2 bash ~/projects/loop-enginner-audit/operador/prepara.sh`.
+   Commit novo na `dev` depois disso exige refazer.
+2. **Com o ok do humano (gasta cota):** rodada 2 pelo `ciclo.sh`, com `MODEL=sonnet
+   EFFORT=medium`. É a primeira prova real das mudanças da rodada 1, da suíte
+   paralela e do andamento no painel. As quatro fases novas só entram em uso no run
+   seguinte, porque quem conduz é o runner lacrado.
 
 ## Decisões pendentes do humano
 

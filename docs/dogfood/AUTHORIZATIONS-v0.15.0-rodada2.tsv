@@ -1,0 +1,3 @@
+# fase	caminho	motivo
+1	lib/loop.sh:run_phase	Phase 1: registrar a licao tambem nos ciclos de correcao e na fase retomada
+3	tests/test-gate2-retry.sh	Phase 3: a conferencia final roda a suite mais uma vez; so tres contagens de execucoes mudam
