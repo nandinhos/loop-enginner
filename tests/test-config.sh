@@ -10,6 +10,9 @@ REPO="$TMP/repo"
 
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
+# shellcheck source=tests/hermetic.sh
+. "$ROOT/tests/hermetic.sh"
+hermetic_reset
 
 git_init_repo "$REPO"
 printf 'base\n' > "$REPO/base.txt"

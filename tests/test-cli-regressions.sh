@@ -8,6 +8,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
+# shellcheck source=tests/hermetic.sh
+. "$ROOT/tests/hermetic.sh"
+hermetic_reset
 repo() {
   git_init_repo "$1"
   printf 'base\n' > "$1/base.txt"

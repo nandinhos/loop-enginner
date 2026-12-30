@@ -6,6 +6,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 . "$ROOT/tests/lib.sh"
+# shellcheck source=tests/hermetic.sh
+. "$ROOT/tests/hermetic.sh"
+hermetic_reset
 mkdir -p "$TMP/bin"
 cat > "$TMP/bin/codex" <<'MOCK'
 #!/usr/bin/env bash

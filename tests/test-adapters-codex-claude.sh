@@ -9,6 +9,9 @@ trap '[ -n "${KEEP_TMP:-}" ] || rm -rf "$TMP"' EXIT
 
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
+# shellcheck source=tests/hermetic.sh
+. "$ROOT/tests/hermetic.sh"
+hermetic_reset
 
 mkdir -p "$TMP/bin"
 # Grava uma linha por chamada: provider, CLAUDECODE visivel?, argv com o

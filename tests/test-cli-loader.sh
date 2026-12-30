@@ -7,6 +7,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 # shellcheck source=tests/lib.sh
 . "$ROOT/tests/lib.sh"
+# shellcheck source=tests/hermetic.sh
+. "$ROOT/tests/hermetic.sh"
+hermetic_reset
 mkdir -p "$TMP/repo/.loop-enginner" "$TMP/home/lib"
 git -C "$TMP/repo" init -q
 cp "$ROOT/lib/config.sh" "$TMP/home/lib/config.sh"

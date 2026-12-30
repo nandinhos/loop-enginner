@@ -95,3 +95,23 @@ for t in test-snapshots test-cli-provider-facts; do
     || fail "$t.sh vermelha rodada direto com CLAUDE_MODEL herdada"
 done
 printf 'ok: suites que leem a configuracao passam com variaveis de provider herdadas\n'
+
+# 6. (f) Rodadas direto por uma sessao, de dentro de um run, as suites herdam as
+# variaveis que o loop exporta. Estas ficavam vermelhas (medido em 2026-12-30,
+# com todas as suites e o ambiente capturado de uma sessao).
+pids=()
+for t in adapters-codex-claude cli-loader cli-regressions config gate2-retry history-runs; do
+  env LOOP_ENGINNER_REPORT_SKIP=1 LOOP_ENGINNER_SUPERVISED=1 LOOP_ENGINNER_ENGINE=claude \
+    LOOP_ENGINNER_PROVIDER=claude LOOP_ENGINNER_CLAUDE_EFFORT=medium CLAUDE_MODEL=sonnet \
+    LOOP_ENGINNER_FALLBACK_CHAIN='' LOOP_ENGINNER_FAST_TEST_CMD=true LOOP_ENGINNER_PHASE_NUM=1 \
+    LOOP_ENGINNER_PHASE_TITLE=X LOOP_ENGINNER_PHASE_TOTAL=1 LOOP_ENGINNER_PHASE_ATTEMPT=1 \
+    LOOP_ENGINNER_PHASE_MAX_ATTEMPTS=1 LOOP_ENGINNER_RUN_START_EPOCH=1 LOOP_ENGINNER_RUN_START_HEAD=x \
+    bash "$ROOT/tests/test-$t.sh" </dev/null > "$veneno/$t.log" 2>&1 &
+  pids+=("$!:$t")
+done
+vermelhas=""
+for p in "${pids[@]}"; do
+  wait "${p%%:*}" || { vermelhas+=" ${p#*:}"; tail -n 5 "$veneno/${p#*:}.log" >&2; }
+done
+[ -z "$vermelhas" ] || fail "vermelhas com o ambiente de um run:$vermelhas"
+printf 'ok: suites rodadas de dentro de um run nao herdam as variaveis do loop\n'
