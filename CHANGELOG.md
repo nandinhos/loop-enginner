@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+- Os ciclos de correção também registram lições: do 2º ciclo em diante, e no 1º de
+  uma fase retomada depois de gate ou causa anterior, o prompt pede as linhas
+  `LOOP-LESSON` e o núcleo as grava como na rodada de debug. Sem lição no log, há um
+  aviso que cita o ciclo, sem mudar o resultado. O 1º ciclo sem retomada não pede
+  nem grava. Linhas de lição de sessões anteriores saem da causa repetida nos
+  prompts de correção e retomada. Suíte nova: `test-lessons-cycles`.
 - Durante o gate 2, a linha **G2 Testes** do painel mostra o andamento ("68 de 87
   testes · nenhuma falha") quando o comando de teste escreve linhas
   `PASS|FAIL … [n/total]`, como fazem o `run-tests.sh` e o juiz do dogfood. Sem elas,

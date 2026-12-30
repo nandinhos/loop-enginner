@@ -130,10 +130,11 @@ loop-enginner config --help   # opções e exemplos, sem criar arquivos
   Se a última causa não puder ser gravada, a tentativa encerra a fase
   com erro antes de acrescentar um bloco à trilha.
 - **Lições da rodada e curadoria:** o núcleo extrai os marcadores
-  `LOOP-LESSON` do log da rodada e apresenta as lições pendentes no
-  relatório. `validada: sim` indica que a fase passou pelos gates na
-  mesma rodada. `validada: nao` indica um diagnóstico ainda sem
-  confirmação. Use `loop-enginner lessons` para listar e
+  `LOOP-LESSON` do log da rodada de debug e dos ciclos de correção, que
+  também registram (do 2º ciclo em diante, e no 1º de uma fase retomada depois
+  de uma falha), e apresenta as lições pendentes no relatório. `validada: sim`
+  indica que a fase passou pelos gates na mesma rodada ou no mesmo ciclo.
+  `validada: nao` indica um diagnóstico ainda sem confirmação. Use `loop-enginner lessons` para listar e
   `loop-enginner lessons keep ID...` ou `loop-enginner lessons discard ID...`
   para decidir. Use `all` para decidir todas as pendentes.
   As lições mantidas vão para `.loop-enginner/lessons.md`. Cada rodada

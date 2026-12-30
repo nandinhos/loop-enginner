@@ -1762,7 +1762,7 @@ build_impl_prompt() {
     context_preamble
     task_protocol_block
     if [ -n "$resume_gate" ] || [ -n "$resume_cause" ] || [ -n "$resume_diff" ] || [ -n "$resume_lessons" ]; then
-      recovery_systematic_debug_block "$resume_gate" "$resume_cause" "$resume_diff" "$resume_lessons"
+      recovery_systematic_debug_block "$resume_gate" "$resume_cause" "$resume_diff" "$resume_lessons" | strip_lesson_lines
     fi
     cat <<'TASK'
 
@@ -1785,6 +1785,7 @@ Para cada item:
 - Nao crie commits, nao troque de branch e nao altere o historico Git; o nucleo do loop cria o commit da fase.
 - Ao final, valide como manda a secao "Validacao nesta sessao" e deixe verde
 TASK
+    if [ -n "$resume_gate" ] || [ -n "$resume_cause" ]; then lesson_request_block; fi
     unverified_block
     printf '\n## Fase a implementar\n'
     cat "$PHASES_DIR/$phase_file"
@@ -1806,6 +1807,24 @@ LOOP-UNVERIFIED <o que ficou sem conferir e por que>
 Teste que so le o codigo ou o HTML nao confere comportamento no navegador.
 Se conferiu tudo, nao escreva essa linha, nem para dizer "nada".
 BLOCO
+}
+
+# Pedido da licao: o mesmo nos prompts de correcao, de retomada e de debug.
+lesson_request_block() {
+  cat <<'BLOCO'
+
+Ao final, emita cinco linhas, uma por campo, começando com o marcador seguido pelo
+nome do campo e dois-pontos. Use o formato `LOOP-LESSON <campo>: <texto>` para os
+campos tipo, sintoma, causa, correcao e prevencao, nessa ordem. O texto de cada
+campo deve ficar sem aspas duplas e sem barra invertida. No campo tipo, registre a
+classificação da causa raiz.
+BLOCO
+}
+
+# Tira do texto reaproveitado as licoes de sessoes anteriores: num prompt, ou num
+# log que o repete, elas passariam por licao da sessao atual.
+strip_lesson_lines() {
+  sed -E '/LOOP-LESSON[[:blank:]]+(tipo|sintoma|causa|correcao|prevencao):/d'
 }
 
 # Prompt de correcao: auto-contido com Debug Sistematico + causa real.
@@ -1836,7 +1855,8 @@ nao so a citada. Corrija todas as que as tasks da fase cobrem e tenha um teste
 que cubra o conjunto, e nao so o caso citado. Ocorrencia fora das tasks da fase
 NAO e alterada: relate-a na mensagem final.
 INTRO
-    recovery_systematic_debug_block "$gate" "$cause" "$diff_file" "$lessons_file"
+    recovery_systematic_debug_block "$gate" "$cause" "$diff_file" "$lessons_file" | strip_lesson_lines
+    lesson_request_block
     unverified_block
     echo
     echo "## Fase a completar"
@@ -1886,13 +1906,8 @@ build_debug_prompt() {
 Se a skill systematic-debugging estiver disponível, siga-a sem triagem de responsável
 ou prazo, sem escalar e sem a pergunta final. Não faça perguntas: ninguém responde
 nesta sessão. Não crie commits.
-
-Ao final, emita cinco linhas, uma por campo, começando com o marcador seguido pelo
-nome do campo e dois-pontos. Use o formato `LOOP-LESSON <campo>: <texto>` para os
-campos tipo, sintoma, causa, correcao e prevencao, nessa ordem. O texto de cada
-campo deve ficar sem aspas duplas e sem barra invertida. No campo tipo, registre a
-classificação da causa raiz.
 DEBUG
+    lesson_request_block
     unverified_block
     printf '\n## Fase a completar\n'
     cat "$PHASES_DIR/$phase_file"
@@ -3116,14 +3131,20 @@ run_phase() {
     fi
 
     phase_git_unchanged || return 1
-    if [ "$debug_round" -gt 0 ]; then
+    # So o 1o ciclo sem falha anterior nao pede licao (mesma condicao do prompt).
+    if [ "$cycle" -gt 1 ] || [ "$debug_round" -gt 0 ] || [ -n "$resume_gate$resume_cause" ]; then
       local validated=nao lesson_rc=0
+      local lesson_from="do ciclo $cycle/$MAX_CYCLES" lesson_missing="Ciclo $cycle/$MAX_CYCLES"
+      if [ "$debug_round" -gt 0 ]; then
+        lesson_from="da rodada de debug $debug_round/$DEBUG_ROUNDS"
+        lesson_missing="Rodada de debug $debug_round/$DEBUG_ROUNDS"
+      fi
       [ "$gate_verdict" != green ] || validated=sim
       LESSONS_DIR=.loop-enginner lessons_record "$phase_num" "$phase_title" "$session_provider" "$validated" "$log_file" || lesson_rc=$?
       case "$lesson_rc" in
-        1) warn "Rodada de debug $debug_round/$DEBUG_ROUNDS sem licao (LOOP-LESSON) no log da sessao" ;;
+        1) warn "$lesson_missing sem licao (LOOP-LESSON) no log da sessao" ;;
         0) ;;
-        *) warn "Nao foi possivel registrar a licao da rodada de debug $debug_round/$DEBUG_ROUNDS" ;;
+        *) warn "Nao foi possivel registrar a licao $lesson_from" ;;
       esac
     fi
     if [ "$gate_verdict" = "red" ]; then
@@ -3145,7 +3166,7 @@ run_phase() {
       }' "$cause_file")" "$bb_causa"
       if ! {
         printf '### Ciclo %s — %s\n' "$cycle" "$LAST_GATE" &&
-          tail -n 60 "$cause_file" | sed -E '/LOOP-LESSON[[:blank:]]+(tipo|sintoma|causa|correcao|prevencao):/d' &&
+          tail -n 60 "$cause_file" | strip_lesson_lines &&
           printf '\n'
       } >> "$causes_file"; then
         fail "Nao foi possivel atualizar a trilha de causas em $causes_file."

@@ -54,6 +54,13 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **`test-isolate-run` dependia da máquina:** procurava `sleep 300` em todos os
   processos e falhava quando o servidor de uma IDE aberta tinha um. Agora procura
   um processo só dele, com controle positivo, e passa com um `sleep 300` alheio.
+- **Da rodada 2, não lançado (2026-12-30):** a correção que funciona num ciclo
+  vira lição: os prompts de correção e de retomada pedem as linhas `LOOP-LESSON`,
+  e o registro em `lessons.tsv` vale para esses ciclos como para a rodada de debug.
+  Prova com mock em `test-lessons-cycles`, vermelha no código de base;
+  `test-lessons`, `test-debug-round`, `test-lessons-scope`, `test-blackbox`,
+  `test-recovery-pause`, `test-fast-test-cmd`, `test-syntax` e `test-snapshots`
+  passam. Engine real: não rodado.
 - **Na `dev`, da rodada 1, não lançado (2026-12-29):** o painel
   aberto para de redesenhar quando o run acaba e volta quando um arquivo de
   estado muda, uma tecla chega ou a janela muda de tamanho. Prova em
