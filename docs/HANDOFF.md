@@ -4,11 +4,12 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-29)
+## Onde estamos (2026-12-30)
 
 - A v0.14.0 está publicada (`21b160a`). A `dev` tem a mais, com commits locais
-  sem push: caixa-preta, correções do `trace` e do painel e, agora, as etapas 1 e
-  2 do plano da auditoria (gate 2, verificador e juiz). Provas e limites no STATUS.
+  sem push: caixa-preta, correções do `trace` e do painel, as etapas 1 e 2 do plano da
+  auditoria, as rodadas 1 e 2 do dogfood, a suíte paralela e a repetição do
+  verificador que omite tasks. Provas e limites no STATUS.
 - O ciclo 4 do `gacpac-ti` terminou (3 runs, 15 fases). A auditoria dos três está
   em `~/projects/loop-enginner-audit/auditoria-desempenho-2026-12-28/`.
 - O `config.env` do `gacpac-ti` (fora do Git) tem agora 4 ciclos, limite de
@@ -31,21 +32,17 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Próxima ação
 
-A rodada 1 terminou aprovada e está na `dev` local, sem push (prova e tempos no STATUS).
+A rodada 2 terminou aprovada e está na `dev` local, sem push (prova e tempos no
+STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
+ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-A suíte e o juiz agora rodam em paralelo (números no STATUS).
-
-O plano da rodada 2 está em `docs/dogfood/PHASES-v0.15.0-rodada2.md`, com as
-autorizações ao lado. O `ciclo.sh` passa `LOOP_ENGINNER_FAST_TEST_CMD`, e o worktree já
-está no ramo `dogfood/v0.15.0-rodada2`.
-
-1. **O humano roda o preparo** (sem cota, pede `sudo`), depois do último commit na
-   `dev`: `ENGINE=claude CICLO=v0.15.0-rodada2 bash ~/projects/loop-enginner-audit/operador/prepara.sh`.
-   Commit novo na `dev` depois disso exige refazer.
-2. **Com o ok do humano (gasta cota):** rodada 2 pelo `ciclo.sh`, com `MODEL=sonnet
-   EFFORT=medium`. É a primeira prova real das mudanças da rodada 1, da suíte
-   paralela e do andamento no painel. As quatro fases novas só entram em uso no run
-   seguinte, porque quem conduz é o runner lacrado.
+1. **Com o ok do humano:** push da `dev` e conferência do CI remoto, que ainda não rodou
+   com a suíte paralela.
+2. **Com o ok do humano (gasta cota):** primeiro run real com as fases da rodada 2 e a
+   repetição do verificador, no `gacpac-ti`, conduzido pela `dev`. Observar: lições
+   registradas nos ciclos de correção, lição usada na fase seguinte, aviso de task vaga,
+   conferência final e repetição do verificador.
+3. Versão nova só depois desses dois passos, com o ok do humano.
 
 ## Decisões pendentes do humano
 

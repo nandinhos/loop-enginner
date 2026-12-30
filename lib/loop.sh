@@ -2101,7 +2101,8 @@ verify_previous_lines() {
 
 build_verify_prompt() {
   local phase_file="$1" cycle="$2"
-  local prompt_file="$PROMPT_DIR/${phase_file%.md}.verify-${cycle}.txt"
+  local prompt_file="$PROMPT_DIR/${phase_file%.md}.verify-${cycle}.txt" total
+  total="$(grep -cE '^[[:space:]]*- \[[ x]\]' "$PHASES_DIR/$phase_file" || true)"
 
   {
     cat <<'VERIFY'
@@ -2157,6 +2158,7 @@ VERIFY
     verify_changes_line "$phase_file" "$cycle"
     verify_previous_lines "$phase_file" "$cycle"
     verify_evidence_line "$phase_file" "$cycle"
+    printf -- '- Total: esta fase tem %s tasks. Antes de encerrar, confira que ha uma linha para\n  cada uma, de `TASK 1` a `TASK %s`, inclusive a ultima.\n' "$total" "$total"
     cat <<'VERIFY'
 - Emitir as linhas TASK e a ULTIMA coisa que voce faz e e OBRIGATORIO. Terminar o
   turno sem elas reprova a fase, mesmo que o codigo esteja correto. Se ficou sem
@@ -2829,6 +2831,21 @@ gate2_tests_pass() {
 # GATE3_RAN diz ao caminho "ja implementada" quais gates de fato validaram HEAD.
 GATE3_RAN=0
 
+# Resposta que so omitiu tasks: menos linhas que <total>, todas DONE, na faixa e
+# sem repeticao. Le o log inteiro no stdin, e nao so as linhas validas: defeito
+# escrito fora do formato ("- TASK 3: INCOMPLETE") nao pode passar por omissao.
+# Ficam de fora o JSON bruto e a transcricao prefixada pelo adapter.
+verify_only_omitted() {
+  awk -v total="$1" '
+    /^[{]/ || /^\[[a-z]+\] / {next}
+    {sub(/^[[:space:]]*/, "")}
+    tolower($0) ~ /incomplet/ {bad=1; next}
+    /^TASK [1-9][0-9]*: DONE([[:space:]].*)?$/ {n=$2+0; got++; if (n>total || seen[n]++) bad=1; next}
+    tolower($0) ~ /task[^a-z0-9]*[0-9]/ {bad=1}
+    END {exit !(!bad && got+0 < total)}
+  '
+}
+
 # Exatamente um veredito valido por task, de 1 a <total> (linhas no stdin).
 verify_lines_ok() {
   awk -v total="$1" '
@@ -2870,31 +2887,47 @@ gate3_independent_verify() {
 
   local prompt_file
   prompt_file=$(build_verify_prompt "$phase_file" "$cycle")
-  local verify_rc=0 verify_signature
-  verify_signature="$(tree_signature)"
-  run_engine "$prompt_file" "$verify_log" verify || verify_rc=$?
-  if [ "$verify_rc" -ne 0 ]; then
-    GATE_CAUSE="O verificador independente saiu com codigo $verify_rc; resultados parciais nao confirmam a fase."
-    return 1
-  fi
-  if [ "$(tree_signature)" != "$verify_signature" ]; then
-    GATE_CAUSE="O verificador alterou a arvore; a sessao deve ser somente leitura."
-    return 1
-  fi
+  local verify_rc verify_signature task_lines parsed
+  local kept="${verify_log%.log}.tentativa-1" repeated="" ext
+  while true; do
+    verify_rc=0
+    verify_signature="$(tree_signature)"
+    run_engine "$prompt_file" "$verify_log" verify || verify_rc=$?
+    if [ "$verify_rc" -ne 0 ]; then
+      GATE_CAUSE="O verificador independente saiu com codigo $verify_rc; resultados parciais nao confirmam a fase."
+      return 1
+    fi
+    if [ "$(tree_signature)" != "$verify_signature" ]; then
+      GATE_CAUSE="O verificador alterou a arvore; a sessao deve ser somente leitura."
+      return 1
+    fi
 
-  local task_lines
-  task_lines=$(sed 's/^[[:space:]]*//' "$verify_log" | grep -E '^TASK [0-9]+:' || true)
+    task_lines=$(sed 's/^[[:space:]]*//' "$verify_log" | grep -E '^TASK [0-9]+:' || true)
+    parsed=$(printf '%s' "$task_lines" | grep -c . || true)
 
-  local parsed
-  parsed=$(printf '%s' "$task_lines" | grep -c . || true)
+    # Omissao nao e defeito no codigo: um ciclo de correcao (sessao e suite
+    # completa) nao a resolve. So o verificador roda de novo, uma vez e do zero.
+    [ -z "$repeated" ] && verify_only_omitted "$expected" < "$verify_log" || break
+    repeated=" A primeira tentativa tambem omitiu tasks ($kept.log)."
+    for ext in log stream.jsonl prompt.txt; do
+      [ -e "${verify_log%.log}.$ext" ] || continue
+      if ! mv -- "${verify_log%.log}.$ext" "$kept.$ext"; then
+        GATE_CAUSE="Nao foi possivel guardar o log da primeira tentativa do verificador em $kept.$ext."
+        return 1
+      fi
+    done
+    warn "Gate 3 — o verificador respondeu $parsed de $expected tasks, sem apontar defeito; so ele roda de novo"
+    bb gate3_repeticao "respondeu $parsed de $expected tasks, sem apontar defeito" "$kept.log"
+    state_meta activity "gate 3: repetindo o verificador (respondeu $parsed de $expected tasks)"
+  done
 
   if [ "$parsed" -eq 0 ]; then
-    GATE_CAUSE="O verificador independente nao emitiu nenhuma linha 'TASK <n>: DONE|INCOMPLETE' — nao foi possivel confirmar que a fase esta completa. Ultimas linhas do verificador:"$'\n'"$(tail -n 40 "$verify_log")"
+    GATE_CAUSE="O verificador independente nao emitiu nenhuma linha 'TASK <n>: DONE|INCOMPLETE' — nao foi possivel confirmar que a fase esta completa.$repeated Ultimas linhas do verificador:"$'\n'"$(tail -n 40 "$verify_log")"
     return 1
   fi
 
   if [ "$parsed" -ne "$expected" ]; then
-    GATE_CAUSE="O verificador cobriu $parsed de $expected tasks — cobertura incompleta. Linhas emitidas:"$'\n'"$task_lines"
+    GATE_CAUSE="O verificador cobriu $parsed de $expected tasks — cobertura incompleta.$repeated Linhas emitidas:"$'\n'"$task_lines"
     return 1
   fi
 

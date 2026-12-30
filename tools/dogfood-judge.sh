@@ -107,7 +107,8 @@ if [ "$DEFAULT_PROTECT" -eq 1 ]; then
             lib/loop.sh:gate2_tests_pass lib/loop.sh:gate3_independent_verify
             lib/loop.sh:gate2_run_once lib/loop.sh:gate2_log_path lib/loop.sh:gate2_evidence_dir
             lib/loop.sh:tree_signature lib/loop.sh:tree_files lib/loop.sh:tree_files_diff
-            lib/loop.sh:verify_lines_ok lib/loop.sh:verify_gate2_log_line lib/loop.sh:verify_changes_path
+            lib/loop.sh:verify_lines_ok lib/loop.sh:verify_only_omitted
+            lib/loop.sh:verify_gate2_log_line lib/loop.sh:verify_changes_path
             lib/loop.sh:verify_changes_line lib/loop.sh:verify_previous_lines
             adapters/agy.sh:adapter_agy_gate0 adapters/opencode.sh:adapter_opencode_gate0
             adapters/claude.sh:adapter_claude_gate0)

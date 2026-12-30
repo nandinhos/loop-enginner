@@ -39,6 +39,22 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   da base `b9633af`: as quatro mudanças abaixo passaram na suíte completa, mas
   ainda não foram usadas num run real. Tempo: 67% no gate 2, 30% na implementação,
   3% no verificador. Evidência: `~/projects/loop-enginner-audit/v0.15.0-rodada1-b9633af/`.
+- **Rodada 2 do dogfood (2026-12-30), integrada na `dev`, não lançada:** 4 de 4 fases
+  em 54m10s, US$ 5,91, com Claude Sonnet 5.6 `medium`; juiz final aprovado com 92 de
+  92 suítes, zero alertas. Foi o primeiro run real com a suíte paralela, o juiz novo e
+  as mudanças da rodada 1: gate 2 em 2m35s a 3m29s (17 min em 6 execuções; na rodada
+  1, 38 min), e nenhuma sessão rodou a suíte completa. As quatro fases novas só
+  rodaram com mock. 17 min e US$ 1,55 foram retrabalho: na fase 3, o verificador
+  omitiu a linha da última task duas vezes, sem apontar defeito, e abriu dois ciclos.
+  Evidência: `~/projects/loop-enginner-audit/v0.15.0-rodada2-339aed9/`.
+- **Verificador repetido quando omite task, na `dev`, não lançado (2026-12-30):** só ele
+  roda de novo, uma vez. Prova com mock em `test-verify-retry` (omissão, nenhum
+  veredito, omissão repetida, defeito, também fora do formato, veredito inválido, sessão que morre ou escreve,
+  custo e caixa-preta), vermelha sem a repetição. Suíte completa: 93 de 93. Engine
+  real: não rodado; por que o modelo omitiu a linha não se sabe.
+- **Suítes rodadas de dentro de um run:** seis herdavam as variáveis do loop e ficavam
+  vermelhas (medido com todas as suítes e o ambiente capturado de uma sessão). Agora
+  limpam o ambiente, e `test-hermetic` confere as seis.
 - **Andamento do gate 2 no painel, na `dev`, não lançado (2026-12-29):** a linha G2
   conta as linhas `PASS|FAIL … [n/total]` do log do ciclo atual. Prova com log de
   fixture em `test-watch-gate2-progress` (larguras 80, 96 e 120), vermelha antes da
@@ -50,7 +66,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   e a parte sob `--isolate` do `test-agy-preflight`, agora em arquivo próprio.
   Com dois defeitos plantados em `lib/`,
   as mesmas 9 suítes ficaram vermelhas em série e em paralelo. Nenhum dos defeitos plantados no executor, na trava e no juiz passou
-  despercebido. CI e run real com este juiz: não rodados.
+  despercebido. Run real com este juiz: rodada 2. CI remoto: não rodado.
 - **`test-isolate-run` dependia da máquina:** procurava `sleep 300` em todos os
   processos e falhava quando o servidor de uma IDE aberta tinha um. Agora procura
   um processo só dele, com controle positivo, e passa com um `sleep 300` alheio.
@@ -71,8 +87,6 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   anterior; `test-gate2-retry` (três contagens mudadas), `test-supervisor-report`,
   `test-blackbox` e `test-loop-mock` passam. Suíte completa no juiz do gate 2:
   91 verdes, 0 vermelhas. Conferência final com engine real: não rodada.
-  `test-gate2-retry` não limpa as variáveis `LOOP_ENGINNER_*`: rodada de dentro
-  de um run, falha com `relatorio nao avisa a instabilidade`; sem elas, passa.
 - **Lição vale no mesmo run, não lançado (2026-12-30):** os prompts de quem
   implementa ou corrige recebem as lições comprovadas desde o início do run; o do
   verificador não. Prova com mock em `test-lessons-run` (duas fases, filtro, limite

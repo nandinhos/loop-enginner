@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+- Verificador que omite o veredito de alguma task, sem reprovar nenhuma, roda de novo
+  uma vez, só ele: antes, a omissão abria um ciclo de correção inteiro, com sessão nova
+  e suíte completa. A segunda resposta vale por inteiro; se também omitir, o gate 3
+  reprova. Defeito apontado, mesmo fora do formato, ou veredito inválido reprova na primeira. O log da primeira
+  tentativa fica em `phase-NN.verify-C.tentativa-1.log`, e o custo e os passos dela
+  entram no relatório e na caixa-preta. O prompt diz quantas tasks a fase tem. Suíte
+  nova: `test-verify-retry`.
+- Seis suítes (`adapters-codex-claude`, `cli-loader`, `cli-regressions`, `config`,
+  `gate2-retry` e `history-runs`) não falham mais quando rodadas de dentro de um run
+  do loop: limpam as variáveis herdadas dele.
 - Aviso de task sem a lista de casos: antes da primeira sessão, uma linha por task
   vaga (fase, número e até 80 caracteres do texto), até 10, mais a contagem do
   resto; o diário recebe um `aviso` com o total. Vaga é `todas as`, `todos os`,

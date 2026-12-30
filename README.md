@@ -275,7 +275,11 @@ plano para o runtime: `loop-enginner run docs/PHASES.md`.
     algum arquivo visível ao Git mudou enquanto a suíte rodava. Ela roda de novo
     e, se mudar outra vez, o gate reprova e lista os arquivos. Artefato gerado
     pela suíte deve estar no `.gitignore`.
-  Todas as variáveis:
+- **Verificador que omite tasks:** se a resposta do gate 3 vier sem o veredito de
+  alguma task, e sem nenhuma reprovada, só o verificador roda de novo, uma vez, sem
+  gastar ciclo. Se a segunda resposta também omitir, o gate reprova. O log da primeira
+  fica em `phase-NN.verify-C.tentativa-1.log`.
+- Todas as variáveis:
   [templates/config.env.example](templates/config.env.example).
 
 ### Modelo e esforço do verificador (gate 3)

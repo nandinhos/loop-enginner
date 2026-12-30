@@ -148,7 +148,7 @@ while IFS= read -r -d '' f; do
         novo "$(ultima "$f")" "$exec" "$fase" "$ciclo" lacuna "sessão sem passos com horário (provider sem stream JSON): leia o log" "$f"
       case "$resto" in .log) registrado "$f" ||
         novo "$(ultima "$f")" "$exec" "$fase" "$ciclo" lacuna "log de sessão sem registro no diário" "$f" ;; esac ;;
-    verify.stream.jsonl) passos "$f" "$exec" "$fase" "$ciclo" || true ;;
+    verify.stream.jsonl | verify.tentativa-1.stream.jsonl) passos "$f" "$exec" "$fase" "$ciclo" || true ;;
     verify.log)
       registrado "$f" || novo "$(ultima "$f")" "$exec" "$fase" "$ciclo" lacuna "log do verificador sem registro no diário" "$f"
       [ -s "${f%.log}.stream.jsonl" ] ||
@@ -211,6 +211,7 @@ awk -F'\t' -v run="$RUN" -v raiz="$RAIZ/" -v silencio="$SILENCIO" -v projeto="${
     if (t == "execucao_inicio") return "▶ execução começou"; if (t == "execucao_fim") return "■ execução terminou"
     if (t == "sessao_inicio") return "sessão começou"; if (t == "sessao_fim") return "sessão terminou"
     if (t == "gate2_fim") return "suíte do gate 2 terminou"; if (t == "gate2_repeticao") return "↻ gate 2 repetido"
+    if (t == "gate3_repeticao") return "↻ verificador repetido"
     if (t == "gate2_instavel") return "⚠ gate 2 instável"; if (t == "causa") return "✗ causa"
     if (t == "cycle_start") return "↻ ciclo de correção"; if (t == "debug_start") return "⚒ rodada de debug"
     if (t == "provider_fallback") return "⇄ troca de provider"; if (t == "limit_wait") return "⏸ espera por cota"
