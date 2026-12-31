@@ -4,7 +4,7 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-30)
+## Onde estamos (2026-12-31)
 
 - A v0.14.0 está publicada (`21b160a`). A `dev` tem a mais, publicada até
   `cf013f6` com CI verde (93 de 93): caixa-preta, correções do `trace` e do painel, as etapas 1 e 2 do plano da
@@ -14,9 +14,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
   em `~/projects/loop-enginner-audit/auditoria-desempenho-2026-12-28/`.
 - O `config.env` do `gacpac-ti` (fora do Git) tem agora 4 ciclos, limite de
   comando de 14 min e o padrão de falha de ambiente.
-- A instabilidade do gate visual de lá aparece mesmo sem contêiner reiniciando:
-  o experimento não confirmou essa hipótese. A suspeita atual é a rede espelhada
-  do WSL, sem prova ainda.
+- A instabilidade do gate visual de lá vinha da rede espelhada do WSL: a `eth2` perde e
+  refaz o endereço sozinha. O navegador passou a rodar em rede isolada.
 - O [plano](arquivo/PLANO-v0.13.6.md) foi arquivado. Ele lista o que observar
   na tarefa real.
 - Evidência em `~/projects/loop-enginner-audit/v0.13.6-preflight-agy/`.
@@ -36,14 +35,25 @@ A rodada 2 terminou aprovada e está publicada na `dev`, com CI verde (prova e t
 STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
 ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-1. **Reduzir o tempo do gate 2 do `gacpac-ti`, com medida antes e depois.** Linha de base
-   (4 execuções de 2026-12-30, 738 a 849 s): PHP 171 a 222 s; navegador, em série, cerca de
-   550 a 610 s, dos quais os cenários são a maior parte. A máquina tem 20 núcleos. O aparato
-   (`gate2.sh`, `visual.mjs`) fica fora do Git de lá; depois de mudar, `guarda.sh --atualiza`.
-   Só implementar com o ok do humano ao desenho.
-2. O ciclo 4 do `gacpac-ti` está na `dev` e na `main` de lá (`bb5e3494`, PR 3), com o Livewire
-   4.4.14. **Humano:** decidir a lição 2 (`loop-enginner lessons keep 2` ou `discard 2`, lá) e
-   a migration pendente no banco local de lá (`create_asset_code_sequence`).
+1. **Reduzir os gargalos que sobraram no gate 2 do `gacpac-ti`, antes de pensar em paratest.**
+   O gate roda em paralelo desde 2026-12-31 (727 → cerca de 240 s; prova no STATUS). O limite é
+   a suíte PHP, em série: 235 s dos 242 s no commit `69961fad`. Nela, dois testes de
+   `tests/Feature/InvalidInputRoutesTest.php` somam 104 s (44%): `no api write route answers
+   500 to an invalid body` (69 s) e `no get route answers 500 to an invalid filter` (35 s).
+   Depois vêm `DemoDataTest` (16 s) e `AuthorizationTest` (12 s). Eles provam segurança:
+   combinação testada não pode sair. Começar medindo o custo por requisição (causa ainda
+   desconhecida) e propor o desenho antes de mudar. O navegador (171 s) só vira limite se o
+   PHP ficar abaixo disso; os maiores são `celular`, `carregamento`, `telas` e
+   `acessibilidade`, com cerca de 87 s cada.
+   Aceite: 812 testes e 9814 asserções (ou mais), 127 verificações, 33 telas, 11 arquivos,
+   `controles.sh` com os dez defeitos reprovando e três validações completas verdes seguidas.
+   Medir com `.loop-enginner/visual/tempos.sh`; o aparato fica fora do Git de lá, e depois
+   de mudá-lo é preciso rodar `guarda.sh --atualiza`, senão ele é restaurado.
+   Ainda sem uso num run real. Pendência do sistema: o leitor de QR recusa sempre os mesmos
+   códigos (13 de 901, por leitura de imagem; câmera real não testada).
+2. O ciclo 4 do `gacpac-ti` está na `main` de lá (`bb5e3494`, PR 3), com o Livewire 4.4.14; a
+   `dev` tem a mais só os cenários de navegador corrigidos (`69961fad`). **Humano:** decidir a lição 2 (`loop-enginner lessons keep 2` ou `discard 2`, lá).
+   A migration `create_asset_code_sequence` já foi aplicada no banco local.
 3. Versão nova, com o ok do humano: o run real que faltava terminou verde em 2026-12-30
    (STATUS).
 

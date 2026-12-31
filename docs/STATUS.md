@@ -298,6 +298,16 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   numa tela refeita pela fase 11: não havia teste de clique no navegador. A
   análise está em `.loop-enginner/ANALISE.md`, no projeto.
   Evidência em `~/projects/loop-enginner-audit/tarefa-real-gacpac-ti/`.
+- **Gate 2 do `gacpac-ti` em paralelo (2026-12-31, commit `69961fad`):** de 727 para
+  cerca de 240 s (229 a 278 s em seis execuções, a última com a árvore limpa). PHP e navegador rodam ao mesmo tempo, e os
+  cenários em quatro aplicações com banco próprio, copiado do modelo antes de cada um.
+  Contagens iguais: 812 testes, 127 verificações, 33 telas, 11 arquivos, 107 medições de
+  acessibilidade. As áreas de toque foram de 906 para 769, nas mesmas 54 telas e com os
+  mesmos controles: há menos linhas repetidas. Seis aprovações seguidas na versão com rede
+  isolada. Reprovam: os dez defeitos plantados, teste PHP, build, contêiner derrubado e
+  cenário travado. `ERR_NETWORK_CHANGED`: a `eth2` caiu 20 vezes em 14 min; o navegador
+  comum falhou no segundo de uma delas, e o isolado abriu 6.055 páginas sem erro. Ainda não
+  usado num run real. Evidência em `~/projects/loop-enginner-audit/gate-paralelo-2026-12-31/`.
 - **Ajustes do ciclo 4 do `gacpac-ti` (2026-12-30, runner `f01e54c`):** 3 de 3 fases e
   21 tasks em 1h40, US$ 5,68, com o Claude Sonnet 5.6 e sem fallback, debug nem
   retomada. As quatro execuções do gate 2 passaram e somaram 53 min. O gate 3 reprovou
