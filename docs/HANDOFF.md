@@ -6,7 +6,8 @@ retomada, confronte este arquivo com `git status` e `git log`.
 
 ## Onde estamos (2027-01-01)
 
-- A v0.15.0 está publicada: `main`, `dev` e a tag `v0.15.0` no mesmo commit. Provas e
+- A v0.15.0 está publicada: `main` e a tag `v0.15.0` em `aae635b`; a `dev` tem a mais só este
+  handoff. Provas e
   limites no STATUS.
 - O ciclo 4 do `gacpac-ti` terminou (3 runs, 15 fases). A auditoria dos três está
   em `~/projects/loop-enginner-audit/auditoria-desempenho-2026-12-28/`.
@@ -33,14 +34,14 @@ A rodada 2 terminou aprovada e está publicada na `dev`, com CI verde (prova e t
 STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
 ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-1. **Corrigir o leitor de QR do `gacpac-ti` num run real**, o primeiro com o gate 2 novo (181
-   a 185 s; prova no STATUS). Ele recusa sempre os mesmos códigos (13 de 901, por leitura de
-   imagem; câmera real não testada). Antes do run: diagnóstico sem mudar código, com a lista
-   dos códigos e a causa, e o ok do humano para o plano e para a cota. Uma fase, branch
-   `fix/leitor-qr` a partir da `dev` de lá. O aparato fica fora do Git; depois de mudá-lo,
-   rodar `guarda.sh --atualiza`.
+1. **Ler uma etiqueta impressa do `gacpac-ti` num celular real** (humano; a câmera exige HTTPS).
+   O run de 2027-01-01 corrigiu o leitor: uma fase, um ciclo, 12min34s, US$ 1,25, quatro gates
+   verdes. Commit `d25dc5f5`, publicado na `dev` de lá e ainda fora da `main`. Com o código
+   novo, as 901 etiquetas foram lidas em 4 combinações de orientação e tamanho, sem texto
+   errado. Em aparelho lento, a etiqueta parada pode repetir o aviso de já registrada.
+   Evidência em `~/projects/loop-enginner-audit/leitor-qr-2027-01-01/`.
 2. O ciclo 4 do `gacpac-ti` está na `main` de lá (`bb5e3494`, PR 3), com o Livewire 4.4.14; a
-   `dev` tem a mais só os cenários de navegador corrigidos (`69961fad`). A lição 2 foi mantida em 2027-01-01.
+   `dev` tem a mais os cenários de navegador corrigidos (`69961fad`) e o leitor de QR. A lição 2 foi mantida em 2027-01-01.
    A migration `create_asset_code_sequence` já foi aplicada no banco local.
 
 ## Decisões pendentes do humano
