@@ -29,28 +29,22 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - As sobras das ondas anteriores no `/tmp` (55 itens, cerca de 430 MB) foram
   apagadas com o ok do humano. As medições tinham cópia idêntica na auditoria.
 
+- O registro da divisão da suíte PHP do `gacpac-ti` (STATUS e este arquivo) está na
+  `dev`, no commit seguinte a `91ff733`.
+
 ## Próxima ação
 
 A rodada 2 terminou aprovada e está publicada na `dev`, com CI verde (prova e tempos no
 STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
 ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-1. **Reduzir os gargalos que sobraram no gate 2 do `gacpac-ti`, antes de pensar em paratest.**
-   O gate roda em paralelo desde 2026-12-31 (727 → cerca de 240 s; prova no STATUS). O limite é
-   a suíte PHP, em série: 235 s dos 242 s no commit `69961fad`. Nela, dois testes de
-   `tests/Feature/InvalidInputRoutesTest.php` somam 104 s (44%): `no api write route answers
-   500 to an invalid body` (69 s) e `no get route answers 500 to an invalid filter` (35 s).
-   Depois vêm `DemoDataTest` (16 s) e `AuthorizationTest` (12 s). Eles provam segurança:
-   combinação testada não pode sair. Começar medindo o custo por requisição (causa ainda
-   desconhecida) e propor o desenho antes de mudar. O navegador (171 s) só vira limite se o
-   PHP ficar abaixo disso; os maiores são `celular`, `carregamento`, `telas` e
-   `acessibilidade`, com cerca de 87 s cada.
-   Aceite: 812 testes e 9814 asserções (ou mais), 127 verificações, 33 telas, 11 arquivos,
-   `controles.sh` com os dez defeitos reprovando e três validações completas verdes seguidas.
-   Medir com `.loop-enginner/visual/tempos.sh`; o aparato fica fora do Git de lá, e depois
-   de mudá-lo é preciso rodar `guarda.sh --atualiza`, senão ele é restaurado.
-   Ainda sem uso num run real. Pendência do sistema: o leitor de QR recusa sempre os mesmos
-   códigos (13 de 901, por leitura de imagem; câmera real não testada).
+1. **Usar o gate 2 novo do `gacpac-ti` num run real**, com o ok do humano: ele caiu para
+   181 a 185 s (prova no STATUS), mas só rodou fora do loop. O limite agora é o navegador
+   (cerca de 166 s): `celular`, `carregamento`, `telas` e `acessibilidade`, com cerca de 87 s
+   cada. Dividir mais o PHP (142 a 152 s) não reduz o total. O aparato fica fora do Git de
+   lá; depois de mudá-lo, rodar `guarda.sh --atualiza` (já feito para esta mudança).
+   Pendência do sistema: o leitor de QR recusa sempre os mesmos códigos (13 de 901, por
+   leitura de imagem; câmera real não testada).
 2. O ciclo 4 do `gacpac-ti` está na `main` de lá (`bb5e3494`, PR 3), com o Livewire 4.4.14; a
    `dev` tem a mais só os cenários de navegador corrigidos (`69961fad`). **Humano:** decidir a lição 2 (`loop-enginner lessons keep 2` ou `discard 2`, lá).
    A migration `create_asset_code_sequence` já foi aplicada no banco local.

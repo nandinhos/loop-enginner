@@ -308,6 +308,15 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   cenário travado. `ERR_NETWORK_CHANGED`: a `eth2` caiu 20 vezes em 14 min; o navegador
   comum falhou no segundo de uma delas, e o isolado abriu 6.055 páginas sem erro. Ainda não
   usado num run real. Evidência em `~/projects/loop-enginner-audit/gate-paralelo-2026-12-31/`.
+- **Suíte PHP do `gacpac-ti` em dois processos (2026-12-31, mesmo commit):** o gate foi de
+  242 para 181 a 185 s, em três validações completas verdes seguidas; o PHP, de 235 para 142
+  a 152 s. `InvalidInputRoutesTest` faz 11.745 requisições de 4 a 5 ms, e a suíte, que leva
+  148 s sozinha, ia a 233 s com o navegador ao lado. Agora ele roda ao lado dos outros testes,
+  com PostgreSQL próprio, sem paratest e sem mudança no teste. Contagens iguais: 812 testes,
+  9814 asserções, 127 verificações, 33 telas, 11 arquivos, 107 medições e 769 áreas. Reprovam:
+  um 500 plantado na API e outro num GET (só essa parte os pegou), partes que não somam a
+  suíte, banco não separado e os dez defeitos do `controles.sh`. OPcache não ajudou. Ainda não
+  usado num run real. Evidência em `~/projects/loop-enginner-audit/gate-php-dividido-2026-12-31/`.
 - **Ajustes do ciclo 4 do `gacpac-ti` (2026-12-30, runner `f01e54c`):** 3 de 3 fases e
   21 tasks em 1h40, US$ 5,68, com o Claude Sonnet 5.6 e sem fallback, debug nem
   retomada. As quatro execuções do gate 2 passaram e somaram 53 min. O gate 3 reprovou
