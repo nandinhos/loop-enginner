@@ -4,7 +4,12 @@ Estado atual: o que funciona, com que prova, e o que não está provado.
 Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 [HANDOFF](HANDOFF.md). Registros anteriores: [arquivo/](arquivo/README.md).
 
-- **Versão:** 0.14.0, publicada em 2026-12-24 (`main` e tag em `21b160a`):
+- **Versão:** 0.15.0, de 2027-01-01 (`main` e tag `v0.15.0`): grava a caixa-preta do run
+  (`trace`), repete só o que falhou por ambiente ou por omissão do verificador, usa as lições
+  no mesmo run, confere a entrega no fim e roda a suíte em paralelo. Gate 2 verde deixa de
+  valer se o código mudar durante a validação. Só têm prova com mock: lição levada à fase
+  seguinte, aviso de task vaga, conferência final e repetição do verificador.
+  A 0.14.0, de 2026-12-24 (`21b160a`):
   corrige o gate 3 em fases com 10 tasks ou mais, completa o
   relatório (tentativas, esperas, custo do verificador e o que não foi
   conferido) e permite outro modelo só na rodada de debug. A 0.13.6, de
@@ -33,13 +38,12 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   layout de cada provider, com aviso de deriva no `doctor` e no gate 0
   isolado. Traz também `tools/measure-layout.sh`, que mediu os quatro
   providers de verdade sob `--isolate`.
-- **Primeira rodada do loop sobre ele mesmo (2026-12-29), integrada na `dev`, não
-  lançada:** 4 de 4 fases no primeiro ciclo em 56m35s, com Claude Sonnet 5.6
+- **Primeira rodada do loop sobre ele mesmo (2026-12-29), na v0.15.0:** 4 de 4 fases no primeiro ciclo em 56m35s, com Claude Sonnet 5.6
   `medium`; juiz final aprovado com 85 de 85 suítes, zero alertas. O runner era o
   da base `b9633af`: as quatro mudanças abaixo passaram na suíte completa, mas
   ainda não foram usadas num run real. Tempo: 67% no gate 2, 30% na implementação,
   3% no verificador. Evidência: `~/projects/loop-enginner-audit/v0.15.0-rodada1-b9633af/`.
-- **Rodada 2 do dogfood (2026-12-30), integrada na `dev`, não lançada:** 4 de 4 fases
+- **Rodada 2 do dogfood (2026-12-30), na v0.15.0:** 4 de 4 fases
   em 54m10s, US$ 5,91, com Claude Sonnet 5.6 `medium`; juiz final aprovado com 92 de
   92 suítes, zero alertas. Foi o primeiro run real com a suíte paralela, o juiz novo e
   as mudanças da rodada 1: gate 2 em 2m35s a 3m29s (17 min em 6 execuções; na rodada
@@ -47,7 +51,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   rodaram com mock. 17 min e US$ 1,55 foram retrabalho: na fase 3, o verificador
   omitiu a linha da última task duas vezes, sem apontar defeito, e abriu dois ciclos.
   Evidência: `~/projects/loop-enginner-audit/v0.15.0-rodada2-339aed9/`.
-- **Verificador repetido quando omite task, na `dev`, não lançado (2026-12-30):** só ele
+- **Verificador repetido quando omite task, v0.15.0 (2026-12-30):** só ele
   roda de novo, uma vez. Prova com mock em `test-verify-retry` (omissão, nenhum
   veredito, omissão repetida, defeito, também fora do formato, veredito inválido, sessão que morre ou escreve,
   custo e caixa-preta), vermelha sem a repetição. Suíte completa: 93 de 93. Engine
@@ -55,11 +59,11 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **Suítes rodadas de dentro de um run:** seis herdavam as variáveis do loop e ficavam
   vermelhas (medido com todas as suítes e o ambiente capturado de uma sessão). Agora
   limpam o ambiente, e `test-hermetic` confere as seis.
-- **Andamento do gate 2 no painel, na `dev`, não lançado (2026-12-29):** a linha G2
+- **Andamento do gate 2 no painel, v0.15.0 (2026-12-29):** a linha G2
   conta as linhas `PASS|FAIL … [n/total]` do log do ciclo atual. Prova com log de
   fixture em `test-watch-gate2-progress` (larguras 80, 96 e 120), vermelha antes da
   mudança; `test-snapshots` passa sem alteração. Run real: não rodado.
-- **Suíte em paralelo, na `dev`, não lançada (2026-12-29):** `run-tests.sh` e o J4
+- **Suíte em paralelo, v0.15.0 (2026-12-29):** `run-tests.sh` e o J4
   do juiz usam `tests/suites.sh`. Nesta máquina (20 núcleos, 8 ao mesmo tempo), a
   suíte foi de 611 s para 161 a 190 s em 3 rodadas; com 4 núcleos, 255 s. Eram 87
   suítes, nenhuma verificação retirada: as 85 de antes, `test-suites` (o executor)
@@ -73,7 +77,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
 - **`test-isolate-run` dependia da máquina:** procurava `sleep 300` em todos os
   processos e falhava quando o servidor de uma IDE aberta tinha um. Agora procura
   um processo só dele, com controle positivo, e passa com um `sleep 300` alheio.
-- **Aviso de task sem a lista de casos, não lançado (2026-12-30):** antes da
+- **Aviso de task sem a lista de casos, v0.15.0 (2026-12-30):** antes da
   primeira sessão, o run aponta as tasks que valem para um conjunto sem dizer os
   casos; é só aviso. Prova com mock em `test-vague-task` (quantificadores e
   substantivos, formas de lista, corte em 10 linhas, diário, prompts iguais,
@@ -81,7 +85,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   `mawk`; `test-loop-mock`, `test-core-safety`, `test-blackbox`, `test-syntax` e
   `test-snapshots` passam sem alteração. Suíte completa e engine real: não
   rodados. A regra é textual: não entende sinônimos nem substantivo fora da lista.
-- **Conferência no fim da entrega, não lançada (2026-12-30):** com gate 2 instável
+- **Conferência no fim da entrega, v0.15.0 (2026-12-30):** com gate 2 instável
   no run e todas as fases verdes, a suíte completa roda mais uma vez sobre o código
   final; vermelha, o run sai com 1, sem retomada, com um plano de correção escrito
   por uma sessão somente leitura. Prova com mock em `test-closing-check` (run
@@ -90,19 +94,19 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   anterior; `test-gate2-retry` (três contagens mudadas), `test-supervisor-report`,
   `test-blackbox` e `test-loop-mock` passam. Suíte completa no juiz do gate 2:
   91 verdes, 0 vermelhas. Conferência final com engine real: não rodada.
-- **Lição vale no mesmo run, não lançado (2026-12-30):** os prompts de quem
+- **Lição vale no mesmo run, v0.15.0 (2026-12-30):** os prompts de quem
   implementa ou corrige recebem as lições comprovadas desde o início do run; o do
   verificador não. Prova com mock em `test-lessons-run` (duas fases, filtro, limite
   de 5, limpeza dos campos, mantida no debug e arquivo inválido), vermelha no
   código de base. Run real: não rodado.
-- **Da rodada 2, não lançado (2026-12-30):** a correção que funciona num ciclo
+- **v0.15.0, da rodada 2 (2026-12-30):** a correção que funciona num ciclo
   vira lição: os prompts de correção e de retomada pedem as linhas `LOOP-LESSON`,
   e o registro em `lessons.tsv` vale para esses ciclos como para a rodada de debug.
   Prova com mock em `test-lessons-cycles`, vermelha no código de base;
   `test-lessons`, `test-debug-round`, `test-lessons-scope`, `test-blackbox`,
   `test-recovery-pause`, `test-fast-test-cmd`, `test-syntax` e `test-snapshots`
   passam. Engine real: não rodado.
-- **Na `dev`, da rodada 1, não lançado (2026-12-29):** o painel
+- **v0.15.0, da rodada 1 (2026-12-29):** o painel
   aberto para de redesenhar quando o run acaba e volta quando um arquivo de
   estado muda, uma tecla chega ou a janela muda de tamanho. Prova em
   pseudoterminal com `run.tsv` de fixture (`test-watch-idle`), vermelha no código
@@ -110,7 +114,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   `test-observability-safety` (inclui `test-watch-pty.py`), `test-syntax` e
   `test-snapshots` passam. Terminal gráfico real e run real: não
   rodados.
-- **Na `dev`, da rodada 1, não lançado (2026-12-29):** `LOOP_ENGINNER_FAST_TEST_CMD` e
+- **v0.15.0, da rodada 1 (2026-12-29):** `LOOP_ENGINNER_FAST_TEST_CMD` e
   correção da classe inteira: os prompts de sessão dizem o que rodar e quando, e o
   de correção pede todas as ocorrências. Prova com mock em `test-fast-test-cmd`
   (1º e 2º ciclo, debug, retomada, valores inválidos, gate 2 com o comando
@@ -118,20 +122,20 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   `test-recovery-pause`, `test-install`, `test-syntax` e `test-snapshots` passam.
   Sem gate 2, a variável não dispensa a suíte completa. Engine
   real: não rodado, e o ganho de tempo não foi medido.
-- **Na `dev`, da rodada 1, não lançado (2026-12-29):** as lições da
+- **v0.15.0, da rodada 1 (2026-12-29):** as lições da
   fase (`phase-NN-lessons.md`) são zeradas quando a fase começa sem retomada, e o
   prompt não repete a causa atual na seção de lições. Prova com mock em
   `test-lessons-scope`, vermelha no código de base; `test-recovery-pause`,
   `test-debug-round`, `test-lessons`, `test-syntax` e `test-snapshots` passam.
   Engine real: não rodado.
-- **Na `dev`, da rodada 1, não lançado (2026-12-29):** o verificador recebe as capturas
+- **v0.15.0, da rodada 1 (2026-12-29):** o verificador recebe as capturas
   do gate 2 com mosaicos e telas da fase primeiro, e é avisado do corte (num run
   real com 227 capturas, login, painel e mosaicos ficavam de fora). Prova com
   `test-evidence-order`, vermelha no código de base, que mede também 1000
   capturas e 200 arquivos mudados em menos de 5 s; `test-blackbox`,
   `test-verify-prompt`, `test-gate2-evidence`, `test-syntax` e `test-snapshots`
   passam. Engine real: não rodado.
-- **Na `dev`, não lançado (2026-12-29):** o gate 2 repete falha com cara de
+- **v0.15.0 (2026-12-29):** o gate 2 repete falha com cara de
   ambiente (`LOOP_ENGINNER_GATE2_FLAKY_PATTERN`, vazia por padrão) e não aceita
   verde quando o código muda durante a validação; o verificador lista todas as
   ocorrências e recebe o que reprovou antes; o juiz do dogfood protege as funções
@@ -153,7 +157,7 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   vereditos reais do `gacpac-ti`, as reprovações foram copiadas nos 13 casos com o
   número de tasks certo. Evidência em
   `~/projects/loop-enginner-audit/instabilidade-2026-12-28/`.
-- **Na `dev`, não lançado (2026-12-26):** caixa-preta do run (`diario.tsv` e
+- **v0.15.0 (2026-12-26):** caixa-preta do run (`diario.tsv` e
   `loop-enginner trace`) e capturas do gate 2 no prompt do verificador. Prova
   com mock em `test-blackbox` (gawk e mawk): run limpo sem lacuna, reprovação
   com debug, espera por cota, troca de provider, fase esgotada, `KILL`, retomada
@@ -164,6 +168,8 @@ Histórico de versões: [CHANGELOG](../CHANGELOG.md). Próxima ação:
   Prova com engine real no ciclo 4 do `gacpac-ti`: o verificador abriu as
   capturas, e o stream dele ficou guardado. Evidência em
   `~/projects/loop-enginner-audit/caixa-preta-2026-12-26/`.
+- **Suíte (v0.15.0, 2027-01-01):** 93 de 93 local, com saída 0, sem `PULADO`. O CI roda no
+  push da `dev`, da `main` e da tag.
 - **Suíte (v0.14.0, 2026-12-24):** 76 de 76 local, com saída 0, sem `PULADO`,
   com o `VERSION` novo e sem as variáveis `CLAUDE*` da sessão, e no CI remoto
   em `21b160a`: run `51520676022` na `dev`, `51522885204` na `main` e

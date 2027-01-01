@@ -4,12 +4,10 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2026-12-31)
+## Onde estamos (2027-01-01)
 
-- A v0.14.0 está publicada (`21b160a`). A `dev` tem a mais, publicada até
-  `cf013f6` com CI verde (93 de 93): caixa-preta, correções do `trace` e do painel, as etapas 1 e 2 do plano da
-  auditoria, as rodadas 1 e 2 do dogfood, a suíte paralela e a repetição do
-  verificador que omite tasks. Provas e limites no STATUS.
+- A v0.15.0 está publicada: `main`, `dev` e a tag `v0.15.0` no mesmo commit. Provas e
+  limites no STATUS.
 - O ciclo 4 do `gacpac-ti` terminou (3 runs, 15 fases). A auditoria dos três está
   em `~/projects/loop-enginner-audit/auditoria-desempenho-2026-12-28/`.
 - O `config.env` do `gacpac-ti` (fora do Git) tem agora 4 ciclos, limite de
@@ -29,27 +27,21 @@ retomada, confronte este arquivo com `git status` e `git log`.
 - As sobras das ondas anteriores no `/tmp` (55 itens, cerca de 430 MB) foram
   apagadas com o ok do humano. As medições tinham cópia idêntica na auditoria.
 
-- O registro da divisão da suíte PHP do `gacpac-ti` (STATUS e este arquivo) está na
-  `dev`, no commit seguinte a `91ff733`.
-
 ## Próxima ação
 
 A rodada 2 terminou aprovada e está publicada na `dev`, com CI verde (prova e tempos no
 STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
 ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-1. **Usar o gate 2 novo do `gacpac-ti` num run real**, com o ok do humano: ele caiu para
-   181 a 185 s (prova no STATUS), mas só rodou fora do loop. O limite agora é o navegador
-   (cerca de 166 s): `celular`, `carregamento`, `telas` e `acessibilidade`, com cerca de 87 s
-   cada. Dividir mais o PHP (142 a 152 s) não reduz o total. O aparato fica fora do Git de
-   lá; depois de mudá-lo, rodar `guarda.sh --atualiza` (já feito para esta mudança).
-   Pendência do sistema: o leitor de QR recusa sempre os mesmos códigos (13 de 901, por
-   leitura de imagem; câmera real não testada).
+1. **Corrigir o leitor de QR do `gacpac-ti` num run real**, o primeiro com o gate 2 novo (181
+   a 185 s; prova no STATUS). Ele recusa sempre os mesmos códigos (13 de 901, por leitura de
+   imagem; câmera real não testada). Antes do run: diagnóstico sem mudar código, com a lista
+   dos códigos e a causa, e o ok do humano para o plano e para a cota. Uma fase, branch
+   `fix/leitor-qr` a partir da `dev` de lá. O aparato fica fora do Git; depois de mudá-lo,
+   rodar `guarda.sh --atualiza`.
 2. O ciclo 4 do `gacpac-ti` está na `main` de lá (`bb5e3494`, PR 3), com o Livewire 4.4.14; a
-   `dev` tem a mais só os cenários de navegador corrigidos (`69961fad`). **Humano:** decidir a lição 2 (`loop-enginner lessons keep 2` ou `discard 2`, lá).
+   `dev` tem a mais só os cenários de navegador corrigidos (`69961fad`). A lição 2 foi mantida em 2027-01-01.
    A migration `create_asset_code_sequence` já foi aplicada no banco local.
-3. Versão nova, com o ok do humano: o run real que faltava terminou verde em 2026-12-30
-   (STATUS).
 
 ## Decisões pendentes do humano
 

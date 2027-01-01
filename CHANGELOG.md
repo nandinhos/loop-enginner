@@ -1,6 +1,11 @@
 # CHANGELOG
 
-## Não lançado
+## v0.15.0 — 2027-01-01
+
+Traz a caixa-preta do run e o que duas rodadas do loop sobre ele mesmo melhoraram:
+menos retrabalho por falha de ambiente ou omissão do verificador, lições usadas no
+mesmo run, conferência no fim da entrega e suíte em paralelo. Atenção à mudança de
+comportamento: gate 2 verde não vale se o código mudar durante a validação.
 
 - Verificador que omite o veredito de alguma task, com resposta só de linhas
   `TASK n: DONE` (ou vazia), roda de novo uma vez, só ele: antes, a omissão abria um ciclo de correção inteiro, com sessão nova
