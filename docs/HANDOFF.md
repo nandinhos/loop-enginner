@@ -34,15 +34,14 @@ A rodada 2 terminou aprovada e está publicada na `dev`, com CI verde (prova e t
 STATUS). Nenhum run em andamento. O worktree `~/projects/loop-enginner-dogfood` fica no
 ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na auditoria.
 
-1. **Ler uma etiqueta impressa do `gacpac-ti` num celular real** (humano; a câmera exige HTTPS).
-   O run de 2027-01-01 corrigiu o leitor: uma fase, um ciclo, 12min34s, US$ 1,25, quatro gates
-   verdes. Commit `d25dc5f5`, publicado na `dev` de lá e ainda fora da `main`. Com o código
-   novo, as 901 etiquetas foram lidas em 4 combinações de orientação e tamanho, sem texto
-   errado. Em aparelho lento, a etiqueta parada pode repetir o aviso de já registrada.
-   Evidência em `~/projects/loop-enginner-audit/leitor-qr-2027-01-01/`.
-2. O ciclo 4 do `gacpac-ti` está na `main` de lá (`bb5e3494`, PR 3), com o Livewire 4.4.14; a
-   `dev` tem a mais os cenários de navegador corrigidos (`69961fad`) e o leitor de QR. A lição 2 foi mantida em 2027-01-01.
-   A migration `create_asset_code_sequence` já foi aplicada no banco local.
+1. **Nenhuma tarefa em aberto no `gacpac-ti`.** O leitor de QR corrigido no run de 2027-01-01
+   (uma fase, um ciclo, 12min34s, US$ 1,25) está na `main` e na `dev` de lá, ambas em
+   `d25dc5f5`. O humano confirmou que funcionou no celular dele. Limite conhecido: em aparelho
+   lento, a etiqueta parada pode repetir o aviso de já registrada. Evidência em
+   `~/projects/loop-enginner-audit/leitor-qr-2027-01-01/`.
+2. HTTPS local do `gacpac-ti` para celular: `https://192.168.15.11:8943`, servido por
+   `~/.local/share/gacpac-ti-https/proxy.mjs 8943 8900`. Não volta sozinho após reinício; o
+   certificado vence em 2027-01-26.
 
 ## Decisões pendentes do humano
 
