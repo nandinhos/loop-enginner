@@ -39,7 +39,10 @@ ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na a
    `d25dc5f5`. O humano confirmou que funcionou no celular dele. Limite conhecido: em aparelho
    lento, a etiqueta parada pode repetir o aviso de já registrada. Evidência em
    `~/projects/loop-enginner-audit/leitor-qr-2027-01-01/`.
-2. HTTPS local do `gacpac-ti` para celular: `https://192.168.15.11:8943`, servido por
+2. **Tempo por etapa no relatório e `loop-enginner history`:** prontos na branch local
+   `feat/tempo-por-etapa`, com a suíte em 94 de 94. Falta o ok do humano para integrar na
+   `dev` e fazer o push. Nenhum run real usou ainda.
+3. HTTPS local do `gacpac-ti` para celular: `https://192.168.15.11:8943`, servido por
    `~/.local/share/gacpac-ti-https/proxy.mjs 8943 8900`. Não volta sozinho após reinício; o
    certificado vence em 2027-01-26.
 

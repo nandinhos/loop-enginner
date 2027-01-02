@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Não lançado
+
+- Relatório com o tempo por etapa: implementação, correção, testes, testes repetidos,
+  verificador e espera por cota, por fase e no total, com a parte que foi retrabalho.
+  Os dados são os do diário da caixa-preta; run sem diário fica sem essa parte.
+- `loop-enginner history`: compara os runs do projeto (fases com commit, tempo, tempo por
+  fase, retrabalho, duração média da suíte e custo). Só lê. Suíte nova: `test-run-times`.
+
 ## v0.15.0 — 2027-01-01
 
 Traz a caixa-preta do run e o que duas rodadas do loop sobre ele mesmo melhoraram:

@@ -116,6 +116,8 @@ Runner de loops estruturados e autônomos sobre qualquer repo Git:
 | `lib/report.sh` | Relatório pós-execução (`.loop-enginner/state/report.md` e visual estilizado) |
 | `lib/blackbox.sh` | Diário do run (`diario.tsv`): `bb` grava cada evento na hora; falha dele nunca derruba o run |
 | `lib/trace.sh` | Caixa-preta: monta `CAIXA-PRETA.md` com a rota, os erros tratados e as lacunas |
+| `lib/run-times.sh` | `run_times`, tempo do run por etapa a partir do diário (relatório e `history`) |
+| `lib/history.sh` | Comparação entre os runs do projeto (`loop-enginner history`), só leitura |
 | `lib/loop-watch.sh` | Painel de terminal (lê estado TSV; tecla `p` altera pedido de pausa; rodapé `LOGS RECENTES` \| `GATES`) |
 | `install-global.sh` | Symlink em `~/.local/bin` (máquina), com `--uninstall` |
 | `templates/` | `PHASES`, `config.env` e `hook` de exemplo copiados no install |

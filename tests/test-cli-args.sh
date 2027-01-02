@@ -139,12 +139,13 @@ esperado_doc='  ok      bash
   ok      lib/supervisor.sh executavel
   FALTA   lib/report.sh executavel
   ok      lib/trace.sh executavel
+  ok      lib/history.sh executavel
   ok      lib/loop-watch.sh executavel
   ok      adapters/codex.sh presente
   ok      adapters/claude.sh presente
   ok      adapters/agy.sh presente
   ok      adapters/opencode.sh presente'
-obtido_doc="$(sed -n '2,14p' <<< "$doc_out")"
+obtido_doc="$(sed -n '2,15p' <<< "$doc_out")"
 [ "$obtido_doc" = "$esperado_doc" ] || fail "doctor mudou as linhas da lib/adapters:
 $obtido_doc"
 printf 'ok: doctor lista lib e adapters com ok/FALTA na ordem\n'

@@ -93,6 +93,9 @@ assert grep -qx 'LOOP-ENGINNER-GATE2 exit=0' "$(logfim)"
 assert grep -q $'\tfechamento_ok\t' "$STATE/history.tsv"
 assert_contains "$(cat "$REPO.log")" 'Conferencia final — suite verde' 'saida sem o registro'
 assert_contains "$(relatorio)" 'Conferencia final passou' 'relatorio sem o registro'
+# O diario do loop traz o inicio e o fim das quatro suites, com a conferencia
+[ "$(. "$ROOT/lib/run-times.sh"; run_times "$(find "$REPO/.loop-enginner/logs" -name diario.tsv)" | awk -F '\t' '$1 == "TOTAL" { print $11 }')" = 4 ] ||
+  fail 'tempo por etapa nao ve as quatro suites'
 printf 'ok: (b) fase instavel e conferencia verde saem com 0\n'
 
 reprovada_base() { # o que todo vermelho tem em comum

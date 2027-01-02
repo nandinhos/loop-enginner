@@ -54,6 +54,7 @@ loop-enginner pause     # pausa ao fim da fase ou do ciclo atual
 loop-enginner resume    # retoma run pausado ou falho limpando só a fase incompleta
 loop-enginner report    # exibe e salva o relatório pós-execução
 loop-enginner trace     # caixa-preta: a rota completa do run, com erros e lacunas
+loop-enginner history   # compara os runs: tempo por fase, retrabalho, suíte e custo
 loop-enginner watch     # (outro terminal) painel ao vivo com gates e progresso
 ```
 
@@ -446,6 +447,13 @@ O `uninstall` preserva `.loop-enginner/lessons.md`, que só é removido com
   trilha lista as fases com mais de um ciclo e as esperas por cota. A duração
   marcada com `(so a ultima execucao)` não inclui as tentativas anteriores,
   por falta de registro.
+  O tempo por etapa (implementação, correção, testes, testes repetidos,
+  verificador e espera por cota) vem do diário da caixa-preta. Correção e teste
+  repetido são o que veio depois de um gate vermelho na mesma fase; a suíte
+  repetida por instabilidade e a conferência final também contam como teste
+  repetido. A pausa entre execuções fica de fora, e uma etapa interrompida sem
+  registrar o fim é avisada. Não há tempo por task: o agente costuma marcar
+  várias de uma vez. `loop-enginner history` compara os runs do projeto.
   O consumo soma implementador, verificador e sessões interrompidas por cota
   (`phase-NN.cycle-N.espera-N.log`). A seção "Nao verificado pelo
   implementador" lista o que as sessões declararam com `LOOP-UNVERIFIED`: é

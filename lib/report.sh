@@ -11,6 +11,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lessons.sh" || exit 1
 source "$(dirname "${BASH_SOURCE[0]}")/log-model.sh" || exit 1
 # shellcheck source=lib/stream-result.sh
 source "$(dirname "${BASH_SOURCE[0]}")/stream-result.sh" || exit 1
+# shellcheck source=lib/run-times.sh
+source "$(dirname "${BASH_SOURCE[0]}")/run-times.sh" || exit 1
 
 TARGET="."
 OUTPUT_MD=false
@@ -267,6 +269,49 @@ rep_load_attempts() {
     [ -z "${PH_WAIT_SECS[$num]:-}" ] ||
       PHASE_EVENTS+=("Fase $num: espera por cota de $(fmt_duration "${PH_WAIT_SECS[$num]}")")
   done
+}
+
+# Tempo por etapa (lib/run-times.sh). Run sem diario fica sem esta parte.
+STEP_ROWS="" STEP_TOTAL=""
+rep_load_steps() {
+  local path linhas
+  path="$(rep_logs_path)" || return 0
+  linhas="$(run_times "$path/diario.tsv")"
+  STEP_ROWS="$(grep '^FASE' <<< "$linhas" || true)"
+  STEP_TOTAL="$(grep '^TOTAL' <<< "$linhas" || true)"
+}
+
+rep_steps_markdown() {
+  [ -n "$STEP_TOTAL" ] || return 0
+  local _ num impl corr teste rete verif espera outros relogio abertas v
+  printf '### Tempo por etapa\n\n'
+  printf '| Fase | Implementacao | Correcao | Testes | Testes repetidos | Verificador | Espera por cota |\n|---|---|---|---|---|---|---|\n'
+  while IFS=$'\t' read -r _ num impl corr teste rete verif espera; do
+    [ -n "$num" ] || continue
+    printf '| F%s' "$num"
+    for v in "$impl" "$corr" "$teste" "$rete" "$verif" "$espera"; do printf ' | %s' "$(fmt_duration "$v")"; done
+    printf ' |\n'
+  done <<< "$STEP_ROWS"
+  IFS=$'\t' read -r _ _ impl corr teste rete verif espera outros relogio _ abertas _ <<< "$STEP_TOTAL"
+  printf '| **Total**'
+  for v in "$impl" "$corr" "$teste" "$rete" "$verif" "$espera"; do
+    printf ' | %s (%s%%)' "$(fmt_duration "$v")" "$(run_pct "$v" "$relogio")"
+  done
+  printf ' |\n\n- Soma das execucoes, sem as pausas entre elas: %s; fora das etapas acima: %s.\n' "$(fmt_duration "$relogio")" "$(fmt_duration "$outros")"
+  printf -- '- Retrabalho (correcao e testes repetidos): %s (%s%%).\n' "$(fmt_duration $((corr + rete)))" "$(run_pct $((corr + rete)) "$relogio")"
+  [ "$abertas" -eq 0 ] || printf -- '- %s etapa(s) sem fim registrado: o tempo delas esta incompleto.\n' "$abertas"
+  printf '\n'
+}
+
+rep_steps_terminal() { # <largura>
+  [ -n "$STEP_TOTAL" ] || return 0
+  local _ impl corr teste rete verif espera relogio abertas cor="$C_WHITE"
+  IFS=$'\t' read -r _ _ impl corr teste rete verif espera _ relogio _ abertas _ <<< "$STEP_TOTAL"
+  rep_box_kv "$1" "Etapas:" "implementacao $(fmt_duration "$impl") · testes $(fmt_duration "$teste") · verificador $(fmt_duration "$verif")" "$C_WHITE"
+  [ $((corr + rete)) -eq 0 ] || cor="$C_WARNING"
+  rep_box_kv "$1" "Retrabalho:" "$(run_pct $((corr + rete)) "$relogio")% · correcao $(fmt_duration "$corr") · testes repetidos $(fmt_duration "$rete")" "$cor"
+  [ "$espera" -eq 0 ] || rep_box_kv "$1" "Espera:" "$(fmt_duration "$espera") por cota" "$C_WARNING"
+  [ "$abertas" -eq 0 ] || rep_box_kv "$1" "Incompleto:" "$abertas etapa(s) sem fim registrado" "$C_WARNING"
 }
 
 # Declaracoes LOOP-UNVERIFIED de cada ciclo, sem repetir. So da mensagem final:
@@ -569,6 +614,7 @@ rep_write_markdown() {
     printf '| Fases | %s/%s concluidas (%s falharam, %s puladas) |\n' "$done_ph" "$total_ph" "$fail_ph" "$skip_ph"
     printf '| Tasks | %s/%s |\n' "$done_tk" "$total_tk"
     printf '| Retomadas do supervisor | %s |\n\n' "$(rep_md "$retries")"
+    rep_steps_markdown
 
     printf '## Modelo, Provider e Tokens\n\n'
     printf '| Campo | Valor |\n|---|---|\n'
@@ -712,6 +758,7 @@ rep_render_terminal() {
 
   rep_box_open "$w" "TEMPO & EXECUCAO"
   rep_box_kv "$w" "Janela:" "$(rep_fmt_epoch "$started") -> $(rep_fmt_epoch "$ended") (total: $(fmt_duration "$dur"))" "$C_WHITE"
+  rep_steps_terminal "$w"
   rep_box_kv "$w" "Fases/Tasks:" "$done_ph/$total_ph fases ($fail_ph falharam, $skip_ph puladas) · $done_tk/$total_tk tasks" "$C_WHITE"
   rep_box_kv "$w" "Retomadas:" "$retries (ultima acao: ${RECOVERY[last_action]:-nenhuma})" "$C_CYAN"
   rep_box_close "$w"
@@ -800,6 +847,7 @@ rep_render_terminal() {
 main() {
   rep_load_state
   rep_load_attempts
+  rep_load_steps
   rep_load_unverified
   rep_parse_tokens
   local pending_lessons

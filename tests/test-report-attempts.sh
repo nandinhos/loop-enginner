@@ -50,7 +50,7 @@ rodar() {
 md() { cat "$repo/.loop-enginner/state/report.md"; }
 tem() { md | grep -qF -- "$1" || { md; fail "$repo: relatorio sem '$1'"; }; }
 nao_tem() { ! md | grep -qF -- "$1" || { md; fail "$repo: relatorio com '$1'"; }; }
-linha_f1() { md | grep '^| F1 '; }
+linha_f1() { md | grep '^| F1 | Entrega '; }
 SEM_FALHA='Nenhuma falha ou retomada necessaria'
 
 # a. dois ciclos reprovados, run falha; o resume conclui
@@ -70,6 +70,14 @@ segundos="$(linha_f1 | awk -F ' [|] ' '{print $6}' | sed -nE 's/^(([0-9]+)m )?([
 loop report --no-color > "$repo-term.log"
 grep -qF 'Fase 1: 3 ciclos em 2 execucoes' "$repo-term.log" || { cat "$repo-term.log"; fail 'terminal sem a trilha'; }
 grep -qF 'Ciclos: 3' "$repo-term.log" || fail 'terminal com ciclos so da ultima execucao'
+# etapas: o que veio depois do gate vermelho e correcao, tambem na execucao retomada
+# (cada sessao do mock dorme 2 s: uma implementacao e duas correcoes)
+etapas="$(md | grep -F '| F1 | ' | grep -vF 'Entrega')"
+segs() { awk -F ' [|] ' -v c="$1" '{ sub(/s$/, "", $c); print $c }' <<< "$etapas"; }
+[ "$(segs 2)" -ge 2 ] && [ "$(segs 2)" -lt 4 ] && [ "$(segs 3)" -ge 4 ] || { md; fail "etapas da fase: '$etapas'"; }
+grep -qE 'Retrabalho: [1-9][0-9]*% · correcao [4-9]s' "$repo-term.log" || { cat "$repo-term.log"; fail 'terminal sem o retrabalho'; }
+loop history > "$repo-hist.log"
+grep -qE '^1 run\(s\), 1 fase\(s\) com commit, .* [1-9][0-9]*% de retrabalho$' "$repo-hist.log" || { cat "$repo-hist.log"; fail 'history sem o run'; }
 # run antigo, sem phase_stopped no historico: a duracao diz o que cobre
 sed -i '/\tphase_stopped\t/d' "$repo/.loop-enginner/state/history.tsv"
 loop report --save-only
@@ -85,6 +93,9 @@ awk -F '\t' '$2 == "limit_wait" && $3 == "1" && $4 >= 1 { ok = 1 } END { exit !o
 nao_tem "$SEM_FALHA"
 tem '- Fase 1: espera por cota de '
 linha_f1 | grep -qE '\(espera por cota: [0-9]+s\)' || { linha_f1; fail 'duracao sem a espera'; }
+md | grep -F '| F1 | ' | grep -qE ' \| [1-9][0-9]*s \|$' || { md; fail 'etapas sem a espera por cota'; }
+loop report --no-color > "$repo-term.log"
+grep -qE 'Espera: [0-9]+s por cota' "$repo-term.log" || fail 'terminal sem a espera por cota'
 printf 'ok: espera por cota aparece na trilha e na duracao\n'
 
 # c. controle: run limpo nao ganha trilha
@@ -93,4 +104,5 @@ rodar 1 || { cat "$repo.log"; fail 'run limpo falhou'; }
 tem "$SEM_FALHA"
 nao_tem 'espera por cota'
 nao_tem '- Fase 1:'
+tem '- Retrabalho (correcao e testes repetidos): 0s (0%).'
 printf 'ok: run limpo segue sem falha na trilha\n'
