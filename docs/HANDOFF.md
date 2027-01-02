@@ -4,10 +4,10 @@ Só o delta e a próxima ação. O estado e as provas ficam no
 [STATUS](STATUS.md); o histórico, no [CHANGELOG](../CHANGELOG.md). Na
 retomada, confronte este arquivo com `git status` e `git log`.
 
-## Onde estamos (2027-01-01)
+## Onde estamos (2027-01-02)
 
-- A v0.15.0 está publicada: `main` e a tag `v0.15.0` em `aae635b`; a `dev` tem a mais só este
-  handoff. Provas e
+- A v0.15.0 está publicada: `main` e a tag `v0.15.0` em `aae635b`; a `dev` tem a mais o
+  tempo por etapa, o `history` e este handoff. Provas e
   limites no STATUS.
 - O ciclo 4 do `gacpac-ti` terminou (3 runs, 15 fases). A auditoria dos três está
   em `~/projects/loop-enginner-audit/auditoria-desempenho-2026-12-28/`.
@@ -39,10 +39,15 @@ ramo `dogfood/v0.15.0-rodada2`, já integrado; os logs dele estão copiados na a
    `d25dc5f5`. O humano confirmou que funcionou no celular dele. Limite conhecido: em aparelho
    lento, a etiqueta parada pode repetir o aviso de já registrada. Evidência em
    `~/projects/loop-enginner-audit/leitor-qr-2027-01-01/`.
-2. **Tempo por etapa no relatório e `loop-enginner history`:** prontos na branch local
-   `feat/tempo-por-etapa`, com a suíte em 94 de 94. Falta o ok do humano para integrar na
-   `dev` e fazer o push. Nenhum run real usou ainda.
-3. HTTPS local do `gacpac-ti` para celular: `https://192.168.15.11:8943`, servido por
+2. **Tempo por etapa no relatório e `loop-enginner history`:** integrados na `dev`, com a
+   suíte em 94 de 94. Nenhum run real usou ainda.
+3. **Causa do retrabalho (próximo passo, aguarda o ok do humano).** Leitura das 13
+   reprovações dos 5 runs do `gacpac-ti` (4h46 de retrabalho): 10 vieram de task que vale
+   para um conjunto sem dizer os casos (3h56, 83%), 2 de caso de borda ou citação errada
+   (41 min, 14%) e 1 de rede (9 min, 3%). O aviso de task vaga pega só 2 das 9 tasks
+   dessas 10 reprovações, e marca outras 3 que passaram. Proposta: mostrar causa, task e
+   tempo perdido no relatório e no `history`; revisar o plano contra o código antes do run.
+4. HTTPS local do `gacpac-ti` para celular: `https://192.168.15.11:8943`, servido por
    `~/.local/share/gacpac-ti-https/proxy.mjs 8943 8900`. Não volta sozinho após reinício; o
    certificado vence em 2027-01-26.
 
